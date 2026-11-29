@@ -80,7 +80,8 @@ struct LegalWebView: UIViewRepresentable {
         webView.isOpaque = false
         webView.navigationDelegate = context.coordinator
         guard let url = Bundle.main.url(forResource: resourceName, withExtension: resourceExtension) else {
-            let binding = loadFailed
+            // 裸名 loadFailed 在实例方法中是 Bool 值，赋值需要通过投影得到 Binding。
+            let binding = $loadFailed
             DispatchQueue.main.async { binding.wrappedValue = true }
             return webView
         }
