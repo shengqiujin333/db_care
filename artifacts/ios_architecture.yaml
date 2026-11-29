@@ -1,0 +1,971 @@
+artifact: IOSArchitectureArtifact
+id: IA-001
+title: 爱守护 iOS 原生 App 方案设计
+version: "1.0"
+responsible_role: iOS工程
+status: DESIGN_READY
+design_date: "2026-11-29"
+design_basis_commit: 17ddc99abf779fc0883b6f515d8026843a77b514
+repository: D:\mypro\beiwo2\AIP
+
+summary: >-
+  在同一产品仓库内新增原生 iOS App，与当前 Android 1.9（versionCode 10）已实现且仍正确的
+  功能目标对等：账号、设备/网关绑定、BLE 聚合快照读取、本地展示与存储、守护、下降/超限/紧急报警、
+  取消报警、MQTT 批次转发、云上传待发箱、历史图表、早起报告。协议字节、AES/ECB、GATT 服务/特征、
+  0xA1 绑定包、MQTT topic/载荷、HTTP 端点、SQLite v3 结构、告警阈值与文案、参数键与默认值均沿用当前
+  Android 源码事实；iOS 平台差异（无法按 MAC 连接、无前台服务、后台定时与循环响铃/震动受限、
+  HTTP ATS）以显式适配与可验证降级表达，不假设平台能力已成立。本设计未构建、未签名、未安装、
+  未操作任何设备；DESIGN_READY 仅表示方案与任务可供实现，不代表 iOS 构建、真机功能或产品验收通过。
+
+scope:
+  in_scope:
+    - 原生 iOS App 源码、Xcode 工程/本地 Swift Package、资源与单元测试
+    - 与当前 Android 对齐的协议、数据、状态、页面与异常路径
+    - 经授权 Mac（mac@192.168.0.103）同步源码、Xcode 构建/签名、安装到已连接 iPhone 的可执行任务
+    - 真机可验证点、证据身份与未决条件
+  out_of_scope:
+    - 传感器固件、网关固件、既有服务器、数据库、Android App 的修改
+    - 调温、调光、功耗、硬件改动、网关刷写
+    - 用模拟器、旧 APK、旧证据替代 iOS 真机验收
+    - 产品整体验收结论
+
+non_claims:
+  - 当前仓库没有原生 iOS 工程；本设计不声称已有 iOS 实现或可复用旧 iOS 代码
+  - 本设计未执行 SSH、Xcode 构建、签名、安装、真机运行或网络/服务调用
+  - 未验证 Mac SSH 认证、Xcode/SDK 版本、签名 Team/描述文件、iPhone 型号/OS/配对/开发者模式
+  - 未验证 iOS 上 FFE2 实际返回长度、后台 BLE 唤醒、锁屏通知/声音/震动、BGTask 实际触发
+  - 未验证 MQTT TLS 与 CONNACK 业务认证、HTTP 上传受理/持久化
+  - 不把 Android 的历史通过项、模拟器结果或“安装成功”写成 iOS 功能通过
+
+sources:
+  project_goal: Runtime 注入的当前 Project Goal
+  requirements:
+    - dengbei_care/iOS版功能需求文档.md
+    - dengbei_care/iOS开发所需资料清单.md
+    - dengbei_care/iOS开发资料/README.md
+    - readme.txt
+    - docs/01_产品说明与版本变更.md
+    - docs/04_安卓App安装与使用.md
+  architecture_and_contract:
+    - artifacts/system_analysis_mobile_current.md
+    - artifacts/interface_contract.md
+    - artifacts/android_architecture.md
+    - artifacts/android_tasks.yaml
+    - artifacts/test_environment_plan_mobile.md
+    - artifacts/codegraph_mobile_index.md
+  current_android_source:
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/BaseActivity.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MacIdBox.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceParamsBook.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceState.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/TemperatureDatabaseHelper.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/RingtonePlayer.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/VibrationPlayer.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayFrameCodec.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayIdentity.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayReadGuard.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayReadState.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/AlarmEvaluator.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleObservation.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleBatchForwarding.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/ReadingAttribution.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ble/GatewayDiscovery.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/CloudConfig.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/CloudUploadRepository.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/UploadOutbox.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/UploadResult.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/report/ReportGenerator.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/report/ReportScheduler.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/report/DailyReportWorker.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/home/HomeFragment.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/home/HomeViewModel.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/home/DeviceCardAdapter.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/detail/DeviceDetailFragment.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/detail/DetailPresentation.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/notifications/NotificationsFragment.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/sensorid/SensorIdListFragment.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/zhuce/ZhuCeFragment.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/zhuce/ApiService.kt
+    - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/zhuce/ZhuCeViewModel.kt
+
+baseline:
+  ios_root: >-
+    不存在。CodeGraph 有界发现与系统分析均未找到 .swift/.xcodeproj/.pbxproj；
+    本轮复核仍无 iOS 工程。iOS 资料目录只是 2026-07-16 的 Android v1.7 参考副本，
+    不是实现，也不能作为当前源码镜像。
+  android: >-
+    当前 Android 产品源码子树 7caa53518f75d8ca8823e1909f37903090654c91，
+    app/src/main 最后一次产品变更 a12d12b；本设计按工作区源码阅读，不修改 Android。
+  historical_ios_docs: >-
+    iOS版功能需求文档 v1.0 引用 Android v1.7，含已过时的服务地址、BLE 通知/蓝牙地址映射假设、
+    50 分钟图表、30 次登录锁定描述与后台保活建议。本设计以当前 Android 源码与 IC-002 为准，
+    只保留仍成立的产品意图。
+  mac: >-
+    用户已授权 mac@192.168.0.103。artifacts/test_environment_plan_mobile.md 记录
+    2026-11-29 网络可达但当时无可用 SSH 认证；Xcode/SDK/签名/iPhone 条件未确认。
+    该认证缺失是执行条件，不是本设计的接口未知，也不授权在设计中假设构建成功。
+  iphone: 型号/OS/UDID/配对信任/开发者模式/Team/证书/描述文件/Bundle ID 均未确认。
+
+design_rules:
+  - 以当前 Android 已实现的用户可见行为与线上兼容面为对等基线，不以旧 iOS 需求文档中已变化的内容为准。
+  - 协议字段、字节序、单位、GATT UUID、AES 模式、0xA1 包、MQTT topic/载荷、HTTP 字段、SQLite v3 结构不改。
+  - 不新增后端、网关、固件依赖；不新增认证头、token、证书校验放宽或私有推送通道。
+  - iOS 平台差异必须显式表达为适配/降级与验证边界，不能用“应该可以”替代真机证据。
+  - 纯逻辑与平台服务分离，核心判定可在 Mac 上用 Swift Package 测试，不依赖模拟器。
+  - 不把模拟器、历史 APK、旧证据或安装成功当成功能验收。
+  - 失败可见、可恢复、不伪造数据、不静默吞掉权限/通知/上传/链路错误。
+
+legacy_doc_reconciliation:
+  - old: "iOS 版功能需求文档 v1.0 / iOS 开发资料包（Android v1.7 副本）"
+    verdict: "只作为历史产品意图，不作为当前协议/源码镜像"
+    differences:
+      - "旧：BLE 通知/按蓝牙地址映射传感器→新：FFE2 读取，sensor_id 在设备块内"
+      - "旧：服务器 117.72.84.210→新：8.140.23.253（当前 CloudConfig）"
+      - "旧：图表查询 50 分钟→新：24 小时"
+      - "旧：5 分钟无数据判离线→新：不推断离线，只显示最近读取/条件上报"
+      - "旧：BGAppRefresh 固定 15-30 分钟、锁定循环响铃、critical alert→新：不承诺，按实际权限/系统策略记录"
+      - "旧：iOS 16 建议（Swift Charts/.timeSensitive）→新：iOS 14 兼容，不默默提高"
+      - "旧：每设备守护/Widget/Watch→新：当前目标未要求，不实现"
+      - "旧资料包内的密钥/口令/地址副本→新：只从当前 Android 源码取同值，不照抄旧副本，不写入文档/证据"
+
+target_architecture:
+  app_identity:
+    display_name: 爱守护
+    bundle_id: >-
+      默认占位 com.jinyuni.aishouhu，必须与 Mac 上实际可用的 Team/描述文件/Bundle ID 匹配后固定；
+      不得为通过签名而改写其他产品标识。实际值写入构建记录。
+    deployment_target: "14.0"
+    min_os_note: >-
+      按旧需求 v1.0 的 iOS 14 目标设计；不使用 iOS 16 才有的 Swift Charts、.timeSensitive 等 API。
+      若 Mac 的 Xcode/SDK 无法支持 iOS 14，或目标 iPhone 低于 14，记录具体冲突并提交产品决定，
+      不得默默提高最低版本。iOS 15+ 可选能力用 availability 条件启用。
+    language: Swift 5.9 及以上（实际工具链在 Mac 确认）
+    ui: SwiftUI（iOS 14 可用范围）
+    dependencies:
+      - 仅 MQTT 客户端允许第三方：CocoaMQTT（SPM 固定版本，提交 Package.resolved）
+      - SQLite 使用系统 libsqlite3；图表、状态管理、网络、BLE 不引入第三方
+    dependency_contingency: >-
+      若 Mac 无法解析 CocoaMQTT 依赖，记录实际错误；可评审改为仓内最小 MQTT 3.1.1 客户端
+      （TLS + CONNECT/SUBSCRIBE/PUBLISH/PING），但必须单独记录选择与验证，不静默替换。
+
+  repository_layout:
+    - ios/AiShouHu.xcodeproj
+    - ios/AiShouHu/App/
+    - ios/AiShouHu/Features/
+    - ios/AiShouHu/Platform/
+    - ios/AiShouHu/Resources/
+    - ios/Packages/AiShouHuCore/Package.swift
+    - ios/Packages/AiShouHuCore/Sources/AiShouHuCore/
+    - ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/
+    - ios/Config/Base.xcconfig
+    - ios/Config/Signing.example.xcconfig
+    - scripts/ios/sync_to_mac.sh
+    - scripts/ios/run_core_tests_on_mac.sh
+    - scripts/ios/build_install_on_mac.sh
+
+  layers:
+    presentation:
+      technology: SwiftUI + ObservableObject/@Published
+      modules:
+        - HomeView: 守护开关、链路状态、设备卡片墙、空态、报警横幅/卡片提示
+        - DeviceDetailView: 最新读数、规则说明、24 小时双轴图表、24 小时报警记录
+        - SettingsView: 全局默认参数 + 设备选择器 + 每设备覆盖；保存校验与恢复默认输入
+        - ProfileView: 登录状态、网关编码、传感器注册、传感器列表入口、报告入口、网关与上传设置入口
+        - AccountView: 注册/登录/退出/注销（与当前 Android 文案和限制一致）
+        - SensorListView: 列表、单项删除、多选批量删除、≤9 容量提示
+        - GatewaySettingsView: 有界扫描候选、保存/清除、上传状态与手动重试
+        - ReportView: 缓存报告、重新生成、生成时间
+        - PrivacyView: 本地隐私政策/服务条款与首次同意
+      state_owner: AppState（单例 ObservableObject，主线程发布）
+    application:
+      modules:
+        - ReadingProcessor: 串行处理一条读数；加载参数/历史 → 判定 → 事件 → 入库/上传 → UI → 副作用
+        - GuardController: 守护状态、倒计时、持久化、到期停止、静音
+        - AlarmController: 报警副作用状态机、统一静音、通知/声音/震动
+        - GatewayLinkController: 180 s 前台读取调度、手动触发、状态映射
+        - UploadCoordinator: 门控、入队、取批、结果分类、阻塞/恢复
+        - ReportCoordinator: 昨日统计、缓存、通知、后台任务
+        - AccountCoordinator: 注册/登录/退出/注销与本地身份
+        - DeviceBook / ParamsBook: 设备与参数的唯一读写入口
+    platform_services:
+      - BleGatewayClient: CoreBluetooth 扫描/连接/读 FFE2/写 FFE3/状态回调/状态恢复
+      - MqttGatewayClient: CocoaMQTT TLS 连接、订阅/发布、重连、连接状态
+      - HttpCloudApi: URLSession POST /sendVerificationCode /verifyCode /register /login /setmac /upload_data
+      - SqliteStore: libsqlite3，v3 三表
+      - NotificationService: UNUserNotificationCenter 权限、报警/报告通知、通知动作
+      - AudioHapticAlarm: AVAudioPlayer 循环 + 定时系统震动
+      - BackgroundScheduler: BGTaskScheduler + 前后台转换
+      - CameraScanner: AVFoundation 二维码/条码
+      - Diagnostics: os.Logger 结构化日志（不含凭据）
+      - TestFixture: 仅 DEBUG、默认关闭、发布构建排除的受控读数/报警输入
+    core_package:
+      path: ios/Packages/AiShouHuCore
+      platform: [iOS 14, macOS 11]
+      purpose: 纯逻辑与契约，不依赖 UIKit/CoreBluetooth/CocoaMQTT
+      modules:
+        - GatewayFrameCodec: AES 解密后的明文帧解码、字段/字节序/单位
+        - GatewayReadGuard: 容量、长度对齐、完整快照判定
+        - GatewayIdentity: 设备 ID/名称校验、网关平台编码、候选排序
+        - BleObservation: 占位与合法零值分类
+        - BleBatchForwarding: BLE 批次→MQTT 载荷的严格转发计划
+        - ReadingAttribution: MQTT 文本批次严格归因
+        - AlarmEvaluator: 下降/超限/紧急判定
+        - AlarmEpisodeTracker: 普通报警 episode 去重
+        - GuardCountdown: 守护剩余时间与到期计算
+        - DeviceParams: 默认值、每设备覆盖、解析与校验
+        - UploadPolicy: HTTP 结果分类、退避、尝试上限
+        - ReportGenerator: 昨日统计文本、建议项
+        - LocalModels: 设备状态、报警事件、每日统计、上传行
+
+interfaces:
+  ble:
+    service_uuid: "0000FFE0-0000-1000-8000-00805F9B34FB"
+    read_characteristic: "0000FFE2-0000-1000-8000-00805F9B34FB"
+    write_characteristic: "0000FFE3-0000-1000-8000-00805F9B34FB"
+    frame:
+      encryption: AES/ECB/NoPadding，16 字节密钥；密钥值从当前 Android 源码复制，不在设计/证据中回显
+      ciphertext_rule: 非空且长度为 16 的整数倍，否则 READ_INVALID（不补零、不裁字节）
+      header:
+        size_bytes: 16
+        fields:
+          - {name: gateway_id, offset: 0, length: 6, encoding: 原字节序}
+          - {name: device_count_n, offset: 6, length: 1, encoding: u8}
+          - {name: padding, offset: 7, length: 9, encoding: 既有自定义填充}
+      device_block:
+        size_bytes: 16
+        valid_bytes: 8
+        fields:
+          - {name: sensor_id, offset: 0, length: 4, encoding: 原字节序，8 位大写 HEX}
+          - {name: humidity_x10, offset: 4, length: 2, encoding: u16 big-endian，单位 0.1 %RH}
+          - {name: temperature_x10, offset: 6, length: 2, encoding: s16 big-endian，单位 0.1 ℃，保留负号}
+          - {name: padding, offset: 8, length: 8, encoding: 既有自定义填充}
+      expected_size: "16 * (1 + n)"
+      decode_rules:
+        - n == 0 → GATEWAY_NO_DEVICE，不产生读数
+        - 明文 < 16 或 < 16*(1+n) → READ_INVALID / READ_INCOMPLETE
+        - 长度大于期望且 16 对齐 → 只消费 n 个设备块
+        - 物理量只除以 10 一次
+        - 设备块 8 B 全零（ID 00000000 且 T=0 且 RH=0）为占位，跳过；合法 ID 的 0.0 合法
+        - 不按 BLE 外设 MAC/名称推断 sensor_id；sensor_id 只来自设备块
+    bind_write:
+      format: "[0xA1, count, sensor_id_1 (4B), ..., sensor_id_count (4B)]"
+      max_count: 9
+      write_type: "优先 withResponse；若特征仅支持 writeWithoutResponse 则降级并按该类型检查最大长度；一次单包"
+      note: >-
+        当前 Android 参考路径为单包写入；iOS 不自行分片。超过 maximumWriteValueLength 或 count>9 时明确拒绝并记录。
+        写入时机：连接并完成一次 FFE2 读取回调后（无论 DATA_OK/占位/拒绝），按当前绑定列表写一次；
+        无绑定不写；连接失败/读取回调未发生不写。
+    read_cycle:
+      foreground_period_seconds: 180
+      immediate_triggers:
+        - App 进入前台
+        - 保存/清除网关连接身份
+        - 启动守护
+        - 用户手动刷新（若实现）
+      background: >-
+        不使用固定 180 s 承诺。依赖 bluetooth-central 后台模式、状态恢复与
+        BGAppRefreshTask 尽力触发；实际行为与时间以真机证据为准。
+    link_states:
+      - CONNECTING
+      - DATA_OK
+      - GATEWAY_NO_DATA
+      - GATEWAY_NO_DEVICE
+      - READ_INCOMPLETE
+      - READ_INVALID
+      - CONNECT_FAILED
+      - GATEWAY_UNSET
+      - BINDING_CAPACITY_EXCEEDED
+      - PERMISSION_DENIED
+      - BLUETOOTH_OFF
+    bounds:
+      max_devices: 9
+      max_frame_bytes: 160
+      read_completeness: 实际返回字节必须 16 对齐且 ≥ 16*(1+n)；不足即 READ_INCOMPLETE，不拼接、不补零
+      ios_mtu_note: >-
+        iOS 不提供 requestMtu。不预判读 MTU，只按实际 characteristic.value 长度判定；
+        写长度用 peripheral.maximumWriteValueLength(for: .withResponse) 检查。
+    errors:
+      - 权限拒绝/蓝牙关闭 → 可区分状态，不自动重复弹系统权限
+      - 连接超时/失败 → CONNECT_FAILED，退避后重试，不伪造数据
+      - 系统取消/进入后台 → 结束本轮，保留明确状态，不残留 CONNECTING
+      - 解密/帧/长度失败 → 不写库、不上传、不建读数、不报警
+
+  mqtt:
+    broker: "ssl://8.140.23.253:8883"
+    tls: TLS 1.2；信任锚为随包 CA（Android assets 的 jd-ca.crt，原样复制）
+    username: "mac_addr（12 位网关平台编码）"
+    password: "mac_addr + 既有固定后缀；具体值从 Android 源码复制，不在文档/日志/证据回显"
+    client_id: 每次启动生成新的随机 ID
+    keep_alive_seconds: 20
+    clean_session: true
+    qos: 1
+    topics:
+      receive_primary: "/<mac_addr>/a/r0"
+      receive_humidity_legacy: "/<mac_addr>/a/r1"
+      receive_status_legacy: "/<mac_addr>/a/s0"
+      publish_batch: "/<mac_addr>/a/r0"
+      publish_status_calibration: "/<mac_addr>/a/s0"
+    branch_rule: >-
+      与当前 Android 一致：mac_addr 非空且不以 “1010” 开头时作为 BLE 批次发布者，
+      不订阅 /<mac>/a/r0；否则订阅并按严格归因处理入站批次。订阅/发布二选一，不并发双向。
+      mac_addr 以 “1010” 开头时当前 Android 不启动 BLE 轮询；iOS 镜像该分支，仅保留 MQTT 订阅与云上传。
+    payload_batch: "<epoch_seconds>:<temp1,temp2,...>:<humi1,humi2,...>"
+    payload_rules:
+      - 至少三段，只使用前三段；生产端只发三段（当前 Android ReadingAttribution 允许尾段，保持兼容）
+      - 温度在前、湿度在后，逗号分隔，无空格，小数点固定 “.”（locale en_US_POSIX）
+      - 无逐项 devId；只能按绑定的固定顺序归因
+      - 温度/湿度数量与绑定 ID 数量一致、ID 已知且无重复、顺序逐项一致才发布/接受
+      - 占位批次不转发；未连接时最多保留最近 1 批（有界）
+      - 入站同 epoch 重复批次按当前 Android 语义跳过
+    status_publish: >-
+      当前 Android 在收到入站 MQTT 消息后，会向 /<mac>/a/s0 发布
+      “<guardaction>,<epoch>,3.1,3.1,3.1,3.1,3.1,3.1,1,1”。iOS 仅镜像这一既有可观察行为，
+      不新增控制主题、不声称网关会执行守护命令；MQTT 认证不可用时该路径不构成验收前置。
+    no_assumptions:
+      - 未配置 mac_addr 时不发起无意义连接（Android 会以 000000000000 默认值尝试；iOS 记录为差异，不改变协议）
+      - 不假设网关提供 NOTIFY 数据流；数据来自 FFE2 读取
+      - 不用 BLE MAC 替代 sensor_id
+      - 不关闭证书校验、不降级 TLS、不修改 CA 信任锚
+      - 不在日志/证据中输出密码、完整手机号、AES 密钥
+
+  http:
+    base_url: "http://8.140.23.253:5000"
+    endpoints:
+      - {path: /sendVerificationCode, body: {phoneNumber: string}, success: 2xx}
+      - {path: /verifyCode, body: {phoneNumber: string, code: string}, success: 2xx}
+      - {path: /register, body: {phoneNumber: string, password: string}, success: 2xx}
+      - {path: /login, body: {phoneNumber: string, password: string}, success: "2xx 且按当前 Android 仅看 HTTP 成功"}
+      - {path: /setmac, body: {phoneNumber: string, macAddress: string}, success: 2xx}
+      - {path: /upload_data, body: {phone: string, mac: string, readings: [{devId, time, temperature, humidity}]}, success: "2xx 仅表示 HTTP 受理"}
+    upload:
+      batch_limit: 50
+      gate: 守护运行中且 registerphone 非空
+      outbox_key: "(device_id, time)"
+      retry: 60 s 起，指数退避，上限 1800 s，最多 20 次；达到上限保留不再自动重试
+      classification:
+        success: 2xx → 删除已确认行
+        auth_rejected: 401/403 → 保留全部行并全局暂停自动上传
+        request_rejected: 除 401/403/408/429 外其他 4xx → 保留并暂停
+        retryable: 408/429/5xx/超时/网络/解析异常 → 退避重试
+      manual_retry: 清除暂停，把达到上限的行恢复为可重试，立即触发一次
+      never:
+        - 不改字段名/单位/时间语义
+        - 不追加 Authorization/token/签名头
+        - 不因上传失败跳过入库/报警/展示
+    ats:
+      requirement: >-
+        服务端为明文 HTTP + IP 地址，ATS 例外不能可靠地用 NSExceptionDomains 表达；
+        使用 NSAllowsArbitraryLoads=true 并在工程说明中标注为既有服务风险。不得将明文暴露到其他域。
+      followup: 服务端切 HTTPS 属外部工作，不由 iOS 实现自行修改部署。
+
+  storage:
+    engine: SQLite3（系统库，WAL）
+    database_name: bwtemperature_database1.sqlite
+    version: 3
+    tables:
+      temperature:
+        columns: [time INTEGER, device_id TEXT, temperature REAL, humidity REAL]
+        primary_key: [time, device_id]
+        index: "idx_temperature_device(device_id, time)"
+        write_rule: "守护运行中才写；同一 (time, device_id) INSERT OR REPLACE"
+      alarm_events:
+        columns: [id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER, device_id TEXT, type TEXT, message TEXT]
+        index: "idx_alarm_device(device_id, time)"
+        types: [drop, threshold, emergency]
+      pending_uploads:
+        columns: [device_id TEXT, time INTEGER, temperature REAL, humidity REAL, attempts INTEGER DEFAULT 0, next_attempt_at INTEGER DEFAULT 0]
+        primary_key: [device_id, time]
+        index: "idx_pending_uploads_next(next_attempt_at)"
+    migration: >-
+      iOS 新装直接创建 v3；不支持读取 Android 本地数据库，不做跨平台数据迁移。
+      后续 iOS 版本升级用显式 PRAGMA user_version 迁移，不改三表既有列语义。
+    queries:
+      - 设备最新读数
+      - 设备时间范围样本（[now-45min, now] 供下降判定）
+      - 设备/全部设备时间范围报警
+      - 设备每日统计
+      - 最近 30 条温度 sparkline
+    failure_behavior: 数据库异常不得崩溃；读失败视为无数据/无基准，写失败记录日志且不伪造成功。
+
+  preferences:
+    storage: UserDefaults（App 沙箱）
+    keys:
+      - {key: macid_name_map, type: "JSON {8位ID: 名称}", note: 排序 name→id}
+      - {key: mac_addr, type: "12 位网关平台编码；MQTT 用户名与 /upload_data.mac"}
+      - {key: gateway_peripheral_identifier, type: "CBPeripheral.identifier UUID 字符串；仅连接身份"}
+      - {key: gateway_peripheral_name, type: "展示用名称，可为空"}
+      - {key: registerphone, type: "手机号；上传门控"}
+      - {key: measure_state, type: "starting=已停止；stopping=守护运行中（沿用现有反向命名）"}
+      - {key: finish_guard_time, type: "yyyy-MM-dd HH:mm:ss，本地时区"}
+      - {key: guardtime, type: "小时，0-100 数字"}
+      - {key: tempdrop, type: "℃"}
+      - {key: humdrop, type: "%RH"}
+      - {key: tempmax, tempmin, hummax, hummin, type: "℃/%RH"}
+      - {key: delayalarm, type: "秒；当前 Android 保存但不参与节流，iOS 不擅自启用"}
+      - {key: dengbeialarm, yuzhialarm, zhendongalarm, xianglingalarm, type: "0/1"}
+      - {key: report_time, type: "HH:mm，默认 07:00"}
+      - {key: LOGIN_CNT, type: "Int，登录尝试计数；>30 阻止登录"}
+      - {key: privacy_policy_accepted, type: "Bool"}
+      - {key: last_report_text, last_report_time, type: "报告缓存"}
+      - {key: upload_blocked_reason, upload_blocked_at, upload_last_status, upload_pending_count, type: "上传状态"}
+      - {key: alarm_episode_<devId>, type: "普通报警 episode 状态编码，24 h 过期"}
+    per_device_keys: "dev_<devId>_<param>（与 Android 同名）"
+    secrets: 不把 AES 密钥、MQTT 口令、CA 私钥写入 UserDefaults/日志/证据。
+
+  core_interfaces:
+    - name: GatewayTransport
+      methods: [startScan(filterByFFE0), stopScan, connect(identifier), disconnect, readSnapshot, writeBindList, onState]
+    - name: SnapshotSource
+      input: Data (ciphertext)
+      output: "Result<GatewaySnapshot, DecodeError>"
+    - name: ReadingPipeline
+      function: "process(devId, temperatureC, humidityPct, timeSeconds, source)"
+    - name: AlarmSilencing
+      function: "silence(source) -> SilenceOutcome"
+    - name: OutboxStore
+      methods: [insertIfAbsent, dueRows, delete, updateRetry, park, resetForManualRetry, count]
+    - name: UploadApi
+      function: "uploadDetailed(payload) -> UploadResult"
+    - name: Clock
+      function: "nowSeconds() / nowMilliseconds()；测试可注入"
+
+states:
+  guard:
+    values:
+      stopped: "measure_state=starting；按钮“启动”；startData=0"
+      running: "measure_state=stopping；按钮“停止”；startData=1"
+    start:
+      - 请求通知/蓝牙权限（首次）
+      - 写入 finish_guard_time = now + guardtime 小时
+      - measure_state=stopping
+      - 立即触发一次 BLE 读取
+      - 清除该设备的报警 episode key/alarmed（保留 lastSideEffectAt）
+    mqtt_guard_note: >-
+      守护状态是 App 本地状态；不新增 /s/r0 控制主题，也不声称网关执行守护命令。
+      当前 Android 只在收到入站 MQTT 消息时按既有行为发布 /<mac>/a/s0 状态/校准载荷。
+    stop:
+      - 先静音当前报警（停止 App 音频/震动；已投递的本地通知不主动撤回）
+      - measure_state=starting；finish_guard_time=now
+      - 取消倒计时
+      - 清除 episode key/alarmed（保留 lastSideEffectAt）
+      - 不删除历史、不改参数
+    restore:
+      - App 启动读取 measure_state/finish_guard_time
+      - running 且 finish>now → 继续倒计时（remaining=finish-now，不乘 60）
+      - running 且 finish<=now → 自动执行停止（含静音）
+      - 字符串非法/时区解析失败 → 视为已停止并记录，不崩溃
+    countdown: 前台每秒/每分钟更新显示；后台不承诺准时；到期回调必须走 stop 路径
+    background_expiry: >-
+      后台/挂起时不保证按 finish 时间触发；回前台按 finish 补判并静音。
+      若后台音频仍在播放，可能持续到系统挂起/回前台，属 iOS 平台限制，验收只记录实际观察。
+  link:
+    - CONNECTING → DATA_OK | GATEWAY_NO_DATA | GATEWAY_NO_DEVICE | READ_INCOMPLETE | READ_INVALID | CONNECT_FAILED
+    - 每轮必须落终态，不允许长期 CONNECTING
+    - BLE 读取在守护停止后仍可按 180 s 继续（与当前 Android 一致）
+  alarm:
+    severity: [NORMAL, WARNING, ALARM]
+    active_side_effect: "idle | ringing | silenced"
+    ui_message: "每设备字符串；NORMAL 为空/无报警"
+    episode:
+      key: "DROP|THRESHOLD + '|' + temperatureX10 + '|' + humidityX10"
+      floor_ms: 900000
+      expiry_ms: 86400000
+      emergency_excluded: true
+  upload:
+    - idle
+    - uploading
+    - retrying
+    - blocked_auth
+    - blocked_request
+    - succeeded
+
+behaviors:
+  reading_pipeline_order:
+    note: >-
+      顺序为行为兼容面，不得调换：先取历史基准（不含本次），再判定，再更新 UI 报警，
+      再写 alarm_events，再按守护门控写 temperature，再入上传待发箱，再更新卡片读数，
+      最后按守护/开关执行普通副作用。
+    steps:
+      - 规范化 devId；时间：BLE=手机接收 Unix 秒，MQTT=载荷首段
+      - 读取该设备参数（每设备 → 全局 → 代码默认）
+      - 查询 [now-15min-30min, now] 的历史样本作为下降基准
+      - AlarmEvaluator.evaluate
+      - 计算振动/响铃开关（只对 DROP/THRESHOLD 生效）
+      - 紧急（>65.0 ℃）：立即振动+铃声+通知（不受守护/开关限制），每次都执行
+      - 更新卡片报警消息/严重级别（包括守护关闭时的 WARNING/ALARM；NORMAL 清空）
+      - 按文案写 alarm_events：drop / threshold / emergency（NORMAL 不写）
+      - 守护运行中：写 temperature（INSERT OR REPLACE）；守护停止：不写
+      - 守护运行中且 registerphone 非空：入上传待发箱并触发上传；否则不入队
+      - 更新卡片最新温湿度/时间/sparkline（最多 30 点）
+      - 普通报警副作用：仅守护运行中、至少一个振动/响铃开关为 1、episode 判定 fire 时执行；
+        至少一项副作用成功启动/投递后才写 episodeAlarmed/lastSideEffectAt；全部失败则不消耗 episode、
+        记录日志并在下一次同 key 读取重试；开关全 0 不消耗 episode
+      - 入站 MQTT 批次处理完成后，按当前 Android 行为发布状态/校准载荷（见 mqtt.status_publish）
+    baseline_query: "[now - 15*60 - 30*60, now]；基准缺失不造数据，不报警"
+    no_recompute: App 不重新执行传感器的光照/升温上报资格；不显示光照值或上报原因。
+
+  ble_batch_forwarding:
+    timing: "每次成功完整读取后执行，独立于守护状态（与当前 Android 一致）"
+    rule: >-
+      仅在 mac_addr 非空且不以 1010 开头时转发；数量等于绑定数、ID 均已知且无重复、
+      顺序与绑定顺序逐项一致才发布到 /<mac>/a/r0；占位/未知/顺序不符/全占位拒绝，
+      但不影响本地处理。未连接时最多保留最近 1 批。
+    note: "BLE 读取、本转发、紧急报警、alarm_events 与卡片更新在守护关闭时仍可发生；
+      温度入库、普通报警副作用与云上传受守护门控。"
+
+  alarm_evaluator:
+    emergency: "temperature > 65.0（严格大于，65.0 不触发）"
+    switches_off: "dropEnabled=false 且 thresholdEnabled=false → NOT_CONFIGURED/“未设置报警”"
+    threshold: "temperature > tempMax 或 < tempMin 或 humidity > humiMax 或 < humiMin（严格比较）"
+    drop:
+      windows_minutes: [5, 10, 15]
+      baseline_rule: "每个窗口取 [now-W-1800, now-W] 内时间最新的有限样本；无基准该窗口不成立"
+      condition: "baselineTemp - currentTemp > tempDrop 且 baselineHumi - currentHumi > humiDrop"
+      any_window: true
+    priority: "EMERGENCY > THRESHOLD > DROP > NONE；两者同时成立时用超限文案"
+    messages:
+      NOT_CONFIGURED: 未设置报警
+      NONE: 无报警
+      DROP: 温度湿度下降报警
+      THRESHOLD: 温湿度超限报警
+      EMERGENCY: 紧急报警，温度超过65度，谨防火灾
+    severity_map: {NOT_CONFIGURED: NORMAL, NONE: NORMAL, DROP: WARNING, THRESHOLD: WARNING, EMERGENCY: ALARM}
+
+  alarm_episode_tracker:
+    applies_to: [DROP, THRESHOLD]
+    on_none: "episodeKey=null，episodeAlarmed=false，保留 lastSideEffectAt"
+    on_alarm:
+      new_key: "key 变化或 null → episodeAlarmed=false，保留 lastSideEffectAt"
+      guard_off: "不触发、不消耗 episode"
+      already_alarmed: "同 key 不再触发"
+      floor: "now-lastSideEffectAt < 900000 → 不触发；之后同 key 的首次读取可触发一次"
+      fire: "写 episodeAlarmed=true、lastSideEffectAt=now、updatedAt=now"
+      switches_zero: "不触发且不写 fire 状态"
+    boundary:
+      - 显式启动/停止守护清除 key/alarmed，保留 lastSideEffectAt
+      - 进程重启从 UserDefaults 恢复；>24 h 状态丢弃
+      - 紧急路径不进入本模块、不更新 lastSideEffectAt
+      - 损坏/缺失状态按空处理并记录日志
+
+  alarm_side_effects:
+    foreground:
+      sound: "AVAudioPlayer 循环播放随包报警音；音频会话 .playback（忽略静音开关，需产品接受）"
+      haptic: "每约 1.5-2 s 调用系统震动，直到静音；设备无震动能力时降级为无震动"
+      notification: "UNNotificationRequest，identifier=<devId>，标题 [设备名] 报警，正文报警文案并含设备名，category=alarm；默认点击打开首页/卡片墙（与当前 Android 一致）；前台是否显示横幅/声音由 UNUserNotificationCenterDelegate.willPresent 决定，App 内音频/震动为主"
+      silence_target: "≤2 s 内停止音频与震动循环"
+    background:
+      sound: "后台音频模式且播放会话已存在时可继续；系统挂起/回收不保证"
+      haptic: "不保证"
+      notification: "本地通知按系统策略展示，声音受用户/勿扰/系统设置影响"
+    locked_or_terminated:
+      - 依赖本地通知；无 App 内循环音/震动保证
+      - 无 critical alert entitlement，不使用 critical 声音
+    notification_action:
+      - category alarm 提供“停止报警”动作
+      - 动作打开 App 并调用统一静音；不删除 alarm_events/历史
+      - 启动时注册 category；通知 identifier=<devId>，同设备重复报警更新同一条
+    report_feedback:
+      NO_DATA: "暂无可生成的数据（尚无设备读数）"
+      FAILED: "报告生成失败，请稍后重试"
+    explicit_non_claims:
+      - 不承诺 Android 式无限震动/无限响铃在后台持续
+      - 不承诺锁屏/勿扰下必达或必响
+      - 不承诺 5 分钟自动停止（保持现状：由用户/停止守护/到期取消）
+      - 已投递的通知及其系统提示音不可由 App 撤回/停止（与 Android 相同限制）
+
+  silence:
+    single_entry: AlarmController.silence(source)
+    sources:
+      - 首页“停止”按钮（同时关闭守护）
+      - 守护倒计时到期
+      - 守护停止（任何入口）
+      - App 内任意位置单击（不改变守护状态）
+      - 报警通知“停止报警”动作
+    semantics:
+      - 停止音频、停止震动计时器、更新报警状态为 silenced
+      - 可重复调用；失败只记录，不阻断守护状态切换
+      - 任意位置点击采用根容器的 simultaneousGesture/窗口级手势，不吞掉卡片/按钮/导航点击
+      - 清除所有卡片的报警消息/严重级别，不删除 alarm_events
+      - 不撤回已投递通知（保持当前 Android 行为：通知仍在通知中心）
+    concurrency: 与读数处理串行/加锁，避免读数线程重新启动副作用与静音竞态
+
+  guard_countdown:
+    display: "按钮文字“启动/停止”和剩余时间（若页面展示）"
+    expiry: "remaining<=0 → 执行 stop（静音 + measure_state=starting + finish_guard_time=now）"
+    divergence: >-
+      当前 Android 恢复倒计时存在已知放大约 60 倍的实现缺陷（P-09）。iOS 按真实剩余秒实现，
+      不复刻该缺陷；跨端一致性由后续 Android 修复或产品决定，本设计不修改 Android。
+
+  device_book:
+    id: "去除首尾空白；必须 8 位 HEX；统一大写"
+    name: "含汉字则全汉字且≤3 字；否则 [a-z0-9]{1,8} 并转小写；禁止中英混合/符号/空格"
+    storage: "UserDefaults JSON；按 name→id 排序"
+    capacity: 9；第 10 台拒绝并显示与 Android 等价的容量提示
+    delete: "同时清理 dev_<id>_* 参数与卡片状态；不删除历史/报警（与当前 Android 一致）。
+      当前 Android 的 HomeViewModel.removeDevice 未被调用，卡片会保留到重启；iOS 明确立即移除并记录差异。"
+    param_init: >-
+      当前 Android 定义了 DeviceParamsBook.initFromGlobalIfAbsent 但未接线，有效行为是每设备读取时
+      fallback 到全局；iOS 不写入全局快照，避免后续全局修改被旧快照冻结。
+    unknown_ble_id: >-
+      BLE 快照中的合法未知 ID 仍按当前 Android 行为本地展示/入库/判定，
+      但不参与 MQTT 整批转发；不得归因到其他绑定 ID。
+
+  params:
+    precedence: "每设备 dev_<id>_<param> → 全局扁平 key → 代码默认"
+    effective_defaults_after_first_run:
+      tempdrop: "2"
+      humdrop: "0.1"
+      tempmax: "35"
+      tempmin: "29"
+      hummax: "75"
+      hummin: "40"
+      guardtime: "8"
+      delayalarm: "10"
+      dengbeialarm: "1"
+      yuzhialarm: "1"
+      zhendongalarm: "1"
+      xianglingalarm: "1"
+      report_time: "07:00"
+    code_fallbacks_when_key_missing:
+      tempdrop: "2"
+      humdrop: "1"
+      tempmax: "35"
+      tempmin: "29"
+      hummax: "75"
+      hummin: "40"
+      guardtime: "8"
+      delayalarm: "8"
+    settings_default_button: "输入框重置为 1,4,35,29,70,40,8,5 与四个开关开；保存前不写存储（沿用当前 Android）"
+    validation: "0..100，最多两位小数；不合法显示“输入 0 到 100的整数或者一位小数.”"
+    delayalarm: "保存/展示但不参与当前 900 s 节流（与当前 Android 一致）"
+    per_device_guardtime: "保存但不用于全局守护（与当前 Android 一致）"
+
+  reading_display:
+    card:
+      - 名称（无别称用 devId）
+      - 状态：未收到 / 正常 / 警告 / 紧急；不显示“离线”
+      - 最新温度一位小数 ℃；湿度整数 %RH；未收到显示 --
+      - sparkline 最近最多 30 条温度，无坐标/网格，平滑填充
+      - 最近读取相对时间：“刚刚/N 分钟前/N 小时前/N 天前” + “按条件上报，可能长时间无数据”
+      - 当前报警文案（仅 WARNING/ALARM）
+    sorting: "按显示名升序；首页设备列表与绑定列表一致"
+    time_semantics: "最近读取 = BLE 接收时刻或 MQTT 载荷首段时间；不是物理采样时刻；不得推断离线/采样精度"
+    detail:
+      - 最新读数：未收到显示“最新读数：--”；>35.0 ℃ 红色 + “· 高温”（=35.0 不强调）
+      - 规则说明原文（3 分钟采样；升温 >0.9 ℃ 且无光或 >35 ℃ 上报；可能长时间无数据）
+      - 双 Y 轴图表：左温度 -30..70 ℃ 红，右湿度 0..100 %RH 青绿；X 轴 HH:mm；线宽 1.5，圆点 2；
+        左轴 35.0 ℃ 虚线参考线（仅视觉，不参与判定）
+      - 时间范围选择：起止日期时间，结束>开始且范围≤24 h；超限提示“时间范围必须在 24 小时以内”
+      - 报警记录：最近 24 小时；空态“最近 24 小时无报警”
+      - 不显示光照值/原因
+
+  report:
+    window: "昨日 00:00:00 至 24:00:00（本地时区）"
+    stats: "每设备 count/min/max/avg 温度与湿度；无样本不伪造 0"
+    text:
+      title: 爱守护 - 早起报告
+      summary: "昨日(yyyy-MM-dd)共上报 N 条数据（按条件上报，条数非等间隔），触发 M 次报警。"
+      section: "【名称】/ 采样 N 条 / 温度:最低..最高..平均.. / 湿度:最低..最高..平均../ 报警 N 次；无样本“昨日无上报”"
+      suggestions:
+        - "紧急报警≥1：检测到 N 次紧急报警(温度超 65°C),建议立即排查火源"
+        - "下降报警≥3：温湿度下降报警 N 次,建议检查卧室通风和门窗密封"
+        - "超限报警≥5：温湿度超限报警 N 次,建议检查是否需要调整报警阈值或环境"
+        - "样本<24：昨日上报 N 条；按条件上报且非等间隔，条数偏少不一定异常"
+        - 无设备：暂无设备数据。
+    schedule:
+      - 默认 07:00（report_time）
+      - BGAppRefreshTask/BGProcessingTask 尽力生成；不承诺准点
+      - App 启动/回前台时若当日尚未生成，补做一次
+      - 生成后写缓存并发本地通知（标题“爱守护 - 早起报告”，正文摘要，点击打开报告页）
+      - 手动“查看今日报告”立即生成并打开报告页；生成中禁用重复触发
+      - 无设备时定时/手动任务跳过生成并保留既有缓存/空态（与当前 Android 一致）；
+        ReportGenerator 若被直接调用且无 sections，仍按原文输出“暂无设备数据。”
+      - report_time 当前 Android 无 UI 修改入口；iOS 不新增该 UI，保持键值与默认 07:00
+    notification_denied: "仍可生成并查看；通知不投递，记录权限状态，不静默崩溃"
+
+  account:
+    mode_selection:
+      - 登录/注册互斥勾选；勾选登录时禁用验证码/注册/确认密码字段，勾选注册时禁用登录/退出/注销字段
+    register:
+      - 手机号 1[3-9]\d{9}
+      - 6 位数字验证码；60 s 倒计时（发送成功才启动）
+      - 密码 6-16 位允许字符集；两次一致
+      - 先 verifyCode 再 register；成功写 registerphone 并回到“我的”
+      - 失败清空 registerphone（与当前 Android 一致）并提示
+    login:
+      - 已登录时拒绝重复登录
+      - LOGIN_CNT 先自增；>30 提示“您登录/退出次数太多，需要重新安装软件”并阻止
+      - 成功写 registerphone；失败清空
+    logout: "清空 registerphone，提示“用户已退出”"
+    cancel_account:
+      - 连续点击“注销”超过 3 次后触发
+      - 调 /register 使用当前 Android 的固定替换口令完成“改密注销”；口令从源码复制，不写入文档/日志
+      - 成功后清空 registerphone
+      - 安全边界：该固定口令属既有实现风险；若产品另有决定，需单独评审，不改服务
+    forgot_password:
+      - 提示“忘记或者修改密码，请用相同手机号重新注册”（与当前 Android 一致）
+    support:
+      - 联系入口显示 snack_yx@126.com（与当前 Android 一致）
+    privacy:
+      - 首次启动必须同意；不同意退出
+      - 提供本地隐私政策/服务条款页面
+      - 同意后才请求通知/蓝牙权限
+
+  binding_and_gateway:
+    platform_code:
+      - 输入 12 位网关编码（当前 Android 只校验长度 12；不强制 HEX）
+      - 保存到 mac_addr；已登录时 POST /setmac
+      - 未登录仍保存本机值，但提示“mac 设置失败，请先登录”
+    ble_identity:
+      - iOS 不暴露外设 MAC；通过 FFE0 有界扫描（10 s）发现，用户选择候选
+      - 保存 CBPeripheral.identifier（UUID 字符串）与展示名；不使用 MAC 作为连接键
+      - 提供“扩大搜索（不过滤 FFE0）”；不自动连接
+      - 清除后不回退任何硬编码 MAC 默认值（与当前 Android 的“清除不回退”语义一致）
+      - 历史默认 MAC（84:C2:E4:03:02:02）不写入 iOS；避免把旧硬件身份当当前实物
+    separation: "mac_addr（平台身份/MQTT/上传）与 peripheral identifier（BLE 连接）永不互相推导"
+
+  upload_status_ui:
+    - 显示待发条数、最近结果、HTTP 状态（若已知）、被拒时间
+    - 401/403/其他 4xx：显示暂停与“重试上传”
+    - 408/429/5xx/网络：显示重试中
+    - 2xx 只显示“HTTP 受理”，不声称服务端已持久化
+    - 无敏感信息
+
+  diagnostics:
+    log_events:
+      - BLE 每轮：attempt、最终状态、耗时、返回字节数、devCount、占位数、peripheral identifier 后 4 位
+      - 解密/解码拒绝：原因与长度，不打印密文/密钥
+      - 报警：devId、outcome、severity、episode reason、guardOn、副作用结果
+      - 通知：授权状态、category、identifier、请求结果
+      - 上传：分类、HTTP 状态、批次大小、待发数、下次退避
+      - 守护：状态转换、剩余秒、静音来源
+    redaction: "不打印手机号全量、AES 密钥、MQTT 密码、完整 MAC？MAC 属项目内设备标识，可保留但避免与账号关联输出"
+    storage: "os.Logger + 可选文件日志；证据采集由测试角色从设备日志读取"
+
+  test_fixture:
+    purpose: "在无法调温/调光/无法制造真实报警时，验证报警显示、取消、episode、上报前门控等 App 行为"
+    constraints:
+      - 仅 DEBUG 编译；默认关闭；必须显式启动参数/隐藏入口启用
+      - Release/Archive 构建不包含该代码路径（编译条件排除）
+      - 不写真实传感器数据到本地库时需明确标记层级别；不得冒充真实 RF/BLE 链路
+      - 不改变协议/阈值/文案/数据库结构
+      - 证据必须写明“App 受控注入层”，不得写成真实链路通过
+
+parity_matrix:
+  - id: M01
+    function: 注册/登录/退出、账号状态与失败反馈
+    ios_landing: AccountView + HTTP /sendVerificationCode /verifyCode /register /login；LOGIN_CNT/注销/退出
+    current_behavior_source: ZhuCeFragment/ZhuCeViewModel/ApiService
+    limitations: "真实验证码/账号不可用或受限时记录实际错误；不以页面可达判通过"
+  - id: M02
+    function: 设备增删、名称/ID、网关发现绑定
+    ios_landing: ProfileView + SensorListView + GatewaySettingsView；8 位 ID/名称规则/≤9；CoreBluetooth 发现
+    current_behavior_source: MacIdBox/SensorIdListFragment/NotificationsFragment/GatewayDiscovery
+    limitations: "iOS 不能按 MAC 连接，改用 peripheral identifier；真实网关发现需真机与网关在线"
+  - id: M03
+    function: 接收、按 ID 分流、无效数据拒绝、链路提示
+    ios_landing: BleGatewayClient + GatewayFrameCodec/GatewayReadGuard/BleObservation；MQTT 严格归因
+    current_behavior_source: GatewayFrameCodec/GatewayReadState/BleObservation/ReadingAttribution
+    limitations: "真实 FFE2 返回长度/多设备/负温/未知 ID 需真机；FFE2 假设不成立时按 READ_INCOMPLETE 记录"
+  - id: M04
+    function: 首页卡片、详情、历史图表、报警记录
+    ios_landing: HomeView/DeviceDetailView；SQLite v3；24 h 图表；30 点 sparkline
+    current_behavior_source: HomeViewModel/DeviceCardAdapter/DeviceDetailFragment/DetailPresentation
+    limitations: "图表与 UI 以真机截图/操作验证；不用模拟器替代"
+  - id: M05
+    function: 全局守护、时长、到期、停止、重启恢复
+    ios_landing: GuardController；同键 measure_state/finish_guard_time；正确剩余时间
+    current_behavior_source: HomeFragment/MainActivity/MqtttService
+    limitations: "后台准点不保证；Android P-09 60 倍缺陷不复刻"
+  - id: M06
+    function: 下降/超限/紧急、取消、再触发
+    ios_landing: AlarmEvaluator + AlarmEpisodeTracker + AlarmController；统一静音
+    current_behavior_source: AlarmEvaluator/MqtttService/RingtonePlayer/VibrationPlayer/AA-007 A-1/A-2
+    limitations: "后台/锁屏声音/震动不保证；紧急路径保持每次提醒；真实 >65 ℃ 无条件时用受控注入层"
+  - id: M07
+    function: 全局与每设备参数、开关
+    ios_landing: SettingsView + ParamsBook；同名键/优先级/默认值
+    current_behavior_source: DeviceParamsBook/DashboardFragment/MainActivity
+    limitations: "delayalarm 与每设备 guardtime 仍不参与逻辑；不擅自扩展"
+  - id: M08
+    function: 早起报告、手动再生成、通知
+    ios_landing: ReportCoordinator + ReportView + BGTaskScheduler
+    current_behavior_source: ReportGenerator/ReportScheduler/DailyReportWorker/ReportActivity
+    limitations: "后台准点不保证；通知权限拒绝仍可查看报告"
+  - id: M09
+    function: 云连接、上传、异常保留/重试
+    ios_landing: MqttGatewayClient + UploadCoordinator + SQLite outbox
+    current_behavior_source: CloudConfig/CloudUploadRepository/UploadOutbox/UploadResult/ReadingAttribution
+    limitations: "MQTT CONNACK 认证与真实持久化未证；2xx 仅表示受理"
+  - id: M10
+    function: 本轮构建与真机独立验收
+    ios_landing: Mac 构建/签名/安装 + 设备验证矩阵
+    current_behavior_source: test_environment_plan_mobile.md
+    limitations: "Mac 认证/签名/iPhone 条件未建立；模拟器/安装成功不能替代"
+
+platform_adaptations:
+  - id: P-iOS-01
+    topic: BLE 连接身份
+    android: "按 gateway_ble_addr MAC 直连"
+    ios: "CBPeripheral.identifier + 有界发现；平台网关编码保持独立；identifier 可能因重装/系统变化，需重新发现"
+    proof: "发现/保存/重连的真机日志与 UI"
+  - id: P-iOS-02
+    topic: BLE 读取完整性
+    android: "requestMtu(240) 后按 MTU 判定"
+    ios: "不预判读 MTU，按实际返回长度 16 对齐且覆盖 16*(1+N)；不足 READ_INCOMPLETE"
+    proof: "真实 FFE2 返回字节数；不足时不产生任何读数"
+  - id: P-iOS-03
+    topic: 后台轮询/长连接
+    android: "前台服务 + WakeLock + 180 s 固定轮询"
+    ios: "前台 180 s；后台 bluetooth-central/BGAppRefresh 尽力；App 被挂起/终止不保证固定节拍；使用 CBCentralManagerOptionRestoreIdentifierKey + willRestoreState 恢复回调"
+    proof: "分前台/后台/锁屏/强退四类记录实际观察；不得把前台结果外推"
+  - id: P-iOS-04
+    topic: 报警响铃/震动
+    android: "系统铃声循环 + 无限震动直到静音"
+    ios: "前台 AVAudioPlayer 循环 + 定时震动；后台/锁屏受系统/用户设置限制；无 critical alert 假设"
+    proof: "≤2 s 前台静音；后台/锁屏只记录实际行为与权限/设置"
+  - id: P-iOS-05
+    topic: 通知权限
+    android: "POST_NOTIFICATIONS/渠道"
+    ios: "UNUserNotificationCenter 授权；拒绝后可见降级不崩溃；不自动反复弹窗"
+    proof: "授权/拒绝两路径"
+  - id: P-iOS-06
+    topic: 本地存储
+    android: "SQLite v3 + SharedPreferences"
+    ios: "SQLite3 v3 + UserDefaults；不迁移 Android 数据"
+    proof: "schema/幂等/重启恢复单元测试与真机"
+  - id: P-iOS-07
+    topic: 明文 HTTP
+    android: "network_security_config 放行"
+    ios: "ATS NSAllowsArbitraryLoads=true（IP 明文），记录风险"
+    proof: "真实 API 请求结果；不因 ATS 放宽其他域"
+  - id: P-iOS-08
+    topic: MQTT 客户端
+    android: "Paho"
+    ios: "CocoaMQTT（固定版本/SPM）；失败时单独评审最小客户端替代"
+    proof: "TLS 握手与 CONNACK 分开记录；认证失败不判为传输失败"
+  - id: P-iOS-09
+    topic: 图表
+    android: "MPAndroidChart"
+    ios: "SwiftUI Path/Shape 自绘（iOS 14）双轴/时间轴/sparkline"
+    proof: "真机渲染与范围校验；不使用 iOS 16 Swift Charts"
+  - id: P-iOS-10
+    topic: 扫码
+    android: "ZXing embedded"
+    ios: "AVFoundation 条码扫描；相机权限拒绝路径"
+    proof: "真机扫码/手动输入"
+  - id: P-iOS-11
+    topic: 权限申请
+    android: "运行时权限组"
+    ios: "通知用 UNUserNotificationCenter.requestAuthorization；蓝牙由 CoreBluetooth 首次访问触发系统授权（NSBluetoothAlwaysUsageDescription）；相机用 AVCaptureDevice.requestAccess；不请求定位"
+    proof: "授权/拒绝/再次进入三条路径；不自动反复弹窗"
+
+verification_strategy:
+  host:
+    location: Mac 上 ios/Packages/AiShouHuCore
+    command: "swift test（不依赖 iOS 模拟器）"
+    must_cover:
+      - FrameCodec: 合法帧、N=0、短头、长度不足、尾块、非 16 对齐、负温、大端、/10 一次、占位、合法 0.0
+      - IC-002 确定性向量: sensor_id 01020304、T -5.0 ℃、RH 60.0% → 设备块 01 02 03 04 02 58 FF CE
+      - GatewayReadGuard: 9/10 容量、长度对齐、期望长度
+      - AlarmEvaluator: 严格 65.0/65.1、严格阈值边界、5/10/15 窗口、slack 边界、AND、优先级、无基准
+      - AlarmEpisodeTracker: 同值/变值/类型变化/清除/guard off/floor 899999/900000/900001/过期/损坏/开关全关
+      - ReadingAttribution/BleBatchForwarding: 数量/ID/顺序/重复/空/非法数值/全占位/负温/格式化
+      - Params/DeviceBook: 名称/ID 规则、默认值、每设备回退、≤9、删除清理
+      - GuardCountdown: 剩余秒、到期、非法字符串、跨日
+      - UploadPolicy/Outbox: 2xx/401/403/其他 4xx/408/429/5xx/异常、退避、20 次、park/reset、幂等
+      - ReportGenerator: 空设备/无样本/单设备/多设备/建议阈值/文案
+  build:
+    requirement: "在 Mac 上用 xcodebuild 构建到真机；记录 Xcode/SDK/签署身份/Bundle ID/版本/构建号"
+    not_evidence: "模拟器构建/运行、静态源码检查、旧 APK 或旧截图"
+  device:
+    must_be_independently_executed_by_test_role: true
+    matrix:
+      - 安装/启动/隐私同意/权限授予/拒绝/蓝牙关闭
+      - 账号注册/登录/退出/重复登录/计数限制（真实服务可用时）
+      - 网关发现（FFE0 过滤/扩大搜索）/保存/清除/重连/未配置
+      - BLE 读取：DATA_OK / GATEWAY_NO_DEVICE / GATEWAY_NO_DATA / READ_INCOMPLETE / READ_INVALID / CONNECT_FAILED 的可判定终态
+      - 设备 ID/名称校验、≤9、单项/批量删除、重启保留
+      - 卡片显示、最近读取、sparkline、详情 24 h 图表、报警记录
+      - 守护启动/停止/到期/重启恢复/停止后仍读取的既有语义
+      - 正常不误报、下降/超限/紧急、静音（停止按钮/任意点击/通知动作/到期）、重复同值不复发、新值再触发
+      - 通知授权/拒绝、前台/后台/锁屏实际行为、声音/震动实际结果
+      - MQTT TLS/CONNACK/发布/订阅；上传 2xx/401/4xx/5xx/断网/重试/手动重试
+      - 报告生成/缓存/通知/权限拒绝/无样本
+      - 覆盖安装/重启/强退/低电量/后台回收（可观察范围）
+    conditions:
+      - iPhone 已连接/信任/开发者模式；可用 Team/证书/描述文件
+      - 真实网关在线（或明确记录不可用）
+      - 真实传感器/网关数据可用；不能调温/调光/制造报警时使用 DEBUG 受控输入并标注层级
+      - 测试账号与写接口授权按当前项目权限
+  evidence_identity:
+    - 源码提交、iOS 工程文件、核心包版本
+    - 构建日志、Xcode/SDK、签名 Team、Bundle ID、版本/构建号、codesign 输出
+    - 安装目标 UDID/型号/OS、安装时刻、安装后应用身份
+    - 真机日志/截图/录屏/数据库副本按用例命名
+    - 失败/未执行写实际原因，不写成通过
+  not_in_scope:
+    - 传感器真实升温/光强双态/功耗
+    - 网关/服务端修改
+    - Android 修复
+    - 用模拟器替代真机
+
+open_items:
+  - id: O-iOS-01
+    item: Mac SSH 认证、主机身份与写入路径
+    evidence: "test_environment_plan_mobile.md 记录 2026-11-29 无可用认证；Project Goal 允许已有凭据或操作者提供"
+    handling: "实现/构建任务开始前用当前授权限时确认；失败则记录实际错误，不假设构建可做"
+  - id: O-iOS-02
+    item: Xcode/SDK 与 iOS 14 最低版本
+    handling: "在 Mac 记录 xcodebuild -version、SDK、xcode-select；若无法支持 14，提交具体产品决定，不默默提高"
+  - id: O-iOS-03
+    item: iPhone 型号/OS/UDID/配对/开发者模式
+    handling: "安装前确认；不满足则记录并等待条件"
+  - id: O-iOS-04
+    item: Team/证书/描述文件/Bundle ID
+    handling: "使用现有 Mac 签名身份；不得为通过签名改服务/协议；无法签名时记录所缺条件"
+  - id: O-iOS-05
+    item: CocoaMQTT SPM 解析
+    handling: "固定版本并提交 Package.resolved；失败记录网络/依赖原因，替代方案单独评审"
+  - id: O-iOS-06
+    item: FFE2 实际返回长度与后台 BLE 行为
+    handling: "真机记录；不足按 READ_INCOMPLETE；后台仅记录实际观察，不承诺固定节拍"
+  - id: O-iOS-07
+    item: 通知/声音/震动/勿扰/锁屏限制
+    handling: "按真机权限与设置记录；不假设 critical alert；产品如要求更强告警需另行决定"
+  - id: O-iOS-08
+    item: MQTT CONNACK 认证与上传持久化
+    handling: "TLS、CONNACK、HTTP 受理分别记录；历史认证缺口未关闭，不用 iOS 结论覆盖"
+  - id: O-iOS-09
+    item: 真实刺激与报警触发
+    handling: "当前不能调温/调光；用真实缓存值 + DEBUG 受控输入分层记录；>65 ℃ 真值无条件下不伪造"
+  - id: O-iOS-10
+    item: Android P-09 倒计时 60 倍缺陷与跨端一致性
+    handling: "iOS 不复刻；交 Android 修复或产品决定，不在本任务改 Android"
+  - id: O-iOS-11
+    item: 账号注销固定口令的安全风险
+    handling: "按当前行为实现并记录风险；若产品决定变更，需单独评审，不改服务协议"
+  - id: O-iOS-12
+    item: 明文 HTTP/ATS 例外
+    handling: "本构建允许任意加载仅限既有服务；记录风险；HTTPS 迁移属服务端工作"
+
+handoffs:
+  - to: iOS 实现
+    content: "按本设计与 artifacts/ios_tasks.yaml 建立工程、实现协议/数据/状态/UI，产出构建与实现记录"
+  - to: 软件测试
+    content: "用本轮 iOS 构建与真机按 M10 矩阵独立验证，区分 App 受控输入层与真实链路"
+  - to: Android 工程
+    content: "P-09 倒计时恢复缺陷与 D1/D2/D3 的跨端行为一致性，仅在后续 Android 任务处理"
+  - to: 产品/安全
+    content: "后台告警强度、critical alert、注销固定口令、HTTP/ATS 风险需产品决定"
+
+self_check:
+  - 已按当前 Android 源码而非旧 iOS 文档确定协议与行为，旧文档差异逐项标注
+  - 已明确 iOS 无法按 MAC 连接、无前台服务、后台/通知/循环响应的限制，不以假设代替证据
+  - 每个功能模块有接口、状态、正常/异常路径和可独立验证的宿主/真机分工
+  - 未修改产品源码、未构建、未签名、未安装、未操作设备或服务
+  - 未把历史 Android 通过项或模拟器能力写成 iOS 通过
+  - 构建/签名/iPhone/MQTT/真实刺激缺失均列为条件与交接，不据此宣称设计不可实施
