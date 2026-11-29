@@ -1,22 +1,24 @@
-# 软件测试设计（TD-MOB-001 / Android 与 iOS 双端功能、报警与真机链路）
+# 软件测试设计（TD-MOB-001 v1.1 / Android 与 iOS 双端功能、报警与真机链路）
 
-状态：软件测试设计产物（`software_tester.software_test_design`，输出端口 `test_design`）。本文件**只做设计**：设计时未安装、启动、操作手机，未构建/签名/烧录，未打开串口、逻辑分析仪、网关或服务写接口；仅做仓库/源码/工件只读核对、本地 APK 摘要复算与既有环境记录的引用。`DESIGN_READY` 只表示本设计可被执行，**不表示任何 App 功能、报警、链路、真机安装或产品验收已执行/通过**。
+状态：软件测试设计产物（`software_tester.software_test_design`，输出端口 `test_design`）。**v1.1 修订**：按 `artifacts/test_design_review_mobile.md` 的 `TEST_DESIGN_REWORK`（R1–R5）逐项修订，关闭记录见 §13；v1.0 保留在 Git 历史。本文件**只做设计**：设计时未安装、启动、操作手机，未构建/签名/烧录，未打开串口、逻辑分析仪、网关或服务写接口；仅做仓库/源码/工件只读核对、本地 APK 摘要复算与既有环境记录的引用。`DESIGN_READY` 只表示本设计可被执行，**不表示任何 App 功能、报警、链路、真机安装或产品验收已执行/通过**。
 
 - 负责角色：软件测试
-- 设计日期：2026-11-29（Asia/Shanghai）
+- 设计日期：2026-11-29（Asia/Shanghai）；修订日期：2026-11-29
 - 被测对象：本轮仓库源码构建的 **Android App** 与 **原生 iOS App**；传感器、网关、既有服务只作为测试链路/外部条件。
-- 主要依据：当前 Project Goal；`artifacts/system_analysis_mobile_current.md`（M01–M10）；`artifacts/android_architecture.md`（AA-007，A-1/A-2/A-3，D1–D6）；`artifacts/android_tasks.yaml`；`artifacts/ios_architecture.yaml`（IA-001）；`artifacts/ios_tasks.yaml`；`artifacts/interface_contract.md`（IC-002）；`artifacts/test_environment_plan_mobile.md`；`artifacts/codegraph_mobile_index.md`；`dengbei_care/iOS版功能需求文档.md`（历史产品意图，按 IA-001 与当前 Android 源码校准）；当前 Android 源码；`docs/04_安卓App安装与使用.md`、`docs/06_维护排障与已知限制.md`。
-- 设计时只读事实：仓库 `main` HEAD `50d25e6`，接手 `git status` 干净；Android 产品源码子树 `7caa5351…`，最后一处产品源码变更 `a12d12b`；当前构建目录存在 `app-debug.apk`，复算 SHA-256 = `80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b`（10,370,964 B，versionCode 10 / versionName 1.9），即历史 AB-003 候选，**不是本轮修复版**；本地不存在 `ios/` 原生工程；CodeGraph 三个既有根（android/sensor/gateway）为 complete，iOS 无根。
+- 主要依据：当前 Project Goal；`artifacts/test_design_review_mobile.md`（R1–R5）；`artifacts/system_analysis_mobile_current.md`（M01–M10）；`artifacts/android_architecture.md`（AA-007，A-1/A-2/A-3，D1–D6）；`artifacts/android_tasks.yaml`；`artifacts/ios_architecture.yaml`（IA-001）；`artifacts/ios_tasks.yaml`；`artifacts/interface_contract.md`（IC-002）；`artifacts/test_environment_plan_mobile.md`；`artifacts/codegraph_mobile_index.md`；`dengbei_care/iOS版功能需求文档.md`（历史产品意图，按 IA-001 与当前 Android 源码校准）；当前 Android 源码；`docs/04_安卓App安装与使用.md`、`docs/06_维护排障与已知限制.md`。
+- 设计时只读事实：仓库 `main` HEAD `72a6b91`（接手时 `152bc3e`；期间仅有系统架构评审提交，产品源码无变化）；Android 产品源码子树 `7caa5351…`；当前构建目录存在 `app-debug.apk`，复算 SHA-256 = `80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b`（10,370,964 B，versionCode 10 / versionName 1.9），即历史 AB-003 候选，**不是本轮修复版**；本地不存在 `ios/` 原生工程；CodeGraph 三个既有根（android/sensor/gateway）为 complete，iOS 无根。本次修订另只读核对了 `GatewayReadState.kt`、`GatewayReadGuard.kt`、`GatewayFrameCodec.kt`、`MqtttService.kt`（`onCharacteristicRead`/`decryptAndParseEcbFrame`/`processBleSamples`）、`AlarmEvaluator.kt`、`MacIdBox.kt`、`NotificationsFragment.kt`、`SensorIdListFragment.kt`、`DashboardFragment.kt`、`MainActivity.kt`、`fw_core.c`；均为静态源码事实，不证明设备行为。
 
 **结论先行**：
 
-1. **设计可交付，执行条件未齐**。Android 真机与工具链、COM43/调试器/FX2 适配器在位，但本轮修复 APK 尚未产出；iOS 工程尚未实现，Mac SSH 认证与 iPhone 签名条件在本轮环境记录中未建立；传感器板上电/UART1/镜像、网关供电/433/BLE、服务业务与物理刺激均未核验。上述是执行条件，不是本设计缺陷，也不能被写成通过。
-2. **Android 本轮必须产生新的修复构建**。当前 `app-debug.apk` 的字节与历史候选一致，不能作为 A-1/A-2/A-3 的修复证据；修复版必须以新的源码提交 + 新的 APK SHA-256 区分（版本号可继续 10/1.9，见 AA-007 D-50）。
-3. **iOS 必须由实现交付实际工程与本轮构建**。IA-001 与 `ios_tasks.yaml` 是方案/任务，不是实现；在 iOS 工程、Mac 认证、签名与 iPhone 安装身份未建立前，iOS 用例为 `NOT EXECUTED`，不得用 Android 结论、模拟器或“安装成功”替代。
-4. **真实物理刺激不可自然取得**：当前有光、不能调温/调光、发布固件无光判据未启用，传感器不会自然产生新的 433 上报。真实缓存 → 网关 → 手机 BLE 可验证 App 的接收/显示/参数边界报警；受控正常值、下降、紧急与“同一新事件”需要固件测试构建（首选）或 App 调试版输入边界注入（回退），两者证明范围不同，均不得写成真实物理响应或传感器→手机新事件通过。
-5. **必须区分当前已知行为与新缺陷**：P-08（报警间隔不改变 900 s 节流）、P-09（Android 守护倒计时恢复约 60 倍）、P-10（震动无 5 分钟上限）、P-11/P-12（停止守护后仍读取/紧急仍提醒/alarm_events 仍记录）、P-13（紧急忽略震动/响铃开关）是当前已披露行为；本轮 Android 设计只新增 A-1/A-2/A-3，不把它们扩成本轮必须修复项。iOS 按 IA-001 对齐当前正确语义，不复刻 P-09，相关差异单列。
-6. **平台字段级回读、API 31+、9 台真实快照、双手机并发、调温/调光/功耗**不是本阶段必需退出条件；不得因未做而写成通过，也不得在退出时追加为本阶段门槛。真实服务写入/回读按用户既有决定与当前授权处理。
-7. 本设计把用例矩阵、联合编排、证据、恢复和退出准则写在同一文件，后续执行能力无需本会话上下文即可复现；不创建第二份任务清单。
+1. **设计可交付，执行条件未齐**。Android 真机与工具链、COM43/调试器/FX2 适配器在位，但本轮修复 APK 尚未产出；iOS 工程尚未实现，Mac SSH 认证与 iPhone 签名条件在本轮环境记录中未建立；传感器板上电/UART1/镜像、网关供电/433/BLE、服务业务与物理刺激均未核验。按 §9：外部前置按 `READY/SKIP/REASSESS` 处置，不以未确认之前提直接判 `TEST_FAIL`；实现交付缺失和实测缺陷仍按各自证据反馈。
+2. **Android 本轮必须产生新的修复构建**。当前 `app-debug.apk` 与历史候选同字节，不能作为 A-1/A-2/A-3 的修复证据；修复版必须以新源码提交 + 新 APK SHA-256 区分（versionCode/Name 可继续 10/1.9，AA-007 D-50）。
+3. **交付包与测试注入包分开**：Android 交付包 `A-FINAL`（官方构建入口产物，测试入口编译排除）与测试包 `A-TEST`（含帧级/强制输入注入）；iOS 交付包 `I-FINAL` 与测试包 `I-TEST`（IA-001 `TestFixture` 等）。A-TEST/I-TEST 的结论不跨字节移交；受影响路径须在交付包上复测或保持 `NOT EXECUTED`（§3.5、§6.1、§9）。
+4. **受控输入分两层**：判定前采样注入（INJ-S）才证明真实上报判定；判定后强制发送（INJ-F）只证明组帧/CRC/433/网关/BLE/App 链路，不得写成条件上报或物理响应通过（§4.2–4.3）。当前发布固件没有这两类接口；需实现方提供默认关闭、发布排除的测试构建，未提供时相关项 `NOT EXECUTED`。
+5. **真实物理刺激不可自然取得**：现场有光、不能调温/调光、发布固件无光判据未启用。真实缓存 → 网关 → 手机 BLE 可验证 App 的接收/显示/参数边界报警；下降/紧急/新事件依赖 INJ-S/INJ-F 或受控 App 输入，证明边界分层记录，不得写成真实物理响应或传感器→手机新事件通过。
+6. **必须区分当前已知行为与本轮修复项**：P-08（报警间隔不改变 900 s 节流）、P-09（Android 守护倒计时恢复约 60 倍）、P-10（震动无 5 分钟上限）、P-11/P-12（停止守护后仍读取/紧急仍提醒/alarm_events 仍记录）、P-13（紧急忽略震动/响铃开关）是当前已披露行为；本轮 Android 设计只新增 A-1/A-2/A-3，不把它们扩成本轮必须修复项。iOS 按 IA-001 对齐当前正确语义，不复刻 P-09，相关差异单列。
+7. **联合事件必须证明“转换”而非“同值命中”**：每次触发前先读真实缓存 `C_old`，目标载荷必须不同；以 `uid4 + 可区分值 + 发送结果 + 先后读取时刻` 关联；不接受固定载荷命中旧缓存、把 `TINJ` 模式跨端当关联键，或把分段采集拼成“四段一致”（§5.2/§5.4）。
+8. **平台字段级回读、API 31+、9 台真实快照、双手机并发、调温/调光/功耗**不是本阶段必需退出条件；不得因未做而写成通过，也不得在退出时追加为本阶段门槛。真实服务写入/回读按用户既有决定与当前授权处理。
+9. 本设计把用例矩阵、联合编排、证据、恢复和退出准则写在同一文件，后续执行能力无需本会话上下文即可复现；不创建第二份任务清单。
 
 ---
 
@@ -139,7 +141,7 @@ SERIAL = 12f046690506
 2. 网关：确认供电；App 正常发现/保存实际网关 BLE 地址；记录 MAC/名称/`GwID`/`devCount`/`valueSize`/MTU；缓存当前值与读取时刻；不烧录/不修改。
 3. 服务：只读检查 `8.140.23.253` 5000/8883/18083 可达；`POST /login` 有可解释响应；MQTT TLS 与 CONNACK 分开记录；`/upload_data` 仅在明确授权下调用；不直连 DB；不重新部署/重启。
 4. 测试身份：隔离手机号/账号（可接收短信）、已确认网关 `mac_addr`、测试 `dev_id`、测试温湿度；真实用户数据禁用；合成身份只证明流程/错误分类，不证明真实账号归属。
-5. 物理刺激：当前有光、不可调温/调光；真实读数只作观测；受控值由固件测试构建或 App 调试版输入边界注入提供，按 §4 分层记录。
+5. 物理刺激：当前有光、不可调温/调光；真实读数只作观测；受控值由固件测试构建（INJ-S/INJ-L/INJ-F）或 App 测试包（A-TEST/I-TEST）输入边界注入提供，按 §4 分层记录。
 
 ### 3.4 观测就绪顺序（先接收端、后触发）
 
@@ -163,7 +165,10 @@ SERIAL = 12f046690506
 | 手机网络/代理 | SSID、路由、DNS、代理 | 恢复默认；不改路由器/网关 | `ip route`、Wi-Fi/dumpsys |
 | 服务测试数据 | 请求时刻、身份、dev_id、time、响应（脱敏） | 按用户决定保留/清理；无 DB 直连授权时只披露 | HTTP 响应、服务只读日志 |
 | iOS 测试构建/描述文件 | Bundle ID、版本、Team、安装时刻 | 重装上一版或移除测试版；不撤销开发者账号/证书 | `devicectl`/Xcode 日志、设备应用信息 |
-| App 调试版注入 | 注入来源/模式/值、构建标识 | 重装正式候选；确认无测试 action/组件/符号 | 构建日志、APK/包扫描、安装身份 |
+| Android A-TEST（注入测试包） | 构建类型/测试开关/源码提交/APK SHA-256/大小/签名 | 重装 A-FINAL 并回读其身份；不保留为交付对象 | 构建日志、APK 摘要、安装/回退前后 `dumpsys package` |
+| Android A-FINAL（交付包） | 官方构建入口产物、源码提交、APK SHA-256/大小/签名、versionCode/Name、安装身份 | 作为交付对象保留 | 构建日志、badging、签名、无测试入口扫描、设备 `base.apk` 摘要 |
+| iOS I-TEST / I-FINAL | TestFixture 开关、Bundle ID/版本/构建号/签名、安装 UDID | I-FINAL 作为交付对象；I-TEST 可移除或覆盖安装 | 构建日志、`codesign`、`devicectl`、无夹具符号扫描 |
+| App 测试输入注入 | 注入层（cipher/plain/reading）、来源、模式/值、构建标识 | 关闭/重装交付包；确认交付包无测试入口或夹具 | 构建日志、APK/包扫描、安装身份、注入开关状态 |
 
 ---
 
@@ -174,8 +179,9 @@ SERIAL = 12f046690506
 | 层 | 使用条件 | 能证明 | 不能证明 |
 |---|---|---|---|
 | L0 真实 App + 真实网关缓存 | 网关已有有效缓存；不依赖测试构建 | 真实 BLE 读取、App 解密/守卫/解码/显示/入库/判定、参数边界报警、停止/守护副作用 | 不证明本轮传感器→网关新 433 事件；缓存值不是物理采样时刻；同值无法区分新旧样本 |
-| L1 真实 App + 真实网关 + 固件测试构建注入 | 固件实现提供默认关闭、发布排除、可恢复的测试构建 | 受控 `NORM/THR/THR_NEW/DROP_BASE/DROP_CUR/EMG/EMG_NEW` 走真实判定/组帧/CRC/433/网关/BLE/App | 注入值不是物理量；不证明传感器对物理刺激的响应；不证明电气/功耗 |
-| L2 App 输入边界注入（条件性回退） | 固件测试构建不可用、需隔离 App 缺陷 | App 既有解密/守卫/解码/入库/UI/报警/取消路径 | 不证明 BLE 传输、433、网关、传感器；正式候选必须移除 |
+| L1a 真实 App + 真实网关 + 固件测试构建：判定前采样注入（INJ-S） | INJ-S + 可选光照分类注入（INJ-L）；默认关闭、发布排除 | 受控采样值经**真实 `sensor_decide_report` 判定**，再到冻结/组帧/CRC/433/网关/BLE/App | 注入值不是物理量；不证明传感器对物理刺激的响应、电气/功耗 |
+| L1b 真实 App + 真实网关 + 固件测试构建：测试专用强制发送（INJ-F） | INJ-F；默认关闭、发布排除 | 指定冻结样本绕过资格后，真实组帧/CRC/433/网关/BLE/App 链路 | **不证明**条件上报资格/判定；不得写成自然上报或物理响应通过 |
+| L2 App 输入边界注入（A-TEST/I-TEST） | 交付包无法触发、需隔离 App 帧层或读取层缺陷；按 `layer=cipher/plain/reading` 分开 | App 既有解密（仅 cipher）/守卫/解码/入库/UI/报警/取消路径 | 不证明 BLE 传输、433、网关、传感器；AES 解密成功只能由真实 BLE 证明；结论标注测试包，不跨字节移交 |
 | L3 宿主机单测/静态 | 工具链可用 | 纯逻辑（编解码、判定、episode、归因、参数、上传策略、倒计时）、构建结构 | 不证明真机权限、BLE、通知、声音/震动、后台、真实链路 |
 | L4 iOS 模拟器 | 仅作 UI/逻辑对照 | 页面结构、部分权限流程、UI 回归 | 不证明真实 BLE、通知/声音/震动、后台保活、系统回收 |
 | L5 Web/API 脚本 | Playwright + Edge 访问已确认测试入口 | Web/API 响应、页面状态 | 不证明手机 App |
@@ -183,26 +189,99 @@ SERIAL = 12f046690506
 | L7 合成测试身份 | 隔离测试数据 | 流程可达性、错误分类 | 不证明真实用户/真实网关身份；合成 MAC 可能不通过 EMQX 认证 |
 | L8 历史候选/旧证据 | 缺陷复现/回退对照 | 旧版本旧行为 | 不证明本轮修复版；不得作为本轮通过依据 |
 
-### 4.2 真实环境优先与受控输入
+### 4.2 真实环境优先与受控输入（按注入层分开定义）
 
 - 当前可访问的真实对象优先：Android 真机、网关缓存/BLE、COM43、传感器板上电观测、既有服务只读入口。不得因本机模拟更方便而用桩替代真实链路。
-- **真实物理刺激不可自然取得**时，受控输入放在产品输入边界，保留既有业务路径：
-  - 首选 **L1 固件测试构建**：在传感器采样/判定后、433 发送前注入固定模式，保留真实组帧/CRC/Feistel/433/网关/BLE/App 链路；需固件实现提供、测试侧烧录/恢复、`TINJ` 可区分。
-  - 回退 **L2 App 调试版输入边界注入**：Android 在 FFE2 读取后、解密前注入受控 160 B 密文帧；iOS 使用 IA-001 `TestFixture` 注入指定 `devId/T/H/time/source`；均只走既有解密/守卫/解码/入库/UI/报警路径，正式候选排除。
-- **不用参数伪造代替事件**：可在 App 参数边界调整 `tempmin/tempmax/hummin/hummax/tempdrop/humdrop`，使真实缓存值落入/离开判定区间，用于验证 `THRESHOLD` 与正常不误报；必须记录参数修改、恢复原值和证明边界。该方式不能产生下降所需的两个不同时间样本，也不能产生 >65 ℃ 紧急值。
-- **不直接写数据库、不直接调用播放器、不伪造发送成功、不绕过本次要测的业务路径**。
-- 没有固件测试构建或 App 调试版注入时：依赖受控 `DROP`/`EMG`/新事件/完整链路的用例记 `NOT EXECUTED`，写明“缺测试专用注入/强制上报构建”，不得写成通过，不得用旧缓存值或宿主机测试替代。
+- **真实物理刺激不可自然取得**：现场有光、不可调温/调光，发布固件 `LIGHT_DARK_THRESHOLD_CODE=0`（`fw_core.c::light_is_dark` 在阈值 0 时恒返回 false），室温不会自然满足“升温且无光”分支，通常也不会 >35.0 ℃。受控输入按以下两层分开定义，不得混写。
 
-### 4.3 最小测试专用接口请求（条件性）
+#### 4.2.1 判定前采样注入（INJ-S，可证明真实上报判定）
+
+在 `sensor_decide_report` **之前**覆盖本周期测量值（可选覆盖光照分类），随后仍执行真实判定、冻结、组帧、CRC、Feistel/433、网关、BLE 与 App。**只有 INJ-S 的结果可写“满足/不满足真实上报资格”**。
+
+- 输入：`(temp_x10, hum_x10, light_class ∈ {LIGHT, DARK, UNKNOWN})`。
+- 当前发布固件没有该入口（本轮只读核对未发现 `TINJ`/`INJ`/`force` 等测试控制）；需固件实现方提供默认关闭的测试构建，接口见 §4.3。
+- 可覆盖的判定（`SENSOR_REPORT_RISE_X10=9`、`SENSOR_REPORT_HIGH_X10=350`）：
+
+| 输入序列（℃） | 光照 | 真实判定（温湿度有效时） | 能否自然产生 RF |
+|---|---|---|---|
+| 30.0 → 30.0 | LIGHT/DARK | 不报（≤35 且无升温） | 否 |
+| 30.0 → 30.9 | DARK | 不报（严格 >0.9 才报） | 否 |
+| 30.0 → 31.0 | DARK | 报（升温 1.0 >0.9 且无光） | 是（需 INJ-L 暗分类） |
+| 30.0 → 31.0 | LIGHT/UNKNOWN | 不报（缺少暗门） | 否 |
+| 34.0 → 35.0 | DARK | 报（升温 1.0）；35.0 不触发超温分支 | 是（需 INJ-L） |
+| 34.9 → 32.0 | 任意 | 不报（下降且 ≤35） | 否 |
+| 66.0（任意前值） | 任意 | 报（>35.0 超温分支，不受光照/前值限制） | 是 |
+
+- 若未提供光照分类覆盖（INJ-L），升温分支无法在真实判定下执行：相关子项 `NOT EXECUTED`，不得用“假定为暗”替代。
+
+#### 4.2.2 测试专用强制发送（INJ-F，只证明后续传输与 App 行为）
+
+在判定**之后**、433 组帧之前，把测试指定的冻结样本强制置入待发槽并发送，**绕过资格**。用于把 NORM/下降基准/下降当前值等“自然不会发送”的值送到网关与手机，以隔离 App 行为。
+
+- **明确边界**：INJ-F 成功到达手机只证明冻结/组帧/CRC/Feistel/433/网关/BLE/App 消费链；**不证明**传感器真实上报资格、判定或物理响应。不得写成“条件上报判定通过”或“真实新事件”。
+- 下降报警所需两个样本（BASE/CUR）都必须由 INJ-F 送出（二者按真实判定都不会上报）；同时必须满足 App 侧时间窗与无污染基准（§6.3 `SW-ALM-02`）。
+- 启用、模式、切换、周期、超时和 `TINJ/P/S` 观察在 §4.3 精确列出；未提供时依赖它的用例 `NOT EXECUTED`。
+
+#### 4.2.3 参数边界与真实缓存
+
+- 可在 App 参数边界调整 `tempmin/tempmax/hummin/hummax/tempdrop/humdrop`，使真实缓存值落入/离开判定区间，用于验证 `THRESHOLD`、正常不误报和停止/守护副作用；必须记录参数修改、恢复原值和证明边界。
+- 该方式**不能**产生新 RF 事件，不能产生下降所需的两个不同时间样本，也不能产生 >65 ℃ 紧急值；不得用参数伪造代替事件。
+- **不直接写数据库、不直接调用播放器、不伪造发送成功、不绕过本次要测的业务路径。**
+
+#### 4.2.4 未提供注入时的处置
+
+- 没有 INJ-S/INJ-F/INJ-L 或 App 帧层注入时：依赖它们的用例记 `NOT EXECUTED`，写明“缺测试专用注入/强制上报构建/帧注入接口”，不得写成通过，不得用旧缓存值或宿主机测试替代。
+- 真实缓存（L0）与参数边界（§4.2.3）可执行的子项照常执行；它们只证明对应观察点。
+
+### 4.3 最小测试专用接口请求（条件性；接口、触发与观察必须闭合）
+
+> 这些是**请求实现方提供的测试专用接口**，不是当前已有能力。当前发布固件没有 `TINJ`/强制发送，Android/iOS 也没有帧级注入或上传桩覆盖。未提供时按 §9 作为实现交付缺口记录，相关用例 `NOT EXECUTED`；不得把“未提供注入”改写成“功能通过”“不可修复”或“只能豁免”。
+
+#### 4.3.1 传感器测试构建（INJ-S / INJ-L / INJ-F）
+
+统一约束：仅测试构建；默认关闭；发布镜像排除；测试后恢复发布镜像并 `Verify OK`；控制入口只用现有 UART1 调试通道或编译期常量，不新增线上协议字段。三种设施必须可独立启用/停用，状态在启动 `BOOT` 或新增 `TINJ` 行中可区分。
+
+| 设施 | 请求的最小接口 | 生效层与语义 | 触发/切换/超时 | 观察 | 证明边界 |
+|---|---|---|---|---|---|
+| INJ-S 采样注入 | UART1 行命令 `I S <t_x10> <h_x10> <LIGHT/DARK/UNKNOWN> <once/hold>`；或等价编译期常量 | 在 `sensor_decide_report` 前覆盖本周期测量值/光照分类；温湿度有效性门控仍生效（越界值按无效处理，不造读数） | 命令在下一采样机会（≤180 s + 测量）生效；`once` 用一次后自动失效，`hold` 持续到 `I C` 清除或新命令；240 s 内未见 `TINJ`/`P` 视为未生效，可重试 ≤2 次并记录 | 新增 `TINJ` 行（`k,mode,src,t,h,light`）、既有 `S`、`P`、`y` 发送结果 | 可证明真实判定/资格；注入值不是物理量 |
+| INJ-L 光照分类注入 | 同上命令的 `<light>` 参数；或独立 `I L <class>` | 覆盖 `light_result.valid/dark`；不改变 ADC 采集事实与线上字段 | 同上；`hold` 到清除；光照无效时仍按 `UNKNOWN`（不得伪造 DARK） | `TINJ`/`S` 的 `V/o/D` 字段、`light` 记录 | 可执行升温+无光分支；不证明真实光环境 |
+| INJ-F 强制发送 | UART1 行命令 `I F <t_x10> <h_x10> <once/hold>` | 判定**之后**、组帧之前，把待发冻结样本替换为指定值并发送，**绕过资格**；真实 CRC/Feistel/433 不变 | 下一采样机会发送；`once` 一次，`hold` 每周期发送直到 `I C`；240 s 内未见 `P`/`y` 视为未生效，重试 ≤2；`y` 连续 3 次失败记录发送失败 | `TINJ`（`mode=FORCE`）、`P` 冻结值、`y` 发送结果、网关缓存→App | **只证明后续传输与 App 行为**，不证明资格/判定 |
+
+- `TINJ` 为新增调试行，字段至少：`k`（RTC 分钟）、`mode`（SAMPLE/FORCE）、`src`（INJ/NORMAL）、`t`/`h`（x10）、`light`（LIGHT/DARK/UNKNOWN）、`once`；不含密钥/敏感信息。若实现选择不新增行，则必须以 `S`/`P` 中可区分字段和构建标识满足同样的可追溯性，并在构建说明中写明。
+- 若只能提供编译期常量而无运行时命令：允许以“每次构建一个固定值”的方式交付；此时模式切换靠重新烧录，每值记录镜像摘要/烧录时刻；`once/hold` 语义按编译选项明示。
+- 未提供 INJ-L 时，**所有依赖“升温 >0.9 且无光”的自然判定子项** `NOT EXECUTED`；不得假定暗。
+
+#### 4.3.2 Android App 帧/读取层注入（A-TEST）
+
+| 接口 | 请求的最小实现 | 生效层 | 输入/构造 | 启用/排除 | 证明边界 |
+|---|---|---|---|---|---|
+| `TEST_FEED_FRAME`（`layer=cipher`） | DEBUG-only `BroadcastReceiver`，`adb shell am broadcast -a com.jinyuni.dengbei_care.TEST_FEED_FRAME --es layer cipher --es hex <HEX>` | 与 `onCharacteristicRead` 的 `value` **同一点**（进入 `size % 16` 判定之前）；生产检查、解密、守卫、终态设置全部照常执行 | 任意字节长度（用于 1..160 B 非对齐/对齐边界）；不注入密钥 | 仅 A-TEST；默认关闭；A-FINAL 不含该 action/组件/符号 | 只证明读取回调的完整性守卫与终态；不证明真实 BLE、AES 解密或网关 |
+| `TEST_FEED_FRAME`（`layer=plain`） | 同上，`--es layer plain` | 解密后的 `GatewayFrameCodec.decodeAggregatedFrame` 入口；随后走 `GatewayReadGuard.lengthVerdict`/`processBleSamples` | 已解密明文帧（头 16 B + N×16 B）；`size` 取注入字节数 | 同上 | 只证明 codec/守卫/归因/入库/UI；不证明 AES/BLE/网关 |
+| `TEST_FEED_READING`（可选，读取级） | DEBUG-only `--es layer reading --es devId <8HEX> --ei t_x10 --ei h_x10` | `processTemperatureHumidityData` 入口（等价 IA-001 结构化读数注入） | 单条结构化读数 | 同上 | 只证明判定/报警/入库/UI；不证明帧格式/解密 |
+| `TEST_UPLOAD_BASE_URL`（授权时） | DEBUG-only 编译开关或启动参数，把 `CloudConfig.HTTP_BASE_URL` 指向本机桩 | 上传 HTTP 客户端出站 | 桩返回 200/401/403/400/408/429/500/连接重置/超时 | 同上；不得修改既有服务 | 只证明客户端分类/退避；不证明真实服务受理/持久化 |
+
+- 触发者：测试执行者通过 `adb broadcast` 主动触发，不由 App 自动注入；每次注入记录 `layer/hex 摘要/触发时刻/期望终态`。
+- A-FINAL 排除验证：`aapt2 dump xmltree`/`dumpsys package` 无该广播组件；`dexdump`/`strings` 无 `TEST_FEED_FRAME`/`TEST_UPLOAD_BASE_URL` 符号或 action（见 `SW-BLD-01`）。
+- 若实现选择在交付包中保留默认关闭的测试代码，属于交付配置范围决定：须先在 `SW-BLD-01` 记录用户/产品决定、启用条件与排除方式，不能由执行者自行放宽。
+
+#### 4.3.3 iOS App 测试构建（I-TEST）
+
+| 接口 | 请求的最小实现 | 生效层 | 输入/构造 | 启用/排除 | 证明边界 |
+|---|---|---|---|---|---|
+| `IOS-H-FRAME`（`layer=cipher`） | DEBUG-only 启动参数/隐藏入口，把字节作为 `CBCharacteristic.value` 交给 `BleGatewayClient` 的读取回调（进入长度对齐判定之前） | BLE 客户端读取回调入口 | 任意字节长度；不注入密钥 | 仅 DEBUG；Release/Archive 编译排除；`strings`/符号扫描确认 | 只证明读取完整性守卫/终态；不证明真实 BLE/AES |
+| `IOS-H-FRAME`（`layer=plain`） | 同上，把明文交给 `GatewayFrameCodec`/守卫入口 | 解密后 codec 入口 | 明文帧（头 16 B + N×16 B） | 同上 | 只证明 codec/守卫/归因/入库/UI |
+| IA-001 `TestFixture`（读取级） | 仅 DEBUG、默认关闭、显式开关；注入 `devId/T/H/time/source` | 读数管线入口 | 单条结构化读数 | Release/Archive 排除 | 只证明 App 业务路径；**不证明真实 BLE 解密路径** |
+| `IOS-UPLOAD-BASE-URL`（授权时） | DEBUG-only 覆盖上传 base URL 指向本机桩 | 上传出站 | 同 Android 桩状态序列 | 同上；不修改既有服务 | 只证明客户端分类 |
+
+- 若实现只交付 IA-001 的结构化 `TestFixture` 而无帧/读取层接口：`IOS-RD-01` 的帧级子项 `NOT EXECUTED`；**不得**用结构化读数注入冒充帧级/解密测试。
+
+#### 4.3.4 Android 诊断（A-3）
 
 | 对象 | 最小接口 | 启用/排除 | 证明边界 | 责任 |
 |---|---|---|---|---|
-| Android App | DEBUG/测试构建专用输入边界钩子（如 `com.jinyuni.dengbei_care.TEST_FEED_FRAME`）：在 FFE2 读取回调后、解密前注入受控 160 B 密文帧；走既有 `GatewayReadGuard`/`GatewayFrameCodec`/`processBleSamples`/`processTemperatureHumidityData` | 仅 debug/test 构建；默认关闭；正式候选无 action/组件/符号；`SW-BLD-01` 扫描确认 | 只证明 App 从帧到用户结果的路径；不证明 BLE/433/网关/传感器 | Android 实现提供；测试侧不写产品源码 |
-| iOS App | IA-001 `TestFixture`：仅 DEBUG、默认关闭、显式开关启用；注入 `devId/T/H/time/source`，走同一读数管线 | Release/Archive 编译排除；证据写明“App 受控注入层” | 只证明 App 业务路径；不证明 BLE/433/网关/传感器 | iOS 实现提供 |
-| 传感器 | 固件测试构建：`NORM 30.0/55.0`、`THR 36.0/55.0`、`THR_NEW 36.2/55.0`、`DROP_BASE 34.9/60.0`、`DROP_CUR 32.0/55.0`、`EMG 66.0/55.0`、`EMG_NEW 67.0/55.0`；`TINJ` 行/模式可区分；默认关闭；发布排除 | 测试构建；测试后恢复发布镜像并 `Verify OK` | 真实判定/组帧/433/网关/App；注入值不是物理量 | 固件实现提供；嵌入式测试执行烧录/恢复 |
 | Android 诊断 | A-3：`PrefsAudit`、`NotificationAudit`、`BleCycleSummary` | 至少测试构建/候选启用；不改变业务规则 | 只提供可复核日志，不预设根因 | Android 实现提供 |
 
-> 若执行时上述接口未提供，按 §9 记录缺项；不得把“未提供注入”改写成“功能通过”或“不可修复”。
+> 任一接口未提供时，按 §9.1 的 `F-IMPL` 作为实现交付缺口反馈；相关用例保持 `NOT EXECUTED`，不得据此宣称功能通过。
 
 ---
 
@@ -231,12 +310,33 @@ GXHT40 温湿度 + 光照分压
 | 手机 | Redmi 8A / iPhone | 序列号/UDID、OS/API | 真机 UI/日志/播放器/通知/后台 |
 | 服务 | `8.140.23.253` | 当前运行版本/端口/只读状态 | HTTP 受理、MQTT CONNACK；不直连 DB |
 
-### 5.2 关联键与可区分载荷
+### 5.2 关联键与可区分载荷（同一事件的判定规则）
 
 - `uid4`：传感器 `BOOT uid` 前 4 字节（8 位大写 HEX）= 433 帧设备 ID = 网关块 `id4` = App `MacIdBook` ID；同板复位不变。
-- 受控载荷：固件测试构建固定 `(mode, temp_x10, hum_x10)`；传感器 `TINJ/P` 冻结值、App 日志 `id=uid4, T/H`、本地库 `temperature` 行、UI 必须逐项一致。
-- 模式切换（`NORM→THR→THR_NEW→DROP_BASE→DROP_CUR→EMG→EMG_NEW`）是区分同一/不同事件的手段；同一未变化值无法靠数值区分，必须结合模式、读取序号、点击/静音时刻与 `lastAlarmTime`/episode 窗口。
-- 时间语义：传感器 `S/P` 的 `k` 是 RTC 累计分钟节拍；App 的接收时间是手机读取时刻；网关缓存复读会产生“同值不同秒”。**不以“时间接近”猜同一事件**，以 `uid4 + 注入模式/值 + 采集窗口 + 读取时刻` 关联。
+- **会话前置缓存校验（每次联合事件触发前强制执行）**：
+  1. 先完成接收端观测就绪，读取一次真实 BLE，记录目标 `uid4` 的当前缓存 `C_old=(T_old,H_old)`、读取时刻与读取结果；
+  2. 本次目标载荷 `P_new=(T_new,H_new)` 必须与 `C_old` **不同**；
+  3. 若相同，必须在同一用途的备选值中换一个值后重新读取校验；不得带着“可能命中旧缓存”的载荷触发；
+  4. 记录 `C_old`、`P_new`、换值理由与时刻。
+- **有界可区分值集合**（不改协议、不新增序号、不要求网关清缓存）：
+
+| 用途 | 备选序列（x10） |
+|---|---|
+| 正常值（INJ-F） | (300,550) / (302,552) / (298,548) |
+| 超限（INJ-S 或 INJ-F） | (360,550) / (362,550) / (364,550) |
+| 下降基准 BASE / 当前 CUR（INJ-F） | BASE (349,600)/(351,602)/(347,598)；CUR (320,550)/(318,548)/(322,552) |
+| 紧急（INJ-S 优先） | (660,550) / (670,550) / (680,550) |
+| 新值（守护重启/新 episode） | 在对应用途序列中取与上一事件不同的下一个值 |
+
+  同一 trial 内不得复用已用值；每次重试换下一个值。若某用途的备选值会改变 App 判定类别（例如把超限改成正常），必须按该用例的目标选择，不得混用。
+- **同一事件成立的三条同时条件**：
+  1. 传感器侧本次发送结果已知：`P` 冻结值等于 `P_new`，`y` 给出本次发送结果（无 COM43 记录时不能建立传感器侧证据）；
+  2. App 在本次触发时刻**之后**的读取中出现 `id=uid4, T=P_new.T, H=P_new.H`；
+  3. 该读取之前 App 已观察到 `C_old`（或至少一个与 `P_new` 不同的值），且触发前缓存校验通过。
+- **网关无独立 RF 接收日志**：接收只能由“App 前读 `C_old` → 触发 → App 后读 `P_new`”的缓存转换**间接**证明；不得写成网关直接收包证据。`TINJ` 的 `k/mode` 不随 433/BLE 帧到达手机，**不能**作为端到端关联键。
+- **重试与迟到值**：单次触发后 2 个读取周期（约 6.5 min）内未观察到转换 ⇒ 本次未成立；最多 3 次，每次换值。若之后出现的是更早尝试的值，按值表归因到对应尝试并记录为迟到，**不得**当作当前尝试成功。传感器 `y` 已报发送失败时，不得期待缓存转换。
+- **串行会话**：Android 与 iOS 的联合事件分别在独立会话执行，互不共享同一次转换；不得把同一 `uid4` 的一次转换同时算作两端证据。网关连接容量未知时按会话交替执行并记录连接/断开时刻。
+- 时间语义：传感器 `S/P` 的 `k` 是 RTC 累计分钟节拍；App 接收时间是手机读取时刻；网关缓存复读会产生“同值不同秒”。**不以“时间接近”猜同一事件**，以 `uid4 + 可区分值 + 发送结果 + 先后读取时刻` 关联。
 - 对 MQTT 入站批次，时间取载荷首段 Unix 秒；无逐项 devId，只能按绑定顺序严格归因；数量/ID/顺序/重复不符整批拒绝。
 
 ### 5.3 接收端先就绪检查表（触发前）
@@ -253,9 +353,9 @@ GXHT40 温湿度 + 光照分压
 
 - **首选**：同一执行窗口内由具备对应授权的执行能力同时持有 COM43 采集与 App 观测（ADB 或 Xcode/devicectl）；传感器注入/上报与 App 读取/判定在同一时间窗完成。
 - **若无法保持跨节点持续采集通道**：不等待、不阻塞后序，改用“模式/值可区分”的分段采集：
-  - 每个分段只使用一个测试模式/固定值；记录分段起止、COM43 原始日志、App 日志/UI/DB 副本、版本身份；
-  - 用 `TINJ` 的 `k`/模式、App `id=uid4/T/H`、DB 行、UI 时刻做关联；
-  - 分段之间不得拼成“连续未验证”；联合结论只在同一构建身份、同一事件关联成立时给出；
+  - 每个分段只使用一个可区分值；记录分段起止、COM43 原始日志、App 日志/UI/DB 副本、版本身份与触发前 `C_old`；
+  - 分段必须保留“触发前 `C_old` → 触发 → 触发后 `P_new`”的转换证据；用 `uid4 + 可区分值 + `y` 发送结果 + 先后读取时刻` 关联；
+  - 分段之间不得拼成“连续未验证”；分段采集若错过转换（看不到 `C_old` 或看不到 `P_new`），只能给该端“局部缓存消费”结论，**不得**给同一事件 PASS；
   - 一端未采到或只有“时间接近” ⇒ 该联合用例不通过，不得部分通过。
 - **Android 与 iOS 不要求同时连接网关**：当前网关连接容量未知；按两个独立会话分别验证，记录每次连接/断开时刻；不得把“另一台手机未同时在线”写成缺陷。若网关只能服务一个连接，按会话交替执行并记录。
 - **不新增未编排的 Agent/任务清单**；跨专业配合通过本设计的联合用例与证据关联实现。
@@ -264,22 +364,23 @@ GXHT40 温湿度 + 光照分压
 
 | ID | 目标/来源 | 刺激/入口 | 各端观察点 | 通过判据 | 责任/边界 |
 |---|---|---|---|---|---|
-| `JNT-CACHE-AND-01` | PG-1/M03：真实网关缓存→Android 显示 | 网关已有有效缓存；保存/触发一次 BLE 读取 | 传感器侧记录缓存来源/时刻（可得时）；App log `id=uid4/T/H`、卡片/详情/DB、`link_state` | App 读数与缓存值一致；`DATA_OK` 或明确终态；无异常 | 软件测试；不证明新 433 事件 |
-| `JNT-CACHE-IOS-01` | PG-2/M03：真实网关缓存→iOS 显示 | 同上，iOS 会话 | iOS 日志/UI/DB 与缓存一致；终态可判定 | 同上；iOS 独立构建/安装 | 软件测试；不证明新 433 事件 |
-| `JNT-EVT-AND-01` | PG-1/M03/M06：传感器新事件→网关→Android | 固件测试构建 `NORM/THR`，接收端就绪后触发 | `TINJ/P`→网关缓存→App `id/T/H`→UI/DB/报警 | 四段逐项一致；`uid4/mode/value/window` 可关联；无越权数据 | 软件测试 + 固件/嵌入式；无测试构建则 NOT EXECUTED |
-| `JNT-EVT-IOS-01` | PG-2/M03/M06：传感器新事件→网关→iOS | 同上，iOS 会话 | `TINJ/P`→网关→iOS 日志/UI/DB/报警 | 同上 | 软件测试 + 固件/嵌入式；无测试构建则 NOT EXECUTED |
+| `JNT-CACHE-AND-01` | PG-1/M03：真实网关缓存→Android 显示 | 网关已有有效缓存；保存/触发一次 BLE 读取；先记录 `C_old` | App log `id=uid4/T/H`、卡片/详情/DB、`link_state` | App 读数与本次读取到的缓存值一致；`DATA_OK` 或明确终态；无异常 | 软件测试；不证明新 433 事件 |
+| `JNT-CACHE-IOS-01` | PG-2/M03：真实网关缓存→iOS 显示 | 同上，iOS 独立会话 | iOS 日志/UI/DB 与缓存一致；终态可判定 | 同上；iOS 独立构建/安装 | 软件测试；不证明新 433 事件 |
+| `JNT-EVT-AND-01` | PG-1/M03/M06：传感器新事件→网关→Android | INJ-S/INJ-F（§4.2/§4.3.1）；接收端就绪；触发前 `C_old` 校验通过；目标值取自 §5.2 序列且 ≠`C_old` | `P` 冻结值/`y` 发送结果 → 网关缓存 → App `id/T/H` → UI/DB/报警 | §5.2 三条同时成立：`P=P_new` 且 `y` 已知；App 在触发后读到 `P_new`；触发前 App 已读到不同的 `C_old`；未满足任一条即不成立 | 软件测试 + 固件/嵌入式；无测试构建/接口则 NOT EXECUTED |
+| `JNT-EVT-IOS-01` | PG-2/M03/M06：传感器新事件→网关→iOS | 同上；iOS 独立会话，不与 Android 共享一次转换 | `P`/`y`→网关→iOS 日志/UI/DB/报警 | 同上 | 软件测试 + 固件/嵌入式；无测试构建/接口则 NOT EXECUTED |
 | `JNT-THR-AND-01` | PG-1/M06：真实 BLE 数据 + 参数边界超限 | 真实缓存；将 `tempmax/tempmin` 设到使当前值越限；记录并恢复 | App 判定/卡片/`alarm_events`/通知/播放器 | 越限值 → `THRESHOLD`；恢复参数后不再响；证明 App 判定/副作用，不证明物理响应 | 软件测试；参数修改需恢复 |
 | `JNT-THR-IOS-01` | PG-2/M06：同上 iOS | 同上 | iOS 同判据 | 同上 | 软件测试 |
-| `JNT-REP-AND-01` | PG-1/M06：同一真实值重复读取的去重 | `THR` 注入或参数边界值持续 ≥20 min（≥6 周期、≥900 s）；首次后空白静音保持守护 | 播放器/通知/`alarm_events`/episode 日志 | 修复版同一 episode 只副作用一次；`alarm_events` 单独统计 | 软件测试；无注入时仅参数边界路径可用 |
+| `JNT-REP-AND-01` | PG-1/M06：同一真实值重复读取的去重 | **INJ-F hold** `THR 36.0/55.0` 或参数边界真实值持续 ≥20 min（≥6 周期、≥900 s）；首次后空白静音保持守护 | 播放器/通知/`alarm_events`/episode 日志 | 修复版同一 episode 只副作用一次；`alarm_events` 单独统计 | 软件测试；无注入时仅参数边界路径可用 |
 | `JNT-REP-IOS-01` | PG-2/M06：同上 iOS | 同上 | iOS 同判据 | 同上 | 软件测试 |
-| `JNT-RET-AND-01` | PG-3：Android 修复版完整链路复测 | 同一构建/测试构建，按 §6 顺序复跑 | 版本身份、显示/正常/异常/重复/停止/守护/回归 | 每个强制子用例按自身判据通过；会话内版本一致；无 FATAL/ANR | 软件测试 + 固件/嵌入式 |
+| `JNT-RET-AND-01` | PG-3：Android 修复版完整链路复测 | A-FINAL + 同一测试构建/受控输入，按 §6 顺序复跑 | 版本身份、显示/正常/异常/重复/停止/守护/回归 | 每个强制子用例按自身判据通过；会话内版本一致；无 FATAL/ANR | 软件测试 + 固件/嵌入式 |
 | `JNT-RET-IOS-01` | PG-3：iOS 本轮构建完整链路复测 | 同上，iOS 会话 | 同上 | 同上 | 软件测试 + 固件/嵌入式 |
-| `JNT-RESTORE-01` | 恢复/交付 | 测试结束 | 发布镜像 `Verify OK`、无 `TINJ`；App 正式候选无测试钩子 | 恢复记录完整；交付身份可追溯 | 固件/嵌入式 + 软件测试 |
+| `JNT-RESTORE-01` | 恢复/交付 | 测试结束 | 发布镜像 `Verify OK`、无 `TINJ`；A-FINAL/I-FINAL 无测试入口/夹具（或按已记录的范围决定）；A-TEST/I-TEST 身份单独记录 | 恢复记录完整；交付身份可追溯 | 固件/嵌入式 + 软件测试 |
 
 **联合判定规则**：
 
-- 任何联合用例只有在**同一构建身份、同一 `uid4`、可关联的事件/值/窗口**下，两端观察都成立时才判 PASS。
-- 一端 `NOT EXECUTED`、观察缺失、或只有“时间接近”而无 `uid4+值/模式+窗口` 关联 ⇒ 整例不通过，不得部分通过。
+- 任何联合用例只有在**同一构建身份、同一 `uid4`、满足 §5.2 三条同时条件**时，两端观察都成立才判 PASS。
+- 触发前缓存校验失败（`P_new == C_old`）、发送结果未知、App 未在触发后读到 `P_new`、或只有“时间接近” ⇒ 整例不通过，不得部分通过。
+- 一端 `NOT EXECUTED`、观察缺失，或分段采集错过转换 ⇒ 整例不通过；分段只能给该端局部结论。
 - 局部 PASS 只证明对应观察点；受影响组件修复后，重新采集受影响链路，不得沿用旧结论。
 - 阶段 PASS 不等于完整产品通过；平台/云/DB 与调温/调光/功耗不进入本设计判据。
 
@@ -295,58 +396,89 @@ GXHT40 温湿度 + 光照分压
 |---|---|---|---|---|---|
 | `SW-VER-01` | PG-1/M10：Android 实际安装字节 | 手机在线、ADB 授权、本轮 APK 已安装 | `dumpsys package` 的 versionCode/Name/安装时间；`pm path` + 拉取 `base.apk` 复算 SHA-256 与所测 APK 一致；签名与候选一致；记录源码提交 | `dumpsys package`、`base.apk` 摘要、`apksigner`/签名摘要、安装时间 | 强制 |
 | `SW-VER-02` | PG-1/M03：链路身份 | 已绑定 `uid4`、保存网关；触发读取 | 绑定 `uid4` = 传感器 `BOOT uid4`；网关 BLE 地址为用户确认/扫描保存；App 读到 `id=uid4`、`dev>=1`；网关版本“未知/无回读”明确记录 | prefs、日志、UI、网关候选截图 | 强制（链路用例前置） |
-| `SW-VER-03` | PG-1/M10：修复版构建身份 | 修复版已构建 | 新源码提交 + 新 APK SHA-256/大小/签名；与历史 `80232c50…` 可区分；设备 `base.apk` 与之一致 | 构建日志、APK 摘要、`dumpsys package` | 强制 |
-| `SW-BLD-01` | PG-1/M10：交付构建与测试钩子排除 | 修复版已构建；若使用 L2 注入 | 记录 APK/SHA/version/signature/source commit；正式候选无测试 action/组件/符号；无未授权导出组件；记录安装方式（保留/清数据） | 构建日志、badging、签名、APK 扫描、安装记录 | 强制 |
-| `SW-HOST-01` | PG-1：宿主机构建/纯逻辑回归 | 源码/工具链可用 | `./gradlew :app:testDebugUnitTest --offline` 0 失败/0 错误；`clean assembleDebug` 成功且无新增告警；静态核查 A-1/A-2/A-3 调用点/无测试钩子；**不能替代真机** | 构建日志、单测日志、静态核查输出 | 强制（构建级） |
+| `SW-VER-03` | PG-1/M10：修复版交付包（A-FINAL）身份 | 修复版已构建 | 新源码提交 + 新 APK SHA-256/大小/签名；与历史 `80232c50…` 及 A-TEST 均可区分；设备 `base.apk` 与 A-FINAL 一致 | 构建日志、APK 摘要、`dumpsys package` | 强制 |
+| `SW-BLD-01` | PG-1/M10：交付配置与测试入口排除 | 修复版已构建；实现声明本轮交付对象 | 默认 A-FINAL = 官方构建入口产物；A-FINAL 与 A-TEST 各自记录源码提交/构建命令/APK SHA-256/大小/签名/versionCode/Name；A-FINAL 不含可导出的测试 action/组件、`TEST_FEED_*`、`TEST_UPLOAD_BASE_URL` 覆盖或测试专用符号（或以编译开关排除并提供构建证据）；扫描方法（`aapt2 dump xmltree`/`dumpsys package`/`dexdump`/`strings`）与结果落盘；若实现选择交付含默认关闭测试代码的包，须先记录用户/产品范围决定与排除依据，执行者不得自行放宽 | 构建日志、badging、签名、manifest/dex 扫描、安装身份、范围决定 | 强制 |
+| `SW-BLD-02` | PG-1：A-TEST 隔离身份 | 使用 L2 帧级/读取级注入时 | A-TEST 构建类型/测试开关/源码提交/APK SHA-256/签名/versionCode；仅用于注入用例；其结论逐条标注 “A-TEST only”；不得作为交付验收；测试后重装 A-FINAL 并回读身份 | 构建日志、APK 摘要、安装/回退记录 | 强制（使用 L2 时） |
+| `SW-HOST-01` | PG-1：宿主机构建/纯逻辑回归 | 源码/工具链可用 | `./gradlew :app:testDebugUnitTest --offline` 0 失败/0 错误；`clean assembleDebug` 成功且无新增告警；至少覆盖 `GatewayReadGuardTest`、`GatewayFrameCodecTest`、`GatewayReadStateTest`、`AlarmEvaluatorTest`、`AlarmEpisodeTracker` 矩阵；静态核查 A-1/A-2/A-3 调用点/无测试钩子；**不能替代真机** | 构建日志、单测日志、静态核查输出 | 强制（构建级） |
 
 ### 6.2 显示、接收与正常不误报
 
 | ID | 目标/来源 | 前置/刺激 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
 | `SW-DSP-01` | PG-1/M03/M04：真实网关缓存→App 显示 | 网关缓存有效；绑定/网关地址就绪；守护可开；触发读取 | App 日志 `id=uid4, H=<h>, T=<t>`；卡片温度 `%.1f°C`、湿度 `%.0f%%` 与日志一致；状态 chip 与判定一致；详情/本地库同一读数；`link_state` 落 `DATA_OK` 或实际 `GATEWAY_NO_*`；无 FATAL/ANR | 日志、UI dump/截图、DB 查询、链路状态 | 条件（缓存有效时执行） |
-| `SW-DSP-02` | PG-1/M03/M04：受控 `NORM` 显示 | 固件测试构建 `NORM 30.0/55.0` 或 L2 注入；App 绑定 `uid4`/网关；45 min 内无高位/下降基准；观测就绪 | `TINJ it=300 ih=550 f=1`、`P t=300 h=550`；App 日志 `id=uid4, T=30.0, H=55.0`；卡片 `30.0°C`/`55%`；详情/DB 同一值；`DATA_OK`；干净基线无副作用 | `TINJ/P`、日志、UI、DB | 条件（注入可用） |
-| `SW-NF-01` | PG-1/M06：正常值不误报 | `NORM`；清数据/全新安装后重新绑定/网关/默认参数；守护启动 | 30.0 在 `[29,35]`、55 在 `[40,75]`；`AlarmEvaluator` = `NONE`；`dumpsys vibrator` 无当前震动、`dumpsys audio` 无 App 活跃播放器、无新 `alarm_channel` 通知；`alarm_events` 无新行；卡片“正常” | 日志、UI、DB 前后计数、vibrator/audio/notification | 条件（注入可用） |
+| `SW-DSP-02` | PG-1/M03/M04：受控 `NORM` 显示 | **INJ-F** `30.0/55.0`（NORM 按真实判定不会上报，必须强制发送）；App 绑定 `uid4`/网关；45 min 内无高位/下降基准；观测就绪 | `TINJ mode=FORCE`、`P t=300 h=550`、`y` 已知；App 日志 `id=uid4, T=30.0, H=55.0`；卡片 `30.0°C`/`55%`；详情/DB 同一值；`DATA_OK`；干净基线无副作用。**只证明 App 显示/消费，不证明自然上报判定** | `TINJ/P/y`、日志、UI、DB | 条件（INJ-F 可用） |
+| `SW-NF-01` | PG-1/M06：正常值不误报（App 侧） | **INJ-F** `NORM 30.0/55.0`；清数据/全新安装后重新绑定/网关/默认参数；守护启动 | 30.0 在 `[29,35]`、55 在 `[40,75]`；`AlarmEvaluator` = `NONE`；`dumpsys vibrator` 无当前震动、`dumpsys audio` 无 App 活跃播放器、无新 `alarm_channel` 通知；`alarm_events` 无新行；卡片“正常”。**不证明自然资格** | 日志、UI、DB 前后计数、vibrator/audio/notification | 条件（INJ-F 可用） |
+| `SW-NF-03` | PG-1/M06：正常值自然判定不上报（传感器侧） | **INJ-S** `30.0/55.0`（无前值或同值）；COM43 观测就绪；网关/App 就绪 | `S` 行 `q=1`（温湿度有效）且 `r=0`（不满足上报）；无新 `P`、`y=0`（未发送）；网关缓存与 App 无新读数/新事件。**不得以“App 没报警”替代“未上报”** | `S` 行原文、COM43 原始日志、网关缓存前后、App DB 计数 | 条件（INJ-S 可用） |
 | `SW-NF-02` | PG-1/M06：真实环境读数与默认阈值 | 当前真实缓存/真实 `S` 读数；默认参数；守护中读取 | 记录真实 T/H 与判定。若真实温度低于 `tempmin=29` 或湿度低于 `40` 而报警，归为“环境/默认参数不匹配”，不得判 App 误报；若在范围内且无报警，记录为真实正常读数 | 日志、UI、DB、环境说明 | 观察（非阻塞） |
-| `SW-MOB-RD-01` | PG-1/M03：接收/终态/非法帧矩阵 | 真实网关 + 可控注入/回放（L1/L2）或既有测试夹具；逐项构造 | 见下表 6.2.1 | `link_state` 日志、UI、DB、原始帧/`.sr` | 强制核心终态；容量/API31+ 条件 |
+| `SW-MOB-RD-01` | PG-1/M03：接收/终态/非法帧矩阵 | 真实 BLE + `A-TEST` 帧/读取注入（§4.3.2）或既有测试夹具；逐项构造 | 见下表 6.2.1 | `link_state` 日志、UI、DB、原始帧/`.sr` | 强制核心终态；容量/API31+ 条件 |
 
-#### 6.2.1 `SW-MOB-RD-01` 子矩阵
+#### 6.2.1 `SW-MOB-RD-01` 子矩阵（按入口分层、逐项独立判定）
 
-| 子项 | 刺激/构造 | 期望 |
-|---|---|---|
-| 合法 `DATA_OK` | N=1，`id/T/H` 合法 | 解密/解码成功；1 条读数；`DATA_OK`；入库/显示 |
-| `GATEWAY_NO_DEVICE` | 网关 `devCount=0` 或构造 N=0 | 明确 `GATEWAY_NO_DEVICE`；不产生读数/入库/上传/报警 |
-| `GATEWAY_NO_DATA` | 全部设备块 8 B 全零占位 | 跳过占位；`GATEWAY_NO_DATA`/成功终态文案；不产生读数/入库/上传/报警 |
-| `READ_INCOMPLETE` | 返回长度 < `16*(1+N)` 或非 16 对齐 | `READ_INCOMPLETE`；不补零、不拼接、不裁密文；无读数 |
-| `READ_INVALID` | 短头、解密失败、非法密文长度 | `READ_INVALID`；无读数/入库/上传/报警 |
-| `CONNECT_FAILED` | 错误网关地址/网关断电/超时 | `CONNECT_FAILED`；退避/重试；不残留 `CONNECTING`；不伪造数据 |
-| `GATEWAY_UNSET` | 清除网关地址 | `GATEWAY_UNSET`；不连接；提示配置；不回退默认 |
-| `BINDING_CAPACITY_EXCEEDED` | 绑定 10 台（静态/构造） | 拒绝绑定/读取；不截断、不少报；提示容量 | 
-| `PERMISSION_DENIED`/`BLUETOOTH_OFF` | 拒绝权限/关闭蓝牙（API 29 可用路径） | 可区分状态与提示；不自动重复弹窗；不扫描/连接 | 
-| 负温 | 设备块 `T=-5.0`（如 `FF CE`） | App 显示/入库 `-5.0`；仅缩放一次；符号保留 |
-| 合法零值 | 绑定 ID 下 `T=0.0/RH=0.0` | 作为有效读数处理；不按占位跳过 |
-| 未知 ID | 合法 8 B，ID 不在绑定 | 本地展示/入库/判定；不转发整批；不归因到其他设备 |
-| 重复 ID | 快照内重复 ID | 记录/拒绝策略按当前实现；不得错配到其他设备 |
-| 尾块 | 返回长度 > 期望且 16 对齐 | 按 N 消费；不把尾块当设备 |
+**当前源码的判定顺序（以 `MqtttService.onCharacteristicRead` / `decryptAndParseEcbFrame` / `GatewayFrameCodec` / `GatewayReadGuard` 为准）**：
 
-> API 31+ 的 `BLUETOOTH_SCAN`/`POST_NOTIFICATIONS` 分支在现有 API 29 真机不可覆盖，记 `NOT EXECUTED`，不以静态代码替代真机结论。
+1. 读回调：`value` 为空或 `size % 16 != 0` → `GatewayReadState.unaligned(size)` = `READ_INCOMPLETE`（reason `LENGTH_NOT_ALIGNED`），不解密；
+2. `decryptAndParseEcbFrame`：空或非 16 对齐 → `CIPHERTEXT_NOT_ALIGNED` → `READ_INVALID`（防御路径；正常读回调不会走到）；AES 抛异常 → `DECRYPT_FAILED` → `READ_INVALID`；
+3. `decodeAggregatedFrame`（解密后明文）：<16 B → `FRAME_TOO_SHORT` → `READ_INVALID`；N=0 → `NO_DEVICE` → `GATEWAY_NO_DEVICE`；<`16*(1+N)` → `LENGTH_MISMATCH` → `READ_INCOMPLETE`；>期望且对齐 → 成功，按 N 消费；
+4. `GatewayReadGuard.lengthVerdict(size, N)`：非对齐或 <期望 → `READ_INCOMPLETE`。
 
-### 6.3 异常报警
+> **同一“非 16 对齐”在不同入口结论不同**：①/④ 为 `READ_INCOMPLETE`，②（直接调用解密器）为 `READ_INVALID`。必须按实际入口记录，不得混用。若构造在真实接线中被前一层先拒绝，记录实际终态与层，不得为凑期望绕过生产顺序。
+>
+> **`DECRYPT_FAILED` 不能由任意密文构造**：AES/ECB/NoPadding 对任意 16 B 对齐密文都会“成功”解密（无认证），结果再由 codec 判短头/N/长度。因此该终态只能由宿主测试直接调用解密器并传入非法长度 key 触发（F05）；不得把任意密文注入的随机明文结果误写成 `DECRYPT_FAILED`。
+>
+> **F05/F09 的宿主可达性**：`decryptAndParseEcbFrame` 当前位于 `MqtttService`（Android `Service`）。宿主测试优先调用纯逻辑 `GatewayFrameCodec`/`GatewayReadGuard`；若 `MqtttService` 无法在宿主实例化，请求实现提供等价的纯函数/可测包装或使用 Robolectric（测试侧可自建，不改产品行为）。两者都不可用时 F05/F09 记 `NOT_EXECUTED`（测试可测性缺口，属 `F-IMPL`），不得用真机近似 `DECRYPT_FAILED` 或把随机解密结果当作该分支。
+
+**入口与可证明范围**：`真实 BLE` = A-FINAL/I-FINAL 连接真实网关；`A-TEST cipher`/`plain`、`I-TEST cipher`/`plain` = §4.3 的测试包注入；`宿主` = 纯逻辑单测。注入不证明 AES 解密成功或 BLE 传输；解密成功只能由真实 BLE 的 `DATA_OK` 证明。
+
+| 子项 | 构造/入口 | 输入（字节/参数） | 唯一期望终态 | 观测/超时 | 可证明层 |
+|---|---|---|---|---|---|
+| `SW-RD-F01` 合法 `DATA_OK` | 真实 BLE；网关缓存有效 | 真实 FFE2 密文，N≥1，至少一个非占位 | `DATA_OK`；每个合法 ID 1 条读数；入库/显示 | `link_state=DATA_OK`、`id/T/H`、UI、DB；≤240 s | 真实 BLE（唯一可证 AES 解密/传输） |
+| `SW-RD-F02` `GATEWAY_NO_DEVICE` | `A-TEST plain`；真实 BLE 若网关报 N=0 | 明文 16 B，byte[6]=`0x00` | `GATEWAY_NO_DEVICE`；无读数/入库/上传/报警 | `link_state=`、UI 文案、DB 计数不变；30 s | A-TEST；真实仅自然出现时记录 |
+| `SW-RD-F03` `GATEWAY_NO_DATA` | `A-TEST plain`；真实仅自然出现时记录 | 明文 N=1 + 设备块 8 B 全零（ID `00000000`、RH=0、T=0）+8 B 填充 | `GATEWAY_NO_DATA`；跳过占位；无读数/入库/上传/报警 | 同上；30 s | A-TEST |
+| `SW-RD-F04` `READ_INCOMPLETE`（读回调非对齐） | `A-TEST cipher` | `characteristic.value` 长度 17 B 或 20 B（非 16 倍数） | `READ_INCOMPLETE`；reason `LENGTH_NOT_ALIGNED`；不解密 | `link_state=` 原文；30 s | A-TEST；真实网关不返回非对齐 |
+| `SW-RD-F05` `READ_INVALID`（`DECRYPT_FAILED`） | `宿主` 直接调用 `decryptAndParseEcbFrame`，传入非法长度 key（如 15 B） | 合法 16 B 密文 + 错误 key | `READ_INVALID`；reason `DECRYPT_FAILED` | 单测断言；<10 s | 宿主 L3；真实读路径固定合法 key，不可达 |
+| `SW-RD-F06` `READ_INVALID`（`FRAME_TOO_SHORT`） | `A-TEST plain` | 明文 8 B | `READ_INVALID`；reason `FRAME_TOO_SHORT` | `link_state=`；30 s | A-TEST |
+| `SW-RD-F07` `READ_INCOMPLETE`（`LENGTH_MISMATCH`） | `A-TEST plain` | 明文 16 B，byte[6]=`0x01`（N=1，需 32 B） | `READ_INCOMPLETE`；reason `LENGTH_MISMATCH`；不补零/不拼接 | 同上；30 s | A-TEST |
+| `SW-RD-F08` 尾块 | `A-TEST plain` | 明文 48 B：头 16 B（N=1）+ 设备块 16 B + 16 B 尾块 | `DATA_OK`；只消费 N=1 个设备；尾块不计设备 | 1 条读数、DB 1 行；30 s | A-TEST |
+| `SW-RD-F09` `READ_INVALID`（`CIPHERTEXT_NOT_ALIGNED`） | `宿主` 直接调用 `decryptAndParseEcbFrame` | 15 B 密文 | `READ_INVALID`；reason `CIPHERTEXT_NOT_ALIGNED` | 单测断言；<10 s | 宿主 L3；读回调入口见 F04（`READ_INCOMPLETE`） |
+| `SW-RD-F10` `READ_INCOMPLETE`（MTU 不足） | `宿主` `GatewayReadGuard.mtuVerdict(23,1)`；真机需低 MTU 控外设 | 协商 MTU < `16*(1+N)+3` | `READ_INCOMPLETE`；reason `MTU_TOO_SMALL`；不发起读 | 单测 + 代码路径审查；真实低 MTU 路径 `NOT EXECUTED` | 宿主；真实需受控外设，未提供 |
+| `SW-RD-F11` 负温 | `A-TEST plain` 或 INJ-F | 绑定 ID；RH=`0x0258`(60.0)；T=`0xFFCE`(-5.0) | `-5.0 ℃` 显示/入库；仅缩放一次；符号保留 | UI/DB/log；30 s | A-TEST |
+| `SW-RD-F12` 合法零值 | `A-TEST plain` 或 INJ-F | 绑定 ID；T=`0x0000`、RH=`0x0000` | 作为有效读数（0.0/0.0）；不按占位跳过 | UI/DB/log；30 s | A-TEST |
+| `SW-RD-F13` 未知 ID | `A-TEST plain` | 合法设备块，ID 不在绑定 | 本地展示/入库/判定；不转发整批；不归因到其他 ID | DB/日志；30 s | A-TEST |
+| `SW-RD-F14` 重复 ID | `A-TEST plain` | N=2，两个设备块同一 ID | 按当前实现记录/拒绝；不得错配到其他设备 | DB/日志；30 s | A-TEST |
+| `SW-RD-F15` 绑定容量 | 真实 UI 添加第 10 台；宿主 `capacityVerdict(10)` | 已绑定 9 台后输入第 10 个合法 8 位 HEX | 第 10 台被拒绝并提示 `MAX_DEVICES=9`；不静默截断；读取/A1 写入拒绝 | Toast/列表计数/prefs；单测 | 真实 UI + 宿主；真实读取门控需 10 台绑定（UI 不允许）⇒ `NOT EXECUTED` |
+| `SW-RD-F16` `CONNECT_FAILED` | 真实 BLE | 网关断电或保存错误地址 | `CONNECT_FAILED`；退避/重试；不残留 `CONNECTING`；不伪造数据 | `link_state=`、日志；≤240 s | 真实 BLE |
+| `SW-RD-F17` `GATEWAY_UNSET` | 真实 UI 清除网关地址 | 清除后触发读取 | `GATEWAY_UNSET`；不连接；提示配置；不回退默认 | UI/prefs/log；30 s | 真实 UI |
+| `SW-RD-F18` 权限/蓝牙关闭 | 真实 API 29 | 拒绝权限或关闭蓝牙 | 可区分状态与提示；不自动重复弹窗；不扫描/连接 | UI/dumpsys/log；30 s | 真实 BLE |
+
+> API 31+ 的 `BLUETOOTH_SCAN`/`POST_NOTIFICATIONS` 分支在现有 API 29 真机不可覆盖，记 `NOT EXECUTED`，不以静态代码替代真机结论。`A-TEST` 全部子项在交付验收中须在 `A-FINAL` 上按可达性复测（真实缓存/参数/固件刺激）或保持 `NOT EXECUTED`，不得跨字节写 PASS。
+
+### 6.3 异常报警（含边界与自然判定）
 
 | ID | 目标/来源 | 前置/刺激 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
-| `SW-ALM-01` | PG-1/M06：超限报警 | 固件测试构建 `THR 36.0/55.0`（或参数边界使真实缓存越限）；默认参数；守护启动；距上次普通副作用 ≥900 s 或新进程 | 36.0 > 35 ⇒ `THRESHOLD/温湿度超限报警/WARNING`；`alarm_events` 新增 `threshold`；卡片“警告”+文案；`alarm_channel` 通知；App 震动/铃声（dumpsys + 操作员） | `TINJ/P`、日志、DB、UI、vibrator/audio/notification | 强制 |
-| `SW-ALM-02` | PG-1/M06：下降报警 | `DROP_BASE 34.9/60.0` → 约 6 min 后 `DROP_CUR 32.0/55.0`；默认 `2/0.1`；守护启动；距上次普通副作用 ≥900 s | 基准不超限；当前 32.0 在范围内，但 `34.9-32.0=2.9>2` 且 `60.0-55.0=5.0>0.1` ⇒ `DROP/温度湿度下降报警`；`alarm_events type=drop`；卡片/副作用 | 两个 `TINJ/P`、日志、DB 两条读数、事件、UI/播放器 | 条件（需注入；无注入 NOT EXECUTED） |
-| `SW-ALM-03` | PG-1/M06：紧急报警 | `EMG 66.0/55.0`；守护启动；默认开关 | >65.0 ⇒ `EMERGENCY/紧急报警，温度超过65度，谨防火灾/ALARM`；`alarm_events type=emergency`；卡片“紧急”；通知文案逐字；即使震动/响铃开关关闭也应震动+响铃（记录实际） | 同 `SW-ALM-01` + 文案逐字 | 条件（需注入；无注入 NOT EXECUTED） |
+| `SW-ALM-01` | PG-1/M06：超限报警 | **首选 INJ-S** `36.0/55.0`（>35.0 自然可报，不依赖光照）；或 INJ-F/参数边界 + 真实缓存；默认参数；守护启动；距上次普通副作用 ≥900 s 或新进程 | 36.0 > 35 ⇒ `THRESHOLD/温湿度超限报警/WARNING`；`alarm_events` 新增 `threshold`；卡片“警告”+文案；`alarm_channel` 通知；App 震动/铃声（dumpsys + 操作员） | `TINJ/P`、日志、DB、UI、vibrator/audio/notification | 强制（INJ-S/参数边界可用时） |
+| `SW-ALM-02` | PG-1/M06：下降报警 | **INJ-F** `BASE 34.9/60.0` → `CUR 32.0/55.0`；默认 `tempdrop=2/humdrop=0.1`；守护启动；距上次普通副作用 ≥900 s。**两值按真实判定都不会上报，必须强制发送** | 基准不超限；当前 32.0 在范围内，但 `34.9-32.0=2.9>2` 且 `60.0-55.0=5.0>0.1` ⇒ `DROP/温度湿度下降报警`；`alarm_events type=drop`；卡片/副作用 | 两个 `TINJ/P/y`、日志、DB 两条读数、事件、UI/播放器 | 条件（INJ-F 可用；否则 NOT EXECUTED） |
+| `SW-ALM-03` | PG-1/M06：紧急报警 | **首选 INJ-S** `66.0/55.0`（>35.0 自然可报）；或 INJ-F；守护启动；默认开关 | >65.0 ⇒ `EMERGENCY/紧急报警，温度超过65度，谨防火灾/ALARM`；`alarm_events type=emergency`；卡片“紧急”；通知文案逐字；即使震动/响铃开关关闭也应震动+响铃（记录实际） | 同 `SW-ALM-01` + 文案逐字 | 条件（INJ-S/INJ-F 可用；否则 NOT EXECUTED） |
+| `SW-ALM-04` | PG-1/M06：升温 >0.9 且无光分支（自然判定） | **INJ-S + INJ-L**：前一有效 `30.0/55.0` → 当前 `31.0/55.0`，`light=DARK`；守护启动 | 真实 `sensor_decide_report` 判为上报；`S` 的 `p=300`/`t=310`/`D` 可见、`q=1`、`r=1`；`P t=310`、`y` 已知；网关→App 出现 31.0；App 判定按参数（默认 31.0 在 `[29,35]` 为正常，不应报警） | 两个 `S`、`TINJ`、`P/y`、App 日志/DB/UI | 条件（INJ-S+INJ-L 可用；否则 NOT EXECUTED） |
+| `SW-ALM-05` | PG-1/M06/M08：阈值与紧急边界 | 宿主纯逻辑 +（条件具备时）真机 | 35.0 不触发超温但可因升温分支上报；35.1 触发 `THRESHOLD`；升温 0.9 不报、1.0 报（x10 严格 >9）；65.0 不紧急、65.1 紧急；温湿任一未严格下降不构成 `DROP`；`delayalarm` 不改变 900 s 节流（P-08 记录） | 单测断言 + 真机记录（若执行） | 强制（宿主）；真机观察 |
 
-> `SW-ALM-01` 在无固件测试构建时可用参数边界 + 真实缓存触发；`SW-ALM-02/03` 不能由同一缓存值/参数单独构造，必须注入或真实极端值；未取得时 `NOT EXECUTED`，不得写成通过。
+> `SW-ALM-01/03` 在无 INJ-S 时可用参数边界 + 真实缓存（仅 `THRESHOLD`）或 INJ-F（App 行为）执行；`SW-ALM-02` 必须 INJ-F，`SW-ALM-04` 必须 INJ-S+INJ-L；未取得时 `NOT EXECUTED`，不得写成通过。**INJ-F 到达手机不等于自然上报判定通过。**
+
+#### 6.3.1 `SW-ALM-02` 下降时间窗与无污染基准（必须按此编排）
+
+1. 触发 `BASE` 前先读真实 BLE 记录 `C_old`，且 `BASE ≠ C_old`；
+2. 触发 `BASE`；确认 App 已读入该行（日志/DB 时间 `r1`）；期间不得对同一 `devId` 触发其他值；
+3. 距 `BASE` 的发送时刻 ≥5 min 且 ≤15 min 时触发 `CUR`（`CUR ≠ BASE`）；确认 App 在 `r2` 读入；
+4. 判据要求 `r2 - r1 ∈ [5, 15] min`，且 `[r2-35min, r2-5min]` 内除 `BASE` 外没有同一 `devId` 的更晚样本（无污染基准）；
+5. 若 `r2-r1` 不满足或窗口内被其他样本污染 ⇒ 本 trial 不成立，按 §5.2 换值重试（≤3 次），不得改判据迁就实际时间。
 
 ### 6.4 重复报警（D2 / episode）
 
 | ID | 目标/来源 | 前置/刺激 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
-| `SW-REP-01` | PG-1/M06：同一未变化超限值反复报警 | `THR` 注入或参数边界真实值；默认参数；守护启动；首次报警后**空白区域静音**保持守护；同一值每 180 s 读取 ≥20 min（≥6 周期、覆盖 ≥900 s） | **A（旧候选）**：首次普通报警后，在 `lastAlarmTime+900 s` 后的下一次读取再次出现震动/铃声/通知，记录第 2 次时间戳。**B（修复版）**：同一未变化值在一个 episode 内只产生一次普通副作用；≥900 s 且 ≥3 周期无第 2 次；值变化/条件清除后重新越限才允许新 episode；`alarm_events` 单独统计，不作唯一判据 | 每次 `TINJ`/App 日志、播放器/通知时间、`alarm_events`、静音时刻、UI、episode 日志 | 强制（B 判据） |
-| `SW-REP-02` | PG-1/M06：同一未变化紧急值重复 | `EMG 66.0/55.0` 持续 ≥20 min；随后 `EMG_NEW 67.0` 一次；空白静音 | **A**：同一 66.0 每次读取都触发紧急（不节流）。**B/范围**：是否要求同一紧急值只报警一次属产品安全/范围决定；未确认前记录实际，不作为普通 `SW-REP-01` 的阻塞条件 | 同 `SW-REP-01` + 67.0 对照 + 用户决定 | 观察/范围决定 |
-| `SW-REP-03` | PG-1/M06：进程重启后同值再报警 | 已产生一次普通报警；`am force-stop` 后重启 App/服务，守护保持；同一值下一次读取 | **A**：内存状态清零可能再次报警。**B**：修复版若持久化 episode，同值不重复；记录重启时刻、首次读取、是否报警 | `force-stop`/启动日志、App 日志、`alarm_events`、播放器/通知 | 观察（非阻塞） |
+| `SW-REP-01` | PG-1/M06：同一未变化超限值反复报警 | **INJ-F hold** `THR 36.0/55.0`（或参数边界真实缓存）；默认参数；守护启动；首次报警后**空白区域静音**保持守护；同一值每 180 s 读取 ≥20 min（≥6 周期、覆盖 ≥900 s） | **A（旧候选）**：首次普通报警后，在 `lastAlarmTime+900 s` 后的下一次读取再次出现震动/铃声/通知，记录第 2 次时间戳。**B（修复版）**：同一未变化值在一个 episode 内只产生一次普通副作用；≥900 s 且 ≥3 周期无第 2 次；值变化/条件清除后重新越限才允许新 episode；`alarm_events` 单独统计，不作唯一判据 | 每次 `TINJ/P/y`、App 日志、播放器/通知时间、`alarm_events`、静音时刻、UI、episode 日志 | 强制（B 判据；INJ-F 或真实参数边界可用） |
+| `SW-REP-02` | PG-1/M06：同一未变化紧急值重复 | **INJ-S/INJ-F** `EMG 66.0/55.0` 持续 ≥20 min；随后 `67.0/55.0` 一次；空白静音 | **A**：同一 66.0 每次读取都触发紧急（不节流）。**B/范围**：是否要求同一紧急值只报警一次属产品安全/范围决定；未确认前记录实际，不作为普通 `SW-REP-01` 的阻塞条件 | 同 `SW-REP-01` + 67.0 对照 + 用户决定 | 观察/范围决定 |
+| `SW-REP-03` | PG-1/M06：进程重启后同值再报警 | 已产生一次普通报警；`am force-stop` 后重启 App/服务，守护保持；同一值下一次读取（INJ-F hold 或真实缓存） | **A**：内存状态清零可能再次报警。**B**：修复版若持久化 episode，同值不重复；记录重启时刻、首次读取、是否报警 | `force-stop`/启动日志、App 日志、`alarm_events`、播放器/通知 | 观察（非阻塞） |
 
 > `SW-REP-01` 的静音必须用空白区域点击（保持守护）；用「停止」按钮会关闭守护，无法观察同值重复，这是 `SW-STP-01` 与 `SW-REP-01` 的区分实验。若空白点击不能静音（即 `SW-STP-02` 失败），记录实际并改用「停止」+重启守护作为受限变体，明确其改变守护状态，不得当作原连续守护场景通过。
 
@@ -362,9 +494,9 @@ GXHT40 温湿度 + 光照分压
 
 | ID | 目标/来源 | 前置/刺激 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
-| `SW-GRD-01` | PG-1/M05/M06：停止守护后不再普通报警 | 普通报警结束且已通过「停止」按钮停止守护 | 点击后 ≤2 s 静音；按钮「启动」、`measure_state="starting"`；注入 `THR_NEW 36.2/55.0` 或其它普通超限值，观察 ≥2 周期（约 6.5 min）：不再产生铃声/震动/通知；App 仍可读 BLE/更新卡片/`alarm_events`（记录，不判失败）；不得出现新 `alarm_channel` 通知 | 点击前后 UI/播放器、新 `TINJ`/App 日志、通知/播放器、`alarm_events` 说明 | 强制 |
-| `SW-GRD-02` | PG-1/M05/M06：重启守护后新事件仍报警 | `SW-GRD-01` 后守护停止；距上次普通副作用 ≥900 s | 点「启动」；继续/注入 `THR_NEW 36.2/55.0`；等待 1 周期：按钮「停止」、`measure_state="stopping"`；新值 ⇒ 新的普通超限报警（铃声/震动/通知/`alarm_events`）；记录与上次时间差；若仍保留 900 s 节流，必须等窗口后再判，不得把窗口内不报警误判失败 | 同 `SW-ALM-01` + 上次报警时间 + 守护状态 | 强制（需注入/新值） |
-| `SW-GRD-03` | PG-1/M05/M06：停止守护 + 紧急 >65 | 守护停止；`EMG 66.0/55.0` 或真实越限 | 当前文档行为：紧急仍震动/铃声/通知；记录实际；若用户要求“停止守护后不再报警”按字面包含紧急，则属安全规则变更，需当前用户明确决定后才作为强制判据；未确认前不阻塞 `SW-GRD-01` | 同 `SW-ALM-03` + 守护状态 + 决定记录 | 观察/范围决定 |
+| `SW-GRD-01` | PG-1/M05/M06：停止守护后不再普通报警 | 普通报警结束且已通过「停止」按钮停止守护 | 点击后 ≤2 s 静音；按钮「启动」、`measure_state="starting"`；触发与当前缓存不同的普通超限新值（INJ-F 或参数边界 + 真实缓存），观察 ≥2 周期（约 6.5 min）：不再产生铃声/震动/通知；App 仍可读 BLE/更新卡片/`alarm_events`（记录，不判失败）；不得出现新 `alarm_channel` 通知 | 点击前后 UI/播放器、新 `TINJ/P/y`/App 日志、通知/播放器、`alarm_events` 说明 | 强制 |
+| `SW-GRD-02` | PG-1/M05/M06：重启守护后新事件仍报警 | `SW-GRD-01` 后守护停止；距上次普通副作用 ≥900 s；使用与停止前不同的新值 | 点「启动」；继续/注入新值（INJ-F 或参数边界 + 真实缓存）；等待 1 周期：按钮「停止」、`measure_state="stopping"`；新值 ⇒ 新的普通超限报警（铃声/震动/通知/`alarm_events`）；记录与上次时间差；若仍保留 900 s 节流，必须等窗口后再判，不得把窗口内不报警误判失败 | 同 `SW-ALM-01` + 上次报警时间 + 守护状态 | 强制（需新值/注入） |
+| `SW-GRD-03` | PG-1/M05/M06：停止守护 + 紧急 >65 | 守护停止；INJ-S/INJ-F `66.0/55.0` 或真实越限 | 当前文档行为：紧急仍震动/铃声/通知；记录实际；若用户要求“停止守护后不再报警”按字面包含紧急，则属安全规则变更，需当前用户明确决定后才作为强制判据；未确认前不阻塞 `SW-GRD-01` | 同 `SW-ALM-03` + 守护状态 + 决定记录 | 观察/范围决定 |
 
 ### 6.7 账号、设备、参数
 
@@ -372,7 +504,7 @@ GXHT40 温湿度 + 光照分压
 |---|---|---|---|---|---|
 | `SW-MOB-ACC-01` | PG-1/M01：注册/登录/退出/注销/限制 | 真实服务 + 隔离手机号/短信；或仅本地页面 | 登录/注册互斥勾选与字段禁用；手机号 `^1[3-9]\d{9}$`；验证码 6 位数字；密码 6–16 位允许字符；两次一致；发送成功才 60 s 倒计时；注册成功写 `registerphone` 并回“我的”；登录成功写 `registerphone`；已登录拒绝重复登录；`LOGIN_CNT` 登录先自增、>30 拦截；退出清空 `registerphone`、退出不计数；忘记密码提示原文；联系邮箱；连续点击注销 >3 次后才触发；隐私/服务条款可打开；失败清空 `registerphone`（按当前实现） | UI/日志/prefs（脱敏）、服务响应（若可用） | 强制（本地校验）；真实注册/登录为条件 |
 | `SW-MOB-DEV-01` | PG-1/M02：设备增删/ID/名称/容量 | 我的页；传感器列表 | 8 位 HEX（大小写归一为大写）；名称纯中文 ≤3 或英数 1–8；中英混合/符号/空/重复拒绝；成功提示；9 台可加，第 10 台拒绝并提示容量；列表按 name→id；单项/批量删除；删除清理 `dev_<id>_*` 参数；重启后保留；当前 Android `HomeViewModel.removeDevice` 未接线导致卡片保留到重启——记录为已知差异，不作为本轮新增强制修复 | UI、prefs、列表、日志 | 强制（M02）；卡片即时移除为观察 |
-| `SW-MOB-PRM-01` | PG-1/M07：全局/每设备参数 | 设定页；全局与某设备 | 首装默认 `2/0.1/35/29/75/40/8/10` 与四开关=1；读取优先级 `dev_<id>_<param>` → 全局 → 代码默认；输入 0..100、最多两位小数；非法提示原文；保存全局/设备提示区分；默认按钮只重置输入不写存储；重启保留；删除设备清理参数；`guardtime` 影响下一次守护；`delayalarm` 保存但不改变固定 900 s 节流（P-08 记录） | UI、prefs、日志 | 强制（M07） |
+| `SW-MOB-PRM-01` | PG-1/M07：全局/每设备参数 | 设定页；全局与某设备 | 首装（`MainActivity` 首次运行写入）默认 `tempdrop=2/humdrop=0.1/tempmax=35/tempmin=29/hummax=75/hummin=40/guardtime=8/delayalarm=10` 与四开关=1；`loadDeviceParams` 无键时回退 `2/1/35/29/75/40/8/8`，两者分别记录；读取优先级 `dev_<id>_<param>` → 全局 → 代码默认；输入 0..100、最多两位小数；非法提示原文；保存全局/设备提示区分；默认按钮只重置输入框为 `1/4/35/29/70/40/8/5` 不写存储；重启保留；删除设备清理参数；`guardtime` 影响下一次守护；`delayalarm` 保存但不改变固定 900 s 节流（P-08 记录） | UI、prefs、日志 | 强制（M07） |
 | `SW-MOB-GW-01` | PG-1/M02：网关发现/保存/清除/重连 | 我的→网关与上传设置；网关在线/离线 | 有界扫描 ≤10 s、FFE0 优先、可扩大搜索；授权后自动续扫；拒绝/蓝牙关/定位关分别提示；候选名称/MAC/RSSI；保存格式校验 6 组 HEX；保存触发立即读取；清除后不回退默认；重连/未配置有明确状态；不自动连接；读取回调后按当前绑定写 `0xA1` 单包（≤9；>9 拒绝；写失败/超时记录，不伪造成功）；上传状态/待发条数/最近结果/重试上传可见 | UI/日志/prefs | 强制（M02，网关可用时） |
 
 ### 6.8 详情、报告、通知、权限、生命周期
@@ -385,7 +517,7 @@ GXHT40 温湿度 + 光照分压
 | `SW-MOB-PERM-01` | PG-1：权限/蓝牙/定位 | 首次启动；拒绝/关闭 | 隐私同意/不同意退出；通知/蓝牙/定位权限；蓝牙关闭/定位关闭/权限拒绝分别提示；授权后扫描自动续跑；不反复弹窗；API 29 路径可执行；API 31+ 分支 `NOT EXECUTED` | UI/日志/dumpsys | 强制（API29 路径）；API31+ 观察 |
 | `SW-MOB-RSTR-01` | PG-1/M05：重启/升级/后台 | 守护中；force-stop/冷启动；`install -r`；后台 | 守护状态/按钮/`measure_state` 恢复；倒计时按当前实现记录（P-09 若仍存在则记录，不作为本轮新增强制）；`install -r` 保留数据；卸载清数据提示；后台服务继续读取；无 FATAL/ANR | UI/prefs/日志/安装记录 | 强制（核心）；P-09 观察 |
 | `SW-MOB-DIAG-01` | PG-1/M06：D4/D6 诊断 | 稳定窗口；不执行保存动作；报警时 | `PrefsAudit` 四条写入路径有 caller/scope/old→new/时间；`NotificationAudit` 记录总开关/渠道/权限/activeNotifications/异常；`BleCycleSummary` 每周期一行（attempts/终态/elapsed/mtu/valueSize/devCount）；无凭据/完整手机号；无业务行为变化 | logcat 原文、prefs 前后、`dumpsys notification` | 强制（若 A-3 交付）；结论未定写未定 |
-| `SW-MOB-UPL-01` | PG-1/M09：上传/待发箱 | 守护中/关闭；已注册/未注册；授权测试身份；网络/服务可控 | 门控：守护中且 `registerphone` 非空才入队/上传；`(dev_id,time)` 幂等；2xx 删除；401/403 全局暂停保留；其他 4xx 保留暂停；408/429/5xx/网络退避 60→1800、20 次；达限保留不再自动；手动重试恢复；状态 UI；2xx 仅受理不声称持久化；失败不影响入库/报警/显示 | prefs、DB、日志、HTTP 响应（脱敏） | 强制（授权/条件）；否则 NOT EXECUTED |
+| `SW-MOB-UPL-01` | PG-1/M09：上传/待发箱 | 守护中/关闭；已注册/未注册；授权测试身份；**状态分类入口**：§4.3 `TEST_UPLOAD_BASE_URL` 隔离桩（授权时，返回 200/401/403/400/408/429/500/连接重置/超时）或宿主单测；真实服务只验证实际可用的路径 | 门控：守护中且 `registerphone` 非空才入队/上传；`(dev_id,time)` 幂等；2xx 删除；401/403 全局暂停保留；其他 4xx 保留暂停；408/429/5xx/网络退避 60→1800、20 次；达限保留不再自动；手动重试恢复；状态 UI；2xx 仅受理不声称持久化；失败不影响入库/报警/显示 | prefs、DB、日志、桩/HTTP 响应（脱敏） | 强制（授权/条件）；否则 NOT EXECUTED |
 | `SW-MOB-MQTT-01` | PG-1/M09：MQTT/TLS/归因 | 已确认 `mac_addr`、MQTT 凭据/测试身份；broker 可达 | `mac_addr` 非空且不以 `1010` 开头时发布 BLE 批次、不订阅；`1010` 开头时订阅、不启动 BLE 轮询；topic/载荷 `epoch:temps:humis` 逐字；数量/ID/顺序/重复不符拒绝；同 epoch 去重；TLS 1.2/CA 无 SAN/链错误；CONNACK 结果分开记录；不关证书校验、不加 Authorization/token；日志无凭据 | 日志、网络/服务端只读日志、CONNACK | 强制（凭据/条件）；否则 NOT EXECUTED |
 
 ### 6.9 回归与完整复测
@@ -393,22 +525,23 @@ GXHT40 温湿度 + 光照分压
 | ID | 目标/来源 | 前置/方法 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
 | `SW-REG-01` | PG-1：UI/功能回归 | 修复版安装后冷启动；首页/设定/我的/报告/详情/传感器列表/网关对话框；守护启停；通知渠道；AA-006 N-1/N-2/N-3 | 页面可达、导航正确、空态/文案/默认值正确；无 FATAL/ANR；不把平台/云失败误判为报警失败 | UI/截图/logcat | 强制 |
-| `SW-REG-02` | PG-1：有界稳定性 | `NORM`/`THR` 或真实缓存；≥6 周期（约 18 min） | 无崩溃/ANR；每周期有读取终态；无未解释重启/断连；失败率只记录，不扩成通过 | logcat、周期汇总 | 观察（非阻塞） |
+| `SW-REG-02` | PG-1：有界稳定性 | INJ-F `NORM`/`THR` 或真实缓存；≥6 周期（约 18 min） | 无崩溃/ANR；每周期有读取终态；无未解释重启/断连；失败率只记录，不扩成通过 | logcat、周期汇总 | 观察（非阻塞） |
 | `SW-REG-03` | PG-1：宿主机纯逻辑回归 | 修复版源码；Gradle 可用 | 0 失败/0 错误；新增测试与产品源码分离；不能替代真机 | 单测日志 | 强制（构建级） |
-| `SW-RET-01` | PG-1/M10：修复版完整复测 | B 相位修复版 + 同一固件测试构建/受控输入；按 `SW-VER-01/02/03`→`SW-DSP-02`→`SW-NF-01`→`SW-ALM-01/02/03`→`SW-REP-01`→`SW-STP-01`→`SW-GRD-01/02`→`SW-REG-01` 顺序 | 每个强制子用例按自身判据通过；版本/构建身份会话开始/结束一致；无 FATAL/ANR；`SW-REP-01` 修复判据至少复跑一次 | 全套证据 | 强制 |
+| `SW-RET-01` | PG-1/M10：修复版完整复测 | A-FINAL + 同一固件测试构建/受控输入；按 `SW-VER-01/02/03`→`SW-BLD-01`→`SW-DSP-02`→`SW-NF-01`→`SW-MOB-RD-01` 核心终态→`SW-ALM-01/02/03/04`→`SW-REP-01`→`SW-STP-01`→`SW-GRD-01/02`→`SW-REG-01` 顺序；若用过 A-TEST，逐条标注并说明 A-FINAL 复测/保持未执行 | 每个强制子用例按自身判据通过；版本/构建身份会话开始/结束一致；无 FATAL/ANR；`SW-REP-01` 修复判据至少复跑一次；A-TEST 结论已按 §9 处理 | 全套证据 | 强制 |
 
 ---
 
 ## 7. iOS 用例矩阵
 
-> iOS 用例以 IA-001 为行为基线；当前不存在 iOS 工程/构建。所有用例在 iOS 构建/安装/观测未建立前为 `NOT EXECUTED`；不得用 Android 结果替代。平台差异按 IA-001 `platform_adaptations` 记录。
+> iOS 用例以 IA-001 为行为基线；当前不存在 iOS 工程/构建。iOS 工程与 I-FINAL 未交付属 `F-IMPL`，Mac 认证/iPhone 签名属 `P-EXT`（§9.5）；在构建/安装/观测建立前相关用例为 `NOT_EXECUTED`/阻塞，不得用 Android 结果替代。宿主 `swift test` 只覆盖核心包逻辑，不替代真机。平台差异按 IA-001 `platform_adaptations` 记录。
 
 ### 7.1 身份、构建、安装与宿主测试
 
 | ID | 目标/来源 | 前置/方法 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
 | `IOS-VER-01` | PG-2/M10：iOS 安装身份 | Mac 认证、构建/安装完成 | `xcrun devicectl list devices` 显示目标 iPhone；安装后 Bundle ID/版本/构建号与构建产物一致；`codesign -dv --verify`；记录 UDID/型号/OS/安装时刻；实际 Bundle ID 与描述文件匹配 | devicectl、codesign、设备信息、安装日志 | 强制 |
-| `IOS-BLD-01` | PG-2/M10：构建/签名身份 | 源码同步到 Mac；Xcode/签名条件 | `xcodebuild` 真机目标成功（非模拟器）；记录 scheme/configuration/SDK/退出码/日志；Xcode/SDK 版本；Team/证书/描述文件/Bundle ID/版本/构建号；签名错误 0；依赖 `Package.resolved` 固定；最低 OS 冲突记录并提交决定 | 构建日志、codesign、xcconfig、Package.resolved | 强制 |
+| `IOS-BLD-01` | PG-2/M10：交付包（I-FINAL）构建/签名与夹具排除 | 源码同步到 Mac；Xcode/签名条件 | `xcodebuild` 真机目标成功（非模拟器）；记录 scheme/configuration/SDK/退出码/日志；Xcode/SDK 版本；Team/证书/描述文件/Bundle ID/版本/构建号；签名错误 0；依赖 `Package.resolved` 固定；最低 OS 冲突记录并提交决定；I-FINAL 的 Release/Archive 不含 `TestFixture`/`IOS-H-FRAME`/上传 base URL 覆盖（编译条件排除 + `strings`/符号扫描）；若实现选择交付含默认关闭夹具的包，须先记录范围决定 | 构建日志、codesign、xcconfig、Package.resolved、符号扫描 | 强制 |
+| `IOS-BLD-02` | PG-2：I-TEST 隔离身份 | 使用 iOS 注入时 | I-TEST 的 configuration/编译条件、Bundle/版本/构建号、安装 UDID；仅用于注入用例；结论逐条标注 “I-TEST only”；不得作为交付验收；测试后重装 I-FINAL | 构建日志、devicectl、安装记录 | 强制（使用 I-TEST 时） |
 | `IOS-HOST-01` | PG-2：核心包宿主机测试 | Mac 上 `swift test`（AiShouHuCore） | 编解码/读取守卫/判定/episode/归因/参数/倒计时/上传策略/报告等全部通过；不依赖模拟器；不能替代真机 | swift test 日志 | 强制（构建级） |
 
 ### 7.2 账号、设备、网关
@@ -423,20 +556,47 @@ GXHT40 温湿度 + 光照分压
 
 | ID | 目标/来源 | 前置/刺激 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
-| `IOS-RD-01` | PG-2/M03：接收/终态/非法帧 | iOS 构建；真实网关 + 注入/夹具 | 同 §6.2.1 的语义：合法 `DATA_OK`；N=0 `GATEWAY_NO_DEVICE`；全占位 `GATEWAY_NO_DATA`；不足/非对齐 `READ_INCOMPLETE`；短头/解密失败 `READ_INVALID`；错误地址/断电 `CONNECT_FAILED`；清除 `GATEWAY_UNSET`；10 台 `BINDING_CAPACITY_EXCEEDED`；权限/蓝牙状态；负温/合法零/未知 ID/尾块；iOS 不 requestMtu，按实际 `characteristic.value` 长度判定；0xA1 单包写 FFE3 用 `maximumWriteValueLength` 检查 | iOS 日志/UI/DB/原始帧 | 强制核心终态；容量/API 条件 |
-| `IOS-DSP-01` | PG-2/M03/M04：显示 | 真实缓存或注入 `NORM` | 卡片名称/四态（未收到/正常/警告/紧急，无“离线”）、最新温度一位小数/湿度整数、sparkline 最多 30 点、最近读取相对时间 + “按条件上报”提示、报警文案；详情最新读数 `--`/`>35.0` 红色 + “· 高温”/`=35.0` 不强调；规则原文；不显示光照/原因 | 截图/录屏/日志/DB | 强制 |
-| `IOS-NF-01` | PG-2/M06：正常不误报 | 注入 `NORM 30.0/55.0` 或真实缓存 + 参数边界；干净基线；守护启动 | 判定 `NONE`；无通知/声音/震动；`alarm_events` 无新行；卡片“正常”；前台正常值不误报 | 日志/UI/DB/通知 | 条件（注入/参数边界） |
+| `IOS-RD-01` | PG-2/M03：接收/终态/非法帧 | iOS 构建；真实网关 + I-TEST 帧/读取注入（见 §7.3.1） | 逐项见 §7.3.1；终态映射必须与 Android 同一语义：短头/解密失败/`CIPHERTEXT_NOT_ALIGNED` → `READ_INVALID`；长度不足/非对齐 → `READ_INCOMPLETE`；N=0 → `GATEWAY_NO_DEVICE`；全占位 → `GATEWAY_NO_DATA`；iOS 不 requestMtu，按实际 `characteristic.value` 长度判定；0xA1 单包写 FFE3 用 `maximumWriteValueLength` 检查 | iOS 日志/UI/DB/原始帧 | 强制核心终态；缺 I-TEST 帧接口时对应子项 NOT EXECUTED |
+| `IOS-DSP-01` | PG-2/M03/M04：显示 | 真实缓存或 INJ-F `NORM` | 卡片名称/四态（未收到/正常/警告/紧急，无“离线”）、最新温度一位小数/湿度整数、sparkline 最多 30 点、最近读取相对时间 + “按条件上报”提示、报警文案；详情最新读数 `--`/`>35.0` 红色 + “· 高温”/`=35.0` 不强调；规则原文；不显示光照/原因 | 截图/录屏/日志/DB | 强制 |
+| `IOS-NF-01` | PG-2/M06：正常不误报（App 侧） | **INJ-F** `NORM 30.0/55.0` 或真实缓存 + 参数边界；干净基线；守护启动 | 判定 `NONE`；无通知/声音/震动；`alarm_events` 无新行；卡片“正常”；前台正常值不误报。**不证明自然资格** | 日志/UI/DB/通知 | 条件（INJ-F/参数边界） |
 | `IOS-NF-02` | PG-2/M06：真实环境读数 | 真实缓存/读数；默认参数 | 记录 T/H 与判定；低于默认下界而报警归为环境/参数不匹配，不判误报 | 日志/UI/DB | 观察 |
+
+#### 7.3.1 `IOS-RD-01` 子矩阵（与 `SW-RD-F01..F18` 同构）
+
+- 入口：`真实 BLE` = I-FINAL 连真实网关；`I-TEST cipher/plain` = §4.3.3 `IOS-H-FRAME`；`宿主` = Mac `swift test`/XCTest。**结构化 `TestFixture` 只用于读取级（`IOS-H-READING`），不得冒充帧级/解密测试。**
+- IA-001 目前只承诺结构化 `devId/T/H/time/source`；`IOS-H-FRAME` 尚未实现。未交付时 F02–F04、F06–F08、F11–F14 的 I-TEST 路径 `NOT EXECUTED`，F05/F09/F10 仍可由宿主测试覆盖。
+- 终态映射按 §6.2.1 的判定顺序执行；IA-001 中“明文 < 16 或 < 16*(1+n) → READ_INVALID / READ_INCOMPLETE”只是摘要，验收要求拆分：**短头 → `READ_INVALID`，长度不足 → `READ_INCOMPLETE`**；实现若不同，记录差异并按与 Android 对等性判断，不得静默接受歧义。
+
+| 子项 | iOS 入口 | 输入/构造 | 唯一期望终态 |
+|---|---|---|---|
+| `IOS-RD-F01` | 真实 BLE | 真实 FFE2 密文，N≥1 | `DATA_OK`；读数入库/显示 |
+| `IOS-RD-F02` | I-TEST plain | 明文 16 B，N=0 | `GATEWAY_NO_DEVICE` |
+| `IOS-RD-F03` | I-TEST plain | 明文 N=1 + 全零设备块 | `GATEWAY_NO_DATA`；跳过占位 |
+| `IOS-RD-F04` | I-TEST cipher | 17/20 B 非对齐 | `READ_INCOMPLETE`（读回调非对齐） |
+| `IOS-RD-F05` | 宿主 | 直接调用解密器 + 非法长度 key | `READ_INVALID`（`DECRYPT_FAILED`） |
+| `IOS-RD-F06` | I-TEST plain | 明文 8 B | `READ_INVALID`（`FRAME_TOO_SHORT`） |
+| `IOS-RD-F07` | I-TEST plain | 明文 16 B、N=1 | `READ_INCOMPLETE`（`LENGTH_MISMATCH`） |
+| `IOS-RD-F08` | I-TEST plain | 明文 48 B、N=1 + 尾块 | `DATA_OK`；按 N 消费 |
+| `IOS-RD-F09` | 宿主 | 15 B 密文直接调用解密器 | `READ_INVALID`（`CIPHERTEXT_NOT_ALIGNED`） |
+| `IOS-RD-F10` | 宿主 | 低 MTU / 返回长度不足 | `READ_INCOMPLETE`（`MTU_TOO_SMALL`/长度不足）；真实低 MTU 路径 `NOT EXECUTED` |
+| `IOS-RD-F11` | I-TEST plain 或 INJ-F | T=`0xFFCE`、RH=`0x0258` | `-5.0 ℃`；仅缩放一次 |
+| `IOS-RD-F12` | I-TEST plain 或 INJ-F | 绑定 ID、T=0、RH=0 | 有效 `0.0/0.0`；非占位 |
+| `IOS-RD-F13` | I-TEST plain | 未绑定 ID | 本地展示/入库/判定；不整批转发 |
+| `IOS-RD-F14` | I-TEST plain | N=2 同 ID | 按实现记录；不错配 |
+| `IOS-RD-F15` | 真实 UI + 宿主 | 第 10 台绑定；`max_devices=9` | 第 10 台拒绝并提示；不截断 |
+| `IOS-RD-F16` | 真实 BLE | 网关断电/错误 identifier | `CONNECT_FAILED`；不残留 `CONNECTING` |
+| `IOS-RD-F17` | 真实 UI | 清除网关身份 | `GATEWAY_UNSET`；不回退默认 |
+| `IOS-RD-F18` | 真实 iPhone | 蓝牙关/权限拒 | 可区分状态；不重复弹窗 |
 
 ### 7.4 报警、重复、取消、守护
 
 | ID | 目标/来源 | 前置/刺激 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
-| `IOS-ALM-01` | PG-2/M06：超限 | `THR 36.0/55.0` 或参数边界；守护启动；≥900 s 或新进程 | `THRESHOLD/温湿度超限报警/WARNING`；`alarm_events threshold`；卡片警告；通知 `[设备名] 报警`/正文；前台声音+震动；每次判定顺序与 Android 对等 | 日志/UI/DB/通知/录屏 | 强制 |
-| `IOS-ALM-02` | PG-2/M06：下降 | `DROP_BASE 34.9/60.0` → `DROP_CUR 32.0/55.0`；默认阈值；守护启动 | 5/10/15 窗口取 `[now-W-1800, now-W]` 最新基准；温降 AND 湿降严格超阈值；`DROP`；事件/卡片/副作用 | 同 `IOS-ALM-01` | 条件（需注入） |
-| `IOS-ALM-03` | PG-2/M06：紧急 | `EMG 66.0/55.0`；守护启动 | `>65.0` ⇒ `EMERGENCY/紧急报警，温度超过65度，谨防火灾/ALARM`；每次判定提醒，不受守护/开关/episode/floor；事件/卡片/通知 | 同 `IOS-ALM-01` + 文案 | 条件（需注入） |
-| `IOS-REP-01` | PG-2/M06：同值 episode 去重 | `THR` 或参数边界值持续 ≥20 min；首次后任意点击静音（守护保持） | 同 key 只副作用一次；≥900 s 且 ≥3 周期无第二次；值变化/条件清除/显式启停守护可新 episode；进程重启同 key 不重复；>24 h 过期；紧急不纳入 | 日志/UI/DB/通知/录屏 | 强制 |
-| `IOS-REP-02` | PG-2/M06：紧急重复 | `EMG` 持续 ≥20 min；`EMG_NEW` 对照 | 紧急每次提醒；是否去重按产品安全决定；记录 | 同上 | 观察/范围决定 |
+| `IOS-ALM-01` | PG-2/M06：超限 | **首选 INJ-S** `36.0/55.0`；或 INJ-F/参数边界；守护启动；≥900 s 或新进程 | `THRESHOLD/温湿度超限报警/WARNING`；`alarm_events threshold`；卡片警告；通知 `[设备名] 报警`/正文；前台声音+震动；每次判定顺序与 Android 对等 | 日志/UI/DB/通知/录屏 | 强制（INJ-S/参数边界可用时） |
+| `IOS-ALM-02` | PG-2/M06：下降 | **INJ-F** `34.9/60.0` → `32.0/55.0`（二者按真实判定都不会上报）；默认阈值；守护启动；按 §6.3.1 的时间窗与无污染基准 | 5/10/15 窗口取 `[now-W-1800, now-W]` 最新基准；温降 AND 湿降严格超阈值；`DROP`；事件/卡片/副作用 | 两个 `TINJ/P/y` + iOS 日志/DB/UI | 条件（INJ-F 可用；否则 NOT EXECUTED） |
+| `IOS-ALM-03` | PG-2/M06：紧急 | **首选 INJ-S** `66.0/55.0`；或 INJ-F；守护启动 | `>65.0` ⇒ `EMERGENCY/紧急报警，温度超过65度，谨防火灾/ALARM`；每次判定提醒，不受守护/开关/episode/floor；事件/卡片/通知 | 同 `IOS-ALM-01` + 文案 | 条件（INJ-S/INJ-F 可用；否则 NOT EXECUTED） |
+| `IOS-REP-01` | PG-2/M06：同值 episode 去重 | **INJ-F hold** `THR 36.0/55.0` 或参数边界值持续 ≥20 min；首次后任意点击静音（守护保持） | 同 key 只副作用一次；≥900 s 且 ≥3 周期无第二次；值变化/条件清除/显式启停守护可新 episode；进程重启同 key 不重复；>24 h 过期；紧急不纳入 | 日志/UI/DB/通知/录屏 | 强制 |
+| `IOS-REP-02` | PG-2/M06：紧急重复 | **INJ-S/INJ-F** `66.0/55.0` 持续 ≥20 min；`67.0/55.0` 对照 | 紧急每次提醒；是否去重按产品安全决定；记录 | 同上 | 观察/范围决定 |
 | `IOS-REP-03` | PG-2/M06：进程重启 | 报警后强退/重启，守护保持 | 持久化 episode 恢复；同值不重复；记录 | 日志/DB/通知 | 观察 |
 | `IOS-STP-01` | PG-2/M06：停止按钮 | 普通报警进行中；首页 | 点「停止」先静音再关守护；≤2 s 停止前台音频/震动；按钮/状态正确；同值不复发 | 录屏/日志/通知 | 强制 |
 | `IOS-STP-02` | PG-2/M06：任意点击静音 | 普通报警进行中；守护保持 | 根容器级 simultaneousGesture：卡片下方/标题/列表空白点击静音，不吞卡片/按钮/页签点击；≤2 s；守护不变；卡片报警文案清除 | 录屏/日志 | 强制 |
@@ -453,7 +613,7 @@ GXHT40 温湿度 + 光照分压
 | `IOS-PRM-01` | PG-2/M07 | 设定页 | 首装有效默认（`humdrop=0.1`、`delayalarm=10` 等）；每设备 `dev_<id>_<param>` → 全局 → 代码默认；输入校验；默认按钮只重置输入；保存提示；重启保留；删除清理；`guardtime` 影响下一次守护；`delayalarm` 不参与 900 s | UI/UserDefaults 副本/日志 | 强制 |
 | `IOS-RPT-01` | PG-2/M08 | 报告页/后台 | 昨日 00:00–24:00 本地时区统计；空设备/无样本/单/多设备/建议阈值文案；缓存 `last_report_text/time`；手动生成进度/禁用/恢复；默认 07:00；BGTask 尽力、不承诺准点；通知拒绝仍可查看；无空报告 | 截图/日志/UserDefaults/DB | 强制（前台/手动）；后台观察 |
 | `IOS-MQTT-01` | PG-2/M09 | 已确认 `mac_addr`/凭据 | CocoaMQTT TLS 1.2 + 随包 CA；keepalive 20/QoS1/随机 clientId；分支与 topic/载荷逐字；发布/订阅二选一；严格归因；同 epoch 去重；离线仅保留最近 1 批；TLS 与 CONNACK 分开；不关证书校验/不加认证头 | 日志/网络/服务端只读日志/CONNACK | 强制（凭据/条件） |
-| `IOS-UPL-01` | PG-2/M09 | 授权测试身份；网络/服务可控 | 门控守护中+`registerphone`；`/upload_data` 字段/单位/时间；2xx/401/403/其他 4xx/408/429/5xx/网络分类；退避 60→1800/20 次；park/reset/手动重试；2xx 仅受理；失败不影响入库/报警/UI | prefs/DB/日志/HTTP 响应（脱敏） | 强制（条件） |
+| `IOS-UPL-01` | PG-2/M09 | 授权测试身份；**状态分类入口**：§4.3.3 `IOS-UPLOAD-BASE-URL` 隔离桩（授权时）或 Mac XCTest；真实服务只验证实际可用路径 | 门控守护中+`registerphone`；`/upload_data` 字段/单位/时间；2xx/401/403/其他 4xx/408/429/5xx/网络分类；退避 60→1800/20 次；park/reset/手动重试；2xx 仅受理；失败不影响入库/报警/UI | prefs/DB/日志/桩响应（脱敏） | 强制（条件） |
 | `IOS-NTF-01` | PG-2/M06/M08 | 通知授予/拒绝；报警/报告 | 授权请求；`alarm` category + “停止报警”；标题/正文/identifier；点击打开首页/卡片；前台 `willPresent` 行为；拒绝后卡片报警可见、不崩溃；不撤回已投递通知 | 录屏/通知中心/日志 | 强制（前台）；后台观察 |
 | `IOS-PERM-01` | PG-2：权限 | 首次启动；拒绝/关闭 | 隐私同意/不同意退出；通知/蓝牙/相机权限按需；不请求定位；蓝牙关/权限拒有降级；不反复弹窗；相机拒后扫码降级 | 录屏/日志/设置 | 强制（可执行路径） |
 | `IOS-RSTR-01` | PG-2/M05：重启/覆盖安装 | 守护中；强退/重启；覆盖安装 | 守护状态/倒计时/报警状态恢复；覆盖安装保留数据；无崩溃；日志可读 | 录屏/日志/UserDefaults/DB | 强制（前台） |
@@ -470,8 +630,8 @@ GXHT40 温湿度 + 光照分压
 
 | 主题 | 边界/期望 |
 |---|---|
-| BLE 帧码 | 明文 <16 B ⇒ `FRAME_TOO_SHORT`；N=0 ⇒ `NO_DEVICE`；长度 < `16*(1+N)` ⇒ `LENGTH_MISMATCH`；密文非 16 对齐 ⇒ `CIPHERTEXT_NOT_ALIGNED`；解密失败 ⇒ `DECRYPT_FAILED`；长度大于期望且对齐 ⇒ 只消费 N 个块；负温 `-5.0`、合法 `0.0`、全零占位、未知 ID、重复 ID 按 §6.2.1 |
-| 读取守卫 | 9/10 容量；MTU < `16*(1+N)+3` 拒绝；返回长度非对齐/不足拒绝；不补零/不拼接/不裁密文 |
+| BLE 帧码 | 明文 <16 B ⇒ `FRAME_TOO_SHORT`→`READ_INVALID`；N=0 ⇒ `NO_DEVICE`→`GATEWAY_NO_DEVICE`；明文 <`16*(1+N)` ⇒ `LENGTH_MISMATCH`→`READ_INCOMPLETE`；密文非 16 对齐：直接调用解密器 ⇒ `CIPHERTEXT_NOT_ALIGNED`→`READ_INVALID`，经读回调 ⇒ `READ_INCOMPLETE`（不得混用）；解密异常 ⇒ `DECRYPT_FAILED`→`READ_INVALID`；长度大于期望且对齐 ⇒ 只消费 N 个块；负温 `-5.0`、合法 `0.0`、全零占位、未知 ID、重复 ID 按 §6.2.1 |
+| 读取守卫 | 9/10 容量；MTU < `16*(1+N)+3` 拒绝（`READ_INCOMPLETE`/`MTU_TOO_SMALL`）；返回长度非对齐/不足拒绝（`READ_INCOMPLETE`）；不补零/不拼接/不裁密文 |
 | 归因 | 至少三段、正 epoch、温湿序列非空且有限、数量等于绑定数、ID 无重复、顺序一致；失败整批拒绝；同 epoch 重复跳过 |
 | 判定 | 65.0 不紧急/65.1 紧急；温度/湿度恰好等于阈值不触发；下降 `>` 且温湿 AND；5/10/15 窗口取 `[now-W-1800, now-W]` 最新；无基准不成立；超限覆盖下降；两开关都关为“未设置报警”；NORMAL 不写 `alarm_events` |
 | Episode | 同 key 一次副作用；900 s floor；NONE 清除；key 变化新 episode；guard off 不消耗；24 h 过期；损坏/缺失按空；紧急不纳入；开关全 0 不消耗 |
@@ -495,8 +655,12 @@ GXHT40 温湿度 + 光照分压
 
 ### 8.3 不得写成通过的情形
 
-- 没有固件测试构建/App 注入、只做了真实缓存显示/参数边界 ⇒ 不能写“传感器→手机新事件/下降/紧急完整链路通过”。
-- 只看到 `s=1` 或 App 有日志、没有匹配的 `uid4/T/H/mode/window` ⇒ 不能证明同一事件。
+- 没有 INJ-S/INJ-F/App 注入、只做了真实缓存显示/参数边界 ⇒ 不能写“传感器→手机新事件/下降/紧急完整链路通过”。
+- 用 INJ-F 强制发送到达手机 ⇒ 只能写“后续传输与 App 行为通过”，**不能**写“条件上报判定/真实物理响应通过”。
+- 只看到 `y=成功` 或 App 有日志、没有满足 §5.2 三条同时条件（含触发前 `C_old ≠ P_new`） ⇒ 不能证明同一事件；目标值等于触发前缓存时不得触发。
+- 同一 `uid4` 的一次缓存转换只能属于一个端/一个会话，不能同时作为 Android 与 iOS 的新事件证据。
+- A-TEST/I-TEST 的结论不能跨字节移到 A-FINAL/I-FINAL；移除/关闭测试入口后的包必须复测受影响路径或保持未执行。
+- 注入密文/明文只证明读取守卫/codec；**AES 解密成功与 BLE 传输只能由真实 BLE 证据证明**。
 - 只点空白区域能停、没点「停止」按钮 ⇒ 不能证明 D1 已修复。
 - 只验证同值不重复、未验证新值仍报警 ⇒ 不能证明 `SW-GRD-02`。
 - 只验证正常值不报警、未验证异常值能报警 ⇒ 不能证明报警链路。
@@ -509,59 +673,98 @@ GXHT40 温湿度 + 光照分压
 
 ## 9. 退出准则与缺条件处置
 
-### 9.1 Android 阶段退出（P2/P5）
+### 9.1 判定类别与统一规则（R1）
 
-在同一修复版构建、同一手机、同一固件测试构建/受控输入、同一声明参数下，以下**强制**用例有原始证据并逐项通过：
+执行结论先归类，再按类别处置；不得把“尚未确认的外部前置”直接写成 `TEST_FAIL`，也不得用外部条件掩盖实测缺陷或实现交付缺失。
 
-1. 身份/构建：`SW-VER-01`、`SW-VER-02`（链路用例前置）、`SW-VER-03`、`SW-BLD-01`、`SW-HOST-01`。
-2. 接收/显示/正常：`SW-DSP-02`、`SW-NF-01`（在测试构建/受控输入可用时；不可用时按 §9.4）；`SW-DSP-01` 在缓存有效时执行；`SW-MOB-RD-01` 的核心终态（`DATA_OK`、`GATEWAY_NO_DEVICE`、`READ_INCOMPLETE`、`READ_INVALID`、`CONNECT_FAILED`、`GATEWAY_UNSET`）。
-3. 异常：`SW-ALM-01`、`SW-ALM-02`、`SW-ALM-03`（`ALM-02/03` 在测试构建/受控输入可用时；不可用时按 §9.4）。
+| 类别 | 含义 | 处置 |
+|---|---|---|
+| `F-IMPL` | **实现交付缺失**：本轮修复 APK/A-FINAL、iOS 工程/I-FINAL 未交付，或 §4.3 要求的测试专用接口未交付，导致必需用例无法执行 | 记录缺失对象、源码提交/构建期望、已尝试的获取方式与实际错误；相关用例 `NOT_EXECUTED`；阶段结论 `TEST_FAIL`（验证未完成，责任为实现交付），交实现补齐后在同一用例复测。**不得**把它归为外部前置而豁免。 |
+| `F-DEF` | **实测行为不符**：用例判据未满足 | 记录用例、期望/实际、原始证据与影响面；阶段结论 `TEST_FAIL`，交实现修复后在同一构建身份复测。 |
+| `P-EXT` | **待操作者/外部确认的前置**：Mac 认证、iPhone/签名、隔离账号/短信、MQTT 凭据、传感器/网关/服务在线等（**不含用户已明确决定本阶段暂不执行的真实物理刺激/回读**） | 先做**限时核验**（§9.5 的具体命令/上限），未就绪时向操作者发 `HUMAN_INPUT_REQUIRED`，逐项附 `test_item_id`、`title`、`missing_condition`、`bounded_check`、`operator_action`；等待 `READY`/`SKIP`/`REASSESS`。**未确认前不判 `TEST_FAIL`**。 |
+| `PASS` | 判据满足且证据完整 | 只对实际版本/构建/事件/窗口有效；局部 PASS 不外推。 |
+
+- `READY`：外部条件已就绪；执行能力**重新核验**后执行，不得凭操作者口头就绪免检。
+- `SKIP`：操作者明确同意本阶段不执行**指定**用例/项；记 `NOT_EXECUTED`/`APPROVED_DEFERRED`，写依据与证明边界，在最终报告披露；该项不计 PASS，也不再列为同阶段必需退出条件。
+- `REASSESS`：暂不判定，**不等于就绪也不等于跳过**；保持阻塞，后续同一任务内重新核验。
+- 本轮没有 `SKIP` 记录时，不得自行豁免任何必需项；已批准跳过项不得在后续门槛中被重新加回。
+- 缺少候选实现与实测缺陷按 `F-IMPL`/`F-DEF` 反馈，不借 `P-EXT` 规则淡化。
+- 阶段结论只覆盖当前实际有效范围，不等于未测真实服务/设备/完整产品通过。
+
+### 9.2 Android 阶段退出（P2/P5）
+
+在同一 A-FINAL、同一手机、同一固件测试构建/受控输入、同一声明参数下，以下**强制**用例有原始证据并逐项通过：
+
+1. 身份/构建：`SW-VER-01`、`SW-VER-02`（链路用例前置）、`SW-VER-03`、`SW-BLD-01`、`SW-HOST-01`；使用 L2 时另加 `SW-BLD-02`。
+2. 接收/显示/正常：`SW-MOB-RD-01` 核心终态（`SW-RD-F01`、`F02`、`F03`、`F04`、`F06`、`F07`、`F08`、`F16`、`F17`；`F05`/`F09`/`F10` 由宿主测试覆盖；其余按入口可用性）；`SW-DSP-02`、`SW-NF-01`（INJ-F/参数边界可用时）；`SW-DSP-01` 在缓存有效时执行；`SW-NF-03`（INJ-S 可用时）。
+3. 异常：`SW-ALM-01`、`SW-ALM-04`、`SW-ALM-05`；`SW-ALM-02`（INJ-F 可用时）、`SW-ALM-03`（INJ-S/INJ-F 可用时）。
 4. 重复：`SW-REP-01` 的修复判据（B）。
-5. 取消/守护：`SW-STP-01`、`SW-STP-02`、`SW-GRD-01`、`SW-GRD-02`（`GRD-02` 的新值路径在注入/新值可用时；不可用时按 §9.4）。
-6. 功能面（在对应外部条件具备时；缺失按 §9.4，不自行豁免）：`SW-MOB-ACC-01`（本地校验 + 可用真实路径）、`SW-MOB-DEV-01`、`SW-MOB-GW-01`、`SW-MOB-PRM-01`、`SW-MOB-DTL-01`、`SW-MOB-RPT-01`（空态/缓存/再生成反馈 + 有数据时成功路径）、`SW-MOB-NTF-01`、`SW-MOB-PERM-01`、`SW-MOB-RSTR-01`；`SW-MOB-UPL-01`/`SW-MOB-MQTT-01` 在授权/凭据具备时。
+5. 取消/守护：`SW-STP-01`、`SW-STP-02`、`SW-GRD-01`、`SW-GRD-02`。
+6. 功能面（在对应外部条件具备时；缺失按 §9.5，不自行豁免）：`SW-MOB-ACC-01`（本地校验 + 可用真实路径）、`SW-MOB-DEV-01`、`SW-MOB-GW-01`、`SW-MOB-PRM-01`、`SW-MOB-DTL-01`、`SW-MOB-RPT-01`、`SW-MOB-NTF-01`、`SW-MOB-PERM-01`、`SW-MOB-RSTR-01`；`SW-MOB-UPL-01`/`SW-MOB-MQTT-01` 在授权/凭据具备时。
 7. 诊断：`SW-MOB-DIAG-01`（若 A-3 交付；只作定性证据，不单独判产品通过）。
 8. 复测/回归：`SW-RET-01`、`SW-REG-01`、`SW-REG-03`。
 
-任一强制用例实际行为不符、仍适用的验证未完成或证据不足 ⇒ 该阶段返回 `TEST_FAIL`，写明用例、期望/实际、原始证据缺口；交实现修复后在同一用例/同一构建身份上复测。**未执行始终不等于通过；阶段通过不等于完整产品通过。**
+**判定**：任一强制用例 `F-DEF` 或 `F-IMPL` ⇒ 阶段结论 `TEST_FAIL`（写明类别、用例、期望/实际、原始证据缺口）；`P-EXT` 阻塞项按 §9.1 请求并等待，不直接判失败。**未执行始终不等于通过；阶段通过不等于完整产品通过。**
 
-### 9.2 iOS 阶段退出（P4/P5）
+### 9.3 iOS 阶段退出（P4/P5）
 
-在同一 iOS 构建/签名/安装身份下，以下**强制**用例有原始证据并逐项通过：
+在同一 I-FINAL 构建/签名/安装身份下，以下**强制**用例有原始证据并逐项通过：
 
-1. `IOS-VER-01`、`IOS-BLD-01`、`IOS-HOST-01`。
-2. `IOS-DSP-01`、`IOS-NF-01`（在测试构建/受控输入可用时；不可用时按 §9.4）、`IOS-RD-01` 核心终态。
-3. `IOS-ALM-01`、`IOS-ALM-02`、`IOS-ALM-03`（`ALM-02/03` 在注入可用时；不可用时按 §9.4）。
+1. `IOS-VER-01`、`IOS-BLD-01`、`IOS-HOST-01`；使用 I-TEST 时另加 `IOS-BLD-02`。
+2. `IOS-DSP-01`、`IOS-NF-01`（INJ-F/参数边界可用时）、`IOS-RD-01` 核心终态（按 §7.3.1；缺 I-TEST 帧接口的子项 `NOT_EXECUTED` 属 `F-IMPL`）。
+3. `IOS-ALM-01`、`IOS-ALM-02`、`IOS-ALM-03`（按注入可用性；缺注入属 `F-IMPL`）。
 4. `IOS-REP-01`。
-5. `IOS-STP-01`、`IOS-STP-02`、`IOS-GRD-01`、`IOS-GRD-02`（`GRD-02` 在注入/新值可用时）、`IOS-GRD-03`（前台）。
-6. 功能面（在对应外部条件具备时；缺失按 §9.4，不自行豁免）：`IOS-ACC-01`（本地校验 + 可用真实路径）、`IOS-DEV-01`、`IOS-GW-01`、`IOS-DTL-01`、`IOS-PRM-01`、`IOS-RPT-01`（空态/缓存/手动生成 + 有数据时成功路径）、`IOS-NTF-01`、`IOS-PERM-01`、`IOS-RSTR-01`、`IOS-DIFF-01`；`IOS-MQTT-01`/`IOS-UPL-01` 在授权/凭据具备时。
+5. `IOS-STP-01`、`IOS-STP-02`、`IOS-GRD-01`、`IOS-GRD-02`、`IOS-GRD-03`（前台）。
+6. 功能面（在对应外部条件具备时；缺失按 §9.5）：`IOS-ACC-01`、`IOS-DEV-01`、`IOS-GW-01`、`IOS-DTL-01`、`IOS-PRM-01`、`IOS-RPT-01`、`IOS-NTF-01`、`IOS-PERM-01`、`IOS-RSTR-01`、`IOS-DIFF-01`；`IOS-MQTT-01`/`IOS-UPL-01` 在授权/凭据具备时。
 7. `IOS-RET-01`、`IOS-REG-01`。
 
-任一强制用例失败/未完成 ⇒ `TEST_FAIL`，不因 Android 通过而放行。iOS 后台/锁屏/强退的行为（`IOS-BG-01`）为观察项，不以“未达固定节拍”判失败，但必须记录实际。**安装成功/启动不崩溃不等于功能通过。**
+**判定**：`F-DEF`/`F-IMPL` ⇒ `TEST_FAIL`；`P-EXT` 按 §9.1 请求并等待，不直接判失败。iOS 后台/锁屏/强退（`IOS-BG-01`）为观察项，不以“未达固定节拍”判失败，但必须记录实际。**安装成功/启动不崩溃不等于功能通过。**
 
-### 9.3 联合/整体阶段退出（P5/P6）
+### 9.4 联合/整体阶段退出（P5/P6）
 
-1. 两 App 各自本轮构建身份、安装身份、签名/版本可追溯；Android/iOS 分别有独立证据。
-2. 每端的强制用例（§9.1/§9.2）通过；联合用例（§5.5）在同一构建/同一事件关联下成立。
+1. 两 App 各自交付包（A-FINAL/I-FINAL）身份、安装身份、签名/版本可追溯；Android/iOS 分别有独立证据；A-TEST/I-TEST 结论已按 §9.1 标注且未跨字节移交。
+2. 每端的强制用例（§9.2/§9.3）通过；联合用例（§5.5）在同一构建、同一 `uid4` 且满足 §5.2 三条同时条件时成立。
 3. 真实链路可证明的部分：真实网关缓存→手机 BLE→显示/入库；传感器真实采样（COM43）可观测；有测试构建时传感器→网关→手机同一事件逐项一致。
-4. 不具备测试构建/注入时，下降/紧急/新事件/完整链路相关项 `NOT EXECUTED`，不得写成通过；阶段结论必须明确“未测真实链路”。
-5. 交付/恢复：发布镜像 `Verify OK`、无 `TINJ`；App 正式候选无测试钩子；证据/清单更新；无未解释的 FATAL/ANR。
-6. 任一端强制项失败或证据不足 ⇒ 总体 `TEST_FAIL`，写明端、用例、期望/实际、缺项与责任；不得用另一端通过抵消。
+4. 不具备测试构建/注入时，下降/紧急/新事件/完整链路相关项 `NOT EXECUTED` 并属 `F-IMPL`；阶段结论必须明确“未测真实链路”。
+5. 交付/恢复：发布镜像 `Verify OK`、无 `TINJ`；A-FINAL/I-FINAL 无测试入口/夹具（或有已记录的范围决定）；证据/清单更新；无未解释的 FATAL/ANR。
+6. 任一端强制项 `F-DEF`/`F-IMPL` ⇒ 总体 `TEST_FAIL`，写明端、用例、期望/实际、缺项与责任；不得用另一端通过抵消。
 
-### 9.4 缺条件处置（必须按当前契约，不自行豁免）
+### 9.5 外部前置清单、限时核验与操作者请求（P-EXT）
 
-| 条件 | 缺失时的处置 |
-|---|---|
-| 本轮 Android 修复 APK 未产出 | `SW-VER-03`/`SW-BLD-01`/B 相位无法执行；返回 `TEST_FAIL`（验证未完成）或按用户明确的阶段决定；不得用历史 `80232c50…` 充当修复版 |
-| iOS 工程/构建/签名/iPhone 未就绪 | iOS 强制项 `NOT EXECUTED`；返回 `TEST_FAIL` 或按用户阶段决定；不得用模拟器/Android 结果替代 |
-| Mac SSH 认证缺失 | 记录实际错误；请求操作者提供已有凭据/建立认证；在获准前不伪造构建/安装 |
-| 固件测试构建/App 注入未提供 | 依赖它的 `SW-ALM-02/03`、`SW-REP-01` 的注入路径、`SW-GRD-02` 新值、`JNT-EVT-*`、`JNT-RET-*` 记 `NOT EXECUTED`；可用 L0/参数边界完成的子项照常执行；不得把未测写成通过 |
-| 物理刺激不可得 | 不安排调温/调光/功耗；真实升温/无光/功耗项 `NOT EXECUTED`；不得用模拟替代真实物理结论 |
-| 隔离测试账号/短信/MQTT 凭据/上传授权缺失 | 对应真实注册/登录/MQTT/上传用例 `NOT EXECUTED`；本地校验/页面路径照常执行；不得用合成身份 2xx 写成真实用户通过 |
-| 网关/传感器/服务不可达 | 记录实际错误；相关链路用例 `NOT EXECUTED`；不得以“端口开放/设备枚举”写成业务通过 |
-| 用户未对必需项给出范围决定 | 按当前契约返回 `HUMAN_INPUT_REQUIRED`，说明操作、目标、理由与实际缺项；不得自行把必需项删除或改称通过 |
-| 用户明确同意本阶段延期某项 | 该项记 `NOT EXECUTED`/`APPROVED_DEFERRED`，写依据与证明边界；该项不再被列为同阶段必需退出条件；不得把延期写成通过 |
+| 条件 ID | 外部前置 | 限时核验（示例，实际以当前环境为准） | 受影响用例 | `operator_action` | 允许决定 |
+|---|---|---|---|---|---|
+| `EXT-01` | Mac SSH 认证 | `ssh -o BatchMode=yes -o ConnectTimeout=10 mac@192.168.0.103 true`（≤30 s），记录实际错误 | `IOS-VER-01`、`IOS-BLD-01`、`IOS-BLD-02`、全部 iOS 真机用例 | 提供已有凭据/建立免密认证；凭据不写入仓库/证据 | READY / SKIP（指定 iOS 项）/ REASSESS |
+| `EXT-02` | iPhone、配对/信任、开发者模式、Team/证书/描述文件、UDID | `xcrun devicectl list devices`（≤30 s）与签名身份检查 | `IOS-VER-01`、全部 iOS 真机用例 | 连接并信任 iPhone、开启开发者模式、提供可用签名资产 | READY / SKIP / REASSESS |
+| `EXT-03` | 隔离测试手机号/短信/账号 | 发送验证码前先确认可接收短信号码与隔离边界 | `SW-MOB-ACC-01`、`IOS-ACC-01` 的真实注册/登录；本机校验不受阻 | 提供隔离号码/账号；不写入仓库 | READY / SKIP / REASSESS |
+| `EXT-04` | MQTT 凭据、已确认网关 `mac_addr`、绑定关系 | 只读确认 broker 可达与凭据存在；不打印口令 | `SW-MOB-MQTT-01`、`IOS-MQTT-01`、BLE 批次转发路径 | 提供业务凭据/已确认网关身份；合成 MAC 只用于错误分类 | READY / SKIP / REASSESS |
+| `EXT-05` | 平台字段级回读/上传持久化回读授权 | 用户既有“不用回读，传上去就行”决定；验证只写受理；不直连 DB | 持久化回读部分（非本阶段必需） | 无需重复索要；如需回读，另行明确只读授权与隔离身份 | 已决定暂不执行（`NOT_EXECUTED` 披露）；不阻塞 |
+| `EXT-06` | 物理刺激（升温/无光/功耗） | 用户已明确现场有光、不可调温/调光；发布固件阈值 0 | 真实升温/无光/功耗项 | 本阶段不安排，无需重复索要 | 已决定暂不执行（`NOT_EXECUTED`/`APPROVED_DEFERRED` 披露）；不阻塞 |
+| `EXT-07` | 传感器/网关/服务在线与链路 | COM43 打开、BOOT/`S`/`P`；网关供电/BLE 扫描；服务端口只读检查（均设上限） | `JNT-*`、`SW-VER-02`、链路用例 | 上电/接线/确认网关身份与服务可用 | READY / SKIP / REASSESS |
+| `EXT-08` | API 31+ 真机、双手机并发、9 台真实快照 | 设备清单核对 | 不作为本阶段必需退出项 | 本阶段不要求；需要时另行安排 | 不阻塞 |
 
-**不得追加的门槛**：平台字段级回读、HTTP 持久化证明、MQTT 业务认证、API 31+、9 台真实快照、双手机并发、iOS 后台固定节拍/循环响铃、真实升温/无光/功耗，均不是本设计在条件不足时自行追加的必需退出项；需要时由用户明确范围决定。**也不得把已批准延期项重新列成本阶段必需。**
+> 请求格式：每次 `HUMAN_INPUT_REQUIRED` 只列当前实际阻塞的条件簇；每项带 `test_item_id`、`title`、`missing_condition`、`bounded_check`、`operator_action`、期望决定。`READY` 后重新核验再执行；`SKIP` 只覆盖指定项并披露；`REASSESS` 保持阻塞。不要把操作者未回复或未确认写成 `TEST_FAIL`。
+
+### 9.6 缺条件处置（不自行豁免）
+
+| 条件 | 类别 | 缺失时的处置 |
+|---|---|---|
+| 本轮 Android 修复 APK / A-FINAL 未产出 | `F-IMPL` | `SW-VER-03`/`SW-BLD-01`/B 相位无法执行；记录缺失证据；阶段 `TEST_FAIL`（验证未完成，实现交付）；不得用历史 `80232c50…` 充当修复版 |
+| iOS 原生工程 / I-FINAL 未交付 | `F-IMPL` | iOS 强制项 `NOT_EXECUTED`；阶段 `TEST_FAIL`（实现交付）；不得用模拟器/Android 结果替代 |
+| §4.3 测试专用接口（INJ-S/INJ-F/INJ-L、`TEST_FEED_FRAME`、`IOS-H-FRAME`、上传桩）未交付 | `F-IMPL` | 依赖用例 `NOT_EXECUTED`；阶段 `TEST_FAIL`（验证未完成，实现交付）；宿主可覆盖的子项照常执行并记录；不得把“未提供注入”写成通过或不可修复 |
+| Mac SSH 认证缺失 | `P-EXT`（`EXT-01`） | 记录实际错误；按 §9.5 请求操作者；等待 `READY`/`SKIP`/`REASSESS`；未确认前不判 `TEST_FAIL`；不伪造构建/安装 |
+| iPhone/签名条件缺失 | `P-EXT`（`EXT-02`） | 同上；iOS 真机项保持阻塞或按 `SKIP` 记 `NOT_EXECUTED` |
+| 隔离测试账号/短信/MQTT 凭据缺失 | `P-EXT`（`EXT-03/04`） | 真实注册/登录/MQTT 部分 `NOT_EXECUTED` 或按 `SKIP`；本地校验/页面路径照常执行；不得用合成身份 2xx 写成真实用户通过 |
+| 上传持久化回读未授权 | 用户既有决定（`EXT-05`） | 记 `NOT_EXECUTED` 并在报告披露；不重复索要；2xx 只写受理；不作为本阶段必需 |
+| 物理刺激不可得 | 用户既有决定（`EXT-06`） | 不安排调温/调光/功耗；真实升温/无光/功耗项 `NOT_EXECUTED`/`APPROVED_DEFERRED` 并披露；不重复索要；不得用模拟替代真实物理结论 |
+| 网关/传感器/服务不可达 | `P-EXT`（`EXT-07`） | 记录实际错误；相关链路用例 `NOT_EXECUTED` 或按 `SKIP`；不得以“端口开放/设备枚举”写成业务通过 |
+| 用户未对必需项给出范围决定 | `P-EXT` | 按 §9.1 返回 `HUMAN_INPUT_REQUIRED`；不自行把必需项删除或改称通过 |
+| 用户明确同意本阶段延期某项 | `SKIP` | 该项记 `NOT_EXECUTED`/`APPROVED_DEFERRED`，写依据与证明边界；不再列为同阶段必需退出条件；不得写成通过 |
+
+### 9.7 不得追加的门槛 / 不得重新加回
+
+- 平台字段级回读、HTTP 持久化证明、MQTT 业务认证、API 31+、9 台真实快照、双手机并发、iOS 后台固定节拍/循环响铃、真实升温/无光/功耗，均不是本设计在条件不足时自行追加的必需退出项；需要时由用户明确范围决定。
+- 已批准 `SKIP` 的项不得在同阶段重新列为必需；也不得把未执行项计为 PASS。
+- 阶段 PASS 仅覆盖当前适用用例与判据；不得写成整体产品/真实服务/未测设备通过。
 
 ---
 
@@ -580,26 +783,28 @@ GXHT40 温湿度 + 光照分压
 
 ### 10.2 每例必须保存
 
-1. **版本/身份**：仓库 HEAD、两 App 源码提交/构建命令/APK 或包摘要/签名/version；设备/UDID/OS；传感器镜像/`BOOT uid`/`Verify OK`；网关 MAC/`GwID`/`devCount`/`valueSize`/MTU；服务只读状态。
-2. **刺激**：注入模式/值/`TINJ`、参数修改前后、守护状态、点击/注入/读取时刻、网络/权限/通知/音量/勿扰状态。
+1. **版本/身份**：仓库 HEAD、两 App 源码提交/构建命令/A-FINAL/A-TEST/I-FINAL/I-TEST 的 APK 或包摘要/签名/version；设备/UDID/OS；传感器镜像/`BOOT uid`/`Verify OK`/测试设施；网关 MAC/`GwID`/`devCount`/`valueSize`/MTU；服务只读状态。
+2. **刺激**：注入层（INJ-S/INJ-L/INJ-F、cipher/plain/reading）、模式/值/`TINJ`、参数修改前后、守护状态、点击/注入/读取时刻、网络/权限/通知/音量/勿扰状态、触发前 `C_old`。
 3. **原始观测**：Android 整窗 logcat、dumpsys、UI dump/截图、DB 副本；iOS 设备日志/录屏/截图、DB/UserDefaults 副本；COM43 原始字节+时间戳、`.sr`（若用）。
-4. **判据表**：逐项“期望/实际/pass/fail/not_executed”，不得只写总结。
+4. **判据表**：逐项“期望/实际/pass/fail/not_executed/blocked(P-EXT)”，不得只写总结。
 5. **清理/恢复**：停止注入、恢复发布固件 `Verify OK`/无 `TINJ`、恢复 App 参数/权限/网络/绑定、关闭采集、记录保留/清理的测试数据。
-6. **关联**：`uid4`、App 构建、传感器镜像、网关身份、时间窗、stimulus、证据路径。
+6. **关联**：`uid4`、交付/测试包、传感器镜像、网关身份、时间窗、`C_old/P_new/y`、证据路径。
 
 ### 10.3 关联模板
 
 ```text
 uid4=<BOOT uid 前 4B>
-app_build=<platform + versionCode/Name 或 Bundle/版本/构建号 + APK/app sha256 + 源码提交>
-sensor_build=<axf/hex sha256 + Verify OK + 测试模式>
+artifact=<A-FINAL|A-TEST|I-FINAL|I-TEST + versionCode/Name 或 Bundle/版本/构建号 + APK/app sha256 + 源码提交 + 签名摘要>
+sensor_build=<axf/hex sha256 + Verify OK + 测试模式 INJ-S/INJ-L/INJ-F>
 gateway=<BLE MAC/identifier + name + GwID + devCount + valueSize + mtu>
 window=<start/end + timezone + 分段说明>
-stimulus=<mode, inj_t, inj_h, force, repeat, 注入/读取/点击时刻, 参数前后>
-sensor_evidence=<TINJ/P/S 行原文 + k>
-app_evidence=<日志 id/T/H + link_state/终态 + UI/DB>
+pre_trigger_cache=<C_old T/H + 读取时刻 + 读取结果>
+stimulus=<mode, inj_t, inj_h, light, force, once/hold, 注入/读取/点击时刻, 参数前后>
+sensor_evidence=<TINJ/P/S 行原文 + k + y 发送结果>
+app_evidence=<日志 id/T/H + link_state/终态 + UI/DB + 触发后读取时刻>
 alarm_evidence=<vibrator/audio/notification/录屏 + 时间戳>
-verdict=<pass/fail/not_executed + 逐项依据>
+transition=<C_old → 触发 → P_new 是否成立 + 未成立原因/迟到值归因>
+verdict=<pass/fail/not_executed/blocked(P-EXT) + 逐项依据 + 类别 F-DEF/F-IMPL/P-EXT>
 ```
 
 ### 10.4 证据边界
@@ -608,8 +813,12 @@ verdict=<pass/fail/not_executed + 逐项依据>
 - `dumpsys vibrator/audio`/iOS 录屏证明系统层面当前状态；不证明用户实际听到/感到。
 - `link_state=DATA_OK` 证明一次读取终态；不证明传感器在线或物理采样时刻。
 - 缓存值不是新物理采样；注入值不是物理量；App 注入不证明 BLE/433/网关。
+- **INJ-S 证明真实判定；INJ-F 只证明后续传输与 App 行为**；两者都不能证明物理响应。
+- **注入 cipher/plain 不证明 AES 解密成功或 BLE 传输**；解密与传输只能由真实 BLE 证据证明。
+- **A-TEST/I-TEST 的证据只对其字节有效**；不能推断 A-FINAL/I-FINAL 行为。
+- **`C_old → P_new` 的缓存转换是网关接收的间接证据**；网关无独立 RF 日志时不得写成直接收包。
 - 网关无版本回读；不得推断网关固件版本。
-- HTTP 2xx 只表示受理；MQTT CONNACK rc 与 TLS 分别判定。
+- HTTP 2xx 只表示受理；MQTT CONNACK rc 与 TLS 分别判定；隔离桩结果不等于真实服务通过。
 
 ---
 
@@ -617,14 +826,15 @@ verdict=<pass/fail/not_executed + 逐项依据>
 
 | ID | 事项 | 当前状态/影响 | 处置/责任 |
 |---|---|---|---|
-| O-MOB-01 | Android 修复版未产出 | 当前只有历史 `80232c50…`；B 相位无法开始 | Android 实现：按 AA-007 产出新提交 + 新 APK；记录摘要；测试按 §6 复测 |
-| O-MOB-02 | iOS 原生工程/构建未交付 | iOS 全部用例 `NOT EXECUTED` | iOS 实现：按 IA-001/`ios_tasks.yaml` 建工程、Core、UI、夹具；产出构建/签名/安装记录 |
-| O-MOB-03 | Mac SSH 认证/主机身份 | 环境记录显示本次无可用认证 | 操作者提供已有凭据/建立认证；测试限时确认；不写凭据 |
-| O-MOB-04 | iPhone 型号/OS/UDID/配对/开发者模式/签名 | 未确认 | 操作者/Apple 账号持有者；测试安装前确认；冲突提交产品决定 |
-| O-MOB-05 | 固件测试构建/`TINJ`/发布排除 | 未提供，阻塞下降/紧急/新事件/完整链路 | 固件实现提供；嵌入式测试烧录/恢复；无则 `NOT EXECUTED` |
-| O-MOB-06 | Android App L2 注入接口 | 未提供；仅回退 | Android 实现按 §4.3 提供 DEBUG-only 接口；正式候选排除；无则依赖 O-MOB-05 |
-| O-MOB-07 | 隔离测试账号/短信/网关 `mac_addr`/MQTT 凭据/上传授权 | 未落实 | 操作者/产品/平台提供；无则真实注册/登录/MQTT/上传 `NOT EXECUTED`；合成身份不证明真实归属 |
-| O-MOB-08 | 传感器/网关在线与链路 | 适配器在位，板上电/UART1/镜像/网关供电/BLE/433 未核验 | 测试执行限时确认；记录实际；不可达则链路用例 `NOT EXECUTED` |
+| O-MOB-01 | Android 修复版/A-FINAL 未产出（`F-IMPL`） | 当前只有历史 `80232c50…`；B 相位无法开始 | Android 实现：按 AA-007 产出新提交 + A-FINAL；记录摘要；测试按 §6 复测 |
+| O-MOB-02 | iOS 原生工程/I-FINAL 未交付（`F-IMPL`） | iOS 全部用例 `NOT_EXECUTED` | iOS 实现：按 IA-001/`ios_tasks.yaml` 建工程、Core、UI、夹具；产出构建/签名/安装记录 |
+| O-MOB-03 | Mac SSH 认证/主机身份（`P-EXT`/`EXT-01`） | 环境记录显示本次无可用认证 | 按 §9.5 限时核验并请求操作者；不写凭据；不直接判 TEST_FAIL |
+| O-MOB-04 | iPhone/签名条件（`P-EXT`/`EXT-02`） | 型号/OS/UDID/配对/开发者模式/Team/证书/描述文件未确认 | 按 §9.5 请求操作者/Apple 账号持有者；未确认前不判 TEST_FAIL；冲突提交产品决定 |
+| O-MOB-05 | 传感器 INJ-S/INJ-L/INJ-F 测试构建/发布排除（`F-IMPL`） | 未提供；阻塞真实判定、下降/紧急/新事件/完整链路 | 固件实现提供（§4.3.1）；嵌入式测试烧录/恢复；无则相关项 `NOT_EXECUTED` 并作为实现交付缺口 |
+| O-MOB-06 | Android A-TEST 帧/读取注入与上传桩（`F-IMPL`） | 未提供；`SW-MOB-RD-01` 帧级与上传异常分类无法在真机执行 | Android 实现按 §4.3.2 提供 DEBUG-only 接口；A-FINAL 排除；无则宿主覆盖能覆盖的部分，其余 `NOT_EXECUTED` |
+| O-MOB-15 | iOS I-TEST 帧/读取注入与夹具（`F-IMPL`） | 未提供；`IOS-RD-01` 帧级路径无法在真机执行 | iOS 实现按 §4.3.3 提供；Release 排除；无则宿主覆盖 F05/F09/F10，其余 `NOT_EXECUTED` |
+| O-MOB-07 | 隔离测试账号/短信/网关 `mac_addr`/MQTT 凭据/上传授权（`P-EXT`/`EXT-03/04/05`） | 未落实 | 按 §9.5 限时核验并请求操作者/产品/平台；无则对应真实路径 `NOT_EXECUTED` 或按 `SKIP`；合成身份不证明真实归属 |
+| O-MOB-08 | 传感器/网关在线与链路（`P-EXT`/`EXT-07`） | 适配器在位，板上电/UART1/镜像/网关供电/BLE/433 未核验 | 测试执行限时确认；记录实际；不可达则链路用例 `NOT_EXECUTED` 或按 `SKIP`；未确认前不判 TEST_FAIL |
 | O-MOB-09 | FX2 连接串 2.11 vs 配置 2.32 | 可能变化 | 使用当次枚举；更新证据；不猜地址 |
 | O-MOB-10 | 平台字段级回读/持久化 | 用户既有“不用回读”决定；未授权 DB 直连 | 不作为本阶段必需；需要时由用户明确授权；2xx 只写受理 |
 | O-MOB-11 | iOS 后台/锁屏/声音/震动限制 | 平台限制；不能保证 Android 式循环 | 按实际记录；不写成缺陷；产品如需更强告警另行决定 |
@@ -636,12 +846,31 @@ verdict=<pass/fail/not_executed + 逐项依据>
 
 ## 12. 设计自检
 
-- [x] 每个强制用例都有目标来源、被测版本、前置、刺激、观察点、判据、证据与清理。
+- [x] 每个强制用例都有目标来源、被测版本/交付包、前置、刺激、观察点、判据、证据与清理。
 - [x] 覆盖 Android M01–M10、D1–D6；iOS M01–M10 对等；正常/异常/边界/重复/取消/守护/重启/上传/通知/权限/后台/回归。
 - [x] Android A-1/A-2/A-3 与 iOS IA-001 的停止/静音、episode、诊断、警报判定、静音、守护、上报/上传逐项有可执行判据。
-- [x] 真实环境优先；L0/L1/L2 分层与证明边界明确；受控输入位于产品输入边界；不直接写 DB/伪造发送/绕过业务。
+- [x] 真实环境优先；L0/L1a/L1b/L2 分层与证明边界明确；受控输入位于产品输入边界；不直接写 DB/伪造发送/绕过业务。
+- [x] **R1**：§9 区分 `F-IMPL`/`F-DEF`/`P-EXT`；外部前置先限时核验再按 `test_item_id/title/missing_condition/operator_action` 请求并等待；`READY` 后复检、`SKIP` 仅记指定项 `NOT_EXECUTED` 并披露、`REASSESS` 不等于就绪/跳过；无本轮 `SKIP` 记录时不得自行豁免；删除“未确认外部条件即 TEST_FAIL”的通用路径。
+- [x] **R2**：§4.2 把判定前采样注入（INJ-S，证明真实判定）与判定后强制发送（INJ-F，仅证明后续链路）分开；§4.3 逐设施给出启用/排除、作用层、触发/切换/超时、`TINJ/P/S/y` 观察；NORM/下降明确说明只能由 INJ-F 到达手机且不证明资格；下降时间窗与无污染基准见 §6.3.1；没有“未满足资格却期待 P/新缓存”的用例。
+- [x] **R3**：§5.2 增加触发前 `C_old` 校验、有界可区分值序列、三条同时条件、重试/迟到值归因、Android/iOS 分会话与“网关无 RF 日志⇒间接证明”；§5.4 分段采集错过转换时只给局部缓存结论；固定同值命中旧缓存不能判新事件 PASS。
+- [x] **R4**：§3.5/§6.1/§7.1/§9 明确 A-FINAL/A-TEST、I-FINAL/I-TEST 身份与排除；A-TEST/I-TEST 结论不跨字节移交；受影响路径在交付包复测或保持未执行；保留默认关闭测试代码须有范围决定与设计依据，执行者不得放宽。
+- [x] **R5**：§6.2.1/§7.3.1 给核心子项独立编号，逐项指定入口（真实 BLE、`A-TEST/I-TEST cipher/plain`、宿主）、输入字节/MTU、唯一期望终态、观察与超时；区分 `READ_INCOMPLETE`（读回调非对齐/长度不足）与 `READ_INVALID`（直接解密器 `CIPHERTEXT_NOT_ALIGNED`/短头/解密异常）；上传异常用授权隔离桩或宿主单测，不修改既有服务，不把桩当真实服务。
 - [x] 跨专业联合用例写明目标来源、版本、刺激入口、各端观察点、关联标识/载荷/时间窗、通过判据、责任边界；接收端先就绪；串行分段采集可执行且不阻塞后序。
-- [x] 退出准则只汇总当前有效范围内的强制用例；平台回读、API 31+、9 台、双手机、iOS 后台保证、调温/调光/功耗等未擅自追加；已披露已知行为不扩成新门槛。
-- [x] 缺条件处置写明 `TEST_FAIL`、`NOT EXECUTED`、`HUMAN_INPUT_REQUIRED` 与用户阶段决定；无自行豁免、无把未执行写成通过。
+- [x] 退出准则只汇总当前有效范围内的强制用例；平台回读、API 31+、9 台、双手机、iOS 后台保证、调温/调光/功耗等未擅自追加；已披露已知行为不扩成新门槛；已批准 `SKIP` 不重新加回。
 - [x] 未安排调温/调光/功耗；未修改产品源码/网关/服务；未创建下游流程节点或第二份任务清单。
-- [x] 新增文件按 `file_manifest.txt` 路径/状态/用途登记；提交前回读实际文件。
+- [x] 新增/修改文件按 `file_manifest.txt` 路径/状态/用途登记；提交前回读实际文件。
+
+---
+
+## 13. 评审意见关闭记录（v1.1，对照 `test_design_review_mobile.md`）
+
+| 意见 | 关闭位置 | 关闭依据 |
+|---|---|---|
+| R1 外部条件与实测缺陷判定冲突 | §9.1–9.7、§11 | 引入 `F-IMPL`/`F-DEF`/`P-EXT` 三类；`P-EXT` 先限时核验再按项请求 `READY/SKIP/REASSESS`；删除“未确认外部条件即 TEST_FAIL”；无 `SKIP` 记录不得豁免；跳过项不重新加回、不计 PASS |
+| R2 注入层次/资格/触发不闭合 | §4.1、§4.2.1–4.2.4、§4.3.1、§6.2（DSP-02/NF-01/NF-03）、§6.3、§6.3.1 | 拆分 INJ-S（判定前，证明真实判定）与 INJ-F（判定后，只证明后续链路）；引用 `fw_core.c` 判定顺序说明 NORM/34.9/32.0 自然不会上报；给出设施启用/切换/超时/观察；`SW-DSP-02`/`SW-NF-01` 改用 INJ-F 并明示边界；新增 `SW-NF-03`（自然不上报）与 `SW-ALM-04`（升温+无光）、`SW-ALM-05`（边界）；`SW-ALM-02` 给出时间窗与无污染基准 |
+| R3 固定载荷/分段不足以认定新事件 | §5.2、§5.4、§5.5、§8.3、§10.3/10.4 | 触发前 `C_old` 校验且 `P_new ≠ C_old`；有界可区分值序列；三条同时条件（`P/y` 已知 + 触发后读到 `P_new` + 触发前已读不同值）；重试/迟到值归因；Android/iOS 分会话；“网关无 RF 日志 ⇒ 缓存转换间接证明”；分段错过转换只给局部结论 |
+| R4 测试包与最终候选身份矛盾 | §3.5、§4.3.2/4.3.3、§6.1（VER-03/BLD-01/BLD-02/HOST-01）、§7.1（BLD-01/BLD-02）、§9、§11 | 定义 A-FINAL/A-TEST、I-FINAL/I-TEST；交付验收用 FINAL；测试包结论逐条标注且不跨字节移交；受影响路径在 FINAL 复测或保持 `NOT_EXECUTED`；交付包排除测试入口/夹具并提供扫描证据；保留默认关闭代码需范围决定 |
+| R5 非法帧等缺少可执行触发接口 | §4.3.2/4.3.3、§6.2.1（F01–F18）、§7.3.1、§6.7（UPL-01）、§8.1、§9 | 核心子项独立编号并逐项指定入口、输入、唯一期望终态、观察、超时；区分 cipher/plain/reading 层与可证明范围；`READ_INCOMPLETE`/`READ_INVALID` 按入口分开；上传异常用授权隔离桩或宿主单测，不修改既有服务；无法在真机触发的子项明确 `NOT_EXECUTED` 与替代边界 |
+
+- 本修订只修改本测试设计文件；未执行产品验证，不存在新的 PASS、缺陷修复或设备在线声明。
+- 修订后按原流程重新独立评审；本表是关闭依据索引，不代替评审结论。
