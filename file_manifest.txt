@@ -70,13 +70,13 @@ CW32L010_StandardPeripheralLib_V1.0.5/Examples/sensor/gpio_input_output/test/moc
 CW32L010_StandardPeripheralLib_V1.0.5/Examples/sensor/gpio_input_output/test/mock_measure_mcu/ | active | 实现侧影子 MCU 层（供 measure.c 宿主机编译）
 CW32L010_StandardPeripheralLib_V1.0.5/Examples/sensor/gpio_input_output/test/mock_trace/ | active | 实现侧影子 MCU 层（供 debug_trace.c 宿主机编译）
 CW32L010_StandardPeripheralLib_V1.0.5/Examples/sensor/gpio_input_output/test/mock_vdd_ev/ | active | 测试能力自建影子 MCU 层（供电轨测量 harness，mock_bgr_trim_value 替身修调值）
-artifacts/android_architecture.md | active | Android 方案设计 AA-006 rev 5.0（复核人工范围决定与原检查者 R4 范围错误；当前交付/验证状态与 NOT EXECUTED 归属；3 项增量 N-1 扫描权限结果与自动续跑/N-2 读取终态/N-3 报告再生成反馈；兼容面、验证分工与未决交接）
+artifacts/android_architecture.md | active | Android 方案设计 AA-007 rev 6.0（复核 AA-006 N-1/N-2/N-3 仍适用且已限定范围通过；按当前目标新增 A-1 停止/静音统一取消路径 D1/D3、A-2 普通报警 episode 去重 D2、A-3 D4/D6 诊断；含状态/接口/正常异常目标、兼容面、宿主机与真机验证分工、未决交接）
 artifacts/android_build.md | active | Android 构建产物 AB-003（AA-006 debug 测试候选：包名/versionCode 10/1.9、APK SHA-256 80232c50…/MD5、v2 签名与 debug 证书、与独立真机验证 ST-AA006 安装字节一致、安装/升级说明、候选范围/人工决定核对与 release 未产出原因）
 artifacts/android_feasibility.md | active | Android 真机/模拟环境可行性探索 AF-001（Redmi 8A Android 10/API 29 只读事实、API<31 定位权限门阻断、硬编码网关 MAC、AVD API 34 对照与差异、未证实项与最小下一步）
 artifacts/android_fix_D-AA005-1.md | active | Android 集成调试修复 FIX-AA005-1（401/403/4xx 后全局暂停自动上传；根因、改动、独立用例复验、APK 身份与未执行项）
 artifacts/android_fix_product_D01-D04a.md | active | Android 集成调试修复 FIX-PROD-01（产品验收 D-01/D-02 底部按钮可达、D-03 控件重叠、D-04a 首页文案；根因/改动/自检/实机复测方法与 D-04b 文档交接）
 artifacts/android_implementation.md | active | Android 实现记录 AIMPL-002（按队列项追加；AA-005 七项 + D-AA005-1 + 产品验收 D-01…D-04a + AA-006 N-1/N-2/N-3 实现与自检）
-artifacts/android_tasks.yaml | active | Android 待实现任务清单（AA-006 3 项：N-1 扫描权限结果交付与自动续跑、N-2 BLE 读取终态链路状态、N-3 报告再生成可感知反馈；含设备条件、正常/异常目标与兼容面）
+artifacts/android_tasks.yaml | active | Android 待实现任务清单（AA-007 3 项：A-1 停止/静音统一取消路径、A-2 普通报警 episode 去重、A-3 D4/D6 诊断；含 objective/input_refs/acceptance/metadata、设备条件、正常异常目标、兼容面与 stable_item_id）
 artifacts/backend_feasibility.md | history | 后端可行性探索 BE-EXP-002（2026-11-09 只读 SSH 实测：EMQX 5.8.0/端口/unit/6 路由/401/零业务流量；历史记录保留不改写，当前入口见 backend_feasibility_current.md）
 artifacts/backend_feasibility_current.md | active | 后端可行性探索 BE-EXP-004（2026-11-10 15:47 重新只读核验：同一 abr.py 8949B/2026-10-22 未变、21 命令/7.2 s、EMQX 5.8.0 uptime 17d9h/0 连接、6 路由 405、OPTIONS 200、POST 仍 14 条/末次 10-22、本地桩复跑逐项一致；新增网关缓存复读→同值不同秒重复行的数据语义假设；service_context 与 D1–D6；上传受理条件仍未定性）
 artifacts/backend_feasibility_g002.md | active | 后端可行性探索 BE-EXP-003 原文保留（2026-11-10 07:08–07:14：同一 abr.py 未变、OPTIONS 无鉴权头提示、10-22 的 200 已进入 mysql.connect、仍无业务流量；历史记录不改写，当前入口见 backend_feasibility_current.md）
