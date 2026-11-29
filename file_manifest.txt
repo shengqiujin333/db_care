@@ -2091,6 +2091,17 @@ evidence/fw_release_20261113/mdk_build_release_r3.err.txt | active | 发布 rev 
 evidence/fw_release_20261113/mdk_build_release_r3.out.json | active | 发布 rev 3 mdk_build rebuild 原始返回（0E/1W、Code 25964、axf b6a15fed…）
 evidence/fw_release_20261113/package_verify_r3.txt | active | 发布 rev 3 包完整性校验输出：zip md5/CRC OK、三成员与期望一致、与 Keil 重建一致、RESULT PASS
 evidence/interface_contract_validation.md | active | 系统架构：IC-002 v4.0源码核对与CRC/65536温度字/12资格向量/容量/缓存键算术自检、当前对象摘要和未验证边界
+evidence/ios_scaffold_20261129/ | active | iOS 工程脚手架软件验证原始证据目录（dengbei14/ios/project-scaffold/v1）：宿主静态核对、Mac 主机 SSH 同步与 xcodebuild/swift test 原始输出、编译失败证据
+evidence/ios_scaffold_20261129/build_settings.txt | active | Mac xcodebuild -showBuildSettings 有效值（Bundle ID/版本/构建号/部署目标/SDK）与 Package.resolved 内容及解析后摘要
+evidence/ios_scaffold_20261129/mac_ssh_run.py | active | 限时 SSH 执行工具（mac@192.168.0.103），口令仅从环境变量读取，不写入文件或证据
+evidence/ios_scaffold_20261129/mac_upload_tar.py | active | 将 ios/ 与 scripts/ios/ 打包上传到 Mac 指定目录并解包的测试工具，不删除远端文件
+evidence/ios_scaffold_20261129/plist_and_package.txt | active | Mac plutil 校验 Info.plist/entitlements 与键值导出、swift package dump-package 结果
+evidence/ios_scaffold_20261129/swift_test.txt | active | Mac swift test 原始输出：Executed 21 tests, 0 failures（macOS 宿主，非模拟器）
+evidence/ios_scaffold_20261129/test_report.md | active | iOS 工程脚手架验证报告：Mac 实测 xcodebuild -list/SPM 解析/swift test(21/21)/Info.plist/部署目标通过；App target 编译失败 IOS-SCAFFOLD-D01（LegalDocumentView.swift:84），运行时项未执行；TEST_FAIL(MEASURED_DEFECT)
+evidence/ios_scaffold_20261129/verify_ios_scaffold.py | active | iOS 工程脚手架独立静态核对脚本（工程树/Info.plist/entitlements/依赖/pbxproj/scheme/身份注入/隐私流程/三页签/空态/清单覆盖），可复跑
+evidence/ios_scaffold_20261129/verify_ios_scaffold_output.txt | active | 上述脚本原始输出：SUMMARY 49 checks, 49 passed, 0 failed
+evidence/ios_scaffold_20261129/xcodebuild_build_full.log | active | Mac App target 完整构建日志：LegalDocumentView.swift:84:48 error value of type 'Bool' has no member 'wrappedValue'，BUILD FAILED，退出码 65
+evidence/ios_scaffold_20261129/xcodebuild_list.txt | active | Mac xcodebuild -list 原始输出：Targets AiShouHu、Schemes AiShouHu/AiShouHuCore、SPM 实际解析版本
 evidence/product_acceptance_20261111/ | active | 软件测试产品整体功能验收原始证据目录（PRODUCT-ACCEPTANCE-001）：COM43 实板周期、安卓真机 UI/冷启动/守护启停/页面缺陷复现、候选与设备身份复算
 evidence/product_acceptance_20261111/PRODUCT-ACCEPTANCE-001.md | active | 产品整体功能验收报告：当前完整候选（固件 FD-002r8 / 安卓 1.9 / 既有网关与平台 / 文档 rev 9）逐项结果；实测缺陷 D-01「查看今日报告」与 D-02「打开传感器列表」被底部导航拦截、D-03 网关按钮重叠、D-04 首页文案与“无 UI 路径”文档错误；未执行项含 FW-LIGHT-DEF2-ENABLE（人工 SKIP_CONFIRMED）、真实升温/光强双态、跨链路、平台写入、功耗；结论 TEST_FAIL（MEASURED_DEFECT）
 evidence/product_acceptance_20261111/SOFTWARE-TRIAGE-001.md | active | 产品验收失败软件归因：Android D-01/D-02/D-03/D-04a 实测复现（含原始坐标触摸）、源码机制与复验目标；D-04b 文档责任、R4 人工跳过与未执行项边界；结论 REPAIR_REQUIRED
