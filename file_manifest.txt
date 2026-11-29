@@ -71,7 +71,7 @@ CW32L010_StandardPeripheralLib_V1.0.5/Examples/sensor/gpio_input_output/test/moc
 CW32L010_StandardPeripheralLib_V1.0.5/Examples/sensor/gpio_input_output/test/mock_trace/ | active | 实现侧影子 MCU 层（供 debug_trace.c 宿主机编译）
 CW32L010_StandardPeripheralLib_V1.0.5/Examples/sensor/gpio_input_output/test/mock_vdd_ev/ | active | 测试能力自建影子 MCU 层（供电轨测量 harness，mock_bgr_trim_value 替身修调值）
 artifacts/android_architecture.md | active | Android 方案设计 AA-007 rev 6.0（复核 AA-006 N-1/N-2/N-3 仍适用且已限定范围通过；按当前目标新增 A-1 停止/静音统一取消路径 D1/D3、A-2 普通报警 episode 去重 D2、A-3 D4/D6 诊断；含状态/接口/正常异常目标、兼容面、宿主机与真机验证分工、未决交接）
-artifacts/android_build.md | active | Android 构建产物 AB-003（AA-006 debug 测试候选：包名/versionCode 10/1.9、APK SHA-256 80232c50…/MD5、v2 签名与 debug 证书、与独立真机验证 ST-AA006 安装字节一致、安装/升级说明、候选范围/人工决定核对与 release 未产出原因）
+artifacts/android_build.md | active | Android 构建产物 AB-004（本轮 clean assembleDebug debug 测试候选：包名/versionCode 10/1.9、APK SHA-256 43906509…/MD5、v2 签名与 debug 证书、构建异常与非字节可复现事实、测试专用类未入包、安装/升级说明、候选范围与未执行项；旧 AB-003 80232c50… 仅作历史对照）
 artifacts/android_feasibility.md | active | Android 真机/模拟环境可行性探索 AF-001（Redmi 8A Android 10/API 29 只读事实、API<31 定位权限门阻断、硬编码网关 MAC、AVD API 34 对照与差异、未证实项与最小下一步）
 artifacts/android_fix_D-AA005-1.md | active | Android 集成调试修复 FIX-AA005-1（401/403/4xx 后全局暂停自动上传；根因、改动、独立用例复验、APK 身份与未执行项）
 artifacts/android_fix_product_D01-D04a.md | active | Android 集成调试修复 FIX-PROD-01（产品验收 D-01/D-02 底部按钮可达、D-03 控件重叠、D-04a 首页文案；根因/改动/自检/实机复测方法与 D-04b 文档交接）
@@ -464,6 +464,14 @@ evidence/android_build_20261113/build_evidence.md | active | Android 构建证�
 evidence/android_build_20261113/build_identity.txt | active | 构建 commit、产品源码基线、APK 大小/sha256/md5、版本与用例计数
 evidence/android_build_20261113/test_summary.txt | active | 全量用例汇总（300/0/0/0，39 套件）
 evidence/android_build_20261113/unit_test.log | active | testDebugUnitTest --offline 原始输出（BUILD SUCCESSFUL；39 套件/300 项）
+evidence/android_build_20261129/ | active | Android 发布构建证据目录（BUILD-008；AB-004 候选 43906509…）
+evidence/android_build_20261129/apk_badging.txt | active | AB-004 候选 APK aapt badging（versionCode 10 / versionName 1.9 / minSdk 26 / targetSdk 34 / 爱守护）
+evidence/android_build_20261129/apksigner_verify.txt | active | AB-004 候选 APK apksigner 验证（v2；Android Debug 证书）
+evidence/android_build_20261129/build.log | active | clean assembleDebug --offline 原始输出（BUILD SUCCESSFUL；36 tasks executed）
+evidence/android_build_20261129/build_evidence.md | active | Android 构建证据 BUILD-008（AB-004 身份、增量异常产物处置、非字节可复现、测试专用类排除、设备只读核对、未执行项与交接限制）
+evidence/android_build_20261129/build_identity.txt | active | AB-004 构建 commit、产品源码基线、构建命令、APK 大小/sha256/md5、版本/签名与用例计数
+evidence/android_build_20261129/test_summary.txt | active | 全量用例汇总（300/0/0/0，39 套件）
+evidence/android_build_20261129/unit_test.log | active | testDebugUnitTest --offline 原始输出（BUILD SUCCESSFUL；39 套件/300 项）
 evidence/android_check_20261111/ | active | 软件测试 D-01/D-02/D-03/D-04a 修复后独立真机复验原始证据目录（真机 UI 树、截图、logcat、安装前后包哈希与身份、可复跑 UI 断言脚本）
 evidence/android_check_20261111/SOFTWARE-TEST-ANDROID-RECHECK-001.md | active | 软件测试独立复验报告：当前 APK 71a041d3… 覆盖安装、D-01 报告页/D-02 传感器列表/ D-03 控件不重叠且空输入不误开网关对话框/D-04a 首页文案与去添加路径、关键路径回归与未执行项；结论 TEST_PASS（限定当前 APK 与已执行范围）
 evidence/android_check_20261111/device_apk_hash_post.txt | active | 安装后设备 base.apk SHA-256（与新候选 71a041d3… 一致）
