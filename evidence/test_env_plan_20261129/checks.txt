@@ -1,0 +1,128 @@
+# 测试环境搭建方案 - 本轮限时只读检查记录
+
+记录时点：2026-11-29T03:37Z ~ 2026-11-29T03:42Z（Asia/Shanghai 11:37 ~ 11:42）
+执行角色：软件测试
+性质：只读检查。未构建产品、未安装/卸载/清数据、未烧录/复位、未打开串口采集、未启动逻辑分析仪采集、未登录 Mac、未修改服务或配置。
+说明：以下结果只证明“在位/可达/可读”，不证明业务功能通过；凭据、口令、密钥均未记录或回显。
+
+## 1. Android 设备
+
+命令：
+  D:/software/platform-tools-latest-windows/platform-tools/adb.exe devices -l
+  D:/software/platform-tools-latest-windows/platform-tools/adb.exe -s 12f046690506 shell getprop ...
+
+结果：
+  List of devices attached
+  12f046690506    device product:olivelite model:Redmi_8A device:olivelite transport_id:1
+  ro.product.model=Redmi 8A
+  ro.product.manufacturer=Xiaomi
+  ro.build.version.release=10
+  ro.build.version.sdk=29
+
+已安装应用：
+  package:/data/app/com.jinyuni.dengbei_care-wVMh10UTzK1iYAZwLAHi5w==/base.apk
+  versionCode=10  versionName=1.9  minSdk=26  targetSdk=34
+  firstInstallTime=2026-11-26 23:39:36  lastUpdateTime=2026-11-26 23:39:36
+  base.apk SHA-256=80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b
+  base.apk MD5=a97ed9bef658ee89cdf6e2b49447ce69
+  与 artifacts/android_build.md 的 AB-003 候选字节一致。
+
+权限/无线状态（只读）：
+  ACCESS_FINE_LOCATION granted=true
+  ACCESS_COARSE_LOCATION granted=true
+  BLUETOOTH granted=true
+  BLUETOOTH_ADMIN granted=true
+  CAMERA granted=false
+  bluetooth_on=1；location_mode=3；bluetooth_manager enabled=true state=ON
+
+边界：不证明 App 当前可正常扫描/连接网关、不证明业务逻辑通过；未启动 App。
+
+## 2. Android 构建工具链
+
+检查：
+  java -version                      -> openjdk 21.0.2
+  gradle-wrapper.properties          -> gradle-8.4-bin.zip
+  local.properties                   -> sdk.dir=D:\mylearn\android_jdk
+  D:/mylearn/android_jdk/platforms   -> android-29 android-30 android-31 android-34
+  D:/mylearn/android_jdk/build-tools -> 29.0.0 30.0.2 30.0.3 34.0.0
+  D:/Users/kason/.gradle/wrapper/dists -> gradle-8.4-bin 等已缓存
+
+构建产物目录：
+  dengbei_care/app/build/outputs/apk/debug/ 当前不存在（Glob 未找到 APK）
+  结论：本轮必须重新构建并记录新 APK 身份；不得把历史 80232c50… 当作本轮构建。
+
+边界：仅证明工具/缓存/平台目录存在，本轮未执行 Gradle 构建。
+
+## 3. 串口与调试器
+
+命令：Python serial.tools.list_ports
+  COM43 | Prolific USB-to-Serial Comm Port (COM43) | USB VID:PID=067B:2303 LOCATION=1-9.4.2
+  COM26 | USB 串行设备 (COM26) | USB VID:PID=C251:F001 SER=87094109484987710672FF50
+
+PnP（只读）：
+  USB\VID_C251&PID_F001\87094109484987710672FF50  USB Composite Device
+  USB\VID_C251&PID_F001&MI_00...                  Ports -> COM26
+  USB\VID_C251&PID_F001&MI_02...                  HIDClass
+
+结论：COM43 适配器在位；CW-DAPLink（C251:F001）USB 复合设备在位。COM26 是调试器 CDC，不是传感器调试串口。
+边界：不证明传感器板已上电、UART1 有输出、接线/波特率正确；不证明 Keil 可连接目标芯片。
+
+## 4. 逻辑分析仪
+
+命令：
+  sigrok-cli.exe --scan
+  sigrok-cli.exe -d fx2lafw --scan
+
+结果：
+  fx2lafw:conn=2.11 - Cypress FX2 [S/N: Cypress FX2] with 16 channels D0..D15
+
+与配置差异：
+  environment.yaml/device backend 配置为 connection=2.32；
+  本轮实际枚举为 conn=2.11。
+  不得继续假定 2.32 或历史 2.19；采集时必须使用当次枚举值并写入证据。
+
+边界：仅枚举，未 probe、未采集；不证明接线 D0=SCL/D1=SDA、共地或电平兼容。
+
+## 5. 既有服务（8.140.23.253）
+
+TCP 连接（3 s 超时）：
+  8.140.23.253:5000   OPEN
+  8.140.23.253:8883   OPEN
+  8.140.23.253:18083  OPEN
+
+HTTP（6 s 超时，只读）：
+  GET  http://8.140.23.253:5000/       -> 404
+  POST http://8.140.23.253:5000/login  -> 415（空请求体/无 Content-Type，服务有响应）
+  GET  http://8.140.23.253:18083/      -> 200
+
+SSH：
+  root@8.140.23.253:22 端口开放；
+  BatchMode（无口令/无可用公钥）认证失败：Permission denied (publickey,password)。
+  项目资料记载目标账号使用口令认证；本次规划未使用或记录口令，未做远程只读巡检。
+
+边界：端口与 HTTP 可达只说明服务进程/网络入口在位；不证明业务受理、MQTT 认证、上传持久化或数据库状态。
+
+## 6. Mac / iPhone（iOS 构建与真机）
+
+TCP：
+  192.168.0.103:22 OPEN
+
+SSH：
+  mac@192.168.0.103 BatchMode 认证失败：Permission denied (publickey,password,keyboard-interactive)。
+  项目目标授权该账号，SSH 认证需已有连接凭据或操作者在执行时提供；本次未获得认证，未读取远端系统。
+
+本地 iOS 工程发现：
+  Glob **/*.{swift,pbxproj,m,mm} -> No files found
+  与 artifacts/codegraph_mobile_index.md 一致：本机仓内无原生 iOS 工程。
+
+边界：不推断 Mac 上是否存在可构建工程、Xcode/SDK 版本、签名身份、iPhone 型号/OS/UDID/配对信任状态。
+
+## 7. 未执行项目
+
+- 未运行 Gradle 构建/单测。
+- 未安装、升级、启动或操作 Android App。
+- 未打开 COM43，未采集串口日志，未复位/烧录传感器。
+- 未执行逻辑分析仪 probe/capture。
+- 未操作网关（未供电确认、未扫描/配对、未读取 BLE）。
+- 未使用 SSH 登录服务器或 Mac；未调用任何写接口或数据库接口。
+- 未准备测试手机号/账号，未执行注册/登录/上传。
