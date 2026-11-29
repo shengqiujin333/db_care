@@ -133,7 +133,8 @@ artifacts/software_test_report_cert8883_upload04_r5.md | active | 软件测试�
 artifacts/software_test_report_e2e_joint_p0_r1.md | active | 软件测试：E2E-JOINT-P0 证书修复后平台段第 1 轮联合复验（三端同版本身份；手机段引用+本轮复核 DATA_OK/0xA1 6B/默认网络/守护；平台 TLS -verify_ip OK、0 个 SAN/链错误、四次 CONNECT→CONNACK rc=5 not_authorized 分类记录并有 EMQX 同 username 服务端日志；SSH 只读服务/端口/日志/连接数基线；DB 字段级回读与嵌入式板上重验 NOT EXECUTED 且不写成 PASS；仅本用例必需项 TEST_PASS）
 artifacts/software_test_report_e2e_joint_p1_r1.md | active | 软件测试：E2E-JOINT-P1 证书修复后第 1 轮受控注入联合验证（证书维度同窗口 PASS：项目信任锚 -verify_ip 0、App 0 个 SAN/链错误、两次 CONNECT→CONNACK rc=5 not_authorized 并有 EMQX 同 username/clientid 服务端日志；P1 四段整例 NOT EXECUTED：固件测试构建/注入 367/TINJ 不存在、mac_addr 为合成未确认、平台无字段级回读接口或授权；记录缓存值 22.4/36.4 的 BLE 读取/本地行/上传仅作附录不作 P1 证据；结论 TEST_FAIL，责任方与恢复条件逐项列出）
 artifacts/system_analysis.md | history | 系统架构：历史需求与约束分析，当前入口见 system_analysis_current.md
-artifacts/system_analysis_current.md | active | 系统架构：最新需求与旧1/3判据冲突、禁止调温调光功耗测试的当前边界、可复用候选版本及摘要、历史证据限制和后续集成缺口
+artifacts/system_analysis_current.md | history | 系统架构：上一阶段传感器与 Android 分析；当前双端目标入口见 system_analysis_mobile_current.md
+artifacts/system_analysis_mobile_current.md | active | 系统架构：当前 Android 与 iOS 需求约束、候选身份、历史缺陷边界、Mac 与真机条件及集成缺口分析。
 artifacts/test_design.md | active | 嵌入式联合测试设计 TD-002 rev 10.0（传感器→网关→安卓→平台 E2E）：用户不调温/不改光强且 T=0 时当前量产固件不会自然上报，方案规定测试专用构建在采样后判定前注入 367（36.7℃）走真实 >35 分支，默认关闭、正式版排除、E2E 后恢复发布镜像；含 J-00 先绑定/读就绪、J-01 同一 uid4+367+真实湿度跨端四段证据、J-02 负向不上传、EM-01..08 与退出准则；真实物理 >35℃/升温+无光/双态/功耗/433 电气/平台清理/手机 ADB 未授权/Wi-Fi 未连列 NOT EXECUTED；只做设计不执行）
 dengbei_care/ | active | Android App 工程根（Gradle/Kotlin；本轮按 readme 第 6 点同步修改）
 dengbei_care/_REFACTOR_NOTES.md | active | Android 重构说明
@@ -2556,6 +2557,7 @@ evidence/sw_alarm_chain_20261126/db_final.sqlite-journal | active | 最终本地
 evidence/sw_alarm_chain_20261126/poll_alarm.py | active | 可复跑的只读震动轮询脚本（每 12 s dumpsys vibrator，记录报警起始时刻）
 evidence/sw_alarm_chain_20261126/query_db.py | active | 可复跑的只读本地库查询脚本（temperature/alarm_events 计数与明细）
 evidence/sw_alarm_chain_20261126/test_report.md | active | 本轮 TestEvidence 正文：TEST_FAIL（MEASURED_DEFECT），版本/时间线/D1-D6/用例矩阵/未执行项/证据索引/交接
+evidence/system_analysis_mobile_20261129.json | active | 系统架构：本次本地版本比较、对象摘要与时点、实时 CodeGraph 源码查询原始证据。
 evidence/test.md | active | 嵌入式验证证据 EV-041（当前轮，置顶）：E2E-JOINT-P0 嵌入式段 TEST_PASS — 构建 axf b6a15fed…/hex 4d728dec… 与发布包逐字节一致、mdk_flash Verify OK、端口先开后下载复位取得有序上电五行与 uid=6A002C00、S k=0/k=3 q=1 r=0 s=0 无 P、首次下载驱动加载失败重试成功；手机/平台段 NOT EXECUTED。EV-040（历史）：当前发布候选 FW-REL-001 rev 3 独立实板复核 — 包 134791 B/md5 5df0c6d4… 三成员 CRC OK、产品源 82a7e74 零差异、重建 axf b6a15fed…/hex 4d728dec… 与包成员逐字节一致、mdk_flash Verify OK、两次端口先开后 pyocd HW reset 取上电五行、COM43 k=0/3/6/9 四连续机会 38/38 断言（q=1、V=0 D=0、p 链匹配、稳定节拍 179.66/179.59 s、无 G/P）；人工 SKIP_CONFIRMED 的 FW-LIGHT-DEF2-ENABLE 明示 NOT EXECUTED 且不作返工依据、E2E-04/真实升温光强/跨链路未执行、可选 L3 未解析；EV-039/EV-038/EV-037 及更早保留为历史
 evidence/triage.md | active | 嵌入式测试失败归因证据（EV-030 置顶，EV-029/EV-027/EV-025/EV-023/EV-021 原文保留）：EV-030 完整交付 TEST_FAIL 复核——同一镜像新增 2 周期 q=1、F-1 保持；剩余为上电段采集编排（串口/下载串行、pyocd 未登记授权）、光敏双态/标定、升温与跨链路刺激、功耗仪器；未见新固件功能缺陷（仅归因，不代表整体通过）
 file_manifest.txt | active | 本清单（planning_context_curator.project_file_inventory 维护，薄的项目相关性地图）
