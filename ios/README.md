@@ -1,0 +1,145 @@
+# 爱守护 iOS 工程（基线）
+
+负责角色：iOS 工程。
+
+本目录是本轮新增的原生 iOS App 工程基线：Xcode 工程 + 本地 Swift Package `AiShouHuCore` + 配置 + 同步/构建脚本。
+本增量只交付**工程骨架、协议/域/报表/上传策略的类型与常量、权限与隐私流程、三页签壳、品牌资源**；
+BLE 读取、MQTT/上传、报警与静音、完整 UI、早起报告、受控测试夹具由后续增量在 `artifacts/ios_tasks.yaml` 的对应项中实现。
+因此本基线**不代表**任何真机功能已通过，也不含任何真实温湿度读数。
+
+## 1. 目录结构
+
+```
+ios/
+├── AiShouHu.xcodeproj/                 # Xcode 工程（objectVersion 56，Xcode 14+ 可读）
+│   ├── project.pbxproj
+│   ├── project.xcworkspace/
+│   └── xcshareddata/xcschemes/AiShouHu.xcscheme   # 共享 scheme，xcodebuild -list 可见
+├── AiShouHu/
+│   ├── App/                            # 入口、AppState、根视图、隐私同意页、三页签
+│   ├── Features/                       # 首页 / 设定 / 我的 / 详情壳 / 法律文本
+│   ├── Platform/                       # 偏好键、权限、后台任务标识、日志
+│   └── Resources/                      # Info.plist、entitlements、Assets.xcassets、Legal/*.html
+├── Packages/AiShouHuCore/              # 本地 Swift Package（iOS 14 / macOS 11）
+│   ├── Sources/AiShouHuCore/{Protocol,Telemetry,Domain,Report,Upload}
+│   └── Tests/AiShouHuCoreTests/
+└── Config/                             # Base.xcconfig、Signing.example.xcconfig
+scripts/ios/                            # sync_to_mac.sh、run_core_tests_on_mac.sh、build_install_on_mac.sh
+```
+
+`AiShouHuCore` 不 import UIKit / CoreBluetooth / CocoaMQTT，可在 Mac 上直接 `swift test`，不需要模拟器。
+后续所有纯逻辑（帧解码、归因、告警判定、待发箱策略、报告文案）测试都放在该包。
+
+## 2. 身份与配置注入
+
+| 项 | 值/来源 |
+|---|---|
+| 显示名 | 爱守护（Info.plist `CFBundleDisplayName`） |
+| Bundle ID | `com.jinyuni.aishouhu`（占位，`Config/Base.xcconfig` 的 `PRODUCT_BUNDLE_IDENTIFIER`） |
+| 版本 / 构建号 | `1.9` / `10`（`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`，与当前 Android 版本对齐） |
+| 部署目标 | `IPHONEOS_DEPLOYMENT_TARGET = 14.0` |
+| 支持设备 | iPhone（`TARGETED_DEVICE_FAMILY = 1`），不支持 iPad/Mac Catalyst |
+| 开发 Team | `DEVELOPMENT_TEAM` 留空，由 `Config/Signing.local.xcconfig` 或 Xcode 账号注入 |
+
+`Config/Signing.example.xcconfig` 只含占位值，不含真实 Team、证书、口令或私钥。
+Bundle ID、版本、构建号、部署目标、Team 都不在 Swift 源码里散落；BGTask 标识由
+`$(PRODUCT_BUNDLE_IDENTIFIER).report.refresh` / `.processing` 推导，改 Bundle ID 时无需改代码。
+
+## 3. 依赖
+
+| 依赖 | 版本 | 来源 | 说明 |
+|---|---|---|---|
+| CocoaMQTT | 2.4.2（exactVersion） | `https://github.com/emqx/CocoaMQTT.git` | 唯一直接第三方依赖，经 SPM 进 Xcode 工程 |
+| Starscream | 4.0.8 | CocoaMQTT 的传递依赖 | 由 CocoaMQTT 的 Package.swift 声明（4.0.8..<6.0.0），非本项目单独选型 |
+| MqttCocoaAsyncSocket | 1.0.8 | CocoaMQTT 的传递依赖 | 同上，CocoaMQTT 内部 socket 层 |
+
+`Package.resolved` 位于 `ios/AiShouHu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`，
+修订号取自上游 tag（`git ls-remote` 实测：CocoaMQTT 2.4.2 = `236ff06…`，Starscream 4.0.8 = `c6bfd1a…`，
+MqttCocoaAsyncSocket 1.0.8 = `ce3e186…`）。**SPM 解析尚未在 Mac 上执行**；Mac 首次构建会校验/重写该文件，
+届时必须以实际解析结果为准并记录（若出现版本变化，按设计评审，不静默换库）。
+SQLite 使用系统 `libsqlite3`，图表自绘，状态管理与网络不引入第三方。
+
+## 4. 权限、后台模式与 ATS
+
+Info.plist 只声明实际使用的能力：
+
+- `NSBluetoothAlwaysUsageDescription`：发现并读取网关缓存数据；
+- `NSCameraUsageDescription`：扫描网关/传感器编码二维码；
+- `UIBackgroundModes`：`bluetooth-central`、`audio`、`fetch`、`processing`；
+- `BGTaskSchedulerPermittedIdentifiers`：`$(PRODUCT_BUNDLE_IDENTIFIER).report.refresh`、`.processing`；
+- `NSAppTransportSecurity.NSAllowsArbitraryLoads = true`；
+- 不含位置、健康、麦克风、通讯录等未使用权限；`AiShouHu.entitlements` 刻意为空（无推送、
+  无 critical alerts、无 App Groups/关联域）。
+
+**ATS 风险（必须保留在本说明中）**：既有服务是明文 HTTP + IP 地址（`http://8.140.23.253:5000`），
+ATS 无法用 `NSExceptionDomains` 精确表达，只能全局放行任意加载。风险是应用进程内任何明文 HTTP 都可被加载，
+可能被恶意配置或第三方代码利用。当前缓解：App 只对既有服务使用 HTTP，MQTT 使用 TLS 1.2 + 随包 CA，
+不接入其他明文域，不关闭/放宽 8883 的证书校验。把服务迁到 HTTPS 属于服务端工作，不在 App 内改协议。
+
+## 5. 首次启动与权限流程
+
+1. 未同意隐私政策时只显示同意页，可打开随包的《隐私政策》《服务条款》（与 Android assets 同源副本）；
+2. 点“同意并继续”后写入 `privacy_policy_accepted`，进入三页签，并请求通知权限、触发蓝牙授权；
+3. 拒绝通知/蓝牙时，首页与网关设置页显示可见降级提示，并提供“打开系统设置”，不反复弹系统弹窗；
+4. 点“不同意”不写入同意状态、不请求任何权限。iOS 没有受支持的“退出应用”API，按产品要求调用
+   `exit(0)` 终止进程；这是本轮已知风险（见第 8 节），后续如产品改为“停留在不可用页”，需按产品决定调整。
+
+## 6. 构建与测试（Mac）
+
+前置：Mac 上已装 Xcode 与命令行工具；iPhone 已信任电脑并开启开发者模式（真机安装时）。
+工程不依赖 XcodeGen 等额外生成工具，`project.pbxproj` 由仓库直接维护。
+
+```bash
+# 1) 从 Windows 开发机同步（也可在 Mac 上直接使用仓库工作区）
+bash scripts/ios/sync_to_mac.sh
+
+# 2) 核心包宿主测试（不需要模拟器）
+bash scripts/ios/run_core_tests_on_mac.sh
+#   等价于：cd ios/Packages/AiShouHuCore && swift test
+
+# 3) 工程/scheme 可见性
+xcodebuild -list -project ios/AiShouHu.xcodeproj
+
+# 4) 真机构建 + 签名 + 安装（Team 由环境变量或 Signing.local.xcconfig 提供）
+DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_install_on_mac.sh
+```
+
+脚本使用 `ssh -o BatchMode=yes`，没有可用密钥/凭据时会立即失败并说明原因，不会退化成猜测身份。
+
+## 7. 本轮实际验证状态
+
+已执行（Windows 开发机）：
+
+- Xcode 工程结构校验：大括号/圆括号平衡、80 个对象无重复 ID、80 个被引用 ID 全部有定义、
+  16 个 Swift 源文件全部进入 Sources 阶段、资源与配置文件进入正确分组/阶段；
+- 资源生成与核对：品牌色 colorset、AppIcon PNG（不透明 RGB，无 alpha）、随包 HTML 与 Android assets
+  逐字节一致（MD5 相同）；
+- 自动化脚本实际运行一次：`bash scripts/ios/sync_to_mac.sh` 在 SSH 认证处退出码 3，
+  原始错误 `mac@192.168.0.103: Permission denied (publickey,password,keyboard-interactive).`。
+
+**未执行（缺条件，不能据此宣称通过）**：
+
+| 项目 | 原因 |
+|---|---|
+| `xcodebuild -list` / 真机构建 / 签名 | 本机为 Windows，无 Xcode；Mac `mac@192.168.0.103` 可达但无可用 SSH 认证 |
+| `swift test`（Core 包） | 本机无 Swift 工具链，且无法登录 Mac；测试代码未经编译执行 |
+| 真机安装/启动/隐私与权限流程 | 需要 Mac 构建产物 + 已配对 iPhone；无签名身份与设备授权 |
+
+因此本轮只声明“工程与核心包基线已写入仓库、结构经本地脚本校验”，不声明工程已构建、Core 测试已通过或
+真机流程可用。Mac 侧命令、预期结果与失败原因见 `artifacts/ios_implementation.md`。
+
+## 8. 已知差异与限制（有意为之，不写成通过）
+
+- iOS 不能用蓝牙 MAC 连接外设，使用系统 `CBPeripheral.identifier`；与 Android 按 MAC 直连不同；
+- 180 s 轮询只在 App 前台承诺；后台依赖 `bluetooth-central`/BGTask 尽力触发，不承诺固定节拍；
+- 后台/锁屏的循环响铃与震动不保证；没有 critical alert entitlement，不假设强提醒必达；
+- 守护倒计时按真实剩余秒实现，**不复刻** Android 恢复时约 60 倍的已知缺陷；
+- 基线界面不显示任何读数（未收到显示 `--`），不显示“离线”、光照值或上报原因；
+- “不同意即退出”用 `exit(0)` 实现，属产品要求与平台惯例的冲突点，存在审核风险；
+- 基线中的守护按钮、账号、扫描、参数编辑、报告生成等入口为可见但未接线的明确说明，
+  不提供假的成功路径，也不写入伪造状态。
+
+## 9. 敏感信息约束
+
+AES 密钥、MQTT 口令与 CA 证书按 Android 现有值在实现源码中保留（本增量尚未写入这些值），
+不进入文档、日志、截图或证据；日志只记录状态、长度、终态与设备标识后 4 位，不打印密文或凭据。

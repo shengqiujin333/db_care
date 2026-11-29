@@ -1,0 +1,33 @@
+// 爱守护 iOS 共享工程配置。
+// 只放构建身份/版本/部署目标/签名风格等非机密值；口令、密钥、证书不进仓库。
+// 本地签名覆盖写 Config/Signing.local.xcconfig（不提交），示例见 Signing.example.xcconfig。
+
+// 产品身份
+PRODUCT_BUNDLE_IDENTIFIER = com.jinyuni.aishouhu
+PRODUCT_NAME = $(TARGET_NAME)
+MARKETING_VERSION = 1.9
+CURRENT_PROJECT_VERSION = 10
+
+// 平台：iOS 14 最低版本（设计 IA-001）；未验证前不得默默提高。
+IPHONEOS_DEPLOYMENT_TARGET = 14.0
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+TARGETED_DEVICE_FAMILY = 1
+SUPPORTS_MACCATALYST = NO
+
+// 工程文件与签名
+INFOPLIST_FILE = AiShouHu/Resources/Info.plist
+CODE_SIGN_ENTITLEMENTS = AiShouHu/Resources/AiShouHu.entitlements
+CODE_SIGN_STYLE = Automatic
+// 开发 Team 占位为空：由 Signing.local.xcconfig 或 Xcode 账号注入，不写死在源码里。
+DEVELOPMENT_TEAM =
+
+// 常用编译设置
+SWIFT_VERSION = 5.0
+CLANG_ENABLE_MODULES = YES
+ENABLE_PREVIEWS = YES
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+
+// 可选本地覆盖（存在才生效，不提交）
+#include? "Signing.local.xcconfig"

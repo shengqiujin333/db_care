@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  爱守护 entitlements。
+
+  刻意保持为空：本工程不申请以下能力，也不假装拥有它们——
+  - 不使用推送通知（仅本地通知），因此没有 aps-environment；
+  - 不使用 critical alerts（无 com.apple.developer.usernotifications.critical-alerts）；
+  - 不使用位置、健康、App Groups、关联域或钥匙串共享组。
+  蓝牙后台读取由 Info.plist 的 UIBackgroundModes 表达，不需要 entitlement。
+  如后续增量确需新增能力，必须先由设计与产品确认，并在构建记录中写明用途。
+-->
+<dict>
+</dict>
+</plist>
