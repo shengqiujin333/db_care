@@ -2102,6 +2102,8 @@ evidence/ios_scaffold_20261129/verify_ios_scaffold.py | active | iOS 工程脚�
 evidence/ios_scaffold_20261129/verify_ios_scaffold_output.txt | active | 上述脚本原始输出：SUMMARY 49 checks, 49 passed, 0 failed
 evidence/ios_scaffold_20261129/xcodebuild_build_full.log | active | Mac App target 完整构建日志：LegalDocumentView.swift:84:48 error value of type 'Bool' has no member 'wrappedValue'，BUILD FAILED，退出码 65
 evidence/ios_scaffold_20261129/xcodebuild_list.txt | active | Mac xcodebuild -list 原始输出：Targets AiShouHu、Schemes AiShouHu/AiShouHuCore、SPM 实际解析版本
+evidence/ios_scaffold_failure_analysis_20261129/ | active | iOS 工程脚手架失败分析证据目录（dengbei14/ios/project-scaffold/v1）：原始 TEST_FAIL 版本核对、编译失败机制、竞争假设与复验目标
+evidence/ios_scaffold_failure_analysis_20261129/triage.md | active | iOS 脚手架失败归因报告：确认 IOS-SCAFFOLD-D01 为 LegalDocumentView.swift:83-84 的 Binding 投影误用（同版本原始日志 + 源码复核）；排除环境/测试/工具因素；结论 REPAIR_REQUIRED，返工对象与复验命令明确
 evidence/product_acceptance_20261111/ | active | 软件测试产品整体功能验收原始证据目录（PRODUCT-ACCEPTANCE-001）：COM43 实板周期、安卓真机 UI/冷启动/守护启停/页面缺陷复现、候选与设备身份复算
 evidence/product_acceptance_20261111/PRODUCT-ACCEPTANCE-001.md | active | 产品整体功能验收报告：当前完整候选（固件 FD-002r8 / 安卓 1.9 / 既有网关与平台 / 文档 rev 9）逐项结果；实测缺陷 D-01「查看今日报告」与 D-02「打开传感器列表」被底部导航拦截、D-03 网关按钮重叠、D-04 首页文案与“无 UI 路径”文档错误；未执行项含 FW-LIGHT-DEF2-ENABLE（人工 SKIP_CONFIRMED）、真实升温/光强双态、跨链路、平台写入、功耗；结论 TEST_FAIL（MEASURED_DEFECT）
 evidence/product_acceptance_20261111/SOFTWARE-TRIAGE-001.md | active | 产品验收失败软件归因：Android D-01/D-02/D-03/D-04a 实测复现（含原始坐标触摸）、源码机制与复验目标；D-04b 文档责任、R4 人工跳过与未执行项边界；结论 REPAIR_REQUIRED
