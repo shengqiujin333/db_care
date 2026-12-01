@@ -2,6 +2,7 @@ package com.jinyuni.dengbei_care
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.jinyuni.dengbei_care.diag.PrefsAudit
 
 /**
  * 管理每设备独立的报警参数。
@@ -76,13 +77,25 @@ object DeviceParamsBook {
         if (hasAnyParams(context, devId)) return
         val prefs = prefs(context)
         val editor = prefs.edit()
+        // AA-007 A-3：只观察两个报警开关的复制结果，不改变复制范围/条件/落盘方式
+        val auditBefore = PrefsAudit.AUDITED_KEYS.associateWith { get(context, devId, it) }
+        val auditAfter = HashMap<String, String?>(2)
         PARAMS.forEach { param ->
             val globalValue = prefs.getString(param, null)
             if (globalValue != null) {
                 editor.putString(makeKey(devId, param), globalValue)
+                if (PrefsAudit.isAudited(param)) auditAfter[param] = globalValue
             }
         }
         editor.apply()
+        if (auditAfter.isNotEmpty()) {
+            PrefsAudit.recordChanges(
+                caller = PrefsAudit.CALLER_DEVICE_INIT_FROM_GLOBAL,
+                scope = PrefsAudit.deviceScope(devId),
+                before = auditBefore,
+                after = auditAfter
+            )
+        }
     }
 
     private fun makeKey(devId: String, param: String): String = "${KEY_PREFIX}${devId}_$param"

@@ -1,0 +1,105 @@
+== codegraph sync
+Synced 11 changed files / Added: 7, Modified: 4 — 516 nodes
+
+== codegraph query PrefsAudit
+
+Search Results for "PrefsAudit":
+
+class       PrefsAudit
+  app/src/main/java/com/jinyuni/dengbei_care/diag/PrefsAudit.kt:26
+
+file        PrefsAudit.kt
+  app/src/main/java/com/jinyuni/dengbei_care/diag/PrefsAudit.kt:1
+
+class       PrefsAuditTest
+  app/src/test/java/com/jinyuni/dengbei_care/diag/PrefsAuditTest.kt:14
+
+method      deviceScope
+  app/src/main/java/com/jinyuni/dengbei_care/diag/PrefsAudit.kt:43
+
+method      isAudited
+  app/src/main/java/com/jinyuni/dengbei_care/diag/PrefsAudit.kt:53
+
+method      token
+  app/src/main/java/com/jinyuni/dengbei_care/diag/PrefsAudit.kt:59
+
+method      line
+  app/src/main/java/com/jinyuni/dengbei_care/diag/PrefsAudit.kt:69
+
+method      snapshot
+
+== codegraph query BleCycleSummary
+
+Search Results for "BleCycleSummary":
+
+class       BleCycleSummary
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:21
+
+file        BleCycleSummary.kt
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:1
+
+class       BleCycleSummaryTest
+  app/src/test/java/com/jinyuni/dengbei_care/diag/BleCycleSummaryTest.kt:15
+
+method      line
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:41
+
+method      emit
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:46
+
+file        BleCycleSummaryTest.kt
+  app/src/test/java/com/jinyuni/dengbei_care/diag/BleCycleSummaryTest.kt:1
+
+class       Summary
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:31
+
+import      com.jinyuni.dengbei_care.diag.BleCycleSummary
+
+== codegraph query NotificationAudit
+
+Search Results for "NotificationAudit":
+
+class       NotificationAudit
+  app/src/main/java/com/jinyuni/dengbei_care/diag/NotificationAudit.kt:32
+
+file        NotificationAudit.kt
+  app/src/main/java/com/jinyuni/dengbei_care/diag/NotificationAudit.kt:1
+
+class       NotificationAuditTest
+  app/src/test/java/com/jinyuni/dengbei_care/diag/NotificationAuditTest.kt:15
+
+method      blockers
+  app/src/main/java/com/jinyuni/dengbei_care/diag/NotificationAudit.kt:75
+
+method      postNotificationsToken
+  app/src/main/java/com/jinyuni/dengbei_care/diag/NotificationAudit.kt:96
+
+method      importanceToken
+  app/src/main/java/com/jinyuni/dengbei_care/diag/NotificationAudit.kt:103
+== codegraph callers recordChanges
+
+Callers of "recordChanges" (4):
+
+method      initFromGlobalIfAbsent
+  app/src/main/java/com/jinyuni/dengbei_care/DeviceParamsBook.kt:76
+
+method      setupDefaultPreferences
+  app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt:140
+
+method      saveCurrentValues
+  app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:208
+
+method      recordNeverThrowsForAnyKeyOrValue
+  app/src/test/java/com/jinyuni/dengbei_care/diag/PrefsAuditTest.kt:103
+
+
+== codegraph callers sendAlarmNotification
+
+Callers of "sendAlarmNotification" (2):
+
+method      processTemperatureHumidityData
+  app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1113
+
+method      handleAlarmEpisode
+  app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1274
+

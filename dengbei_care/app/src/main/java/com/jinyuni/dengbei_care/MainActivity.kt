@@ -20,6 +20,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.jinyuni.dengbei_care.ble.BlePermissionPolicy
 import com.jinyuni.dengbei_care.ble.PermissionNeed
 import com.jinyuni.dengbei_care.databinding.ActivityMainBinding
+import com.jinyuni.dengbei_care.diag.PrefsAudit
 import com.jinyuni.dengbei_care.report.ReportScheduler
 import com.jinyuni.dengbei_care.ui.zhuce.PrivacyPolicyActivity
 import com.jinyuni.dengbei_care.ui.zhuce.TermsOfServiceActivity
@@ -141,6 +142,8 @@ class MainActivity : BaseActivity() {
 
         // 检查是否已经设置过默认参数
         if (!sharedPreferences.contains("isFirstRun")) {
+            // AA-007 A-3：写前快照（只取两个被审计开关），写后审计，不改变默认值与写入顺序
+            val auditBefore = PrefsAudit.snapshot(sharedPreferences)
             // 设置默认参数
             sharedPreferences.edit().apply {
                 putString("tempdrop", "2")
@@ -162,6 +165,15 @@ class MainActivity : BaseActivity() {
 
                 apply()
             }
+            PrefsAudit.recordChanges(
+                caller = PrefsAudit.CALLER_FIRST_RUN_DEFAULTS,
+                scope = PrefsAudit.SCOPE_GLOBAL,
+                before = auditBefore,
+                after = mapOf(
+                    "zhendongalarm" to "1",
+                    "xianglingalarm" to "1"
+                )
+            )
         }
     }
 

@@ -1,0 +1,51 @@
+variant            versionCode  versionName   permissions  receivers  atest组件标记
+debug(A-FINAL)     10           1.9           22           9          0
+atest(A-TEST)      10           1.9-atest     22           10         4
+
+permission diff (debug vs atest): none
+debug 含 TestFeedReceiver: False
+atest 含 TestFeedReceiver: True
+诊断相关特权权限（debug）: none
+既有 POST_NOTIFICATIONS 未被改动: True
+
+-- 22_dex_markers_debug.txt
+[debug] ../../dengbei_care/app/build/outputs/apk/debug/app-debug.apk
+com/jinyuni/dengbei_care/diag/PrefsAudit             6
+com/jinyuni/dengbei_care/diag/NotificationAudit      23
+com/jinyuni/dengbei_care/diag/BleCycleSummary        7
+com/jinyuni/dengbei_care/diag/BleCycleTracker        5
+zhendongalarm                                        5
+xianglingalarm                                       5
+dashboard_global_save                                2
+dashboard_device_save                                2
+device_init_from_global                              2
+first_run_defaults                                   2
+notifications_disabled                               1
+channel_importance_none                              1
+BleCycleSummary                                      10
+com/jinyuni/dengbei_care/atest                       0
+TestFeedReceiver                                     0
+AtestFeedCommand                                     0
+atest.ENABLE                                         0
+atest.FEED                                           0
+
+-- 22a_dex_markers_atest.txt
+[atest] ../../dengbei_care/app/build/outputs/apk/atest/app-atest.apk
+com/jinyuni/dengbei_care/diag/PrefsAudit             6
+com/jinyuni/dengbei_care/diag/NotificationAudit      23
+com/jinyuni/dengbei_care/diag/BleCycleSummary        7
+com/jinyuni/dengbei_care/diag/BleCycleTracker        5
+zhendongalarm                                        5
+xianglingalarm                                       5
+dashboard_global_save                                2
+dashboard_device_save                                2
+device_init_from_global                              2
+first_run_defaults                                   2
+notifications_disabled                               1
+channel_importance_none                              1
+BleCycleSummary                                      10
+com/jinyuni/dengbei_care/atest                       28
+TestFeedReceiver                                     23
+AtestFeedCommand                                     20
+atest.ENABLE                                         1
+atest.FEED                                           1

@@ -1,0 +1,62 @@
+== 四条开关写入路径的审计调用点
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt:146:            val auditBefore = PrefsAudit.snapshot(sharedPreferences)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt:168:            PrefsAudit.recordChanges(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt:169:                caller = PrefsAudit.CALLER_FIRST_RUN_DEFAULTS,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt:170:                scope = PrefsAudit.SCOPE_GLOBAL,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:233:        val auditScope = if (devId == null) PrefsAudit.SCOPE_GLOBAL else PrefsAudit.deviceScope(devId)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:235:            PrefsAudit.snapshot(ctx.getSharedPreferences("MyPrefs", Context.MODE_PRIVATE))
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:255:            PrefsAudit.recordChanges(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:256:                caller = PrefsAudit.CALLER_DASHBOARD_GLOBAL_SAVE,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:279:            PrefsAudit.recordChanges(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:280:                caller = PrefsAudit.CALLER_DASHBOARD_DEVICE_SAVE,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceParamsBook.kt:92:            PrefsAudit.recordChanges(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceParamsBook.kt:93:                caller = PrefsAudit.CALLER_DEVICE_INIT_FROM_GLOBAL,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceParamsBook.kt:94:                scope = PrefsAudit.deviceScope(devId),
+
+== 通知投递审计调用点（sendAlarmNotification 内）
+1587:        val audit = NotificationAudit.capture(ctx, nm)
+1588:        NotificationAudit.logPreflight(devId, notifyId, audit)
+1591:            NotificationAudit.logSkip(devId, notifyId, audit)
+1632:        val activeBefore = NotificationAudit.active(nm, notifyId)
+1637:            NotificationAudit.logError(devId, notifyId, audit, e)
+1641:        NotificationAudit.logPosted(
+1642:            devId, notifyId, audit, "immediate", activeBefore, NotificationAudit.active(nm, notifyId)
+1648:                NotificationAudit.logPosted(
+1649:                    devId, notifyId, audit, "delayed_800ms", activeBefore, NotificationAudit.active(nm, notifyId)
+1653:            Log.w(NotificationAudit.TAG, "delayed active check failed: ${e.javaClass.simpleName}")
+
+== BLE 周期汇总结线
+42:import com.jinyuni.dengbei_care.diag.BleCycleSummary
+43:import com.jinyuni.dengbei_care.diag.BleCycleTracker
+589:    private fun setCycleStatus(cycle: BleCycleTracker, status: String, userMessage: String = "") {
+590:        cycle.onLinkState(status)
+666:     * AA-007 A-3：周期结束（含早退）输出一行 [BleCycleSummary]，只汇总本周期观测到的
+670:        val cycle = BleCycleTracker()
+674:            BleCycleSummary.emit(cycle.summary())
+678:    private suspend fun readCycle(cycle: BleCycleTracker) {
+686:            setCycleStatus(cycle, policy.reason.name, policy.userMessage)
+693:            setCycleStatus(cycle, "GATEWAY_UNSET", "未配置网关地址（搜索附近网关）")
+705:                setCycleStatus(
+717:            setCycleStatus(cycle, "CONNECT_FAILED", "蓝牙被其他连接占用（重试）")
+725:            setCycleStatus(cycle, "GATEWAY_UNSET", "未配置网关地址（地址无效，请重新选择）")
+733:        setCycleStatus(cycle, "CONNECTING", "正在连接网关…")
+744:            cycle.onAttempt()
+775:                setCycleStatus(
+791:            setCycleStatus(cycle, "CONNECT_FAILED", "网关连接失败（重试 / 检查网关电源）")
+796:    private suspend fun connectAndReadData(device: BluetoothDevice, cycle: BleCycleTracker): Boolean {
+844:                        cycle.onMtu(negotiatedMtu)
+911:                            cycle.onValueSize(size)
+920:                                setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
+933:                                            setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
+936:                                            cycle.onDevCount(parsed.devCount)
+948:                                                    setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
+
+== 报警开关的全部写入点（主源集）
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\MainActivity.kt:159:                putString("zhendongalarm", "1")
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\MainActivity.kt:160:                putString("xianglingalarm", "1")
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\DeviceParamsBook.kt:53:        prefs(context).edit().putString(makeKey(devId, param), value).apply()
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\DeviceParamsBook.kt:86:                editor.putString(makeKey(devId, param), globalValue)
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\ui\dashboard\DashboardFragment.kt:252:                .putString("zhendongalarm", zhendongalarmflag)
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\ui\dashboard\DashboardFragment.kt:253:                .putString("xianglingalarm", xianglingalarmflag)
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\ui\dashboard\DashboardFragment.kt:277:            DeviceParamsBook.set(ctx, devId, "zhendongalarm", zhendongalarmflag)
+dengbei_care/app/src/main/java\com\jinyuni\dengbei_care\ui\dashboard\DashboardFragment.kt:278:            DeviceParamsBook.set(ctx, devId, "xianglingalarm", xianglingalarmflag)

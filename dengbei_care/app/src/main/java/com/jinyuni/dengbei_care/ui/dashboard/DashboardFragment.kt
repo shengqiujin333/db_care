@@ -18,6 +18,7 @@ import com.jinyuni.dengbei_care.DeviceParamsBook
 import com.jinyuni.dengbei_care.MacIdBook
 import com.jinyuni.dengbei_care.R
 import com.jinyuni.dengbei_care.databinding.FragmentDashboardBinding
+import com.jinyuni.dengbei_care.diag.PrefsAudit
 
 class DashboardFragment : Fragment() {
 
@@ -228,6 +229,13 @@ class DashboardFragment : Fragment() {
 
         val ctx = requireContext()
         val devId = currentDevId
+        // AA-007 A-3：只对两个被审计开关做写前快照，不改变校验/写入/提示逻辑
+        val auditScope = if (devId == null) PrefsAudit.SCOPE_GLOBAL else PrefsAudit.deviceScope(devId)
+        val auditBefore = if (devId == null) {
+            PrefsAudit.snapshot(ctx.getSharedPreferences("MyPrefs", Context.MODE_PRIVATE))
+        } else {
+            PrefsAudit.AUDITED_KEYS.associateWith { DeviceParamsBook.get(ctx, devId, it) }
+        }
         if (devId == null) {
             // 全局模式:写扁平 key
             ctx.getSharedPreferences("MyPrefs", Context.MODE_PRIVATE).edit()
@@ -244,6 +252,15 @@ class DashboardFragment : Fragment() {
                 .putString("zhendongalarm", zhendongalarmflag)
                 .putString("xianglingalarm", xianglingalarmflag)
                 .apply()
+            PrefsAudit.recordChanges(
+                caller = PrefsAudit.CALLER_DASHBOARD_GLOBAL_SAVE,
+                scope = auditScope,
+                before = auditBefore,
+                after = mapOf(
+                    "zhendongalarm" to zhendongalarmflag,
+                    "xianglingalarm" to xianglingalarmflag
+                )
+            )
             Toast.makeText(ctx, "已保存全局默认参数", Toast.LENGTH_SHORT).show()
         } else {
             // 单设备模式:写 dev_<devId>_<param>
@@ -259,6 +276,15 @@ class DashboardFragment : Fragment() {
             DeviceParamsBook.set(ctx, devId, "yuzhialarm", yuzialarmflag)
             DeviceParamsBook.set(ctx, devId, "zhendongalarm", zhendongalarmflag)
             DeviceParamsBook.set(ctx, devId, "xianglingalarm", xianglingalarmflag)
+            PrefsAudit.recordChanges(
+                caller = PrefsAudit.CALLER_DASHBOARD_DEVICE_SAVE,
+                scope = auditScope,
+                before = auditBefore,
+                after = mapOf(
+                    "zhendongalarm" to zhendongalarmflag,
+                    "xianglingalarm" to xianglingalarmflag
+                )
+            )
             val name = MacIdBook.all(ctx).find { it.first == devId }?.second ?: devId
             Toast.makeText(ctx, "已保存 [$name] 的独立参数", Toast.LENGTH_SHORT).show()
         }

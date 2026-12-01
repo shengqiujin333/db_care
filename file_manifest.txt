@@ -76,6 +76,7 @@ artifacts/android_feasibility.md | active | Android 真机/模拟环境可行性
 artifacts/android_fix_D-AA005-1.md | active | Android 集成调试修复 FIX-AA005-1（401/403/4xx 后全局暂停自动上传；根因、改动、独立用例复验、APK 身份与未执行项）
 artifacts/android_fix_product_D01-D04a.md | active | Android 集成调试修复 FIX-PROD-01（产品验收 D-01/D-02 底部按钮可达、D-03 控件重叠、D-04a 首页文案；根因/改动/自检/实机复测方法与 D-04b 文档交接）
 artifacts/android_implementation.md | active | Android 实现记录 AIMPL-002（按队列项追加；AA-005 七项 + D-AA005-1 + 产品验收 D-01…D-04a + AA-006 N-1/N-2/N-3 实现与自检）
+artifacts/android_implementation_alarm_diagnostics_a3.md | active | Android 实现记录 AA-007 A-3（D4/D6 可复核诊断：新增 diag/PrefsAudit、diag/NotificationAudit、diag/BleCycleSummary+BleCycleTracker；四条开关写入路径 caller/scope/old→new/epochMs 审计、通知禁用/渠道/权限/前后 activeNotifications/异常审计、每 BLE 周期一行汇总；只观察不改业务行为；宿主机 47 套件/396 项与 48/416 通过、10 条既有告警无新增、A-FINAL af743c68… 与 A-TEST 862eeb08… 身份、真机复测步骤与未执行项）
 artifacts/android_implementation_alarm_episode.md | active | Android 实现记录 AA-007 A-2（D2 普通报警 episode 去重：新增纯逻辑 AlarmEpisodeTracker 与 MyPrefs 持久化 AlarmEpisodeStore，MqtttService 替换 lastAlarmTime 时间节流、开关全 0 不消费、START_STOP_GUARD 清除 episode；宿主机 42 套件 354 项通过、clean assembleDebug 与 APK ed67a44c… 身份、真机 SW-REP-01/SW-GRD-02/SW-REP-03 交软件测试）
 artifacts/android_implementation_alarm_episode_a4_test_entry.md | active | Android 实现记录 AA-007 A-4 测试专用受控读数入口（atest 构建类型与独立源集、ENABLE/FEED 显式组件广播契约、参数校验矩阵、A-FINAL 排除核查方法与结果、A-FINAL/A-TEST 身份与 SHA-256、SW-GRD-02 新值子项复测步骤）
 artifacts/android_implementation_alarm_stop.md | active | Android 实现记录 AA-007 A-1（新增统一取消入口 AlarmSilencer 并接入停止按钮/服务停止意图/Activity dispatchTouchEvent/倒计时到期；RingtonePlayer 同步化、VibrationPlayer 空缓存重解析；宿主机 40 套件 307 项通过、clean assembleDebug 与 APK 3220d5cc… 身份、真机项交软件测试）
@@ -159,6 +160,7 @@ dengbei_care/app/src/main/assets/ | coarse | 内嵌资源（emqxsl-ca.crt、jd-c
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ | active | 其余 Android 业务源码（MainActivity、MacIdBox、DeviceParamsBook、MyApplication、ui/*、report/* 等）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/AlarmEpisodeStore.kt | active | 普通报警 episode 状态持久化适配器（AA-007 A-2）：MyPrefs 新键 alarm_episode_<devId>，每设备一条、损坏/过期按空处理并清理、9 台上限淘汰最久未更新、显式清除保留 lastSideEffectAt；不改既有键/SQLite
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/BaseActivity.kt | active | 基类 Activity：dispatchTouchEvent 在 ACTION_DOWN 先静音并清卡片报警态后 return super（不吞触摸）；取代仅接收未消费触摸的 onTouchEvent
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceParamsBook.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceState.kt | active | 卡片设备状态（移除“30 分钟无数据⇒离线”，改为相对上报时间语义）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt | active | 前台服务：BLE 轮询（180 s）、权限策略接入、gateway_ble_addr 连接、MTU/返回长度完整性校验、读取终态链路状态（AA-006 N-2）、占位跳过、批次转发（time:temps:humis）、告警判定、入库、上传分类/阻塞/手动重试、容量 ≤9 前置；AA-007 A-1 收到 START_STOP_GUARD guardaction=0.0 时经 AlarmSilencer 取消铃震；AA-007 A-2 普通报警改用 AlarmEpisodeTracker episode 去重（替换 lastAlarmTime），START_STOP_GUARD 1.0/0.0 清除 episode、保留 lastSideEffectAt；AA-007 A-4 新增只读 companion current() 与 skipCloudUpload 默认 false 内部参数（生产调用点行为不变）
@@ -173,6 +175,9 @@ dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/CloudUploadReposit
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/UploadOutbox.kt | active | 云上传待发箱（幂等入队、到期取批、ack 删除、park 暂停、手动重试恢复、SQLite 适配与降级）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/UploadPayload.kt | active | /upload_data 请求体构造纯逻辑
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/UploadResult.kt | active | 上传结果分类纯逻辑（2xx/401-403/其他 4xx/可重试）
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt | active | 由 android_engineer 新增或修改的项目相关文件
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/NotificationAudit.kt | active | 由 android_engineer 新增或修改的项目相关文件
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/PrefsAudit.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayFrameCodec.kt | active | BLE 聚合帧解码纯逻辑（16B 头块；id4B|hum u16be@4|temp s16be@6；新增只读 x10 整数字段；显式拒绝非法帧）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayIdentity.kt | active | 网关 BLE 身份纯逻辑（MAC 规范化/校验、候选去重排序、迁移默认值单点、已清除不回退、地址解析）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayReadGuard.kt | active | 容量与读取完整性纯逻辑（MAX_DEVICES=9、16×(1+N)、MTU 阈值、返回长度对齐/覆盖判定）
@@ -185,6 +190,7 @@ dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleBatchForwar
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleObservation.kt | active | 观测分类纯逻辑（8 B 全零占位 vs 有效 ID 的 0.0/0.0，x10 整数组判定）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/ReadingAttribution.kt | active | MQTT 批量载荷严格归因纯逻辑
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/SensorCadence.kt | active | 采样节拍常量（180 s，BLE 周期与文案共用；注释方向为升温 >0.9℃ 且无光）
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/detail/DetailPresentation.kt | active | 设备详情只读呈现常量与判定（3 分钟 + 升温 >0.9℃ 且无光/ >35.0℃ 文案、接收时间≠采样时刻说明、24 h 图、>35.0℃ 强调、不显示光照）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/gateway/GatewayBleSettingsDialog.kt | active | “网关与上传设置”对话框（gateway_ble_addr/mac_addr、候选、手动保存/清除、上传状态与重试；扫描权限结果按策略原因提示，AA-006 N-1）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/home/DeviceCardAdapter.kt | active | 由 android_engineer 新增或修改的项目相关文件
@@ -203,6 +209,9 @@ dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ | active | 宿主机 JU
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ble/BlePermissionPolicyTest.kt | active | 权限策略 SDK 矩阵自检（直连/扫描、授予/拒绝、适配器/定位）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/cloud/CloudUploadFailureClassificationTest.kt | active | 401/403/4xx 阻塞、不自动重试、手动重试恢复自检
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/cloud/UploadResultTest.kt | active | 上传状态/异常分类矩阵自检
+dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/diag/BleCycleSummaryTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
+dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/diag/NotificationAuditTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
+dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/diag/PrefsAuditTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/protocol/GatewayIdentityTest.kt | active | 网关身份规范化/排序/迁移与清除自检
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/protocol/GatewayReadGuardTest.kt | active | 容量/MTU/返回长度矩阵自检（与 codec 帧长一致）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/protocol/GatewayReadStateTest.kt | active | AA-006 N-2 读取终态映射矩阵（有效/占位/零设备/长度/帧头/解密/对齐）
@@ -213,6 +222,7 @@ dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/detail/DetailPresenta
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/notifications/NotificationsLayoutContractTest.kt | active | 产品验收 D-01/D-02/D-03/D-04a 布局/文案结构回归（NavHost 约束、滚动布局、控件顺序/ID、首页文案；不替代真机 bounds 验收）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/notifications/ScanPermissionWiringTest.kt | active | AA-006 N-1 扫描权限接线静态回归（fragment launcher/无 Activity 级请求/挂起清理）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/Aa005SevenItemVerificationTest.kt | active | 软件测试独立验证（AA-005 七项增量）：权限矩阵/网关身份/批次转发/观测占位与 x10/上传四分类与“401 后全局暂停自动重试”门禁/容量与完整性/规则文案，共 20 项
+dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmDiagnosticsItem003VerificationTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmEpisodeDedupItem002VerificationTest.kt | active | AA-007 A-2 宿主机持久化/接线核查 12 项：新键往返与既有键不变、损坏/过期清理、9 台上限、守护清除保留 floor、MqtttService 无 lastAlarmTime、fire+开关门控、onSideEffectFired、紧急路径独立、alarm_events 不变；不替代真机
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AtestExclusionVerificationTest.kt | active | AA-007 A-4 正式包排除自检 4 项：ATEST_INGEST 只在 atest 为 true 且只出现一处、atest 入口类与编译标记同进同出（两变体各跑）、main 源集与主清单无 atest 符号、接收器只在 atest 清单 exported
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/DetailPresentationItem012VerificationTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
@@ -453,6 +463,30 @@ evidence/android_aa006_20261113/identity.txt | active | 本增量构建 commit�
 evidence/android_aa006_20261113/static_aa005.log | active | 既有独立静态核查复跑（54/54 PASS）
 evidence/android_aa006_20261113/static_layout_check.log | active | 布局结构静态核查复跑（15/15 PASS）
 evidence/android_aa006_20261113/unit_test.log | active | 全量 testDebugUnitTest --rerun-tasks 原始输出（36 套件 / 279 项 / 0 失败）
+evidence/android_alarm_diagnostics_a3_20261202/ | active | AA-007 A-3（D4/D6 诊断）实现与宿主机验证证据目录（A-FINAL af743c68… / A-TEST 862eeb08…；诊断类入包、A-4 排除回归、权限 0 差异）
+evidence/android_alarm_diagnostics_a3_20261202/10_clean_build_and_tests.log | active | clean 构建（debug+atest）与 testDebugUnitTest/testAtestUnitTest 原始输出（BUILD SUCCESSFUL，85 tasks）
+evidence/android_alarm_diagnostics_a3_20261202/11_unit_test_summary.txt | active | 用例汇总（47 套件/396 项；48/416；新增 diag 三套件与静态核查套件 38 项全通过）
+evidence/android_alarm_diagnostics_a3_20261202/12_kotlin_warnings.txt | active | 去重后 Kotlin 告警 10 条（与基线一致，新增文件 0 条）
+evidence/android_alarm_diagnostics_a3_20261202/15_source_changes.txt | active | 工作区改动清单与 git diff --stat（4 个修改文件）
+evidence/android_alarm_diagnostics_a3_20261202/16_static_coverage.txt | active | 四条开关写入路径、通知投递审计、BLE 周期汇总接线的行号清单
+evidence/android_alarm_diagnostics_a3_20261202/20_apk_identity.txt | active | 两个包的大小与 SHA-256
+evidence/android_alarm_diagnostics_a3_20261202/21_badging_debug.txt | active | A-FINAL aapt badging（versionCode 10/versionName 1.9/22 权限）
+evidence/android_alarm_diagnostics_a3_20261202/21a_badging_atest.txt | active | A-TEST aapt badging（1.9-atest/22 权限，与 A-FINAL 0 差异）
+evidence/android_alarm_diagnostics_a3_20261202/22_dex_markers_debug.txt | active | A-FINAL dex 标记（诊断类在包内；atest 入口标记全 0）
+evidence/android_alarm_diagnostics_a3_20261202/22a_dex_markers_atest.txt | active | A-TEST dex 标记（诊断类在包内；含 TestFeedReceiver/atest）
+evidence/android_alarm_diagnostics_a3_20261202/23_manifest_debug.txt | active | A-FINAL 清单 xmltree（receiver 9、atest 标记 0、权限 22）
+evidence/android_alarm_diagnostics_a3_20261202/23a_manifest_atest.txt | active | A-TEST 清单 xmltree（receiver 10、含 TestFeedReceiver、权限 22）
+evidence/android_alarm_diagnostics_a3_20261202/24_apksigner_debug.txt | active | A-FINAL apksigner 证书校验（Android Debug 773e4e…9255）
+evidence/android_alarm_diagnostics_a3_20261202/24a_apksigner_atest.txt | active | A-TEST apksigner 证书校验（同一 debug 证书）
+evidence/android_alarm_diagnostics_a3_20261202/25_identity_and_permission_summary.txt | active | 身份/权限/组件/排除汇总（由 summarize_identity.py 生成）
+evidence/android_alarm_diagnostics_a3_20261202/30_device_readonly_state.txt | active | 只读设备状态（Redmi 8A API29 在线；当前安装仍为上一轮 1.9，不含 A-3 日志）
+evidence/android_alarm_diagnostics_a3_20261202/31_notify_id_ref.txt | active | notifyId=devId.hashCode() 参考值（6A002C00 → -1399241572）
+evidence/android_alarm_diagnostics_a3_20261202/40_codegraph_sync_and_query.txt | active | CodeGraph 同步（11 文件/516 节点）与 PrefsAudit/NotificationAudit/BleCycleSummary/callers 定向查询输出
+evidence/android_alarm_diagnostics_a3_20261202/41_manifest_readback.txt | active | 清单回读结果（新增条目全部存在且格式为三段式）
+evidence/android_alarm_diagnostics_a3_20261202/check_manifest_entries.py | active | 清单回读脚本（确认本次新增条目的格式与真实文件存在性）
+evidence/android_alarm_diagnostics_a3_20261202/notify_id_ref.py | active | notifyId 参考值计算脚本（只读、无外部访问）
+evidence/android_alarm_diagnostics_a3_20261202/scan_apk_markers.py | active | APK dex 标记扫描脚本（只读本地产物）
+evidence/android_alarm_diagnostics_a3_20261202/summarize_identity.py | active | 身份/权限/组件汇总脚本（读取本目录 aapt 输出）
 evidence/android_alarm_episode_a2_20261201/ | active | AA-007 A-2（D2）普通报警 episode 去重实现与宿主机构建证据目录（APK ed67a44c…）
 evidence/android_alarm_episode_a2_20261201/apk_badging.txt | active | 修复版 APK aapt badging（与 A-1 包 147 行逐行一致：versionCode 10/versionName 1.9/minSdk 26/targetSdk 34、权限与组件未变）
 evidence/android_alarm_episode_a2_20261201/apk_dex_check.txt | active | dex 核查：测试专用入口标记均为 0；AlarmEpisodeTracker/AlarmEpisodeStore 在包内；lastAlarmTime 为 0

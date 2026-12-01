@@ -39,6 +39,9 @@ import com.jinyuni.dengbei_care.cloud.PrefsUploadGate
 import com.jinyuni.dengbei_care.cloud.RetrofitUploadApi
 import com.jinyuni.dengbei_care.cloud.SqliteUploadOutboxStore
 import com.jinyuni.dengbei_care.cloud.UploadOutbox
+import com.jinyuni.dengbei_care.diag.BleCycleSummary
+import com.jinyuni.dengbei_care.diag.BleCycleTracker
+import com.jinyuni.dengbei_care.diag.NotificationAudit
 import com.jinyuni.dengbei_care.protocol.GatewayFrameCodec
 import com.jinyuni.dengbei_care.protocol.GatewayIdentity
 import com.jinyuni.dengbei_care.protocol.GatewayReadGuard
@@ -579,6 +582,15 @@ class MqtttService : MqttService() {
         Log.i("MqttService", "link_state=$status${if (userMessage.isBlank()) "" else " msg=$userMessage"}")
     }
 
+    /**
+     * AA-007 A-3：与 [setLinkStatus] 完全一致，只额外把终态记入本周期汇总。
+     * 不改变状态映射、不改变 UI 更新、不影响控制流。
+     */
+    private fun setCycleStatus(cycle: BleCycleTracker, status: String, userMessage: String = "") {
+        cycle.onLinkState(status)
+        setLinkStatus(status, userMessage)
+    }
+
     private fun grantedPermissions(): Set<PermissionNeed> {
         val granted = mutableSetOf<PermissionNeed>()
         fun has(p: String): Boolean =
@@ -648,7 +660,22 @@ class MqtttService : MqttService() {
         0
     }
 
+    /**
+     * 一次 BLE 读取周期。
+     *
+     * AA-007 A-3：周期结束（含早退）输出一行 [BleCycleSummary]，只汇总本周期观测到的
+     * attempts/终态/耗时/mtu/valueSize/devCount，不改重试次数、超时、门控或读写流程。
+     */
     private suspend fun connectToBluetoothDevice() {
+        val cycle = BleCycleTracker()
+        try {
+            readCycle(cycle)
+        } finally {
+            BleCycleSummary.emit(cycle.summary())
+        }
+    }
+
+    private suspend fun readCycle(cycle: BleCycleTracker) {
         val policy = evaluatePermission(needScan = false)
         if (!policy.canConnect) {
             Log.i(
@@ -656,14 +683,14 @@ class MqtttService : MqttService() {
                 "BLE connect blocked: reason=${policy.reason} sdkInt=${Build.VERSION.SDK_INT} " +
                         "missing=${policy.missing} needScan=false adapterEnabled=${adapterEnabledSafely()}"
             )
-            setLinkStatus(policy.reason.name, policy.userMessage)
+            setCycleStatus(cycle, policy.reason.name, policy.userMessage)
             return
         }
 
         val address = gatewayBleAddress()
         if (address.isNullOrBlank()) {
             Log.i("MqttService", "BLE connect blocked: gateway address cleared/unset")
-            setLinkStatus("GATEWAY_UNSET", "未配置网关地址（搜索附近网关）")
+            setCycleStatus(cycle, "GATEWAY_UNSET", "未配置网关地址（搜索附近网关）")
             return
         }
 
@@ -675,7 +702,8 @@ class MqtttService : MqttService() {
                     "BLE read blocked: link_state=BINDING_CAPACITY_EXCEEDED bound=$boundCount " +
                             "max=${GatewayReadGuard.MAX_DEVICES}"
                 )
-                setLinkStatus(
+                setCycleStatus(
+                    cycle,
                     "BINDING_CAPACITY_EXCEEDED",
                     "已绑定 $boundCount 台设备，超过网关完整传输上限 ${GatewayReadGuard.MAX_DEVICES} 台（请先删除多余设备）"
                 )
@@ -686,7 +714,7 @@ class MqtttService : MqttService() {
 
         if (isBluetoothBusy()) {
             Log.i("MqttService", "Bluetooth is busy with another connection")
-            setLinkStatus("CONNECT_FAILED", "蓝牙被其他连接占用（重试）")
+            setCycleStatus(cycle, "CONNECT_FAILED", "蓝牙被其他连接占用（重试）")
             return
         }
 
@@ -694,7 +722,7 @@ class MqtttService : MqttService() {
             bluetoothAdapter.getRemoteDevice(address)
         } catch (e: Exception) {
             Log.w("MqttService", "Invalid gateway_ble_addr=$address: ${e.message}")
-            setLinkStatus("GATEWAY_UNSET", "未配置网关地址（地址无效，请重新选择）")
+            setCycleStatus(cycle, "GATEWAY_UNSET", "未配置网关地址（地址无效，请重新选择）")
             return
         }
 
@@ -702,7 +730,7 @@ class MqtttService : MqttService() {
             "MqttService",
             "BLE target: gateway_ble_addr=$address (BLE 连接目标), mac_addr=$device_mac (平台身份)"
         )
-        setLinkStatus("CONNECTING", "正在连接网关…")
+        setCycleStatus(cycle, "CONNECTING", "正在连接网关…")
 
         val maxAttempts = 5
         val retryDelay = 2000L
@@ -713,12 +741,13 @@ class MqtttService : MqttService() {
 
         while (attempt < maxAttempts && !connected) {
             attempt++
+            cycle.onAttempt()
             Log.i("MqttService", "Attempt $attempt to connect to Bluetooth device...")
             mtuInsufficient = false
 
             try {
                 withTimeout(18000L) {
-                    if (connectAndReadData(device)) {
+                    if (connectAndReadData(device, cycle)) {
                         connected = true
                         Log.i("MqttService", "Successfully connected and read data on attempt $attempt")
                     }
@@ -743,7 +772,8 @@ class MqtttService : MqttService() {
                     "MqttService",
                     "link_state=READ_INCOMPLETE reason=MTU_TOO_SMALL mtu=$lastNegotiatedMtu"
                 )
-                setLinkStatus(
+                setCycleStatus(
+                    cycle,
                     "READ_INCOMPLETE",
                     "读取不完整（MTU=$lastNegotiatedMtu，传输长度不足）"
                 )
@@ -758,12 +788,12 @@ class MqtttService : MqttService() {
 
         if (!connected && !mtuInsufficient) {
             Log.i("MqttService", "Max attempts reached. Connection failed.")
-            setLinkStatus("CONNECT_FAILED", "网关连接失败（重试 / 检查网关电源）")
+            setCycleStatus(cycle, "CONNECT_FAILED", "网关连接失败（重试 / 检查网关电源）")
         }
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun connectAndReadData(device: BluetoothDevice): Boolean {
+    private suspend fun connectAndReadData(device: BluetoothDevice, cycle: BleCycleTracker): Boolean {
         var result = false
         withContext(Dispatchers.IO) {
             var gatt: BluetoothGatt? = null
@@ -811,6 +841,7 @@ class MqtttService : MqttService() {
                     override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
                         negotiatedMtu = if (status == BluetoothGatt.GATT_SUCCESS) mtu else 23
                         lastNegotiatedMtu = negotiatedMtu
+                        cycle.onMtu(negotiatedMtu)
                         val expectedDevices = boundDeviceCount().coerceAtLeast(1)
                         val required = GatewayReadGuard.expectedFrameSize(expectedDevices) + GatewayReadGuard.ATT_OVERHEAD
                         Log.i(
@@ -877,6 +908,7 @@ class MqtttService : MqttService() {
                         if (status == BluetoothGatt.GATT_SUCCESS) {
                             val value = characteristic.value
                             val size = value?.size ?: 0
+                            cycle.onValueSize(size)
                             // AA-005 D-32：先按实际返回字节数判定完整性，再解密/解码；
                             // 不补零、不拼接跨次快照、不裁掉余字节。
                             if (value == null || size % 16 != 0) {
@@ -885,7 +917,7 @@ class MqtttService : MqttService() {
                                     "MqttService",
                                     "link_state=${linkStatus.code.name} reason=LENGTH_NOT_ALIGNED valueSize=$size"
                                 )
-                                setLinkStatus(linkStatus.code.name, linkStatus.text)
+                                setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
                             } else {
                                 try {
                                     when (val parsed = decryptAndParseEcbFrame(value)) {
@@ -898,9 +930,10 @@ class MqtttService : MqttService() {
                                                 "BLE frame rejected: ${parsed.reason} (${parsed.detail}) " +
                                                         "link_state=${linkStatus.code.name}"
                                             )
-                                            setLinkStatus(linkStatus.code.name, linkStatus.text)
+                                            setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
                                         }
                                         is GatewayFrameCodec.Result.Success -> {
+                                            cycle.onDevCount(parsed.devCount)
                                             when (
                                                 val length = GatewayReadGuard.lengthVerdict(size, parsed.devCount)
                                             ) {
@@ -912,7 +945,7 @@ class MqtttService : MqttService() {
                                                         "MqttService",
                                                         "link_state=${linkStatus.code.name} reason=${length.reason} actual=${length.actualBytes} expected=${length.expectedBytes} devCount=${parsed.devCount}"
                                                     )
-                                                    setLinkStatus(linkStatus.code.name, linkStatus.text)
+                                                    setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
                                                 }
                                                 is GatewayReadGuard.LengthVerdict.Proceed -> {
                                                     Log.i(
@@ -1537,6 +1570,10 @@ class MqtttService : MqttService() {
     /**
      * 发送一条系统通知,告诉用户是哪个设备在报警。
      * 用 devId 的 hashcode 做 notificationId,保证不同设备不互相覆盖,但同设备多次报警会更新同一条。
+     *
+     * AA-007 A-3（D6-b）：投递前后审计，不再存在“通知不可用即静默 return”的无日志路径。
+     * 用户可见行为与改动前一致：是否 `notify()` 仍只由 `areNotificationsEnabled()` 决定；
+     * 渠道/权限状态只记录，不降级、不绕过系统限制、不修改渠道配置。
      */
     private fun sendAlarmNotification(
         devId: String,
@@ -1546,7 +1583,14 @@ class MqtttService : MqttService() {
     ) {
         val ctx = this@MqtttService
         val nm = NotificationManagerCompat.from(ctx)
-        if (!nm.areNotificationsEnabled()) return
+        val notifyId = devId.hashCode()
+        val audit = NotificationAudit.capture(ctx, nm)
+        NotificationAudit.logPreflight(devId, notifyId, audit)
+        if (!audit.notifyAllowed) {
+            // 与改动前相同：通知总开关关闭时不发通知；区别只是不静默，留下原因与可观测状态
+            NotificationAudit.logSkip(devId, notifyId, audit)
+            return
+        }
 
         val title = if (deviceName.isNotBlank()) {
             "[$deviceName] 报警"
@@ -1585,10 +1629,28 @@ class MqtttService : MqttService() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
 
+        val activeBefore = NotificationAudit.active(nm, notifyId)
         try {
             nm.notify(devId.hashCode(), notification)
         } catch (e: Exception) {
             Log.w("AlarmNotify", "Failed to post alarm notification", e)
+            NotificationAudit.logError(devId, notifyId, audit, e)
+            return
+        }
+        // 立即回读一次：系统是否已持有本 id
+        NotificationAudit.logPosted(
+            devId, notifyId, audit, "immediate", activeBefore, NotificationAudit.active(nm, notifyId)
+        )
+        // 再回读一次：部分 ROM 异步登记通知，延迟复读用于区分“App 未投递”与“系统登记/过滤”
+        try {
+            serviceScope.launch {
+                delay(800)
+                NotificationAudit.logPosted(
+                    devId, notifyId, audit, "delayed_800ms", activeBefore, NotificationAudit.active(nm, notifyId)
+                )
+            }
+        } catch (e: Exception) {
+            Log.w(NotificationAudit.TAG, "delayed active check failed: ${e.javaClass.simpleName}")
         }
     }
 
