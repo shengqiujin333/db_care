@@ -1,0 +1,157 @@
+diff --git a/dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt b/dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt
+index 2ddaca2..fa6945e 100644
+--- a/dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt
++++ b/dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt
+@@ -34,21 +34,26 @@ class TestFeedReceiver : BroadcastReceiver() {
+             return
+         }
+ 
+-        when (intent.action) {
+-            AtestFeedCommand.ACTION_ENABLE -> {
+-                synchronized(lock) {
+-                    val service = MqtttService.current()
+-                    feedEnabled = true
+-                    enabledHadService = service != null
+-                    enabledServiceRef = service?.let { WeakReference(it) }
+-                    lastInjectedTimeSec.clear()
++        // 任何广播处理异常（含 extras 类型不匹配）都只能记日志：测试入口不得让 App 崩溃
++        try {
++            when (intent.action) {
++                AtestFeedCommand.ACTION_ENABLE -> {
++                    synchronized(lock) {
++                        val service = MqtttService.current()
++                        feedEnabled = true
++                        enabledHadService = service != null
++                        enabledServiceRef = service?.let { WeakReference(it) }
++                        lastInjectedTimeSec.clear()
++                    }
++                    Log.i(TAG, "ATEST_ENABLE ok ingest=${BuildConfig.ATEST_INGEST}")
+                 }
+-                Log.i(TAG, "ATEST_ENABLE ok ingest=${BuildConfig.ATEST_INGEST}")
+-            }
+ 
+-            AtestFeedCommand.ACTION_FEED -> handleFeed(context, intent)
++                AtestFeedCommand.ACTION_FEED -> handleFeed(context, intent)
+ 
+-            else -> Log.w(TAG, "ATEST_FEED reject reason=unknown_action action=${intent.action}")
++                else -> Log.w(TAG, "ATEST_FEED reject reason=unknown_action action=${intent.action}")
++            }
++        } catch (e: Exception) {
++            Log.w(TAG, "ATEST_FEED reject reason=internal_error detail=${e.javaClass.simpleName}")
+         }
+     }
+ 
+@@ -77,19 +82,25 @@ class TestFeedReceiver : BroadcastReceiver() {
+             return
+         }
+ 
+-        val input = AtestFeedCommand.Input(
+-            devId = intent.getStringExtra(AtestFeedCommand.EXTRA_DEV_ID),
+-            tX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_T_X10)) {
+-                intent.getIntExtra(AtestFeedCommand.EXTRA_T_X10, Int.MIN_VALUE)
+-            } else null,
+-            hX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_H_X10)) {
+-                intent.getIntExtra(AtestFeedCommand.EXTRA_H_X10, Int.MIN_VALUE)
+-            } else null,
+-            timeSec = if (intent.hasExtra(AtestFeedCommand.EXTRA_TIME_SEC)) {
+-                intent.getLongExtra(AtestFeedCommand.EXTRA_TIME_SEC, Long.MIN_VALUE)
+-            } else null,
+-            seq = intent.getStringExtra(AtestFeedCommand.EXTRA_SEQ)
+-        )
++        // extras 类型不匹配（如 --es t_x10 abc）会抛 ClassCastException：按非法输入拒绝，不崩溃
++        val input = try {
++            AtestFeedCommand.Input(
++                devId = intent.getStringExtra(AtestFeedCommand.EXTRA_DEV_ID),
++                tX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_T_X10)) {
++                    intent.getIntExtra(AtestFeedCommand.EXTRA_T_X10, Int.MIN_VALUE)
++                } else null,
++                hX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_H_X10)) {
++                    intent.getIntExtra(AtestFeedCommand.EXTRA_H_X10, Int.MIN_VALUE)
++                } else null,
++                timeSec = if (intent.hasExtra(AtestFeedCommand.EXTRA_TIME_SEC)) {
++                    intent.getLongExtra(AtestFeedCommand.EXTRA_TIME_SEC, Long.MIN_VALUE)
++                } else null,
++                seq = intent.getStringExtra(AtestFeedCommand.EXTRA_SEQ)
++            )
++        } catch (e: Exception) {
++            Log.w(TAG, "ATEST_FEED reject reason=bad_extra_type detail=${e.javaClass.simpleName}")
++            return
++        }
+ 
+         val appContext = context.applicationContext
+         // 单线程串行执行：校验（含非递减）与生产处理链保持注入顺序，避免并发广播乱序
+@@ -97,7 +108,10 @@ class TestFeedReceiver : BroadcastReceiver() {
+             try {
+                 val boundIds = MacIdBook.all(appContext).map { it.first }.toSet()
+                 val nowSec = System.currentTimeMillis() / 1000
+-                val lastInjected = synchronized(lock) { lastInjectedTimeSec[input.devId?.uppercase()] }
++                // 与 validate() 的规范化规则一致（trim + 大写），否则带空白/小写的同一设备可绕过非递减校验
++                val lastInjected = AtestFeedCommand.normalizeDevId(input.devId)?.let { key ->
++                    synchronized(lock) { lastInjectedTimeSec[key] }
++                }
+ 
+                 val result = AtestFeedCommand.validate(
+                     input = input,
+diff --git a/dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt b/dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt
+index 07f09c3..3907c07 100644
+--- a/dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt
++++ b/dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt
+@@ -97,6 +97,23 @@ class AtestFeedCommandTest {
+         assertTrue("上传入队必须受该参数门控", service.contains("!skipCloudUpload"))
+     }
+ 
++    @Test
++    fun allProductionCallSitesUseDefaultSkipCloudUpload() {
++        val mainDir = File("src/main/java/com/jinyuni/dengbei_care")
++            .takeIf { it.isDirectory }
++            ?: File("app/src/main/java/com/jinyuni/dengbei_care")
++        val calls = mainDir.walkTopDown()
++            .filter { it.isFile && it.extension == "kt" }
++            .flatMap { file ->
++                callArguments(withoutComments(file.readText()), "processTemperatureHumidityData")
++            }
++            .toList()
++        assertEquals("生产源集应只有 BLE / MQTT 两个调用点：$calls", 2, calls.size)
++        calls.forEach { args ->
++            assertFalse("生产调用点不得传 skipCloudUpload: $args", args.contains("skipCloudUpload"))
++        }
++    }
++
+     // ---------- 启用 / 服务 ----------
+ 
+     @Test
+@@ -286,4 +303,34 @@ class AtestFeedCommandTest {
+     private fun withoutComments(text: String): String =
+         text.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), "")
+             .replace(Regex("//.*"), "")
++
++    /** 提取 `function(...)` 的实参文本（跳过 `fun function(` 声明），用于调用点静态核查。 */
++    private fun callArguments(code: String, function: String): List<String> {
++        val result = mutableListOf<String>()
++        val marker = "$function("
++        var index = code.indexOf(marker)
++        while (index >= 0) {
++            val declaration = code.substring(maxOf(0, index - 8), index).contains("fun")
++            val open = code.indexOf('(', index)
++            var depth = 0
++            var i = open
++            var close = -1
++            while (i < code.length) {
++                when (code[i]) {
++                    '(' -> depth++
++                    ')' -> {
++                        depth--
++                        if (depth == 0) {
++                            close = i
++                            break
++                        }
++                    }
++                }
++                i++
++            }
++            if (!declaration && close > open) result.add(code.substring(open + 1, close))
++            index = code.indexOf(marker, index + marker.length)
++        }
++        return result
++    }
+ }

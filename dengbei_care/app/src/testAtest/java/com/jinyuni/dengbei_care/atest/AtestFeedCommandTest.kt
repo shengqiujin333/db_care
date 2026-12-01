@@ -97,6 +97,23 @@ class AtestFeedCommandTest {
         assertTrue("上传入队必须受该参数门控", service.contains("!skipCloudUpload"))
     }
 
+    @Test
+    fun allProductionCallSitesUseDefaultSkipCloudUpload() {
+        val mainDir = File("src/main/java/com/jinyuni/dengbei_care")
+            .takeIf { it.isDirectory }
+            ?: File("app/src/main/java/com/jinyuni/dengbei_care")
+        val calls = mainDir.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .flatMap { file ->
+                callArguments(withoutComments(file.readText()), "processTemperatureHumidityData")
+            }
+            .toList()
+        assertEquals("生产源集应只有 BLE / MQTT 两个调用点：$calls", 2, calls.size)
+        calls.forEach { args ->
+            assertFalse("生产调用点不得传 skipCloudUpload: $args", args.contains("skipCloudUpload"))
+        }
+    }
+
     // ---------- 启用 / 服务 ----------
 
     @Test
@@ -286,4 +303,34 @@ class AtestFeedCommandTest {
     private fun withoutComments(text: String): String =
         text.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), "")
             .replace(Regex("//.*"), "")
+
+    /** 提取 `function(...)` 的实参文本（跳过 `fun function(` 声明），用于调用点静态核查。 */
+    private fun callArguments(code: String, function: String): List<String> {
+        val result = mutableListOf<String>()
+        val marker = "$function("
+        var index = code.indexOf(marker)
+        while (index >= 0) {
+            val declaration = code.substring(maxOf(0, index - 8), index).contains("fun")
+            val open = code.indexOf('(', index)
+            var depth = 0
+            var i = open
+            var close = -1
+            while (i < code.length) {
+                when (code[i]) {
+                    '(' -> depth++
+                    ')' -> {
+                        depth--
+                        if (depth == 0) {
+                            close = i
+                            break
+                        }
+                    }
+                }
+                i++
+            }
+            if (!declaration && close > open) result.add(code.substring(open + 1, close))
+            index = code.indexOf(marker, index + marker.length)
+        }
+        return result
+    }
 }

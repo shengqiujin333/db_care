@@ -1,0 +1,43 @@
+# 清单组件明细（从 xmltree 提取；不含设备操作）
+
+## debug
+receiver_count=9
+  receiver=androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.RescheduleReceiver exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver exported=True
+  receiver=androidx.work.impl.diagnostics.DiagnosticsReceiver exported=True
+  receiver=androidx.profileinstaller.ProfileInstallReceiver exported=True
+atest_marker_lines=0
+
+## atest
+receiver_count=10
+  receiver=com.jinyuni.dengbei_care.atest.TestFeedReceiver exported=True
+  receiver=androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.RescheduleReceiver exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver exported=True
+  receiver=androidx.work.impl.diagnostics.DiagnosticsReceiver exported=True
+  receiver=androidx.profileinstaller.ProfileInstallReceiver exported=True
+atest_marker_lines=2
+  4: A: android:versionName(0x0101021c)="1.9-atest" (Raw: "1.9-atest")
+  93: A: android:name(0x01010003)="com.jinyuni.dengbei_care.atest.TestFeedReceiver" (Raw: "com.jinyuni.dengbei_care.atest.TestFeedReceiver")
+
+## release
+receiver_count=9
+  receiver=androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy exported=True
+  receiver=androidx.work.impl.background.systemalarm.RescheduleReceiver exported=True
+  receiver=androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver exported=True
+  receiver=androidx.work.impl.diagnostics.DiagnosticsReceiver exported=True
+  receiver=androidx.profileinstaller.ProfileInstallReceiver exported=True
+atest_marker_lines=0

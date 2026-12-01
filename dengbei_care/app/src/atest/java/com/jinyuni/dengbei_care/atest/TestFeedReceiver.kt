@@ -34,21 +34,26 @@ class TestFeedReceiver : BroadcastReceiver() {
             return
         }
 
-        when (intent.action) {
-            AtestFeedCommand.ACTION_ENABLE -> {
-                synchronized(lock) {
-                    val service = MqtttService.current()
-                    feedEnabled = true
-                    enabledHadService = service != null
-                    enabledServiceRef = service?.let { WeakReference(it) }
-                    lastInjectedTimeSec.clear()
+        // 任何广播处理异常（含 extras 类型不匹配）都只能记日志：测试入口不得让 App 崩溃
+        try {
+            when (intent.action) {
+                AtestFeedCommand.ACTION_ENABLE -> {
+                    synchronized(lock) {
+                        val service = MqtttService.current()
+                        feedEnabled = true
+                        enabledHadService = service != null
+                        enabledServiceRef = service?.let { WeakReference(it) }
+                        lastInjectedTimeSec.clear()
+                    }
+                    Log.i(TAG, "ATEST_ENABLE ok ingest=${BuildConfig.ATEST_INGEST}")
                 }
-                Log.i(TAG, "ATEST_ENABLE ok ingest=${BuildConfig.ATEST_INGEST}")
+
+                AtestFeedCommand.ACTION_FEED -> handleFeed(context, intent)
+
+                else -> Log.w(TAG, "ATEST_FEED reject reason=unknown_action action=${intent.action}")
             }
-
-            AtestFeedCommand.ACTION_FEED -> handleFeed(context, intent)
-
-            else -> Log.w(TAG, "ATEST_FEED reject reason=unknown_action action=${intent.action}")
+        } catch (e: Exception) {
+            Log.w(TAG, "ATEST_FEED reject reason=internal_error detail=${e.javaClass.simpleName}")
         }
     }
 
@@ -77,19 +82,25 @@ class TestFeedReceiver : BroadcastReceiver() {
             return
         }
 
-        val input = AtestFeedCommand.Input(
-            devId = intent.getStringExtra(AtestFeedCommand.EXTRA_DEV_ID),
-            tX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_T_X10)) {
-                intent.getIntExtra(AtestFeedCommand.EXTRA_T_X10, Int.MIN_VALUE)
-            } else null,
-            hX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_H_X10)) {
-                intent.getIntExtra(AtestFeedCommand.EXTRA_H_X10, Int.MIN_VALUE)
-            } else null,
-            timeSec = if (intent.hasExtra(AtestFeedCommand.EXTRA_TIME_SEC)) {
-                intent.getLongExtra(AtestFeedCommand.EXTRA_TIME_SEC, Long.MIN_VALUE)
-            } else null,
-            seq = intent.getStringExtra(AtestFeedCommand.EXTRA_SEQ)
-        )
+        // extras 类型不匹配（如 --es t_x10 abc）会抛 ClassCastException：按非法输入拒绝，不崩溃
+        val input = try {
+            AtestFeedCommand.Input(
+                devId = intent.getStringExtra(AtestFeedCommand.EXTRA_DEV_ID),
+                tX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_T_X10)) {
+                    intent.getIntExtra(AtestFeedCommand.EXTRA_T_X10, Int.MIN_VALUE)
+                } else null,
+                hX10 = if (intent.hasExtra(AtestFeedCommand.EXTRA_H_X10)) {
+                    intent.getIntExtra(AtestFeedCommand.EXTRA_H_X10, Int.MIN_VALUE)
+                } else null,
+                timeSec = if (intent.hasExtra(AtestFeedCommand.EXTRA_TIME_SEC)) {
+                    intent.getLongExtra(AtestFeedCommand.EXTRA_TIME_SEC, Long.MIN_VALUE)
+                } else null,
+                seq = intent.getStringExtra(AtestFeedCommand.EXTRA_SEQ)
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "ATEST_FEED reject reason=bad_extra_type detail=${e.javaClass.simpleName}")
+            return
+        }
 
         val appContext = context.applicationContext
         // 单线程串行执行：校验（含非递减）与生产处理链保持注入顺序，避免并发广播乱序
@@ -97,7 +108,10 @@ class TestFeedReceiver : BroadcastReceiver() {
             try {
                 val boundIds = MacIdBook.all(appContext).map { it.first }.toSet()
                 val nowSec = System.currentTimeMillis() / 1000
-                val lastInjected = synchronized(lock) { lastInjectedTimeSec[input.devId?.uppercase()] }
+                // 与 validate() 的规范化规则一致（trim + 大写），否则带空白/小写的同一设备可绕过非递减校验
+                val lastInjected = AtestFeedCommand.normalizeDevId(input.devId)?.let { key ->
+                    synchronized(lock) { lastInjectedTimeSec[key] }
+                }
 
                 val result = AtestFeedCommand.validate(
                     input = input,

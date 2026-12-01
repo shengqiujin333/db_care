@@ -81,6 +81,7 @@ artifacts/android_implementation_alarm_diagnostics_a3_fix.md | active | Android 
 artifacts/android_implementation_alarm_episode.md | active | Android 实现记录 AA-007 A-2（D2 普通报警 episode 去重：新增纯逻辑 AlarmEpisodeTracker 与 MyPrefs 持久化 AlarmEpisodeStore，MqtttService 替换 lastAlarmTime 时间节流、开关全 0 不消费、START_STOP_GUARD 清除 episode；宿主机 42 套件 354 项通过、clean assembleDebug 与 APK ed67a44c… 身份、真机 SW-REP-01/SW-GRD-02/SW-REP-03 交软件测试）
 artifacts/android_implementation_alarm_episode_a4_test_entry.md | active | Android 实现记录 AA-007 A-4 测试专用受控读数入口（atest 构建类型与独立源集、ENABLE/FEED 显式组件广播契约、参数校验矩阵、A-FINAL 排除核查方法与结果、A-FINAL/A-TEST 身份与 SHA-256、SW-GRD-02 新值子项复测步骤）
 artifacts/android_implementation_alarm_stop.md | active | Android 实现记录 AA-007 A-1（新增统一取消入口 AlarmSilencer 并接入停止按钮/服务停止意图/Activity dispatchTouchEvent/倒计时到期；RingtonePlayer 同步化、VibrationPlayer 空缓存重解析；宿主机 40 套件 307 项通过、clean assembleDebug 与 APK 3220d5cc… 身份、真机项交软件测试）
+artifacts/android_implementation_controlled_reading_input.md | active | Android 实现记录 AA-007 A-4 / APP-CI 测试专用受控读数入口（工作项 controlled-reading-input/v1：atest 构建类型与仅 src/atest 入口、ATEST_ENABLE/TEST_FEED_READING 契约、默认关闭与服务重建复位、复用 processTemperatureHumidityData 且 skipCloudUpload=true、非法 extras 不崩溃与非递减键加固、A-FINAL debug/release 清单与 dex 排除、双包身份 SHA-256、SW-GRD-02/下降/超限/紧急 L1 驱动步骤）
 artifacts/android_tasks.yaml | active | Android 待实现任务清单（AA-007 rev 7.0 4 项：A-1 停止/静音统一取消路径、A-2 普通报警 episode 去重、A-3 D4/D6 诊断、A-4 测试专用受控读数入口 A-TEST；含 objective/input_refs/acceptance/metadata、设备条件、正常异常目标、兼容面与 stable_item_id）
 artifacts/backend_feasibility.md | history | 后端可行性探索 BE-EXP-002（2026-11-09 只读 SSH 实测：EMQX 5.8.0/端口/unit/6 路由/401/零业务流量；历史记录保留不改写，当前入口见 backend_feasibility_current.md）
 artifacts/backend_feasibility_current.md | active | 后端可行性探索 BE-EXP-004（2026-11-10 15:47 重新只读核验：同一 abr.py 8949B/2026-10-22 未变、21 命令/7.2 s、EMQX 5.8.0 uptime 17d9h/0 连接、6 路由 405、OPTIONS 200、POST 仍 14 条/末次 10-22、本地桩复跑逐项一致；新增网关缓存复读→同值不同秒重复行的数据语义假设；service_context 与 D1–D6；上传受理条件仍未定性）
@@ -155,7 +156,7 @@ dengbei_care/app/src/androidTest/java/com/jinyuni/dengbei_care/verification/ | a
 dengbei_care/app/src/atest/ | active | A-TEST 专用源集（仅 atest 构建类型参与编译与清单合并；A-FINAL 不含其字节）
 dengbei_care/app/src/atest/AndroidManifest.xml | active | 仅 atest 清单：显式组件 android:exported=true 的 .atest.TestFeedReceiver（A-4/APP-CI，测试包专用）
 dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommand.kt | active | A-4 受控读数纯逻辑（无 Android 依赖）：ENABLE/FEED action、extras 名、值域 −400…1000 / 0…1000、time_sec 时间窗与非递减、dev_id 规范化、固定拒绝原因
-dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt | active | A-4 atest 广播入口：ENABLE 置进程内存开关（进程死亡/服务重建复位）、FEED 校验后串行调用 MqtttService.processTemperatureHumidityData(..., skipCloudUpload=true)，日志 ATEST_ENABLE/ATEST_FEED accept|reject（不含敏感信息）
+dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt | active | A-4 atest 广播入口：ENABLE 置进程内存开关（进程死亡/服务重建复位）、FEED 校验后串行调用 MqtttService.processTemperatureHumidityData(..., skipCloudUpload=true)，日志 ATEST_ENABLE/ATEST_FEED accept|reject（不含敏感信息）；本轮加固：onReceive 异常兜底 + extras 类型不匹配 reason=bad_extra_type、非递减记录使用规范化 dev_id
 dengbei_care/app/src/main/AndroidManifest.xml | active | 应用清单
 dengbei_care/app/src/main/assets/ | coarse | 内嵌资源（emqxsl-ca.crt、jd-ca.crt、隐私政策/服务条款 HTML）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ | active | 其余 Android 业务源码（MainActivity、MacIdBox、DeviceParamsBook、MyApplication、ui/*、report/* 等）
@@ -231,7 +232,7 @@ dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/GatewayRead
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/NotificationsPermissionWiringItem001VerificationTest.kt | active | 软件测试独立验证（AA-006 N-1）：权限原因/文案矩阵与 Fragment launcher/挂起清理静态核查
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/ReportRegenerateFeedbackItem003VerificationTest.kt | active | 软件测试独立验证（AA-006 N-3）：重新生成反馈矩阵、按钮恢复与文案常量
 dengbei_care/app/src/testAtest/ | active | atest 变体宿主机单测源集（:app:testAtestUnitTest；只编译测试，不进入任何 APK）
-dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt | active | AA-007 A-4 宿主矩阵 20 项：ATEST_INGEST=true、注入复用生产入口且 skipCloudUpload=true、main 无 atest 引用、启用/服务/绑定/缺失/温湿度边界/时间窗/同秒重放与递减/量化/seq 截断、守护关闭期新值与重启后再注入
+dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt | active | AA-007 A-4 宿主矩阵 21 项：ATEST_INGEST=true、注入复用生产入口且 skipCloudUpload=true、main 无 atest 引用、启用/服务/绑定/缺失/温湿度边界/时间窗/同秒重放与递减/量化/seq 截断、守护关闭期新值与重启后再注入；新增生产调用点 skipCloudUpload 静态核查
 dengbei_care/build.gradle.kts | active | 工程级 Gradle 脚本
 dengbei_care/codegraph.json | active | ?????Android ???? iOS ?????????????????
 dengbei_care/gradle/libs.versions.toml | active | 依赖版本目录（gradle.properties、dependencies.txt、gradlew(.bat) 同级）
@@ -813,6 +814,34 @@ evidence/android_check_20261111/ui_sensor_id_list_after_fix.xml | active | 点�
 evidence/android_check_20261111/ui_settings_page.xml | active | 设定页 UI 原始树（设备选择与参数默认值）
 evidence/android_check_20261111/verify_ui_checks.py | active | 可复跑 UI 树断言脚本（按钮 bounds 不相交、报告/列表页文本、注册点击无对话框、首页文案、守护启停、冷启动）；退出码 0/1
 evidence/android_check_20261111/verify_ui_checks.txt | active | 上述脚本运行输出（13/13 PASS，EXIT=0）
+evidence/android_controlled_reading_input_20261202/ | active | APP-CI（A-TEST 受控读数入口）本项宿主机实现与构建证据目录：clean 构建、单测矩阵、APK 身份、A-FINAL 清单/dex 排除、源码静态核查与 CodeGraph 同步；真机安装/注入项交软件测试
+evidence/android_controlled_reading_input_20261202/10_clean_build_and_tests.log | active | clean assembleDebug + assembleAtest + testDebugUnitTest + testAtestUnitTest --offline 原始输出（BUILD SUCCESSFUL in 21s，85 tasks）
+evidence/android_controlled_reading_input_20261202/11_unit_test_summary.txt | active | 单测汇总（debug 47 套件 401 项；atest 48 套件 422 项；均 0 失败/0 错误/0 跳过；含 AtestFeedCommandTest 21 项与 AtestExclusionVerificationTest 4 项逐项结果）
+evidence/android_controlled_reading_input_20261202/12_kotlin_warnings.txt | active | 去重 10 条 Kotlin 告警（全部既有文件；src/atest、src/testAtest 0 条）
+evidence/android_controlled_reading_input_20261202/13_release_build.log | active | assembleRelease 原始输出（BUILD SUCCESSFUL in 9s；离线缺 lint 工件而排除 lint-vital，属既有环境限制）
+evidence/android_controlled_reading_input_20261202/20_apk_identity.txt | active | A-FINAL debug/release 与 A-TEST 的大小、SHA-256、applicationId、versionCode/Name、minSdk/targetSdk
+evidence/android_controlled_reading_input_20261202/21_badging_debug.txt | active | A-FINAL debug aapt badging 原始输出
+evidence/android_controlled_reading_input_20261202/21a_badging_atest.txt | active | A-TEST aapt badging 原始输出（1.9-atest、同 applicationId）
+evidence/android_controlled_reading_input_20261202/21b_badging_release.txt | active | A-FINAL release aapt badging 原始输出
+evidence/android_controlled_reading_input_20261202/22_dex_markers.txt | active | 三包 classes*.dex 字节扫描：A-FINAL 无 atest 包/类/action；A-TEST 含 TestFeedReceiver/AtestFeedCommand/atest.ENABLE/atest.FEED
+evidence/android_controlled_reading_input_20261202/23_manifest_debug.txt | active | A-FINAL debug 合并清单 xmltree 原始输出
+evidence/android_controlled_reading_input_20261202/23a_manifest_atest.txt | active | A-TEST 合并清单 xmltree 原始输出（含测试接收器）
+evidence/android_controlled_reading_input_20261202/23b_manifest_release.txt | active | A-FINAL release 合并清单 xmltree 原始输出
+evidence/android_controlled_reading_input_20261202/23c_manifest_summary.txt | active | 清单摘要：debug/release receiver 9 且 atest 标记 0；atest receiver 10、含 TestFeedReceiver
+evidence/android_controlled_reading_input_20261202/23d_manifest_components.txt | active | 三包 receiver 组件明细与 atest 标记行（确认导出接收器只在 A-TEST）
+evidence/android_controlled_reading_input_20261202/24_permission_diff.txt | active | 权限集合差异：atest/release 相对 debug 均为空；debug 22 项清单
+evidence/android_controlled_reading_input_20261202/25_apksigner_verify.txt | active | 三包 apksigner verify --print-certs（同一 Android Debug 证书 773e4e…9255）
+evidence/android_controlled_reading_input_20261202/30_static_checks.txt | active | 源码静态核查：构建标记分布、main 无 atest 引用、入口只在 src/atest、生产调用点 2 处均不传 skipCloudUpload、上传门控/服务访问器/接收器边界与不崩溃兜底
+evidence/android_controlled_reading_input_20261202/31_source_changes.patch | active | 本轮源码补丁（接收器加固 + 新增生产调用点静态核查单测）
+evidence/android_controlled_reading_input_20261202/31_source_changes.txt | active | 源码基线提交 4b947f7、git status 与 diffstat
+evidence/android_controlled_reading_input_20261202/32_codegraph_sync.txt | active | codegraph sync（2 文件/63 nodes）与 TestFeedReceiver/AtestFeedCommand 定向查询结果
+evidence/android_controlled_reading_input_20261202/33_buildconfig_values.txt | active | 三变体 BuildConfig 生成源码：ATEST_INGEST=false/true/false、VERSION_NAME=1.9/1.9-atest/1.9、同 APPLICATION_ID
+evidence/android_controlled_reading_input_20261202/collect_apk_evidence.py | active | 只读脚本：采集三包身份、badging、清单 xmltree、dex 标记、签名与权限差异
+evidence/android_controlled_reading_input_20261202/collect_source_evidence.py | active | 只读脚本：从 JUnit XML/构建日志/源码生成单测汇总、告警与静态核查
+evidence/android_controlled_reading_input_20261202/inspect_manifests.py | active | 只读脚本：从 xmltree 提取 receiver 组件与 atest 标记
+evidence/android_controlled_reading_input_20261202/test_evidence.md | active | 本项 Android 测试证据：宿主机执行结果、验收项对照、NOT_EXECUTED 真机项与边界
+evidence/android_controlled_reading_input_20261202/update_manifest_entries.py | active | 只读清单维护脚本：插入本项产物/证据条目、更新两个被修改源码描述并逐条核对路径存在
+evidence/android_controlled_reading_input_20261202/verify_manifest_sync.py | active | 只读脚本：核对本证据目录文件与 file_manifest 条目一致、删除临时枚举脚本
 evidence/android_fix_20261110/ | active | D-AA005-1 修复自检原始证据目录（焦点独立用例、全量单测、静态核查、12 门禁、构建与 APK 身份）
 evidence/android_fix_20261110/TEST-Aa005SevenItemVerificationTest.xml | active | 原受影响独立用例 JUnit XML 副本（20/0/0/0）
 evidence/android_fix_20261110/apk_badging.txt | active | 修复后 APK aapt badging（versionCode 10 / versionName 1.9）

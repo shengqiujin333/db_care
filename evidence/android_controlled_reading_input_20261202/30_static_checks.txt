@@ -1,0 +1,32 @@
+# 源码静态核查（只读源码；不含设备操作）
+
+[PASS] defaultConfig ATEST_INGEST=false
+[PASS] atest 只有一处 ATEST_INGEST=true :: count=1
+[PASS] atest initWith(debug)
+[PASS] atest versionNameSuffix=-atest
+[PASS] applicationId 未按 buildType 覆盖 :: count=1
+[PASS] buildConfig 已开启
+[PASS] main 源集无 atest 类/action/编译标记引用 :: []
+[PASS] 主清单无 TestFeedReceiver/atest
+atest 源集文件：
+  dengbei_care/app/src/atest/AndroidManifest.xml
+  dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommand.kt
+  dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt
+[PASS] 测试入口只存在于 app/src/atest
+MqtttService 内 processTemperatureHumidityData 调用点：
+  line=1013 args=reading.devId, reading.temperatureC, reading.humidityPct, receiveTime
+  line=1793 args=r.devId, r.temperature, r.humidity, batch.timeSeconds
+[PASS] 生产调用点数量=2（BLE + MQTT）
+[PASS] 生产调用点均未传 skipCloudUpload
+[PASS] 入口默认 skipCloudUpload=false
+[PASS] 上传入队受 skipCloudUpload 门控
+[PASS] 只读服务访问器 current() 存在
+[PASS] 服务实例 onCreate 注册/onDestroy 清理
+[PASS] 接收器复用 processTemperatureHumidityData 且 skipCloudUpload=true
+[PASS] 接收器不直接写库/判定/BLE
+[PASS] onReceive 异常被捕获（非法 extras 不崩溃）
+[PASS] 非递减校验使用规范化 dev_id
+[PASS] 进程内存开关默认关闭且可复位
+[PASS] atest 源集不引用 GatewayReadState / BLE 连接 API
+[PASS] 值域常量 -400..1000 / 0..1000
+[PASS] 时间窗 3600 s 与非递减拒绝原因
