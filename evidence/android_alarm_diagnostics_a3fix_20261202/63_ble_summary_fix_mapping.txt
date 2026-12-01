@@ -1,0 +1,173 @@
+== AA-007 A-3 repair: mapping from the measured defect to the code change ==
+
+Measured defect (software_tester EV-SW-ALM-DIAG-20261202 §5.1/§5.2, evidence
+evidence/sw_alarm_diagnostics_a3_20261202/63_ble_summary_defect.txt):
+  05:41:34.252  BleCycleSummary attempts=3 final=CONNECTING     elapsedMs=38878 mtu=240 valueSize=160 devCount=1
+  same cycle: 05:41:34.145 link_state=DATA_OK / BLE batch ... valid=1 valueSize=160 mtu=240
+  => successful read cycle reported a transient state instead of DATA_OK.
+
+Static root cause (unchanged by A-1/A-2, pure A-3 wiring):
+  processBleSamples() set the link bar via setLinkStatus() only, so the cycle tracker never received
+  DATA_OK / GATEWAY_NO_DATA and stayed at the CONNECTING value written at readCycle() start.
+
+Fix (this delivery):
+  1. MqtttService.processBleSamples(frame, returnedBytes, cycle: BleCycleTracker) - the current cycle is now
+     passed from the single production call site onCharacteristicRead (BLE GATT callback thread).
+  2. Both terminal branches (DATA_OK and all-placeholder GATEWAY_NO_DATA) call
+     setCycleStatus(cycle, linkStatus.code.name, linkStatus.text) instead of setLinkStatus(...).
+     setCycleStatus still calls setLinkStatus, so the home link bar / user-visible status is unchanged.
+  3. BleCycleTracker.onLinkState ignores transient states (CONNECTING) so a cycle summary can never report
+     a transient value as "final"; the tracker fields are @Volatile because the terminal state is written on
+     the GATT callback thread and read by the read coroutine in the finally-block summary.
+  4. The decrypt/parse exception path now records READ_INVALID into the tracker only (no UI change), so that
+     path also produces an identifiable terminal state instead of leaving the cycle without one.
+
+Expected device output after this fix (success cycle):
+  BleCycleSummary attempts=<n> final=DATA_OK elapsedMs=<ms> mtu=<n> valueSize=<n> devCount=<n>
+All-placeholder cycle:
+  BleCycleSummary attempts=<n> final=GATEWAY_NO_DATA ...
+Failure cycles are unchanged: CONNECT_FAILED / READ_INCOMPLETE / READ_INVALID / GATEWAY_UNSET /
+BINDING_CAPACITY_EXCEEDED / permission reason codes.
+
+Unchanged by this repair (re-verified by host tests and static coverage 16_static_coverage.txt):
+  maxAttempts=5, retryDelay=2000L, withTimeout(18000L)/withTimeout(16_000), requestMtu(240),
+  GatewayReadGuard verdict order, DB writes, upload, alarm rules, notification policy, prefs defaults,
+  permissions/manifest/build variants.
+
+Host verification of the repair:
+  47 suites / 401 tests (debug) and 48 suites / 421 tests (atest), 0 failures, 0 errors, 0 skipped.
+  New assertions:
+    diag/BleCycleSummaryTest.transientConnectingNeverBecomesFinalState
+    diag/BleCycleSummaryTest.lastTerminalStateWinsWithinCycle
+    diag/BleCycleSummaryTest.terminalStateWrittenOnAnotherThreadIsVisibleToSummary
+    verification/AlarmDiagnosticsItem003VerificationTest.successAndPlaceholderPathsFeedCycleFinalState
+    verification/AlarmDiagnosticsItem003VerificationTest.trackerNeverEmitsTransientStateAsFinal
+
+Not done here: real-device confirmation of the new line (needs the software_tester device window).
+
+== source diff (git diff -U2, this repair) ==
+diff --git a/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt b/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
+index bca4215..001a282 100644
+--- a/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
++++ b/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
+@@ -953,5 +953,5 @@ class MqtttService : MqttService() {
+                                                         "GwID=${parsed.gatewayIdHex}, dev=${parsed.devCount}, valueSize=$size, mtu=$lastNegotiatedMtu"
+                                                     )
+-                                                    processBleSamples(parsed, size)
++                                                    processBleSamples(parsed, size, cycle)
+                                                 }
+                                             }
+@@ -959,4 +959,7 @@ class MqtttService : MqttService() {
+                                     }
+                                 } catch (e: Exception) {
++                                    // AA-007 A-3：解析/处理抛异常也必须给本周期一个可识别终态。
++                                    // 只写诊断累加器（不改首页链路条、不改控制流）。
++                                    cycle.onLinkState(GatewayReadState.Code.READ_INVALID.name)
+                                     Log.e("MqttService", "Decrypt/parse failed: ${e.message}", e)
+                                 }
+@@ -1002,6 +1005,15 @@ class MqtttService : MqttService() {
+      * 处理一次完整快照：占位块跳过；有效读数按接收时间逐条处理；随后尝试整批转发。
+      * 占位不写库/不入队/不建卡片/不报警（AA-005 D-25）。
++     *
++     * AA-007 A-3：成功（`DATA_OK`）与全占位（`GATEWAY_NO_DATA`）两条终态都必须写入本周期
++     * [BleCycleTracker]，否则汇总会停留在 `CONNECTING`（EV-SW-ALM-DIAG-20261202 §5 的实测缺陷）。
++     * 本函数在 BLE GATT 回调线程执行，累加器字段为 `@Volatile`，读取协程可见。
++     * 除终态记录外，UI 更新、入库、转发与告警行为不变。
+      */
+-    private fun processBleSamples(frame: GatewayFrameCodec.Result.Success, returnedBytes: Int) {
++    private fun processBleSamples(
++        frame: GatewayFrameCodec.Result.Success,
++        returnedBytes: Int,
++        cycle: BleCycleTracker
++    ) {
+         val receiveTime = System.currentTimeMillis() / 1000
+         val valid = ArrayList<BleObservation.Reading>(frame.devCount)
+@@ -1037,5 +1049,5 @@ class MqtttService : MqttService() {
+                 validCount = 0
+             )
+-            setLinkStatus(linkStatus.code.name, linkStatus.text)
++            setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
+         } else {
+             val linkStatus = GatewayReadState.success(
+@@ -1045,5 +1057,5 @@ class MqtttService : MqttService() {
+                 validCount = valid.size
+             )
+-            setLinkStatus(linkStatus.code.name, linkStatus.text)
++            setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
+         }
+ 
+diff --git a/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt b/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt
+index a218921..be86004 100644
+--- a/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt
++++ b/dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt
+@@ -26,7 +26,20 @@ object BleCycleSummary {
+     const val NA = "na"
+ 
+-    /** 周期内没有任何链路状态被设置时的兜底终态（正常路径不应出现）。 */
++    /** 周期内没有任何终态被设置时的兜底终态（正常路径不应出现）。 */
+     const val FINAL_UNKNOWN = "UNKNOWN"
+ 
++    /**
++     * 非终态（过程中的中间态）：只用于首页链路条的过渡显示，**不得**成为周期汇总的 `final`。
++     *
++     * 现场缺陷（EV-SW-ALM-DIAG-20261202 §5）：读取成功的周期汇总成 `final=CONNECTING`，
++     * 成功周期因此无法从汇总里识别。这里把中间态从累加器中排除，使 `final` 只可能是
++     * `DATA_OK`/`GATEWAY_NO_*`/`READ_*`/`CONNECT_FAILED` 等终态码（或兜底 [FINAL_UNKNOWN]）。
++     */
++    val TRANSIENT_STATES: Set<String> = setOf("CONNECTING")
++
++    /** 该状态是否为周期终态（供累加器与宿主机断言复用）。 */
++    fun isTerminalState(state: String): Boolean =
++        state.isNotBlank() && state !in TRANSIENT_STATES
++
+     data class Summary(
+         val attempts: Int,
+@@ -56,22 +69,33 @@ object BleCycleSummary {
+  * 一个 BLE 读取周期的观测累加器（纯逻辑，无 Android 依赖，可宿主机测试）。
+  *
+- * [finalState] 取“本周期最后一次被设置的链路状态”：读取成功后的任何失败都会被计入，
+- * 因此与首页链路条最终显示的终态一致。早退路径（未配置网关/权限不足/容量超限/蓝牙占用）
++ * [finalState] 取“本周期最后一次被设置的终态”：读取成功后的任何失败都会被计入，
++ * 因此与首页链路条最终显示的终态一致；中间态（[BleCycleSummary.TRANSIENT_STATES]，如
++ * `CONNECTING`）被忽略，不会残留在汇总里。早退路径（未配置网关/权限不足/容量超限/蓝牙占用）
+  * 也会记录它们已存在的链路状态码（`GATEWAY_UNSET`/`BINDING_CAPACITY_EXCEEDED`/`CONNECT_FAILED`）。
++ *
++ * 线程可见性：同一个周期里，`mtu/valueSize/devCount/终态` 由 BLE GATT 回调线程写入，
++ * 汇总行由读取协程在 `finally` 中读取。字段均为 `@Volatile`，避免跨线程读到旧值而丢终态
++ * （EV-SW-ALM-DIAG-20261202 §5.2 线程备注）。
+  */
+ class BleCycleTracker(private val startMs: Long = System.currentTimeMillis()) {
+ 
++    /** 仅由读取协程递增，`@Volatile` 保证汇总读取可见性。 */
++    @Volatile
+     var attempts: Int = 0
+         private set
+ 
++    @Volatile
+     var finalState: String? = null
+         private set
+ 
++    @Volatile
+     var mtu: Int? = null
+         private set
+ 
++    @Volatile
+     var valueSize: Int? = null
+         private set
+ 
++    @Volatile
+     var devCount: Int? = null
+         private set
+@@ -81,7 +105,10 @@ class BleCycleTracker(private val startMs: Long = System.currentTimeMillis()) {
+     }
+ 
+-    /** 记录链路状态；最后一次生效。空串忽略（不把无效状态当成终态）。 */
++    /**
++     * 记录本周期终态；最后一次生效。空串与中间态（`CONNECTING`）忽略，
++     * 保证 `final` 只可能是终态码。
++     */
+     fun onLinkState(state: String) {
+-        if (state.isNotBlank()) finalState = state
++        if (BleCycleSummary.isTerminalState(state)) finalState = state
+     }
+ 

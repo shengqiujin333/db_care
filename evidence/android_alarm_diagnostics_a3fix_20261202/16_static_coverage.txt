@@ -1,0 +1,121 @@
+== AA-007 A-3 repair (2026-12-02) : static coverage, production sources ==
+Measured defect: BleCycleSummary final=CONNECTING on a successful read cycle (EV-SW-ALM-DIAG-20261202 §5).
+
+-- 1) processBleSamples(): success + all-placeholder now feed the cycle tracker --
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1013: private fun processBleSamples(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1014: frame: GatewayFrameCodec.Result.Success,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1015: returnedBytes: Int,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1016: cycle: BleCycleTracker
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1017: ) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1018: val receiveTime = System.currentTimeMillis() / 1000
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1019: val valid = ArrayList<BleObservation.Reading>(frame.devCount)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1020: var placeholderCount = 0
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1021: 
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1022: frame.samples.forEach { sample ->
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1023: when (val observation = BleObservation.classify(sample)) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1024: is BleObservation.Observation.Placeholder -> {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1025: placeholderCount++
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1026: Log.i("MqttService", "gateway placeholder block skipped (dev=${sample.devIdHex})")
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1027: }
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1028: is BleObservation.Observation.Valid -> {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1029: val reading = observation.reading
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1030: valid += reading
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1031: Log.i(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1032: "MqttService",
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1033: " id=${reading.devId}, H=${BleBatchForwarding.formatX10(reading.hX10)}%, " +
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1034: "T=${BleBatchForwarding.formatX10(reading.tX10)}°C"
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1035: )
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1036: processTemperatureHumidityData(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1037: reading.devId, reading.temperatureC, reading.humidityPct, receiveTime
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1038: )
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1039: }
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1040: }
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1041: }
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1042: 
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1043: if (valid.isEmpty() && frame.devCount > 0) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1044: Log.i("MqttService", "link_state=GATEWAY_NO_DATA reason=ALL_PLACEHOLDER")
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1045: val linkStatus = GatewayReadState.success(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1046: timeLabel = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1047: .format(java.util.Date(receiveTime * 1000)),
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1048: devCount = frame.devCount,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1049: validCount = 0
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1050: )
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1051: setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1052: } else {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1053: val linkStatus = GatewayReadState.success(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1054: timeLabel = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1055: .format(java.util.Date(receiveTime * 1000)),
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1056: devCount = frame.devCount,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1057: validCount = valid.size
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1058: )
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1059: setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1060: }
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1061: 
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1062: Log.i(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1063: "MqttService",
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1064: "BLE batch: gw=${frame.gatewayIdHex} dev=${frame.devCount} valid=${valid.size} " +
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1065: "placeholder=$placeholderCount valueSize=$returnedBytes mtu=$lastNegotiatedMtu"
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1066: )
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1067: forwardBleBatch(valid, receiveTime, allPlaceholder = valid.isEmpty() && frame.devCount > 0)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1068: }
+
+-- 2) production call site passes the current cycle (BLE callback thread) --
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:955: processBleSamples(parsed, size, cycle)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:963: cycle.onLinkState(GatewayReadState.Code.READ_INVALID.name)
+
+-- 3) tracker: transient state filter + cross-thread visibility --
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:38: val TRANSIENT_STATES: Set<String> = setOf("CONNECTING")
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:41: fun isTerminalState(state: String): Boolean =
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:42: state.isNotBlank() && state !in TRANSIENT_STATES
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:72: * 因此与首页链路条最终显示的终态一致；中间态（[BleCycleSummary.TRANSIENT_STATES]，如
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:77: * 汇总行由读取协程在 `finally` 中读取。字段均为 `@Volatile`，避免跨线程读到旧值而丢终态
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:82: /** 仅由读取协程递增，`@Volatile` 保证汇总读取可见性。 */
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:83: @Volatile
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:87: @Volatile
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:91: @Volatile
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:95: @Volatile
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:99: @Volatile
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:111: fun onLinkState(state: String) {
+
+-- 4) unchanged: cycle wrapper emits exactly one summary in finally --
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:669: private suspend fun connectToBluetoothDevice() {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:670: val cycle = BleCycleTracker()
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:671: try {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:672: readCycle(cycle)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:673: } finally {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:674: BleCycleSummary.emit(cycle.summary())
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:675: }
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:676: }
+
+-- 5) unchanged: retry / timeout / MTU / gates --
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:698: when (GatewayReadGuard.capacityVerdict(boundCount)) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:715: if (isBluetoothBusy()) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:735: val maxAttempts = 5
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:736: val retryDelay = 2000L
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:749: withTimeout(18000L) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:824: val requested = gatt.requestMtu(240)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:851: when (val verdict = GatewayReadGuard.mtuVerdict(negotiatedMtu, expectedDevices)) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:938: val length = GatewayReadGuard.lengthVerdict(size, parsed.devCount)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:993: withTimeout(16_000) { done.await() }
+
+-- 6) unchanged (re-verified): four alarm-switch write paths keep PrefsAudit --
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt:169: caller = PrefsAudit.CALLER_FIRST_RUN_DEFAULTS,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:256: caller = PrefsAudit.CALLER_DASHBOARD_GLOBAL_SAVE,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/dashboard/DashboardFragment.kt:280: caller = PrefsAudit.CALLER_DASHBOARD_DEVICE_SAVE,
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceParamsBook.kt:93: caller = PrefsAudit.CALLER_DEVICE_INIT_FROM_GLOBAL,
+
+-- 7) unchanged (re-verified): notification audit incl. disabled/exception paths --
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1590: private fun sendAlarmNotification(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1599: val audit = NotificationAudit.capture(ctx, nm)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1600: NotificationAudit.logPreflight(devId, notifyId, audit)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1601: if (!audit.notifyAllowed) {
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1603: NotificationAudit.logSkip(devId, notifyId, audit)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1646: nm.notify(devId.hashCode(), notification)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1649: NotificationAudit.logError(devId, notifyId, audit, e)
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1653: NotificationAudit.logPosted(
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1660: NotificationAudit.logPosted(
+
+-- 8) count checks --
+BleCycleSummary.emit( occurrences = 1 (exactly one summary per cycle)
+processBleSamples( occurrences = 2 (1 declaration + 1 production call site)
+setLinkStatus( occurrences inside processBleSamples body = 0

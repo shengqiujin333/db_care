@@ -1,0 +1,23 @@
+== build command ==
+./gradlew clean :app:assembleDebug :app:assembleAtest :app:testDebugUnitTest :app:testAtestUnitTest --offline
+
+== A-FINAL (debug) ==
+-rw-r--r-- 1 kason 197121 10399828 Dec  2 06:10 dengbei_care/app/build/outputs/apk/debug/app-debug.apk
+fa8a8f31b2e36768f484bcbe1f5819c6417ddda0e8eacb91d3281e6ea511a630 *dengbei_care/app/build/outputs/apk/debug/app-debug.apk
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 773e4ef63f06b85b2a1d20fd65a8df6b8dfafce1a41fcb2adddfd513b08d9255
+Signer #1 certificate SHA-1 digest: fc1329ed488528de2c5d02cdefdb3f249a7ff8b0
+Signer #1 certificate MD5 digest: be74d666f839954211bd2f8c7c7f9a6e
+
+== A-TEST (atest) ==
+-rw-r--r-- 1 kason 197121 10410623 Dec  2 06:10 dengbei_care/app/build/outputs/apk/atest/app-atest.apk
+47539f0a1c8cb01e18b604e7bfd55e12404f700fc4b2614dee6fd0fda1c4e04f *dengbei_care/app/build/outputs/apk/atest/app-atest.apk
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 773e4ef63f06b85b2a1d20fd65a8df6b8dfafce1a41fcb2adddfd513b08d9255
+Signer #1 certificate SHA-1 digest: fc1329ed488528de2c5d02cdefdb3f249a7ff8b0
+Signer #1 certificate MD5 digest: be74d666f839954211bd2f8c7c7f9a6e
+
+== debug badging (package lines) ==
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/badging_debug.txt'

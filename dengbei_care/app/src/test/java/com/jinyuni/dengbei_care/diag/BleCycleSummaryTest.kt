@@ -92,6 +92,53 @@ class BleCycleSummaryTest {
     }
 
     @Test
+    fun transientConnectingNeverBecomesFinalState() {
+        // EV-SW-ALM-DIAG-20261202 §5 实测缺陷：读取成功的周期汇总成 final=CONNECTING。
+        // 中间态不得成为终态；成功周期必须输出 DATA_OK。
+        assertTrue(BleCycleSummary.TRANSIENT_STATES.contains("CONNECTING"))
+        assertFalse(BleCycleSummary.isTerminalState("CONNECTING"))
+        assertTrue(BleCycleSummary.isTerminalState("DATA_OK"))
+
+        val tracker = BleCycleTracker(startMs = 0)
+        tracker.onLinkState("CONNECTING")
+        tracker.onMtu(240)
+        tracker.onAttempt()
+        tracker.onValueSize(160)
+        tracker.onDevCount(1)
+        assertNull("CONNECTING 不得被当作终态", tracker.finalState)
+
+        tracker.onLinkState("DATA_OK")
+        val summary = tracker.summary(nowMs = 100)
+        assertEquals("DATA_OK", summary.finalState)
+        assertEquals(240, summary.mtu)
+        assertEquals(160, summary.valueSize)
+        assertEquals(1, summary.devCount)
+    }
+
+    @Test
+    fun lastTerminalStateWinsWithinCycle() {
+        // 同一周期先成功后再失败：汇总取最后一次终态（与首页链路条终态一致）
+        val tracker = BleCycleTracker(startMs = 0)
+        tracker.onAttempt()
+        tracker.onLinkState("DATA_OK")
+        tracker.onAttempt()
+        tracker.onLinkState("CONNECTING")
+        tracker.onLinkState("READ_INCOMPLETE")
+        assertEquals("READ_INCOMPLETE", tracker.summary(nowMs = 1).finalState)
+    }
+
+    @Test
+    fun terminalStateWrittenOnAnotherThreadIsVisibleToSummary() {
+        // BLE GATT 回调线程写入、读取协程汇总：@Volatile 字段必须在跨线程后可见
+        val tracker = BleCycleTracker(startMs = 0)
+        tracker.onLinkState("CONNECTING")
+        val writer = Thread { tracker.onLinkState("DATA_OK") }
+        writer.start()
+        writer.join()
+        assertEquals("DATA_OK", tracker.summary(nowMs = 2).finalState)
+    }
+
+    @Test
     fun blankStateIsIgnoredAndFallbackApplies() {
         val tracker = BleCycleTracker(startMs = 10)
         tracker.onLinkState("  ")

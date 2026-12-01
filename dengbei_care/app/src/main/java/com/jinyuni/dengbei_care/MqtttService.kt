@@ -952,12 +952,15 @@ class MqtttService : MqttService() {
                                                         "MqttService",
                                                         "GwID=${parsed.gatewayIdHex}, dev=${parsed.devCount}, valueSize=$size, mtu=$lastNegotiatedMtu"
                                                     )
-                                                    processBleSamples(parsed, size)
+                                                    processBleSamples(parsed, size, cycle)
                                                 }
                                             }
                                         }
                                     }
                                 } catch (e: Exception) {
+                                    // AA-007 A-3：解析/处理抛异常也必须给本周期一个可识别终态。
+                                    // 只写诊断累加器（不改首页链路条、不改控制流）。
+                                    cycle.onLinkState(GatewayReadState.Code.READ_INVALID.name)
                                     Log.e("MqttService", "Decrypt/parse failed: ${e.message}", e)
                                 }
                             }
@@ -1001,8 +1004,17 @@ class MqtttService : MqttService() {
     /**
      * 处理一次完整快照：占位块跳过；有效读数按接收时间逐条处理；随后尝试整批转发。
      * 占位不写库/不入队/不建卡片/不报警（AA-005 D-25）。
+     *
+     * AA-007 A-3：成功（`DATA_OK`）与全占位（`GATEWAY_NO_DATA`）两条终态都必须写入本周期
+     * [BleCycleTracker]，否则汇总会停留在 `CONNECTING`（EV-SW-ALM-DIAG-20261202 §5 的实测缺陷）。
+     * 本函数在 BLE GATT 回调线程执行，累加器字段为 `@Volatile`，读取协程可见。
+     * 除终态记录外，UI 更新、入库、转发与告警行为不变。
      */
-    private fun processBleSamples(frame: GatewayFrameCodec.Result.Success, returnedBytes: Int) {
+    private fun processBleSamples(
+        frame: GatewayFrameCodec.Result.Success,
+        returnedBytes: Int,
+        cycle: BleCycleTracker
+    ) {
         val receiveTime = System.currentTimeMillis() / 1000
         val valid = ArrayList<BleObservation.Reading>(frame.devCount)
         var placeholderCount = 0
@@ -1036,7 +1048,7 @@ class MqtttService : MqttService() {
                 devCount = frame.devCount,
                 validCount = 0
             )
-            setLinkStatus(linkStatus.code.name, linkStatus.text)
+            setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
         } else {
             val linkStatus = GatewayReadState.success(
                 timeLabel = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
@@ -1044,7 +1056,7 @@ class MqtttService : MqttService() {
                 devCount = frame.devCount,
                 validCount = valid.size
             )
-            setLinkStatus(linkStatus.code.name, linkStatus.text)
+            setCycleStatus(cycle, linkStatus.code.name, linkStatus.text)
         }
 
         Log.i(

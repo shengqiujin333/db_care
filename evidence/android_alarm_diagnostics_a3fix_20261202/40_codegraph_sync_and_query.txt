@@ -1,0 +1,75 @@
+== codegraph sync (projectPath = D:\mypro\beiwo2\AIP\dengbei_care) ==
+┌  Syncing CodeGraph
+│
+Scanning files...
+│
+●  Already up to date
+│
+└  Done
+
+
+== codegraph query BleCycleTracker ==
+
+Search Results for "BleCycleTracker":
+
+class       BleCycleTracker
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:80
+
+method      onAttempt
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:103
+
+method      onLinkState
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:111
+
+method      onMtu
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:116
+
+method      onValueSize
+  app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt:121
+
+
+== codegraph callers processBleSamples ==
+
+Callers of "processBleSamples" (1):
+
+function    onCharacteristicRead
+  app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:902
+
+
+== codegraph callees processBleSamples ==
+
+Callees of "processBleSamples" (6):
+
+method      classify
+  app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleObservation.kt:34
+
+method      formatX10
+  app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleBatchForwarding.kt:67
+
+method      processTemperatureHumidityData
+  app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1125
+
+method      success
+  app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayReadState.kt:32
+
+method      setCycleStatus
+  app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:589
+
+method      forwardBleBatch
+  app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt:1078
+
+== codegraph status ==
+
+CodeGraph Status
+
+Project: D:\mypro\beiwo2\AIP\dengbei_care
+
+Index Statistics:
+  Files:     131
+  Nodes:     3,491
+  Edges:     8,052
+  DB Size:   12.20 MB
+  Backend:   node:sqlite — built-in (full WAL)
+  Journal:   wal
+
+Nodes by Kind:

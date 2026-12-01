@@ -218,6 +218,42 @@ class AlarmDiagnosticsItem003VerificationTest {
     }
 
     @Test
+    fun successAndPlaceholderPathsFeedCycleFinalState() {
+        // EV-SW-ALM-DIAG-20261202 §5/§8.1：接线级断言——生产成功路径（含全占位）必须把终态
+        // 写入本周期 tracker，不允许只更新首页链路条（那样 final 会残留在 CONNECTING）。
+        val text = code("app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt")
+        val samples = block(text, "private fun processBleSamples(")
+        assertTrue("processBleSamples 必须接收本周期 tracker", samples.contains("cycle: BleCycleTracker"))
+        assertEquals(
+            "DATA_OK/GATEWAY_NO_DATA 两条终态都必须写入 tracker",
+            2,
+            Regex("setCycleStatus\\(cycle, linkStatus\\.code\\.name, linkStatus\\.text\\)")
+                .findAll(samples).count()
+        )
+        assertFalse("processBleSamples 内不得绕过 tracker 直接 setLinkStatus", samples.contains("setLinkStatus("))
+        assertTrue(samples.contains("GATEWAY_NO_DATA"))
+        // 生产调用点（onCharacteristicRead 成功分支）必须传入本周期 tracker
+        assertTrue(text.contains("processBleSamples(parsed, size, cycle)"))
+        assertEquals(
+            "processBleSamples 只允许 1 处声明 + 1 处生产调用点",
+            2,
+            Regex("processBleSamples\\(").findAll(text).count()
+        )
+        // 解析/处理异常路径也必须有终态，不得无声退出
+        assertTrue(text.contains("cycle.onLinkState(GatewayReadState.Code.READ_INVALID.name)"))
+    }
+
+    @Test
+    fun trackerNeverEmitsTransientStateAsFinal() {
+        val diag = code("app/src/main/java/com/jinyuni/dengbei_care/diag/BleCycleSummary.kt")
+        assertTrue(diag.contains("val TRANSIENT_STATES: Set<String> = setOf(\"CONNECTING\")"))
+        assertTrue(diag.contains("fun isTerminalState("))
+        assertTrue("累加器写入必须过滤中间态", diag.contains("if (BleCycleSummary.isTerminalState(state))"))
+        // BLE 回调线程写入、读取协程汇总：字段必须保证跨线程可见
+        assertTrue(diag.contains("@Volatile"))
+    }
+
+    @Test
     fun summaryCapturesFrameMetadataInReadCallback() {
         val text = code("app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt")
         assertTrue(text.contains("cycle.onValueSize(size)"))

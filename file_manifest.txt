@@ -77,6 +77,7 @@ artifacts/android_fix_D-AA005-1.md | active | Android 集成调试修复 FIX-AA0
 artifacts/android_fix_product_D01-D04a.md | active | Android 集成调试修复 FIX-PROD-01（产品验收 D-01/D-02 底部按钮可达、D-03 控件重叠、D-04a 首页文案；根因/改动/自检/实机复测方法与 D-04b 文档交接）
 artifacts/android_implementation.md | active | Android 实现记录 AIMPL-002（按队列项追加；AA-005 七项 + D-AA005-1 + 产品验收 D-01…D-04a + AA-006 N-1/N-2/N-3 实现与自检）
 artifacts/android_implementation_alarm_diagnostics_a3.md | active | Android 实现记录 AA-007 A-3（D4/D6 可复核诊断：新增 diag/PrefsAudit、diag/NotificationAudit、diag/BleCycleSummary+BleCycleTracker；四条开关写入路径 caller/scope/old→new/epochMs 审计、通知禁用/渠道/权限/前后 activeNotifications/异常审计、每 BLE 周期一行汇总；只观察不改业务行为；宿主机 47 套件/396 项与 48/416 通过、10 条既有告警无新增、A-FINAL af743c68… 与 A-TEST 862eeb08… 身份、真机复测步骤与未执行项）
+artifacts/android_implementation_alarm_diagnostics_a3_fix.md | active | Android 实现记录 AA-007 A-3 诊断修复（TEST_FAIL 修复：BleCycleTracker 终态接线改为 setCycleStatus，成功=DATA_OK、全占位=GATEWAY_NO_DATA，中间态 CONNECTING 不再成为 final，字段 @Volatile 保证 GATT 回调线程→读取协程可见，解密异常路径记 READ_INVALID；宿主机 clean 构建 + 47 套件/401 项与 48/421 通过、10 条既有告警无新增、A-FINAL fa8a8f31… 与 A-TEST 47539f0a… 身份；真机复验步骤与未执行项）
 artifacts/android_implementation_alarm_episode.md | active | Android 实现记录 AA-007 A-2（D2 普通报警 episode 去重：新增纯逻辑 AlarmEpisodeTracker 与 MyPrefs 持久化 AlarmEpisodeStore，MqtttService 替换 lastAlarmTime 时间节流、开关全 0 不消费、START_STOP_GUARD 清除 episode；宿主机 42 套件 354 项通过、clean assembleDebug 与 APK ed67a44c… 身份、真机 SW-REP-01/SW-GRD-02/SW-REP-03 交软件测试）
 artifacts/android_implementation_alarm_episode_a4_test_entry.md | active | Android 实现记录 AA-007 A-4 测试专用受控读数入口（atest 构建类型与独立源集、ENABLE/FEED 显式组件广播契约、参数校验矩阵、A-FINAL 排除核查方法与结果、A-FINAL/A-TEST 身份与 SHA-256、SW-GRD-02 新值子项复测步骤）
 artifacts/android_implementation_alarm_stop.md | active | Android 实现记录 AA-007 A-1（新增统一取消入口 AlarmSilencer 并接入停止按钮/服务停止意图/Activity dispatchTouchEvent/倒计时到期；RingtonePlayer 同步化、VibrationPlayer 空缓存重解析；宿主机 40 套件 307 项通过、clean assembleDebug 与 APK 3220d5cc… 身份、真机项交软件测试）
@@ -487,6 +488,19 @@ evidence/android_alarm_diagnostics_a3_20261202/check_manifest_entries.py | activ
 evidence/android_alarm_diagnostics_a3_20261202/notify_id_ref.py | active | notifyId 参考值计算脚本（只读、无外部访问）
 evidence/android_alarm_diagnostics_a3_20261202/scan_apk_markers.py | active | APK dex 标记扫描脚本（只读本地产物）
 evidence/android_alarm_diagnostics_a3_20261202/summarize_identity.py | active | 身份/权限/组件汇总脚本（读取本目录 aapt 输出）
+evidence/android_alarm_diagnostics_a3fix_20261202/ | active | AA-007 A-3 诊断修复的宿主机证据目录（成功周期 final=DATA_OK 接线修复；A-FINAL fa8a8f31… / A-TEST 47539f0a…；权限 22 项与清单 0 变化）
+evidence/android_alarm_diagnostics_a3fix_20261202/10_clean_build_and_tests.log | active | 修复版 clean 构建（debug+atest）与两套单测完整输出（BUILD SUCCESSFUL，85 tasks）
+evidence/android_alarm_diagnostics_a3fix_20261202/11_unit_test_summary.txt | active | 用例汇总（47 套件/401 项；48/421；0 失败/0 错误/0 跳过）与去重 Kotlin 告警清单
+evidence/android_alarm_diagnostics_a3fix_20261202/12_kotlin_warnings.txt | active | 去重后 Kotlin 告警 10 条原始行（与基线同批文件，新增 diag 代码 0 条）
+evidence/android_alarm_diagnostics_a3fix_20261202/15_source_changes.patch | active | 本轮修复的完整 git diff（4 个 Kotlin 文件，+131/−9）
+evidence/android_alarm_diagnostics_a3fix_20261202/15_source_changes.txt | active | 基线提交 fe76fc7、补丁 SHA-256 af2c7008… 与 git diff --stat
+evidence/android_alarm_diagnostics_a3fix_20261202/16_static_coverage.txt | active | 行号级静态核查：processBleSamples 两条终态接线、唯一调用点传 cycle、异常终态、@Volatile/中间态过滤，以及未改动的重试/超时/MTU/门控、四条开关写入路径、通知投递审计
+evidence/android_alarm_diagnostics_a3fix_20261202/20_apk_identity.txt | active | 两个包的大小、SHA-256 与 apksigner 证书校验
+evidence/android_alarm_diagnostics_a3fix_20261202/21_badging_debug.txt | active | A-FINAL aapt badging 原文（versionCode 10 / versionName 1.9 / 22 权限 / 无 TestFeedReceiver）
+evidence/android_alarm_diagnostics_a3fix_20261202/25_identity_and_permission_summary.txt | active | 身份/权限/隔离汇总（22 权限、debug 包无 TestFeedReceiver、清单与 atest 源集本轮未改）
+evidence/android_alarm_diagnostics_a3fix_20261202/30_device_readonly_state.txt | active | 只读设备核查（Redmi 8A / API 29 在线；当前安装仍为上一轮被测字节 4ce3f012…，versionName 1.9；本次修复版尚未安装）
+evidence/android_alarm_diagnostics_a3fix_20261202/40_codegraph_sync_and_query.txt | active | CodeGraph 同步（4 文件/304 节点）与 BleCycleTracker / callers·callees processBleSamples 定向查询输出
+evidence/android_alarm_diagnostics_a3fix_20261202/63_ble_summary_fix_mapping.txt | active | 实测缺陷→静态根因→修复条目映射、修复后预期日志行、未改项清单与新增用例名，附完整源码 diff
 evidence/android_alarm_episode_a2_20261201/ | active | AA-007 A-2（D2）普通报警 episode 去重实现与宿主机构建证据目录（APK ed67a44c…）
 evidence/android_alarm_episode_a2_20261201/apk_badging.txt | active | 修复版 APK aapt badging（与 A-1 包 147 行逐行一致：versionCode 10/versionName 1.9/minSdk 26/targetSdk 34、权限与组件未变）
 evidence/android_alarm_episode_a2_20261201/apk_dex_check.txt | active | dex 核查：测试专用入口标记均为 0；AlarmEpisodeTracker/AlarmEpisodeStore 在包内；lastAlarmTime 为 0
