@@ -29,6 +29,7 @@ items:
       - 真机报警进行中点击「停止」：≤2 s 内 dumpsys vibrator 无当前震动、App 无活跃 MediaPlayer；按钮文字变「启动」、measure_state="starting"；再次点「启动」可恢复守护。
       - 真机报警进行中点击卡片下方空白、标题栏空白、内容顶部窄条、列表空白：均 ≤2 s 停止铃声与震动；守护保持开启（measure_state 不变）；卡片点击/底部导航无回归；无 ANR/崩溃。
       - 无报警时点击停止或空白区域：幂等、无异常、不误改守护/参数/数据库；守护倒计时到期与点击停止行为一致。
+      - 停止/静音只取消当前铃声与震动；紧急 >65 ℃ 在下一次读取仍按现状再次提醒，不得因点击过停止而声称紧急报警永久关闭。
       - 不改变 BLE 协议/AES/topic/upload_data/SQLite/告警阈值与文案/alarm_events/180 s 节拍；不新增权限或导出组件。
       - 宿主机全量用例通过、clean assembleDebug 成功且无新增编译告警；新增静态核查覆盖四个入口与 dispatchTouchEvent 放行；修复版产生新的源码提交与 APK SHA-256，不复用 80232c50… 作为修复版。
       - 上述真机项由软件测试使用本轮 APK 按 SW-STP-01/SW-STP-02 独立复测并记录点击时刻 +0/1/2/5/30 s 的 dumpsys/UI/prefs 证据；本项不以宿主机断言代替。
@@ -39,7 +40,7 @@ items:
       upstream_acceptance: EV-SW-ALM-20261127 §4 D1/D3；TD-SW-ALM-001 SW-STP-01/02
       device_dependency: Redmi 8A / Android 10 / API 29（12f046690506）；真实网关缓存越限值或受控注入值使普通报警正在进行；由软件测试执行
       normal_targets: 停止按钮 ≤2 s 静音并关闭守护；空白触摸 ≤2 s 静音且守护保持；倒计时到期同停止；重复操作幂等
-      abnormal_targets: 播放器/震动服务不可用仍完成守护切换；进程重启后仍能取消系统震动；触摸不吞事件、不误触、不崩溃
+      abnormal_targets: 播放器/震动服务不可用仍完成守护切换；进程重启后仍能取消系统震动；触摸不吞事件、不误触、不崩溃；紧急下一次读取仍提醒（现状安全行为）
       compatibility_hold: 不改告警判定/阈值/文案/alarm_events/入库/上传/守护时长语义；不改 BLE/GATT/版本；不新增权限
 
   - objective: >-
@@ -71,13 +72,13 @@ items:
       - 紧急 >65 ℃ 路径保持现状：每次读取/判定触发、不受普通 episode/floor/开关/守护停止影响；紧急不更新普通 lastSideEffectAt；未获产品决定前不改紧急去重或守护例外。
       - alarm_events 仍按每次 WARNING/ALARM 落库，类型/文案不变；入库、上传、UI 卡片、守护门控、180 s 节拍不变；日志包含 devId/key/reason/lastSideEffectAt/guardOn，不含敏感信息。
       - 新增宿主机矩阵测试（同值/变值/类型变化/清除/guard off/floor 899999/900000/900001/持久化往返/损坏串/过期/量化边界/并发顺序）全通过；现有全部宿主机用例通过、clean assembleDebug 成功且无新增告警；修复版记录新的源码提交与 APK SHA-256。
-      - 真机由软件测试按 SW-REP-01（同一真实缓存值 ≥20 min、≥6 周期、覆盖 ≥900 s；空白静音保持守护）与 SW-GRD-02（守护关闭期间新值、重启守护后报警）独立复测；无固件注入构建时 SW-GRD-02 的新值路径记 NOT EXECUTED（如另有 L2 App 输入边界受控实现/授权，可单独记录并标明层级）；SW-REP-03 进程重启作为观察项记录；alarm_events 单独统计，不作为唯一判据；本项不以宿主机断言代替真机。
+      - 真机由软件测试按 SW-REP-01（同一真实缓存值 ≥20 min、≥6 周期、覆盖 ≥900 s；空白静音保持守护）与 SW-GRD-02（守护关闭期间新值、重启守护后报警）独立复测；新值优先用固件注入，无固件注入时用 A-4 的 A-TEST（L1，App 读取级）注入 y≠x 并标明层级；两者均不可用时 SW-GRD-02 记 NOT EXECUTED，不得用同一旧缓存值替代；SW-REP-03 进程重启作为观察项记录；alarm_events 单独统计，不作为唯一判据；本项不以宿主机断言代替真机。
     metadata:
       scope: android_implementation
       stable_item_id: dengbei14/android/alarm-episode-dedup/v1
       relates_to: AA-007 A-2 / D-44 / D-45 / D-46 / D-47 / D-48；D2
       upstream_acceptance: EV-SW-ALM-20261127 §4 D2；TD-SW-ALM-001 SW-REP-01/SW-GRD-02/SW-REP-03
-      device_dependency: Redmi 8A/API29；真实网关缓存同一越限值可复现同值重复；新值/受控注入需固件测试构建（当前缺失，无注入时该路径记 NOT EXECUTED；如另有 L2 App 输入边界受控实现/授权，可单独记录并标明层级）；由软件测试执行
+      device_dependency: Redmi 8A/API29；真实网关缓存同一越限值可复现同值重复；新值优先用固件测试构建（当前缺失），无固件注入时用 A-4 A-TEST/L1 注入 y≠x 并标明层级；由软件测试执行
       normal_targets: 同值同 episode 只副作用一次且跨 900 s 不复发；值变化/清除后重越限/守护重启的新值可报警；进程重启同值不报警；紧急保持每次提醒
       abnormal_targets: 损坏/过期状态不崩溃不永久抑制；并发评估不双触发；开关全关不消耗 episode；guard off 不误报且不丢失开启后的报警资格
       compatibility_hold: 不改告警判定/阈值/文案/alarm_events 类型/入库/上传/守护语义；不改既有 MyPrefs 键/SQLite v3/版本；仅新增 MyPrefs 键与纯逻辑模块
@@ -121,3 +122,43 @@ items:
       normal_targets: 每次开关写入有 caller 与 old→new；每次报警有通知投递审计；每个读取周期有一行汇总；无业务行为变化
       abnormal_targets: 通知禁用/渠道缺失/异常、prefs 缺失/损坏、日志异常均不崩溃且不跳过报警/入库/上传；不泄露凭据
       compatibility_hold: 不改开关默认值/保存逻辑/通知策略/重试策略/告警规则/数据库/版本；仅新增日志、审计文件与内部诊断类
+
+  - objective: >-
+      交付测试专用受控读数入口（APP-CI，仅 A-TEST）：在 app/build.gradle.kts 新增 atest 构建类型
+      （initWith debug、versionNameSuffix "-atest"、applicationId 不变、buildConfigField ATEST_INGEST=true），
+      测试组件、导出清单与实现只放 app/src/atest/，交付包 assembleDebug/正式构建不得包含 atest 包、
+      测试 BroadcastReceiver 或测试 action。atest 源集提供 ATEST_ENABLE（每进程默认关闭）与
+      TEST_FEED_READING（dev_id 8 位 HEX 大写、t_x10 -400..1000、h_x10 0..1000、可选 time_sec ∈ [now-3600,now]、
+      seq），校验 devId 格式、范围、时间、已绑定与 MqtttService 在线；合法输入在与 BLE 解码后相同的
+      processTemperatureHumidityData 路径处理（参数/判定/episode/alarm_events/本地库/UI/报警副作用一致），
+      跳过云端上传（新增带默认值的 skipCloudUpload 参数，BLE/MQTT 调用点保持 false），
+      不伪造 BLE 帧、不改 GatewayReadState、不证明 BLE/433/传感器判定；非法输入逐项拒绝并记原因，不崩溃、无副作用。
+    input_refs:
+      - artifacts/android_architecture.md
+      - artifacts/software_test_design_mobile.md
+      - artifacts/test_environment_plan_mobile.md
+      - artifacts/android_tasks.yaml
+      - dengbei_care/app/build.gradle.kts
+      - dengbei_care/app/src/main/AndroidManifest.xml
+      - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
+      - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MacIdBook.kt
+      - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/AlarmEvaluator.kt
+    acceptance:
+      - atest 构建类型可独立构建（versionName 1.9-atest、同一 applicationId、debug 签名），A-FINAL（assembleDebug/正式构建）清单与 dex 中无 atest 包、无 TestFeedReceiver、无 TEST_FEED_READING/ATEST_ENABLE action；以 aapt/xmltree 与 dex/字符串扫描记录证据。
+      - 测试入口只存在于 app/src/atest/；main 源集不引用 TestFeed 类；测试入口默认关闭，每次进程启动后必须先 ATEST_ENABLE 才能注入，进程死亡/服务重建后自动复位。
+      - TEST_FEED_READING 校验 dev_id（8 位 HEX 大写且已绑定）、t_x10/-400..1000、h_x10/0..1000、time_sec∈[now-3600,now] 且同一设备注入的 time_sec 非递减、seq；未启用/服务未运行/未绑定/格式或范围错误均拒绝并记录原因，无入库、无报警、无崩溃。
+      - 合法注入走与 BLE 解码后相同的 processTemperatureHumidityData 路径：参数加载、AlarmEvaluator、A-2 episode、alarm_events、本地库、卡片/详情与铃声/振动/通知副作用一致；日志含 ATEST_FEED accept dev/值/时间/seq；不产生 BLE/GATT/433 流量、不改 GatewayReadState。
+      - processTemperatureHumidityData 新增 skipCloudUpload 参数（Boolean，默认 false）；BLE/MQTT 既有调用点保持默认 false，只有 atest 传 true；注入读数不入待发箱、不访问 /upload_data，门控与失败语义不变。
+      - 能按 TD-MOB-001 v1.3 驱动 SW-GRD-02 的 x→停止→y≠x→floor→启动→消费 y 序列，以及下降（先注入 now-360 s 基准再注入当前低值）、超限、>65 ℃ 紧急；结论只标 L1（App 读取级），不得写成传感器/433/BLE/真实链路通过。
+      - 宿主机新增输入校验矩阵与调用点静态检查（生产调用点 skipCloudUpload 均 false、main 无 atest 引用、A-FINAL 无导出组件）；现有全部宿主机用例通过、clean assembleDebug 成功且无新增告警；记录新源码提交与 A-FINAL/A-TEST 各自 APK SHA-256/大小/签名。
+      - 真机由软件测试安装 A-TEST 并记录安装身份、ATEST_ENABLE 状态、每次注入 seq 与 logcat；测试后按 TD-MOB-001 §8 处理测试数据/参数，重装 A-FINAL 并回读身份；A-TEST 结论不跨字节移交。
+      - 不改变正式包用户可见行为、权限、BLE 协议、上传契约、告警阈值/文案、SQLite v3 与既有 MyPrefs 键；测试数据保留/清理与卸载需按授权与人工确认执行。
+    metadata:
+      scope: android_implementation
+      stable_item_id: dengbei14/android/controlled-reading-input/v1
+      relates_to: AA-007 A-4 / D-53 / D-54 / D-55 / D-56；TD-MOB-001 v1.3 §4.4 APP-CI
+      upstream_acceptance: TD-MOB-001 §4.4（APP-CI 为 M06 与 SW-GRD-02 必要验证条件）、§6 SW-ALM/SW-GRD；JNT-EVT/JNT-RET 的 App 层分支
+      device_dependency: Redmi 8A/API29（12f046690506）；网关不必提供新值；由软件测试安装 A-TEST 执行，A-FINAL 仍为交付对象
+      normal_targets: 启用后可构造下降/超限/紧急/新 episode/守护重启新值；与生产路径一致的判定、显示、落库与副作用；日志可关联 seq
+      abnormal_targets: 未启用/未绑定/服务未运行/格式/范围/时间错误均拒绝且无副作用；A-FINAL 无测试入口；测试数据不进入云端上传
+      compatibility_hold: 不改生产行为/权限/BLE/AES/topic/upload_data/SQLite/告警规则/版本；仅新增独立构建类型、atest 源集、带默认值的内部参数与日志

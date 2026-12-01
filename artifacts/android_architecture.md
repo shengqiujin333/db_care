@@ -1,14 +1,14 @@
 # Android App 方案设计（AA-007）
 
 状态：Android 方案设计，供实现与独立真机验证消费；`DESIGN_READY` 只表示本版增量可实施，**不代表产品验收通过**。
-版本：6.0（替代 `artifacts/android_architecture.md` AA-006 rev 5.0；AA-005/AA-006 历史内容与结论保留在 Git 与实现记录中，不改写）。
+版本：7.0（替代 rev 6.0；AA-006 rev 5.0 及更早内容保留在 Git 与实现记录中，不改写）。rev 7.0 只做三件事：①按 2026-12-01 仓库/构建/环境事实复核 6.0 的 A-1/A-2/A-3 仍适用；②新增 A-4 测试专用受控读数入口，回应已批准测试设计把 `APP-CI` 列为报警/新 episode 验证必要条件的缺口；③更新已过时的版本/构建/交付状态描述。`A-1`/`A-2`/`A-3` 的技术结论未改。
 负责角色：Android 工程。
 范围：仅 Android App（`dengbei_care`，Kotlin）。不含固件、网关、既有服务、iOS、硬件与随包手册内容。
-工程基线：Git `272598de9316d1a8af6fcbdd0fe61b59784bad2a`；Android 子树 `7caa53518f75d8ca8823e1909f37903090654c91`；`app/src/main` 与 `app/build.gradle.kts` 最后一次产品变更提交为 `a12d12b`，当前工作区干净。
-身份：包名 `com.jinyuni.dengbei_care`，`versionCode 10 / versionName 1.9`，`minSdk 26 / targetSdk 34`；历史候选 APK `80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b`（10,370,964 B）。本轮修复后必须产生新的源码提交与 APK 摘要，不能复用该字节作为“修复版”。
-检查时点：2026-11-29（Asia/Shanghai）。
+工程基线（本版复核）：Git `4bb4a9eb877b4a3e42bcb8a2b441d8efc431d79f`；Android 子树 `7caa53518f75d8ca8823e1909f37903090654c91`；`dengbei_care/app/src/main` 与 `app/build.gradle.kts` 相对 `a12d12b` 零差异；复核开始时工作区干净（复核命令与结果见 §9）。本版仅修改本文件、`artifacts/android_tasks.yaml` 与 `file_manifest.txt`。
+身份：包名 `com.jinyuni.dengbei_care`，`versionCode 10 / versionName 1.9`，`minSdk 26 / targetSdk 34`。当前唯一修复候选为 AB-004：`4390650919448b6a7ba4b5b546b69ecc582fc40fd06f87445a433499bdc9b689`（10,370,984 B，交付源码 `b56ead1`，产品源码仍为 `a12d12b`）；设备上安装的仍是历史 AB-003 `80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b`。AB-003/AB-004 都**不含** A-1/A-2/A-3/A-4，不能作为其修复证据；实现交付后必须产生新的源码提交与新 APK 摘要。
+检查时点：2026-12-01（Asia/Shanghai）。
 
-本版工作方式：只读源码、工件与既有证据；**未连接手机/网关、未安装、未构建、未运行测试、未写数据、未改任何产品源码**。本能力无设备测试入口；CodeGraph 以 `artifacts/codegraph_mobile_index.md` 的既有索引入口为准，本次以限定路径的原生读取/检索核对源码，未重新建索引。
+本版工作方式：只读源码、工件、构建产物与既有证据；**未连接手机/网关、未安装、未构建、未运行测试、未写数据、未改任何产品源码**。设备在线状态、安装身份与链路条件引用 `artifacts/test_environment_plan_mobile.md`（2026-12-01）的记录，本能力未独立复验设备。CodeGraph 以 `artifacts/codegraph_mobile_index.md` 的既有索引入口为准；本轮以限定路径的原生读取/检索核对源码，未重新建索引。
 
 输入来源（本版实际读取）：
 - Project Goal（Runtime 注入的当前目标）与 `readme.txt` 原始需求；
@@ -19,7 +19,7 @@
 - `artifacts/android_feasibility.md`（AF-001 真机/模拟环境可行性，历史 WORK_FAILED）；
 - `evidence/sw_alarm_chain_20261126/test_report.md`（EV-SW-ALM-20261127，D1/D2/D3 实测与 D4/D6 未定性）；
 - `artifacts/failure_resolution_alarm_chain.md`（FR-009，原失败与责任边界）；
-- `artifacts/android_build.md`（AB-003）、`artifacts/android_implementation.md`（AIMPL-002）、`evidence/aa006_software_test_20261113/ST-AA006.md`、`evidence/android_package_check_20261113/test_report.md`；
+- `artifacts/android_build.md`（AB-004）、`artifacts/software_test_design_mobile.md`（TD-MOB-001 v1.3，A-1/A-2/A-3 与 `APP-CI`）、`artifacts/android_implementation.md`（AIMPL-002）、`evidence/aa006_software_test_20261113/ST-AA006.md`、`evidence/android_package_check_20261113/test_report.md`；
 - 当前 Android 源码：`MqtttService.kt`、`HomeFragment.kt`、`BaseActivity.kt`、`RingtonePlayer.kt`、`VibrationPlayer.kt`、`AlarmEvaluator.kt`、`DeviceParamsBook.kt`、`DashboardFragment.kt`、`MainActivity.kt`、`HomeViewModel.kt`、`protocol/*`、`report/*`；
 - `artifacts/android_tasks.yaml`、`file_manifest.txt`、最近提交与工作区状态。
 
@@ -34,9 +34,11 @@
    - D3：首页空白区域静音只在内容顶部窄条生效。
    三项均有可复现原始证据，且当前源码与 `a12d12b` 一致，因此是确定性的实现缺陷，不是环境归因。
 3. **D4/D6 尚未定性，本轮设计的是诊断能力，不是预设修复**：D4（`zhendongalarm`/`xianglingalarm` 在无测试保存动作时被改为 0）根因未定；D6-b（`alarm_channel` 通知在 MIUI 不可见）无法区分 App 未投递与 ROM 过滤；D6-a（BLE 读取成功率）属稳定性观察。设计只增加可复核的写入/投递/周期诊断，不提前断言根因，不改变报警业务规则。
-4. **未发现其他可由本轮证据支撑的 Android 功能缺口**：M01–M10 共同功能中，Android 侧既有实现仍覆盖当前需求（见 §2）；iOS 原生实现不在本能力范围。真正未闭合的是真实链路/真实物理刺激/平台与多设备联调等外部条件，按 `NOT EXECUTED` 保留（见 §8）。
-5. **明确不做**：不设计/不实现固件注入构建、不改网关、不改既有服务、不改 iOS、不调温/调光/测功耗、不改变 BLE 布局/AES/topic/`/upload_data`/SQLite 结构/告警阈值与文案、不修改历史测试证据、不改产品安全规则（紧急报警 >65 ℃ 的“每次读取/判定提醒”保持现状，紧急去重属产品/安全范围决定）。
-6. **DESIGN_READY 边界**：仅表示 A-1/A-2/A-3 三项增量可供实现；修复版必须重新构建、重新安装并在真机独立复测 D1/D2/D3 及受影响回归；产品整体验收仍受外部条件与阶段门禁限制，不能由本设计或后续实现宣布通过。
+4. **未发现其他可由本轮证据支撑的 Android 功能缺口**：M01–M10 共同功能中，Android 侧既有实现仍覆盖当前需求（见 §2）；iOS 原生实现不在本能力范围。真正未闭合的是真实链路/真实物理刺激/平台与多设备联调等外部条件，按 `NOT EXECUTED` 保留（见 §6.3、§7）。
+
+5. **新增 A-4 测试专用受控读数入口**：TD-MOB-001 v1.3 §4.4 把 `APP-CI`（Android `TEST_FEED_READING`）列为 M06 下降/紧急与 A-2 新值恢复的**必要验证条件**，并明确由 Android 实现提供；2026-12-01 环境计划把其缺失列为 Android 功能验证缺口。6.0 只写“如另有受控实现/授权”，未定义契约，导致实现无法交付、测试新值路径长期 `NOT_EXECUTED`。本版按“最小、默认关闭、正式包排除”补齐设计。该入口只提供 App 层读数，不证明 BLE/433/传感器判定。
+6. **明确不做**：不设计/不实现固件注入构建、不改网关、不改既有服务、不改 iOS、不调温/调光/测功耗、不改变 BLE 布局/AES/topic/`/upload_data`/SQLite 结构/告警阈值与文案、不修改历史测试证据、不改产品安全规则（紧急报警 >65 ℃ 的“每次读取/判定提醒”保持现状，紧急去重属产品/安全范围决定）。A-4 只在独立 `atest` 构建类型与独立源集内实现，不作为交付包内容。
+7. **DESIGN_READY 边界**：仅表示 A-1/A-2/A-3/A-4 四项增量可供实现；修复版必须重新构建、重新安装并在真机独立复测 D1/D2/D3 及受影响回归；A-TEST 结论只能证明 App 层行为。产品整体验收仍受外部条件与阶段门禁限制，不能由本设计或后续实现宣布通过。
 
 ---
 
@@ -62,7 +64,7 @@
 | M03 接收、按 ID 分流、无效数据拒绝、链路提示 | `GatewayFrameCodec`、`GatewayReadGuard`、`GatewayReadState`、`BleObservation` | 既有；真实缓存→手机已验证，真实多设备/负温/未知 ID 未证 | 否（A-2 不改解码/守卫） |
 | M04 首页卡片、详情、历史图表、报警记录 | `HomeViewModel`、`DeviceCardAdapter`、`DetailPresentation`、SQLite v3 | 既有；本轮不改页面结构 | 否（A-1 仅触屏静音） |
 | M05 全局守护、时长、到期、停止、重启恢复 | `HomeFragment`、`MqtttService`、`MyPrefs.measure_state` | 既有；D1 使“停止”不能取消当前报警 | **是：A-1** |
-| M06 下降/超限/紧急、取消、再触发 | `AlarmEvaluator` + `MqtttService` 副作用 | 判定正确；D1/D2/D3 为副作用/去重/触屏缺陷 | **是：A-1/A-2** |
+| M06 下降/超限/紧急、取消、再触发 | `AlarmEvaluator` + `MqtttService` 副作用 | 判定正确；D1/D2/D3 为副作用/去重/触屏缺陷 | **是：A-1/A-2**；A-4 提供 M06 可测输入 |
 | M07 全局与每设备参数、开关 | `DeviceParamsBook`、`DashboardFragment` | 既有；D4 写入根因未定 | **是：A-3 诊断** |
 | M08 早起报告、手动再生成、通知 | `DailyReportWorker`、`ReportActivity`、N-3 | 既有 | 否 |
 | M09 云连接、上传、异常保留/重试 | `CloudUploadRepository`、`UploadOutbox`、`UploadResult` | 既有；真实写入/回读/401 未证 | 否（A-3 不改上传） |
@@ -78,6 +80,20 @@
 - **AA-005 既有增量**：权限策略、网关身份、批次转发、占位/合法零值、上传分类与全局暂停、容量/完整性、文案与布局，继续作为 A-1/A-2/A-3 的回归面；本版不重新定义其验收。
 - **旧清单的未执行项**：真实多设备/9 台、真实 `devCount` 变化、真实上传/回读/401、API 31+、真实升温/光强/功耗等仍为 `NOT EXECUTED`，旧清单不把它们写成通过，本版也不写成通过。
 - **AF-001 的处置**：该探索（2026-10-27，`WORK_FAILED`）指出的 F-1（API 29 直连被错误要求定位权限）与 F-2（硬编码网关 MAC、无发现流程）已由后续 AA-005 的 `BlePermissionPolicy`/`GatewayIdentity` 与 AA-006 N-1 修复，并在 `android_package_check_20261113` 真机记录中复核；其 U-1（MIUI 长跑/FGS）、U-3（真实 GATT/MTU）、U-4（服务网络）、U-6（覆盖安装）仍未闭合，继续保持未决，不因本设计关闭。
+
+### 1.4 本版实现/交付状态（只读核对，2026-12-01）
+
+| 项 | 源码/产物事实 | 结论 |
+|---|---|---|
+| A-1 停止/静音 | 无 `AlarmSilencer.kt`；`BaseActivity` 仍仅覆写 `onTouchEvent`；`HomeFragment` 停止分支未调用播放器停止；`VibrationPlayer.stopVibration` 仅取消缓存引用 | **未实现**；设计仍适用，任务保留 |
+| A-2 episode 去重 | 无 `telemetry/AlarmEpisodeTracker.kt`；`MqtttService` 仍以 `DeviceHistory.lastAlarmTime` + `>900_000 ms` 作为普通副作用条件 | **未实现**；设计仍适用，任务保留 |
+| A-3 诊断 | 无 `diag/` 包；`sendAlarmNotification` 仍有“不可用即静默 return”；无周期汇总 | **未实现**；设计仍适用，任务保留 |
+| A-4 受控读数 | `app/build.gradle.kts` 仅有默认 `debug`/`release`；`app/src/atest` 不存在 | **本版新增设计**，待实现 |
+| 候选 APK | `app-debug.apk` = `43906509…b689`（AB-004），构建于 `b56ead1`，产品源码同 `a12d12b` | 候选**不含**上述四项；不得以其字节宣称缺陷已修 |
+| 设备安装 | 2026-12-01 环境计划记录设备仍为 AB-003 `80232c50…de4b` | 仅环境记录；本能力未连接设备 |
+| 既有 N-1/N-2/N-3 | 产品源码自 `a12d12b` 未变，`evidence/aa006_software_test_20261113/` 的限定范围结论仍指向同一字节逻辑 | 不重做，作为回归面 |
+
+> 说明：本节是设计侧只读事实，不替代独立测试；AB-004 的构建成功与哈希不等于任何功能通过。
 
 ---
 
@@ -147,6 +163,7 @@
 6. 保护现有语义：`clearAllDeviceAlarms()` 仍清除卡片报警状态；不删除 `alarm_events`、不改阈值/文案/节流。
 7. 线程安全：副作用可能由 BLE/MQTT 回调线程启动、由 UI 线程停止；同步块只包住播放器引用操作，不在锁内做 I/O 或 UI 操作。
 8. 失败降级：播放器/震动服务不可用时记录日志并继续后续步骤；不因停止失败跳过守护关闭、入库或上传。
+9. 紧急边界：停止/静音只取消**当前**播放；紧急（>65 ℃）在下一次读数仍会再次提醒（现状安全行为，见 D-58），不得把“点过停止”写成紧急报警已永久关闭。
 
 **状态/接口**
 
@@ -317,6 +334,66 @@ object AlarmEpisodeTracker {
 
 ---
 
+### A-4 测试专用受控读数入口（`APP-CI`，仅 A-TEST）
+
+**目标**：在当前物理条件下（不能调温/调光、发布固件无光判据未启用、真实网关只复读同一缓存）为 M06 下降/紧急、A-2 新 episode 与 `SW-GRD-02` 提供可区分的 App 层读数，使“值变化/新读数”路径可被真机验证。该入口**不是产品功能**：不进入交付包 `A-FINAL`、不改变正式包的可见行为、不证明 BLE/433/网关/传感器判定。
+
+**构建与源集隔离（必须）**
+
+| 项 | 设计 |
+|---|---|
+| 构建类型 | `app/build.gradle.kts` 新增 `buildTypes.create("atest") { initWith(getByName("debug")); versionNameSuffix = "-atest"; isDebuggable = true }`；`applicationId` 保持 `com.jinyuni.dengbei_care`（替换安装，数据保留；测试后重装 A-FINAL） |
+| 标记 | `defaultConfig` 增 `buildConfigField("boolean", "ATEST_INGEST", "false")`；`atest` 内改为 `"true"`；`buildFeatures.buildConfig = true`（AGP 8 需显式开启）；`atest` 接收器内再以 `BuildConfig.ATEST_INGEST` 作防御性校验 |
+| 测试代码位置 | 受控入口、导出组件、清单条目只放 `app/src/atest/`（`java/.../atest/TestFeedReceiver.kt`、`AndroidManifest.xml`）；`main` 源集不出现 `TestFeed*` 类、测试 action 常量或导出组件 |
+| 正式包排除 | `A-FINAL` = `assembleDebug`/正式构建，清单无 `TestFeedReceiver`、dex 无 `com.jinyuni.dengbei_care.atest` 包、无测试 action；验收用 `aapt dump xmltree` + dex/字符串扫描证明 |
+| 身份 | A-TEST 单独记录 `versionName=1.9-atest`、源码提交、APK SHA-256/大小/签名；A-TEST 结论不跨字节移交给 A-FINAL |
+
+**新增/修改模块**
+
+| 文件 | 变更 |
+|---|---|
+| `app/build.gradle.kts` | 新增 `atest` buildType、`ATEST_INGEST` 字段、`buildFeatures.buildConfig=true`；不改 default/release 行为 |
+| `app/src/atest/AndroidManifest.xml`、`app/src/atest/java/.../atest/TestFeedReceiver.kt`（新增） | 显式组件广播入口、输入校验、内存开关、日志；只随 `atest` 打包 |
+| `MqtttService.kt` | ①`processTemperatureHumidityData` 增加 `skipCloudUpload: Boolean = false`（在入队上传处判断）；②新增通用 `current()` 只读访问器，供 atest 获取在运行的服务实例（不改生命周期/通知/前台语义） |
+| `MacIdBook.kt`（只读） | atest 校验 `dev_id` 已绑定；不新增修改入口 |
+
+**接口契约（`atest` 源集实现，复用生产处理链）**
+
+| 入口 | 输入 | 行为 |
+|---|---|---|
+| `ATEST_ENABLE`（显式组件广播） | 无 | 置内存开关 `feedEnabled=true`（默认 false，进程死亡/服务重建即复位）；输出 `ATEST_ENABLE ok` |
+| `TEST_FEED_READING` | `dev_id`（8 位 HEX 大写）、`t_x10`（int，−400…1000）、`h_x10`（int，0…1000）、`time_sec`（可选，Unix 秒，默认 now；必须 ∈ `[now−3600, now]`）、`seq`（可选日志关联） | 校验失败只记 `ATEST_FEED reject reason=…`，无副作用；成功则调用**与 BLE 解码后相同**的 `processTemperatureHumidityData(devId, tX10/10.0, hX10/10.0, timeSec, skipCloudUpload = true)`，日志 `ATEST_FEED accept dev=… t=… h=… time=… seq=…` |
+| 组件/action | `com.jinyuni.dengbei_care/.atest.TestFeedReceiver`，action `com.jinyuni.dengbei_care.atest.ENABLE` / `.FEED` | 只用显式组件 + 固定 action；`exported=true` 仅存在于 atest 清单；调用示例：`adb shell am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 360 --ei h_x10 550 --el time_sec <unix> --es seq grd-01` |
+| 前置条件 | `feedEnabled==true`、`MqtttService.current()!=null`、`dev_id` 已在 `MacIdBook` 绑定 | 不满足时拒绝并记原因（`not_enabled`/`service_not_running`/`unbound`）；不自动启动服务、不自动创建绑定 |
+
+**处理链边界（必须明示）**
+
+1. 注入点在 BLE 解密/守卫/解码**之后**：与真实有效读数走同一 `processTemperatureHumidityData`，因此参数加载、`AlarmEvaluator`、episode 判定、`alarm_events`、本地库、卡片/详情更新与副作用一致。
+2. **上传跳过**：`processTemperatureHumidityData` 增加内部参数 `skipCloudUpload: Boolean = false`；BLE/MQTT 调用点保持默认 `false` 不变；只有 `atest` 传 `true`，避免测试值写入既有服务。该参数不改变门控、入队条件或失败语义。
+3. **不宣称链路**：不产生 BLE/GATT/433 流量，不改变 `GatewayReadState`，不写入网关缓存；证据层级固定为 L1（App 读取级），不得写成 I-FINAL 真实链路通过。
+4. **时间与顺序**：同一设备同一会话内**注入的** `time_sec` 必须非递减（真实 BLE/MQTT 行不受此约束）；测试可先注入历史基准（如 `now−360 s`）再注入当前值以构造 5/10/15 分钟下降窗口；`time_sec` 不改变系统时钟，副作用 floor 仍用 `System.currentTimeMillis()`。
+5. **可逆与清理**：A-TEST 数据行、`alarm_episode_<devId>`、`alarm_events` 属测试数据，按 TD-MOB-001 §8 记录/恢复；A-TEST 不得作为交付对象，测试结束重装 A-FINAL 并回读身份。
+
+**正常/异常目标**
+
+| 场景 | 目标 |
+|---|---|
+| 未发送 `ATEST_ENABLE` | 任何 `TEST_FEED_READING` 被拒绝，无读数、无库写入、无报警 |
+| 合法注入（守护开、已绑定） | 与真实读数同样的判定/显示/落库；日志含 dev/值/时间/seq；无网络上传 |
+| 构造下降/超限/紧急 | 可分别命中 `DROP/THRESHOLD/EMERGENCY`；紧急仍每次提醒；去除刺激后不再误报 |
+| 构造 `x→停止→y≠x→floor→启动→消费 y` | 支持 `SW-GRD-02` 的真机执行，且不依赖固件注入 |
+| 非法 `dev_id`/超范围值/未绑定/时间越界/服务未运行 | 逐项拒绝并记原因，不崩溃、不改参数、不报警 |
+| 并发/重复广播 | 与生产路径相同的并发保护；重复相同值按 A-2 视为同一 episode（不产生第二次副作用） |
+| A-FINAL | 无测试组件、无测试入口；正常业务路径不因新增内部参数改变 |
+
+**验证条件**
+
+- 宿主机：`atest` 能构建；`assembleDebug` 产物无 `atest` 包/接收器/action；`processTemperatureHumidityData` 生产调用点均使用默认 `skipCloudUpload=false`；输入校验（devId 格式、范围、时间、未启用/未绑定/服务缺失）矩阵通过；现有套件全通过。
+- 真机（软件测试执行）：按 TD-MOB-001 §4.4 `APP-CI` 与 §6 用例使用 A-TEST；记录 A-TEST 安装身份、开关状态、每次注入的 `seq` 与日志；A-TEST 结论只标注 L1；完成后重装 A-FINAL 并记录身份。
+- 不要求、也不允许把 A-TEST 的读数写成传感器判定、433/BLE 链路或物理刺激通过。
+
+---
+
 ## 4. 设计决策（本版新增）
 
 | ID | 决策 |
@@ -333,6 +410,12 @@ object AlarmEpisodeTracker {
 | D-50 | 版本保持 `10 / 1.9`，修复版以新的源码提交 + APK SHA-256/大小/签名区分；不改变包名、签名方式、minSdk/targetSdk；正式 release 签名不在本轮自动增加 |
 | D-51 | 本轮不改 BLE 帧布局/AES/GATT UUID/`0xA1` 分块/`gateway_ble_addr`/`mac_addr`/topic/`time:temps:humis`/`/upload_data`/SQLite v3/告警阈值与文案；A-1/A-2 只改副作用与状态 |
 | D-52 | iOS 原生实现由 iOS 责任角色在同一仓库完成；Android 侧保持协议与字段不变，不以 Android 结论替代 iOS 真机验证 |
+| D-53 | `APP-CI` 由 Android 实现，只存在于独立 `atest` 构建类型与 `src/atest` 源集；`A-FINAL` 不包含导出测试组件、测试 action 或 `atest` 包；取消该交付需明确范围决定，不由测试自行降级 |
+| D-54 | 受控读数注入点在 BLE 解码/守卫之后，复用 `processTemperatureHumidityData`；不伪造帧、不改 `GatewayReadState`、不证明 BLE/433/传感器判定，结论层级固定 L1 |
+| D-55 | 注入读数跳过云端上传（内部参数默认 `false`，仅 `atest` 传 `true`），避免测试值写入既有服务；本地库/UI/报警路径仍与生产一致 |
+| D-56 | 注入默认关闭：每次进程启动后必须先 `ATEST_ENABLE`；校验 devId 格式、值范围、时间窗、绑定与服务在线，非法输入全部拒绝并记原因 |
+| D-57 | 既有 N-1/N-2/N-3 与 AA-005 结论不因本版重写；A-TEST 与 A-FINAL 身份分开记录，结论不跨字节移交 |
+| D-58 | 停止守护只取消**当前**铃震；紧急 >65 ℃ 仍在下一次读数再次提醒（现状安全行为），A-1/A-2 不改该语义；是否改变属产品/安全决定 |
 
 沿用决策：D-01…D-40（BLE 布局、纯逻辑可测、不重算门控、上传分类、容量/完整性、文案与观测语义等）不变。
 
@@ -340,7 +423,9 @@ object AlarmEpisodeTracker {
 
 ## 5. 兼容面（不得改动）
 
-BLE 记录布局/字节序/符号、AES/ECB 与密钥、GATT UUID、`0xA1` 头与分块、`gateway_ble_addr`/`mac_addr` 语义、topic 与 `time:temps:humis`、`/upload_data` 字段与单位、SQLite v3 表结构与 `(dev_id,time)` 键、`alarm_events` 类型/文案、告警阈值/开关/紧急规则、180 s 节拍、守护时长与 `measure_state` 语义、报告统计/存储键、通知渠道名 `alarm_channel` 与前台服务渠道。仅新增取消入口、episode 状态、诊断日志与新的 `MyPrefs` 键。
+BLE 记录布局/字节序/符号、AES/ECB 与密钥、GATT UUID、`0xA1` 头与分块、`gateway_ble_addr`/`mac_addr` 语义、topic 与 `time:temps:humis`、`/upload_data` 字段与单位、SQLite v3 表结构与 `(dev_id,time)` 键、`alarm_events` 类型/文案、告警阈值/开关/紧急规则、180 s 节拍、守护时长与 `measure_state` 语义、报告统计/存储键、通知渠道名 `alarm_channel` 与前台服务渠道。仅新增取消入口、episode 状态、诊断日志、新的 `MyPrefs` 键与独立 `atest` 构建类型。
+
+构建面新增：`atest` buildType + `app/src/atest/` 源集；`defaultConfig.buildConfigField("boolean","ATEST_INGEST","false")` 与 `buildFeatures.buildConfig=true`；`processTemperatureHumidityData` 新增带默认值的 `skipCloudUpload: Boolean = false`（既有调用点语义不变）。交付包仍为 `assembleDebug`/正式构建，不得以 A-TEST 代替。
 
 ---
 
@@ -353,19 +438,21 @@ BLE 记录布局/字节序/符号、AES/ECB 与密钥、GATT UUID、`0xA1` 头�
 | A-1 | 静态：所有停止入口调用 `AlarmSilencer`；`dispatchTouchEvent` 返回 `super`；`stopVibration` 不依赖非空缓存；无新增编译告警 |
 | A-2 | `AlarmEpisodeTracker` 全矩阵：同值/变值/类型变化/NONE/NOT_CONFIGURED/guard off/floor 899999/900000/900001/持久化往返回损坏串/过期/量化边界/非有限值/重复调用；无 Android import |
 | A-3 | 静态：四条开关写入路径均有审计；通知禁用/缺失渠道/异常均有日志；BLE 汇总不改变重试/超时/门控 |
+| A-4 | `atest` 可构建；`assembleDebug` 产物无 `atest` 包/接收器/action；生产调用点 `skipCloudUpload` 均为默认 `false`；输入校验矩阵（未启用/未绑定/服务未运行/格式/范围/时间）通过 |
 | 回归 | 现有宿主机套件全部通过；`clean assembleDebug` 成功；APK/版本/签名身份记录；既有 AA-005/AA-006 用例不回归 |
 
 ### 6.2 真机（软件测试执行，使用本轮 APK）
 
-1. **身份**：记录源码提交、APK SHA-256/大小/`versionCode`/`versionName`/签名；安装后回读设备 `base.apk` 摘要一致；不复用 `80232c50…` 作为修复版。
+1. **身份**：记录源码提交、APK SHA-256/大小/`versionCode`/`versionName`/签名；安装后回读设备 `base.apk` 摘要一致；不复用 `80232c50…`（AB-003）或 `43906509…`（AB-004，不含本轮四项）作为修复版；A-TEST 与 A-FINAL 分别记录。
 2. **D1/D3（SW-STP-01/02）**：报警进行中分别点「停止」与卡片下方空白、标题栏空白、内容顶部窄条；点击后 +0/1/2/5/30 s 记录 `dumpsys vibrator/audio`、UI dump、`measure_state`；确认停止按钮关闭守护、空白点击不关闭守护；卡片点击/底部导航回归。
 3. **D2（SW-REP-01）**：同一真实缓存值持续 ≥20 min（≥6 个 180 s 周期、覆盖 ≥900 s）；首次报警后空白静音、守护保持；确认无第二次震动/铃声/通知；`alarm_events` 单独统计。
-4. **D2 新事件（SW-GRD-02）**：守护关闭期间出现新值/`THR_NEW`（若固件注入构建可得），重启守护后确认报警；无注入构建时该路径记 `NOT EXECUTED`（如另有测试设计 L2 的 App 输入边界受控实现/授权，可单独记录并标明证据层级），不得用同一旧缓存值替代。
-5. **D2 重启（SW-REP-03）**：报警结束后 `force-stop` 并重启 App，守护保持，记录同值是否再报警；本设计预期同值不再报警（持久化），若未达成交实现复核。
-6. **D4**：稳定窗口内不执行保存动作，连续 logcat + prefs 前后快照；有/无 `PrefsAudit` 写入行分别记录，根因未定就写未定。
-7. **D6**：报警时保存 `NotificationAudit`、`dumpsys notification`、渠道/权限状态；区分 App 未投递与 ROM 过滤；BLE 每周期 `BleCycleSummary` 汇总，不单判产品失败。
-8. **回归**：首页/设定/我的/报告/详情/传感器列表/网关对话框、冷启动、守护启停、现有 AA-006 N-1/N-2/N-3 路径、BLE 扫描/连接/读取终态与占位/截断拒绝路径；无 FATAL/ANR。
-9. **完整链路**：传感器新 433 事件→网关→App 同一事件、下降/紧急/正常不误报、平台写入/回读等仍需固件注入构建/外部条件；未取得时保持 `NOT EXECUTED`，不得用旧缓存值或宿主机测试替代。
+4. **D2 新事件（SW-GRD-02）**：守护关闭期间出现新值（优先固件注入 `THR_NEW`；无固件注入时用 A-TEST `TEST_FEED_READING` 注入 `y≠x`，证据层标 L1），重启守护后确认报警；两路径均不可用时记 `NOT EXECUTED`，不得用同一旧缓存值替代。
+5. **M06 下降/紧急**：使用 A-TEST 按 §A-4 构造基准+当前读数（示例：基准 `now−360 s` 高值、当前低值）与 >65 ℃ 值；A-TEST 结论只证明 App 判定/副作用，不写成传感器/433/BLE 通过；未注入时相关子项保持 `NOT EXECUTED`。
+6. **D2 重启（SW-REP-03）**：报警结束后 `force-stop` 并重启 App，守护保持，记录同值是否再报警；本设计预期同值不再报警（持久化），若未达成交实现复核。
+7. **D4**：稳定窗口内不执行保存动作，连续 logcat + prefs 前后快照；有/无 `PrefsAudit` 写入行分别记录，根因未定就写未定。
+8. **D6**：报警时保存 `NotificationAudit`、`dumpsys notification`、渠道/权限状态；区分 App 未投递与 ROM 过滤；BLE 每周期 `BleCycleSummary` 汇总，不单判产品失败。
+9. **回归**：首页/设定/我的/报告/详情/传感器列表/网关对话框、冷启动、守护启停、现有 AA-006 N-1/N-2/N-3 路径、BLE 扫描/连接/读取终态与占位/截断拒绝路径；无 FATAL/ANR。
+10. **完整链路**：传感器新 433 事件→网关→App 同一事件、下降/紧急/正常不误报、平台写入/回读等仍需固件注入构建/外部条件；未取得时保持 `NOT EXECUTED`，不得用旧缓存值、A-TEST 或宿主机测试替代。
 
 ### 6.3 不在本设计验证范围
 
@@ -377,8 +464,8 @@ BLE 记录布局/字节序/符号、AES/ECB 与密钥、GATT UUID、`0xA1` 头�
 
 | ID | 内容 | 归属/处置 |
 |---|---|---|
-| U-1 | 固件测试注入/强制上报构建（`NORM/THR/THR_NEW/DROP_BASE/DROP_CUR/EMG/EMG_NEW` + `TINJ`，默认关闭、发布排除） | 固件实现；当前缺失，阻塞正常不误报/下降/紧急/新事件/完整链路真机验证 |
-| U-2 | 修复版真机复测 D1/D2/D3 与受影响回归 | 软件测试；需新 APK + 稳定手机窗口；本设计不执行 |
+| U-1 | 固件测试注入/强制上报构建（`NORM/THR/THR_NEW/DROP_BASE/DROP_CUR/EMG/EMG_NEW` + `TINJ`，默认关闭、发布排除） | 固件实现；当前缺失，阻塞“传感器真实判定→433→网关”完整链路；A-4 只能在 L1 层替代 App 输入，不能替代此链路 |
+| U-2 | 修复版真机复测 D1/D2/D3/M06 与受影响回归 | 软件测试；需新 APK + 稳定手机窗口；本设计不执行 |
 | U-3 | D4 根因（App 写 prefs / 系统/ROM / 输入异常） | A-3 诊断后定性；未定前不改业务行为 |
 | U-4 | D6-b App 未投递 vs MIUI 过滤 | A-3 诊断 + 稳定/标准 Android 对照；未定前不改通知策略 |
 | U-5 | D6-a BLE 成功率与 `status=133` 成分 | 稳定性观察；不单独判产品失败，不改变重试策略 |
@@ -388,6 +475,7 @@ BLE 记录布局/字节序/符号、AES/ECB 与密钥、GATT UUID、`0xA1` 头�
 | U-9 | 产品级验收与阶段交付门禁 | 验收范围所有者；本设计不关闭 |
 | U-10 | iOS 原生实现、Mac/签名/iPhone 真机验证 | iOS 责任角色；不在本文件范围 |
 | U-11 | `docs/` 随包手册与 Android 说明书同步 | 技术文档角色；本轮不改随包手册 |
+| U-12 | A-TEST 的安装/卸载、测试数据恢复与 A-FINAL 回装 | 软件测试按 TD-MOB-001 §8 执行；需操作者确认数据可丢时才能卸载；本设计不执行 |
 
 ---
 
@@ -397,9 +485,45 @@ BLE 记录布局/字节序/符号、AES/ECB 与密钥、GATT UUID、`0xA1` 头�
 - [x] 逐项核对当前 Project Goal 与 M01–M10，只把有实测证据的 D1/D2/D3 定义为修复增量，D4/D6 定义为诊断
 - [x] 每项增量有独立文件/接口/状态/预期行为、正常与异常目标、设备条件和验证分工
 - [x] D1/D3 覆盖停止按钮、守护停止、触屏空白、倒计时到期；D2 明确同值/变值/清除/守护开关/进程重启/紧急边界；D4/D6 不预设根因
-- [x] 未改 BLE 协议/表结构/上传契约/阈值文案/版本/签名；仅新增 `MyPrefs` 新键与日志
+- [x] 未改 BLE 协议/表结构/上传契约/阈值文案/版本/签名；仅新增 `MyPrefs` 新键、日志与独立 `atest` 构建类型
+- [x] A-4 只存在于 `atest` 源集/构建类型，交付包无导出测试组件；注入复用生产处理链、跳过云端上传、默认关闭、结论限 L1
 - [x] 未操作设备、未构建、未安装、未运行；真实链路/物理刺激/平台/iOS 未执行项保留并标明责任
 - [x] 紧急安全规则、网关缓存判定、产品验收门禁保持未决，不擅自改写
 - [x] 未修改其他角色工件；`docs/` 交技术文档，固件注入交固件实现
 
-任务清单见 `artifacts/android_tasks.yaml`（3 项：A-1 停止/静音、A-2 episode 去重、A-3 D4/D6 诊断）。
+任务清单见 `artifacts/android_tasks.yaml`（4 项：A-1 停止/静音、A-2 episode 去重、A-3 D4/D6 诊断、A-4 测试专用受控读数入口）。
+
+---
+
+## 9. 本版复核实证（2026-12-01，只读）
+
+### 9.1 仓库与构建事实
+
+| 检查 | 命令/对象 | 结果 |
+|---|---|---|
+| HEAD / 工作区 | `git rev-parse HEAD`、`git status --short` | `4bb4a9eb877b4a3e42bcb8a2b441d8efc431d79f`；复核开始时干净（写入本版产物前） |
+| Android 子树 | `git rev-parse HEAD:dengbei_care` | `7caa53518f75d8ca8823e1909f37903090654c91`（与 rev 6.0 记录一致） |
+| 产品源码变更 | `git diff a12d12b..HEAD -- dengbei_care/app/src/main`、`-- app/build.gradle.kts` | 均无差异（既有 N-1/N-2/N-3 结论仍指向同一逻辑） |
+| 候选 APK | `sha256sum dengbei_care/app/build/outputs/apk/debug/app-debug.apk` | `4390650919448b6a7ba4b5b546b69ecc582fc40fd06f87445a433499bdc9b689`，10,370,984 B（AB-004） |
+| 三项实现文件 | 目录枚举 `telemetry/`、根包、`diag/`、`app/src/atest/` | 无 `AlarmEpisodeTracker.kt`、无 `AlarmSilencer.kt`、无 `diag/`、无 `atest` 源集 |
+| 构建类型 | `app/build.gradle.kts` | 仅默认 `debug`/`release`，无 `atest`；无 `buildConfigField` |
+
+### 9.2 设计依据的代码状态路径（逐项核对）
+
+| 设计断言 | 实际位置/事实 |
+|---|---|
+| 停止按钮不取消铃震 | `ui/home/HomeFragment.kt` 的 `toggleButton()`（约 163–210 行）仅发 `START_STOP_GUARD` 并写 `measure_state`；`startCountDown` 的 `onFinish`（约 241–243 行）调用 `buttonToggle.callOnClick()` |
+| 触屏静音仅未消费触摸 | `BaseActivity.kt` 仅覆写 `onTouchEvent`，调 `RingtonePlayer.stopAlarm()`、`VibrationPlayer.stopVibration(this)`、`clearAllDeviceAlarms()` |
+| 震动停止依赖缓存引用 | `VibrationPlayer.stopVibration` 只对 `vibrator?.cancel()`，无重新解析 |
+| 铃声启停无同步 | `RingtonePlayer` 的 `mediaPlayer` 无 `@Synchronized`，`stopAlarm` 直接 stop/release/置空 |
+| 普通报警按 900 s 时间节流 | `MqtttService.processTemperatureHumidityData` 约 1212–1230 行：`startData==1` 且 `now - history.lastAlarmTime > 900*1000` 时振动/铃声/通知；`DeviceHistory.lastAlarmTime` 仅内存（约 144–149 行） |
+| 紧急不受节流/开关/守护门控 | 约 1135–1147 行：`EMERGENCY` 在守护判断前每读触发，不更新 `lastAlarmTime` |
+| 通知不可用静默返回 | `sendAlarmNotification`（约 1461 行起）无审计 |
+| 四条开关写入路径 | `MainActivity.setupDefaultPreferences`（约 139–157 行）、`ui/dashboard/DashboardFragment.saveCurrentValues`（全局约 229–247 行、单设备约 258–261 行）、`DeviceParamsBook.initFromGlobalIfAbsent`（约 75 行起） |
+| 注入点可用 | `MqtttService.processTemperatureHumidityData(devId, temperature, humidity, timeOverride)` 为公开方法；BLE 路径约 996–998 行在解码/分类后调用 |
+
+### 9.3 本版未验证（不得写成通过）
+
+- 未连接手机/网关、未安装、未构建、未运行任何用例；设备身份、权限、通知渠道、真实报警行为引用 `artifacts/test_environment_plan_mobile.md` 的 2026-12-01 记录，不是本设计实测。
+- AB-004 仅证明“该提交可构建出该字节”，不证明 A-1/A-2/A-3/A-4 已实现。
+- 真实 RF/传感器判定、下降/紧急物理边界、光强双态、功耗、平台写入/回读、iOS 均未在本版涉及。
