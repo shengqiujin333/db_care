@@ -273,6 +273,7 @@ class MqtttService : MqttService() {
         java.util.concurrent.ConcurrentLinkedQueue()
     override fun onCreate() {
         super.onCreate()
+        instanceRef = java.lang.ref.WeakReference(this)
         homeViewModel = HomeViewModel.getInstance(application)
         notificationViewModel = NotificationsViewModel.getInstance(application)
 
@@ -1074,7 +1075,15 @@ class MqtttService : MqttService() {
     // 处理温度湿度数据,包括报警逻辑。每个设备独立调用。
     // devId 必须是 8 位 HEX 大写无分隔(与 MacIdBook 一致)。
     // timeOverride: MQTT 路径用 payload 里的时间(网关上报时间),BLE 路径不传(用系统时间)。
-    fun processTemperatureHumidityData(devId: String, temperature: Double, humidity: Double, timeOverride: Long? = null) {
+    // skipCloudUpload: 默认 false；仅 atest 受控读数入口传 true，避免测试值写入既有服务。
+    //                  只跳过云上传入队，判定/副作用/落库/UI/守护门控与生产调用点完全一致。
+    fun processTemperatureHumidityData(
+        devId: String,
+        temperature: Double,
+        humidity: Double,
+        timeOverride: Long? = null,
+        skipCloudUpload: Boolean = false
+    ) {
         try {
             val currentTime = timeOverride ?: (System.currentTimeMillis() / 1000) // Unix 秒
 
@@ -1197,7 +1206,8 @@ class MqtttService : MqttService() {
                     Log.e("DataProcessor", "storeTemperatureReading failed: ${e.message}")
                 }
                 // 入库成功后触发云上传:入队按 (dev_id, time) 幂等,门控/退避/独立作用域在 repository 内
-                if (humistartflag == 1) {
+                // AA-007 A-4/D-55: 仅 atest 注入读数跳过上传；BLE/MQTT 生产调用点沿用默认 false。
+                if (humistartflag == 1 && !skipCloudUpload) {
                     try {
                         uploadRepository.enqueueAndUpload(devId, currentTime, temperature, humidity)
                     } catch (e: Exception) {
@@ -1845,7 +1855,20 @@ class MqtttService : MqttService() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    companion object {
+        /** 运行中的服务弱引用。只读访问器，供 atest 受控读数入口确认服务在线。 */
+        @Volatile
+        private var instanceRef: java.lang.ref.WeakReference<MqtttService>? = null
+
+        /**
+         * 只读访问器（AA-007 A-4）：返回当前进程内仍在运行的服务实例，否则 null。
+         * 不启动服务、不改变生命周期/通知/前台语义；正式包内仅用于返回引用。
+         */
+        fun current(): MqtttService? = instanceRef?.get()
+    }
+
     override fun onDestroy() {
+        if (instanceRef?.get() === this) instanceRef = null
         super.onDestroy()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

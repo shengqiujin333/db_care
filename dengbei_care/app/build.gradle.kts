@@ -15,6 +15,10 @@ android {
         versionName = "1.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // AA-007 A-4：测试专用受控读数入口的编译标记。正式构建（debug/release）恒为 false；
+        // 只有 atest 构建类型置 true，且测试代码/清单只存在于 app/src/atest/。
+        buildConfigField("boolean", "ATEST_INGEST", "false")
     }
 
     buildTypes {
@@ -26,6 +30,15 @@ android {
             )
             signingConfig = signingConfigs.getByName("debug")
         }
+
+        // AA-007 A-4（APP-CI，仅测试包）：与 debug 同源同签名同 applicationId，只额外打入
+        // app/src/atest/ 的显式组件广播入口；A-FINAL = debug/release，不含该入口。
+        create("atest") {
+            initWith(getByName("debug"))
+            versionNameSuffix = "-atest"
+            isDebuggable = true
+            buildConfigField("boolean", "ATEST_INGEST", "true")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -36,6 +49,8 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        // AGP 8 默认不生成 BuildConfig；A-4 需要 ATEST_INGEST 标记
+        buildConfig = true
     }
     packaging {
         resources {

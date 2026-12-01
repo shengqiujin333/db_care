@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AA-007 A-4（APP-CI，仅测试包）：
+  该清单只在 `atest` 构建类型下参与合并；A-FINAL（debug/release）不含本文件，
+  因此正式包中不存在 TestFeedReceiver 组件与 atest action。
+  使用显式组件广播（adb am broadcast -n ...），因此不需要 intent-filter。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <receiver
+            android:name=".atest.TestFeedReceiver"
+            android:enabled="true"
+            android:exported="true" />
+    </application>
+
+</manifest>

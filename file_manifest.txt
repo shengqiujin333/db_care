@@ -77,6 +77,7 @@ artifacts/android_fix_D-AA005-1.md | active | Android 集成调试修复 FIX-AA0
 artifacts/android_fix_product_D01-D04a.md | active | Android 集成调试修复 FIX-PROD-01（产品验收 D-01/D-02 底部按钮可达、D-03 控件重叠、D-04a 首页文案；根因/改动/自检/实机复测方法与 D-04b 文档交接）
 artifacts/android_implementation.md | active | Android 实现记录 AIMPL-002（按队列项追加；AA-005 七项 + D-AA005-1 + 产品验收 D-01…D-04a + AA-006 N-1/N-2/N-3 实现与自检）
 artifacts/android_implementation_alarm_episode.md | active | Android 实现记录 AA-007 A-2（D2 普通报警 episode 去重：新增纯逻辑 AlarmEpisodeTracker 与 MyPrefs 持久化 AlarmEpisodeStore，MqtttService 替换 lastAlarmTime 时间节流、开关全 0 不消费、START_STOP_GUARD 清除 episode；宿主机 42 套件 354 项通过、clean assembleDebug 与 APK ed67a44c… 身份、真机 SW-REP-01/SW-GRD-02/SW-REP-03 交软件测试）
+artifacts/android_implementation_alarm_episode_a4_test_entry.md | active | Android 实现记录 AA-007 A-4 测试专用受控读数入口（atest 构建类型与独立源集、ENABLE/FEED 显式组件广播契约、参数校验矩阵、A-FINAL 排除核查方法与结果、A-FINAL/A-TEST 身份与 SHA-256、SW-GRD-02 新值子项复测步骤）
 artifacts/android_implementation_alarm_stop.md | active | Android 实现记录 AA-007 A-1（新增统一取消入口 AlarmSilencer 并接入停止按钮/服务停止意图/Activity dispatchTouchEvent/倒计时到期；RingtonePlayer 同步化、VibrationPlayer 空缓存重解析；宿主机 40 套件 307 项通过、clean assembleDebug 与 APK 3220d5cc… 身份、真机项交软件测试）
 artifacts/android_tasks.yaml | active | Android 待实现任务清单（AA-007 rev 7.0 4 项：A-1 停止/静音统一取消路径、A-2 普通报警 episode 去重、A-3 D4/D6 诊断、A-4 测试专用受控读数入口 A-TEST；含 objective/input_refs/acceptance/metadata、设备条件、正常异常目标、兼容面与 stable_item_id）
 artifacts/backend_feasibility.md | history | 后端可行性探索 BE-EXP-002（2026-11-09 只读 SSH 实测：EMQX 5.8.0/端口/unit/6 路由/401/零业务流量；历史记录保留不改写，当前入口见 backend_feasibility_current.md）
@@ -147,8 +148,12 @@ artifacts/test_design_review_mobile.md | active | 系统架构：双端测试设
 artifacts/test_environment_plan_mobile.md | active | 软件测试：Android 与 iOS 手机 App 真机测试环境搭建方案（2026-12-01 更新 + R13：Android 真机在线；AB-003/AB-004 仅历史对照，当次安装/回装按 A-FINAL/A-TEST 身份；P3/§6.1 同步四项交付与 ATEST_ENABLE/服务重建复位/绑定/服务状态/测试后回装；iOS 源码含 D01 修复但 Mac 22 被拒且未重建、功能增量与 iPhone/签名缺口；三类条件、准备顺序、就绪判据、受控替代与证明边界、证据路径与恢复、真实刺激与测试身份缺项；只规划不搭建）
 dengbei_care/ | active | Android App 工程根（Gradle/Kotlin；本轮按 readme 第 6 点同步修改）
 dengbei_care/_REFACTOR_NOTES.md | active | Android 重构说明
-dengbei_care/app/build.gradle.kts | active | App 模块构建脚本（versionCode 10 / versionName 1.9；宿主机单测 isReturnDefaultValues）
+dengbei_care/app/build.gradle.kts | active | App 模块构建脚本（versionCode 10 / versionName 1.9；宿主机单测 isReturnDefaultValues；AA-007 A-4 新增 atest 构建类型 versionNameSuffix="-atest"、defaultConfig ATEST_INGEST=false 且 atest 覆盖为 true、buildConfig=true；依赖块未改）
 dengbei_care/app/src/androidTest/java/com/jinyuni/dengbei_care/verification/ | active | 真机 instrumented SQLite 验证（ITEM-006/007/009）；已编译打包，设备执行因 Gradle UTP 依赖缺失且无外网而阻塞
+dengbei_care/app/src/atest/ | active | A-TEST 专用源集（仅 atest 构建类型参与编译与清单合并；A-FINAL 不含其字节）
+dengbei_care/app/src/atest/AndroidManifest.xml | active | 仅 atest 清单：显式组件 android:exported=true 的 .atest.TestFeedReceiver（A-4/APP-CI，测试包专用）
+dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommand.kt | active | A-4 受控读数纯逻辑（无 Android 依赖）：ENABLE/FEED action、extras 名、值域 −400…1000 / 0…1000、time_sec 时间窗与非递减、dev_id 规范化、固定拒绝原因
+dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt | active | A-4 atest 广播入口：ENABLE 置进程内存开关（进程死亡/服务重建复位）、FEED 校验后串行调用 MqtttService.processTemperatureHumidityData(..., skipCloudUpload=true)，日志 ATEST_ENABLE/ATEST_FEED accept|reject（不含敏感信息）
 dengbei_care/app/src/main/AndroidManifest.xml | active | 应用清单
 dengbei_care/app/src/main/assets/ | coarse | 内嵌资源（emqxsl-ca.crt、jd-ca.crt、隐私政策/服务条款 HTML）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ | active | 其余 Android 业务源码（MainActivity、MacIdBox、DeviceParamsBook、MyApplication、ui/*、report/* 等）
@@ -156,7 +161,7 @@ dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/AlarmEpisodeStore.kt | a
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/BaseActivity.kt | active | 基类 Activity：dispatchTouchEvent 在 ACTION_DOWN 先静音并清卡片报警态后 return super（不吞触摸）；取代仅接收未消费触摸的 onTouchEvent
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceState.kt | active | 卡片设备状态（移除“30 分钟无数据⇒离线”，改为相对上报时间语义）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt | active | 由 android_engineer 新增或修改的项目相关文件
-dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt | active | 前台服务：BLE 轮询（180 s）、权限策略接入、gateway_ble_addr 连接、MTU/返回长度完整性校验、读取终态链路状态（AA-006 N-2）、占位跳过、批次转发（time:temps:humis）、告警判定、入库、上传分类/阻塞/手动重试、容量 ≤9 前置；AA-007 A-1 收到 START_STOP_GUARD guardaction=0.0 时经 AlarmSilencer 取消铃震；AA-007 A-2 普通报警改用 AlarmEpisodeTracker episode 去重（替换 lastAlarmTime），START_STOP_GUARD 1.0/0.0 清除 episode、保留 lastSideEffectAt
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt | active | 前台服务：BLE 轮询（180 s）、权限策略接入、gateway_ble_addr 连接、MTU/返回长度完整性校验、读取终态链路状态（AA-006 N-2）、占位跳过、批次转发（time:temps:humis）、告警判定、入库、上传分类/阻塞/手动重试、容量 ≤9 前置；AA-007 A-1 收到 START_STOP_GUARD guardaction=0.0 时经 AlarmSilencer 取消铃震；AA-007 A-2 普通报警改用 AlarmEpisodeTracker episode 去重（替换 lastAlarmTime），START_STOP_GUARD 1.0/0.0 清除 episode、保留 lastSideEffectAt；AA-007 A-4 新增只读 companion current() 与 skipCloudUpload 默认 false 内部参数（生产调用点行为不变）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/RingtonePlayer.kt | active | 报警铃声播放（AA-007 A-1：start/stop 同步化、先释放未播放旧实例、stop 后引用置空，不外抛）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/TemperatureDatabaseHelper.kt | active | 本地 SQLite v3（pending_uploads 表/索引、单条读数幂等写入 storeTemperatureReading、时间窗查询 getSamplesInRange）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/VibrationPlayer.kt | active | 报警震动（AA-007 A-1：启停同步化；stopVibration 缓存为空也重新解析 VibratorManager/Vibrator 并 cancel，不外抛）
@@ -209,10 +214,13 @@ dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/notifications/Notific
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/notifications/ScanPermissionWiringTest.kt | active | AA-006 N-1 扫描权限接线静态回归（fragment launcher/无 Activity 级请求/挂起清理）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/Aa005SevenItemVerificationTest.kt | active | 软件测试独立验证（AA-005 七项增量）：权限矩阵/网关身份/批次转发/观测占位与 x10/上传四分类与“401 后全局暂停自动重试”门禁/容量与完整性/规则文案，共 20 项
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmEpisodeDedupItem002VerificationTest.kt | active | AA-007 A-2 宿主机持久化/接线核查 12 项：新键往返与既有键不变、损坏/过期清理、9 台上限、守护清除保留 floor、MqtttService 无 lastAlarmTime、fire+开关门控、onSideEffectFired、紧急路径独立、alarm_events 不变；不替代真机
+dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AtestExclusionVerificationTest.kt | active | AA-007 A-4 正式包排除自检 4 项：ATEST_INGEST 只在 atest 为 true 且只出现一处、atest 入口类与编译标记同进同出（两变体各跑）、main 源集与主清单无 atest 符号、接收器只在 atest 清单 exported
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/DetailPresentationItem012VerificationTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/GatewayReadStateItem002VerificationTest.kt | active | 软件测试独立验证（AA-006 N-2）：读取终态映射矩阵、枚举无 CONNECTING、纯逻辑无 Android 依赖
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/NotificationsPermissionWiringItem001VerificationTest.kt | active | 软件测试独立验证（AA-006 N-1）：权限原因/文案矩阵与 Fragment launcher/挂起清理静态核查
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/ReportRegenerateFeedbackItem003VerificationTest.kt | active | 软件测试独立验证（AA-006 N-3）：重新生成反馈矩阵、按钮恢复与文案常量
+dengbei_care/app/src/testAtest/ | active | atest 变体宿主机单测源集（:app:testAtestUnitTest；只编译测试，不进入任何 APK）
+dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt | active | AA-007 A-4 宿主矩阵 20 项：ATEST_INGEST=true、注入复用生产入口且 skipCloudUpload=true、main 无 atest 引用、启用/服务/绑定/缺失/温湿度边界/时间窗/同秒重放与递减/量化/seq 截断、守护关闭期新值与重启后再注入
 dengbei_care/build.gradle.kts | active | 工程级 Gradle 脚本
 dengbei_care/codegraph.json | active | ?????Android ???? iOS ?????????????????
 dengbei_care/gradle/libs.versions.toml | active | 依赖版本目录（gradle.properties、dependencies.txt、gradlew(.bat) 同级）
@@ -456,6 +464,31 @@ evidence/android_alarm_episode_a2_20261201/test_evidence.md | active | A-2 测�
 evidence/android_alarm_episode_a2_20261201/test_summary.txt | active | 全量用例汇总（42 套件/354 项/0 失败/0 错误/0 跳过；新增 2 套件/47 项）
 evidence/android_alarm_episode_a2_20261201/unit_tests.log | active | testDebugUnitTest --offline 原始输出（BUILD SUCCESSFUL）
 evidence/android_alarm_episode_a2_20261201/verification_notes.md | active | A-2 实现与验证说明：验收项对照、关键细节、CodeGraph 同步记录、未执行真机项与剩余风险
+evidence/android_alarm_episode_a4_20261202/ | active | AA-007 A-4（APP-CI 受控读数入口）本轮实现与构建证据目录：A-FINAL/A-TEST 双包身份、正式包排除核查、宿主机用例与源变更
+evidence/android_alarm_episode_a4_20261202/10_clean_build_and_tests.log | active | clean assembleDebug + assembleAtest + testDebugUnitTest + testAtestUnitTest --offline 原始输出（BUILD SUCCESSFUL，85 tasks）
+evidence/android_alarm_episode_a4_20261202/11_unit_test_summary.txt | active | 单测汇总（debug 43 套件 358 项；atest 44 套件 378 项；均 0 失败/0 错误/0 跳过；新增 AtestFeedCommandTest 20 项、AtestExclusionVerificationTest 4 项）
+evidence/android_alarm_episode_a4_20261202/12_kotlin_warnings.txt | active | 去重后 10 条 Kotlin 告警（全部既有文件，新增文件无告警）
+evidence/android_alarm_episode_a4_20261202/20_sha256.txt | active | A-FINAL 0ff8c00f…0d15（10,381,944 B）与 A-TEST 9820de5d…c690（10,392,719 B）的 SHA-256 与大小
+evidence/android_alarm_episode_a4_20261202/21_apk_badging.txt | active | 两包 aapt badging（applicationId 相同；1.9 与 1.9-atest；versionCode 10/minSdk 26/targetSdk 34）
+evidence/android_alarm_episode_a4_20261202/22_dex_markers.txt | active | dex 标记扫描：A-FINAL 无 atest 包/类/action；A-TEST 含 TestFeedReceiver/AtestFeedCommand/atest.ENABLE/atest.FEED；两包均含 AlarmEpisodeTracker
+evidence/android_alarm_episode_a4_20261202/23_manifest_components.txt | active | 清单核查摘要：A-FINAL receiver 9 个且 atest 标记 0；A-TEST receiver 10 个含 com.jinyuni.dengbei_care.atest.TestFeedReceiver
+evidence/android_alarm_episode_a4_20261202/23a_manifest_debug.txt | active | A-FINAL 合并后 AndroidManifest 原始 xmltree
+evidence/android_alarm_episode_a4_20261202/23b_manifest_atest.txt | active | A-TEST 合并后 AndroidManifest 原始 xmltree（含测试接收器）
+evidence/android_alarm_episode_a4_20261202/24_identity_and_permission_diff.txt | active | 两包包身份与权限集合对比（各 22 项，差异为空）
+evidence/android_alarm_episode_a4_20261202/25_apksigner_verify.txt | active | 两包 apksigner verify --print-certs（同一 Android Debug 证书 773e4e…9255）
+evidence/android_alarm_episode_a4_20261202/26_dex_d2_markers.txt | active | D2 修复保持核查：lastAlarmTime=0、alarm_episode_/AlarmEpisodeStore/EPISODE_ALREADY_ALARMED/FLOOR_NOT_ELAPSED 均在两包内
+evidence/android_alarm_episode_a4_20261202/27_source_changes.txt | active | 本轮变更清单：基线提交 6cdacf3、git status、7 个变更/新增源码 sha256 与大小
+evidence/android_alarm_episode_a4_20261202/28_release_dex_markers.txt | active | release 构建 A-FINAL 排除核查：atest 包/TestFeedReceiver/AtestFeedCommand/atest action 均为 0，附 release APK SHA-256
+evidence/android_alarm_episode_a4_20261202/28a_manifest_release.txt | active | release 合并后 AndroidManifest 原始 xmltree
+evidence/android_alarm_episode_a4_20261202/28b_release_manifest_check.txt | active | release 清单核查摘要：receiver 9 个、atest 标记 0
+evidence/android_alarm_episode_a4_20261202/check_manifest_entries.py | active | 只读脚本：核对本次新增清单条目对应路径是否真实存在（仓库内无 check_file_manifest.py）
+evidence/android_alarm_episode_a4_20261202/check_release_manifest.py | active | 只读脚本：核查 release 合并清单是否含测试入口
+evidence/android_alarm_episode_a4_20261202/diff_badging.py | active | 只读核查脚本：对比两包 badging 的包身份与权限集合
+evidence/android_alarm_episode_a4_20261202/gen_source_changes.py | active | 只读脚本：生成基线提交、git status 与源码 sha256 清单
+evidence/android_alarm_episode_a4_20261202/gen_test_summary.py | active | 只读脚本：从 JUnit XML 与 clean 构建日志生成单测/告警汇总
+evidence/android_alarm_episode_a4_20261202/scan_apk_markers.py | active | 只读核查脚本：扫描 APK dex 中 atest 测试入口与生产模块标记（不进入 APK）
+evidence/android_alarm_episode_a4_20261202/scan_d2_markers.py | active | 只读核查脚本：扫描 APK dex 中 D2 episode 去重标记与已移除的 lastAlarmTime
+evidence/android_alarm_episode_a4_20261202/test_evidence.md | active | A-4 测试证据：构建/身份/正式包排除/宿主机用例结果、D2 保持与未执行真机项（SW-GRD-02 交软件测试）
 evidence/android_alarm_stop_a1_20261201/ | active | AA-007 A-1（D1/D3）取消当前报警实现与宿主机构建证据目录（APK 3220d5cc…）
 evidence/android_alarm_stop_a1_20261201/apk_badging.txt | active | 修复版 APK aapt badging（与 AB-004 逐行一致：versionCode 10/versionName 1.9/minSdk 26/targetSdk 34、权限与组件未变）
 evidence/android_alarm_stop_a1_20261201/apk_dex_check.txt | active | 打包 dex 字符串核查（AlarmSilencer/activity_touch/service_guard_stop/stop_button 均在包内）
