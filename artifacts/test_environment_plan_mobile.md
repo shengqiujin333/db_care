@@ -1,24 +1,24 @@
 # 手机 App 真机测试环境搭建方案（Android / iOS）
 
-状态：测试环境搭建计划（`ENVIRONMENT_PLAN_READY`）。本文件只规划环境、准备顺序、就绪判据、替代方式与恢复，不执行安装、构建、烧录、串口采集、设备业务操作或服务写入；实际搭建与测试由后续获准能力执行。
+状态：测试环境搭建计划（`ENVIRONMENT_PLAN_READY`）。本文件只规划环境、准备顺序、就绪判据、替代方式与恢复，不执行安装、构建、烧录、串口采集、设备业务操作或服务写入；实际搭建与测试由后续获准能力执行。**R13 修订（2026-12-01）**：AB-003/AB-004 仅作历史对照；正式安装/回装门槛改为**当次实现交付的 A-FINAL/A-TEST 身份**，并同步 A-1/A-2/A-3/A-4 四项交付、`ATEST_ENABLE`/服务重建复位/绑定/服务状态与测试后回装步骤。本修订不要求现在搭建环境或构建产品。
 负责角色：软件测试
-计划日期：2026-12-01（Asia/Shanghai）；本轮限时只读检查窗口 2026-12-01T12:05Z ~ 12:10Z
-计划依据：Project Goal；`runtime/environment.yaml`、`runtime/permissions.yaml`；`artifacts/software_test_design_mobile.md`（TD-MOB-001 v1.3）；`artifacts/test_design_review_mobile.md`；`artifacts/system_analysis_mobile_current.md`；`artifacts/android_build.md`（AB-004）；`artifacts/ios_implementation.md`；`artifacts/ios_scaffold_fix.md`；`evidence/ios_scaffold_20261129/test_report.md`；`evidence/ios_scaffold_failure_analysis_20261129/triage.md`；`artifacts/android_tasks.yaml`；`artifacts/ios_tasks.yaml`；`服务器迁移记录.md`；`docs/` 产品文档。
-原始检查记录：`evidence/test_env_plan_20261201/checks.txt`。
+计划日期：2026-12-01（Asia/Shanghai）；本轮限时只读检查窗口 2026-12-01T12:05Z ~ 12:10Z；修订日期：2026-12-01（R13）
+计划依据：Project Goal；`runtime/environment.yaml`、`runtime/permissions.yaml`；`artifacts/software_test_design_mobile.md`（TD-MOB-001 v1.5）；`artifacts/test_design_review_mobile.md`（R13）；`artifacts/system_analysis_mobile_current.md`；`artifacts/android_architecture.md`（AA-007 rev 7.0 A-4）；`artifacts/android_tasks.yaml`；`artifacts/ios_implementation.md`；`artifacts/ios_scaffold_fix.md`；`evidence/ios_scaffold_20261129/test_report.md`；`evidence/ios_scaffold_failure_analysis_20261129/triage.md`；`artifacts/ios_tasks.yaml`；`服务器迁移记录.md`；`docs/` 产品文档。
+原始检查记录：`evidence/test_env_plan_20261201/checks.txt`（以下 §2 的历史实测原文只对 2026-12-01 检查窗口有效）。
 
 ---
 
 ## 0. 结论摘要
 
-1. **Android 具备开始真机验证的主要条件**：Redmi 8A（`12f046690506`）本轮在线，Android 10 / API 29；本轮 AB-004 APK 已在构建目录且 SHA-256 `4390650919448b6a7ba4b5b546b69ecc582fc40fd06f87445a433499bdc9b689` 与 `artifacts/android_build.md` 一致；JDK 21.0.2、SDK 平台 29/30/31/34、Gradle wrapper、ADB 均在位。**但设备上仍是 AB-003 旧候选**（`base.apk` SHA-256 `80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b`），AB-004 尚未安装；安装前必须重新核对产物哈希，安装后重新绑定安装身份。
-2. **Android 本轮候选不包含三项已批准的新实现**：`alarm-stop-cancel/v1`（D1/D3 取消报警）、`alarm-episode-dedup/v1`（D2 同值重复报警）、`alarm-diagnostics/v1`（A-3 诊断）尚未进入任何已交付 APK。对应用例在实现交付前不能开始，不能把 AB-003/AB-004 的旧行为写成这些缺陷已修复。
+1. **Android 具备开始真机验证的主要条件**：Redmi 8A（`12f046690506`）本轮在线，Android 10 / API 29；2026-12-01 检查窗口内构建目录的 AB-004 APK SHA-256 `4390650919448b6a7ba4b5b546b69ecc582fc40fd06f87445a433499bdc9b689` 与 `artifacts/android_build.md` 一致，JDK 21.0.2、SDK 平台 29/30/31/34、Gradle wrapper、ADB 均在位。**但该窗口设备上仍是 AB-003 旧候选**（`base.apk` SHA-256 `80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b`），AB-004 未安装。**自 R13 起，AB-003/AB-004 只作历史对照与回退参照**；正式执行不要求新修复包匹配任一旧摘要，以当次实现交付清单的 A-FINAL/A-TEST 身份为准（P3/§6.1）。
+2. **Android 当次交付须包含四项已批准的新实现**：`alarm-stop-cancel/v1`（D1/D3 取消报警）、`alarm-episode-dedup/v1`（D2 同值重复报警）、`alarm-diagnostics/v1`（A-3 诊断）、`controlled-reading-input/v1`（A-4 测试专用受控读数入口）尚未进入任何已交付 APK。对应用例在实现交付前不能开始；不得把 AB-003/AB-004 的旧行为写成这些缺陷已修复或设施可用。
 3. **iOS 侧“工程与 Mac 工具链”已实测过，但当前不可用且 App 尚未构建成功**：2026-11-29 在 Mac 上实测 macOS 15.5、Xcode 16.4、iPhoneOS SDK 18.5、Swift 6.1.2，`xcodebuild -list` 通过、`swift test` 21/21 通过、SPM 依赖解析一致；同次 App target 构建因 `IOS-SCAFFOLD-D01`（`LegalDocumentView.swift` 的 Binding 投影误用）失败。修复已写入源码（当前为 `$loadFailed`），**但尚未在 Mac 上重新构建**。本轮 `192.168.0.103:22` 返回连接被拒绝（11-29 为 OPEN），原因未判定；iPhone、签名、描述文件、UDID 均未确认。
 4. **iOS 功能实现仅完成脚手架**：仓库现有 iOS 工程基线（三页签壳、隐私同意、Core 包、常量与纯逻辑），`ios_tasks.yaml` 中本地数据、BLE 链路、MQTT/上传、报警静音、UI 对等、报告/后台、受控测试夹具、真机构建安装等 8 个增量尚未交付。iOS 功能测试环境须随实现增量逐项搭建，不能仅凭脚手架声称功能验证条件具备。
 5. **真实物理刺激不可得且不可自行构造**：现场有光、不能调温、不能改变光强、不能测功耗（用户明确决定）。当前发布固件 `LIGHT_DARK_THRESHOLD_CODE=0`，室温环境不会自然触发“升温 >0.9 ℃ 且无光”；对应 Alarm/GRD 分支必须依赖受控输入，相关结论保持 `NOT_EXECUTED` 或按替代层级限定。
-6. **受控输入与链路设施尚未交付**：Android `TEST_FEED_READING`/A-TEST、iOS `TestFixture`/I-TEST、固件 `INJ-S/INJ-L/INJ-F` 构建、上传响应桩均未见交付记录。TD-MOB-001 §4.4 将 Android/iOS 读取级受控输入列为报警触发与守护恢复的可测性依赖；缺失时相应子项不能执行，阶段按“验证未完成”记录，不判为产品功能缺陷。
+6. **受控输入与链路设施尚未交付**：Android A-4 的 `atest`/`ATEST_ENABLE`/`TEST_FEED_READING` 已由 AA-007 rev 7.0 批准为实现契约但**尚未构建/安装**；iOS `TestFixture`/I-TEST、固件 `INJ-S/INJ-L/INJ-F` 构建、上传响应桩均未见交付记录。TD-MOB-001 §4.4 将 Android/iOS 读取级受控输入列为报警触发与守护恢复的可测性依赖；Android A-4 未交付 ⇒ `F-IMPL` 交付缺项，iOS 未交付 ⇒ 对应子项 `NOT_EXECUTED`，阶段按“验证未完成”记录，不判为产品功能缺陷。
 7. **既有服务入口本轮可达**：`8.140.23.253` 的 5000/8883/18083 端口 OPEN；但业务响应、TLS 证书链、MQTT CONNACK、上传受理与持久化均未核验；平台字段级回读仍按用户既有决定不执行。
-8. **可复用条件**：Android 真机与构建工具链、AB-004 产物、AB-003 回退包、COM43/DAPLink 硬件、既有服务入口、既有测试设计与证据规范、iOS 工程与 Mac 历史实测记录、`swift test` 基线。
-9. **主要新增/持续缺口**：iOS App 修复后重建、Mac 当前不可达、iPhone 与签名资产、iOS 功能增量、Android 三项实现、受控输入设施、隔离测试身份与 MQTT 凭据、传感器/网关在线身份、FX2 当次连接串、API 31+ 设备与多设备容量。
+8. **可复用条件**：Android 真机与构建工具链、AB-003/AB-004 历史对照产物、COM43/DAPLink 硬件、既有服务入口、既有测试设计与证据规范、iOS 工程与 Mac 历史实测记录、`swift test` 基线。
+9. **主要新增/持续缺口**：iOS App 修复后重建、Mac 当前不可达、iPhone 与签名资产、iOS 功能增量、Android 四项实现、受控输入设施、隔离测试身份与 MQTT 凭据、传感器/网关在线身份、FX2 当次连接串、API 31+ 设备与多设备容量。
 10. **本计划状态**：计划可交付；环境整体**未就绪**。计划中的待办是否采纳由人决定，不代表 Android 或 iOS 任一端功能通过。
 
 ---
@@ -38,7 +38,7 @@
 - 不重新部署既有服务，不直连数据库，不调用未授权的写入/回读接口。
 - 不安装/卸载手机应用、不清空应用数据、不烧录/复位目标，除非由获准的测试执行能力在对应阶段按已批准步骤执行。
 - 不以模拟器、宿主单元测试、App 注入或缓存复读代替真机/真实链路验收；替代方式只在其声明的证明范围内成立。
-- 不把尚未交付的实现项（Android 三项、iOS 功能增量、受控输入设施）写成环境已具备或功能已通过。
+- 不把尚未交付的实现项（Android 四项、iOS 功能增量、受控输入设施）写成环境已具备或功能已通过。
 
 ---
 
@@ -50,7 +50,7 @@
 |---|---|---|
 | Android 真机 | `adb devices -l`：`12f046690506 device product:olivelite model:Redmi_8A`；Android 10 / API 29 | **已核实本轮在线**（不证明业务） |
 | 设备已安装 App | `com.jinyuni.dengbei_care`，`versionCode 10 / versionName 1.9`；`base.apk` SHA-256 `80232c50…de4b`；`firstInstallTime=lastUpdateTime=2026-11-26 23:39:36` | **已核实为 AB-003 旧候选**（不是本轮构建） |
-| 本轮 Android APK | `dengbei_care/app/build/outputs/apk/debug/app-debug.apk`，10,370,984 B，SHA-256 `43906509…b689`，与 AB-004 记录一致 | **本轮产物在位且身份一致**，未安装 |
+| 本轮 Android APK（历史对照） | `dengbei_care/app/build/outputs/apk/debug/app-debug.apk`，10,370,984 B，SHA-256 `43906509…b689`，与 AB-004 记录一致 | **2026-12-01 窗口产物在位且身份一致（仅历史对照，非当次安装门槛）**，未安装 |
 | Android 构建工具 | JDK 21.0.2；SDK 平台 29/30/31/34；Gradle wrapper 在位 | **配置在位**，本轮未构建 |
 | 手机无线/权限 | `bluetooth_on=1`；`location_mode=3`；FINE/COARSE 定位 granted；BLUETOOTH/BLUETOOTH_ADMIN、INTERNET、VIBRATE、WAKE_LOCK granted；CAMERA denied | **已核实状态**（通知渠道/音量/勿扰未查） |
 | 传感器串口 | `COM43 = Prolific USB-to-Serial (067B:2303) LOCATION=1-9.4.2` | **适配器在位**；板上电/UART1/镜像未核验 |
@@ -73,7 +73,7 @@
 
 1. **Android 真机在线**：Redmi 8A / `12f046690506` / Android 10 / API 29；ADB 可读写身份与包信息。
 2. **AB-003 安装身份**：包名 `com.jinyuni.dengbei_care`、`vC10/vN1.9`、`base.apk` SHA-256 `80232c50…de4b`、安装时间 2026-11-26 23:39:36；可作为覆盖升级/回退对照，但不得当作本轮构建。
-3. **AB-004 产物身份**：`app-debug.apk` 10,370,984 B、SHA-256 `43906509…b689`，与 `artifacts/android_build.md` 声明一致；可直接用于安装准备（本计划未安装）。
+3. **AB-004 产物身份（历史对照）**：`app-debug.apk` 10,370,984 B、SHA-256 `43906509…b689`，与 `artifacts/android_build.md` 声明一致；该记录只对 2026-12-01 检查窗口有效，**不再作为当次安装/回装门槛**（R13）。
 4. **Android 构建工具链在位**：JDK 21.0.2、SDK 平台 29/30/31/34、Gradle wrapper；历史记录显示 Gradle 8.4 缓存、离线构建可用（本轮未复跑）。
 5. **COM43 串口适配器在位**；**COM26 调试器 CDC 在位**。
 6. **既有服务端口可达**：5000/8883/18083 TCP OPEN；EMQX Dashboard 与注册服务历史有 HTTP 响应（本轮未复测业务）。
@@ -85,8 +85,8 @@
 
 | 条件 | 配置/历史依据 | 待核验内容 |
 |---|---|---|
-| AB-004 安装与启动 | APK 与构建记录一致 | 安装（优先 `install -r` 保留数据）、安装后 `base.apk` 哈希、启动无崩溃/ANR、版本身份与构建产物绑定 |
-| Android 三项实现 | `artifacts/android_tasks.yaml` | `alarm-stop-cancel/v1`、`alarm-episode-dedup/v1`、`alarm-diagnostics/v1` 是否交付；未交付则对应用例不能执行 |
+| 当次 A-FINAL 安装与启动 | 当次实现交付清单（源码提交/构建命令/APK SHA-256/大小/签名）；AB-003/AB-004 仅历史对照 | 安装（优先 `install -r` 保留数据）、安装后 `base.apk` 哈希与**当次 A-FINAL**一致（不要求匹配 AB-004）、启动无崩溃/ANR、版本身份与构建产物绑定 |
+| Android 四项实现 | `artifacts/android_tasks.yaml` | `alarm-stop-cancel/v1`、`alarm-episode-dedup/v1`、`alarm-diagnostics/v1`、`controlled-reading-input/v1` 是否交付；未交付则对应用例不能执行 |
 | 传感器板 + UART1 | `COM43/9600 8N1`；`docs/03_传感器调试串口手册.md`；历史 BOOT/S/G/P 行 | 板上电、接线、波特率、板上镜像（发布 `FD-002r8` 或测试构建）、`BOOT uid`、周期 `S/G/P` 实际输出 |
 | CW-DAPLink + Keil | 工程 `MDK/Project.uvprojx`、工程保存调试器/Flash 算法 | Keil 能否识别目标、编译/下载/Verify OK；不得另选芯片或固件；仅传感器工程 |
 | 网关 | 既有设备；App 发现/配对流程 | 供电、433 接收、BLE 名称/地址、`GwID`、`devCount`、`valueSize`、MTU、缓存复读 |
@@ -97,14 +97,14 @@
 | iOS Mac 条件 | 11-29 实测 Mac `mac@192.168.0.103` | 当前 SSH 可达性与认证、macOS/Xcode/SDK、磁盘/工作路径；本轮 22 端口被拒 |
 | iOS 构建与签名 | 11-29 构建环境；`Base.xcconfig`、`Signing.example.xcconfig` | 修复后 App target 重建、`codesign`、Team/证书/描述文件/Bundle ID 匹配 |
 | iPhone 真机 | 无当前记录 | 型号/OS/UDID、配对信任、开发者模式、iOS 14 兼容性、安装与启动 |
-| 受控输入设施 | TD-MOB-001 §4.4 | Android A-TEST/`TEST_FEED_READING`、iOS I-TEST/`TestFixture`、上传桩是否交付；默认关闭、正式包排除 |
+| 受控输入设施 | TD-MOB-001 §4.4 | Android A-4 `atest`/`ATEST_ENABLE`/`TEST_FEED_READING`、iOS I-TEST/`TestFixture`、上传桩是否交付；默认关闭、正式包排除 |
 
 ### 3.3 缺少条件
 
 1. **iOS 修复后构建未执行**：源码已修，但 Mac 本轮不可达，无 `BUILD SUCCEEDED` 与 `.app` 产物；AVD/模拟器不能替代。
 2. **iPhone 与签名资产未知**：无 UDID、型号、OS、Team、证书、描述文件；真机安装验证无法开始。
 3. **iOS 功能实现仅脚手架**：`ios_tasks.yaml` 的 8 个增量中，本地数据、BLE、MQTT/上传、报警静音、UI 对等、报告/后台、受控夹具、真机构建安装尚未交付；功能测试环境须随增量逐项建立。
-4. **Android 三项已批准实现未交付**：D1/D3、D2、A-3；对应缺陷/诊断用例在交付前不能执行，也不能用旧候选结论外推。
+4. **Android 四项已批准实现未交付**：D1/D3、D2、A-3、A-4；对应缺陷/诊断/受控输入用例在交付前不能执行，也不能用旧候选结论外推。
 5. **读取级受控输入未交付**：无法在当前物理条件下驱动“升温 >0.9 ℃ 且无光”、下降/紧急、守护新读数恢复等分支；相关子项 `NOT_EXECUTED`。
 6. **固件注入构建与上传桩未交付**：`INJ-S/INJ-L/INJ-F` 属跨链路补充条件（不是手机 App 交付义务）；`UPLOAD-STUB` 属可选补充。缺失只缩小证明范围。
 7. **物理刺激缺失**：有光、不可调温/调光；发布固件阈值 0。相关真实物理用例按用户决定 `NOT_EXECUTED`/`APPROVED_DEFERRED`。
@@ -120,7 +120,7 @@
 
 | 对象 | 真实设备/服务 | 刺激/触发入口 | 观察入口 | 证据 |
 |---|---|---|---|---|
-| Android App | Redmi 8A `12f046690506`；AB-004 本轮 APK | 安装/升级、启动、UI 操作、网关扫描/连接、守护开关、参数修改、报警/停止 | `adb`（install/logcat/dumpsys/ui dump/screencap/screenrecord）、`uiautomator2`、`run-as` prefs、`run-as` 复制 DB | 原始 logcat、UI XML、截图/录屏、包身份与哈希、prefs、DB 副本 |
+| Android App | Redmi 8A `12f046690506`；当次 A-FINAL（受控输入用例用 A-TEST） | 安装/升级、启动、UI 操作、网关扫描/连接、守护开关、参数修改、报警/停止 | `adb`（install/logcat/dumpsys/ui dump/screencap/screenrecord）、`uiautomator2`、`run-as` prefs、`run-as` 复制 DB | 原始 logcat、UI XML、截图/录屏、包身份与哈希、prefs、DB 副本 |
 | iOS App | 用户 iPhone（经 Mac）；修复后构建的 I-FINAL/I-TEST | Xcode 构建/签名/安装、XCUITest 或人工 UI 操作、BLE 扫描/连接、通知/声音/震动、后台/锁屏 | Xcode Devices、`xcrun devicectl`、设备控制台/`log stream`、XCUITest、屏幕录制、容器文件只读复制 | 构建日志、`codesign`、安装身份、设备日志、测试结果、截图/录屏 |
 | 传感器 | CW32L010 + GXHT40 + 光敏 + UM2005C | 上电/复位；必要时下载测试注入构建；不调温/不调光 | COM43 9600 8N1 原始串口；逻辑分析仪 D0/D1 | 原始串口字节+时间戳、`BOOT uid`、`S/G/P/y`、`.sr` 与采样参数 |
 | 网关 | CH592/beiwov2 既有网关 | 供电；由手机 App 正常发现/配对/绑定；不改固件、不刷写 | App BLE 日志/读取终态；平台 MQTT 客户端观察；无独立管理入口 | App logcat/Console、`GwID`/`devCount`/`valueSize`/MTU、缓存值、读取时刻 |
@@ -146,8 +146,8 @@
 ### P0 版本、范围与授权冻结
 
 1. 读取 `file_manifest.txt`、`git status`、`git log`；记录 HEAD、工作区状态、本轮变更提交。
-2. 确认本轮 Android 候选为 AB-004（哈希 `43906509…b689`）；确认 iOS 源码树版本与 IOS-SCAFFOLD-D01 修复提交；iOS 功能增量未交付时明确列出。
-3. 确认测试对象是本轮构建，不得复用 AB-003/旧证据；列出本轮必须覆盖的功能矩阵与不在范围的项（TD-MOB-001 v1.3）。
+2. 确认当次 Android 实现交付：源码提交、构建命令、**A-FINAL** APK SHA-256/大小/签名/versionCode/Name，以及 **A-TEST**（`atest`，`1.9-atest`）身份；AB-003/AB-004 只作历史对照。确认 iOS 源码树版本与 IOS-SCAFFOLD-D01 修复提交；iOS 功能增量未交付时明确列出。
+3. 确认测试对象是当次构建（A-FINAL/A-TEST、I-FINAL/I-TEST 分别记录），不得复用 AB-003/AB-004 或旧证据；列出本轮必须覆盖的功能矩阵与不在范围的项（TD-MOB-001 v1.5）。
 4. 确认设备使用授权：Android 真机、传感器/网关、逻辑分析仪、既有服务只读入口、Mac/iPhone；确认无未授权的写/部署/DB 操作。
 5. 形成本轮测试身份与数据策略：隔离手机号/账号、测试网关 MAC、测试 `dev_id`、测试温湿度；真实用户数据禁用。
 
@@ -174,14 +174,17 @@
 
 **产物**：`10_android_device.txt`、`11_sensor_boot.txt`、`12_sigrok_probe.txt`、`13_gateway_identity.txt`、`14_iphone_state.txt`。
 
-### P3 构建、签名与安装
+### P3 构建、签名与安装（按当次交付身份，R13）
 
-1. Android：本轮 AB-004 已产出；安装前重新计算 `app-debug.apk` SHA-256，与 AB-004 不一致即重建/停止。如执行重建，记录源码提交、构建命令、日志、APK 哈希、`aapt dump badging`、`apksigner verify --print-certs`。
-2. Android 安装：优先 `adb -s 12f046690506 install -r <apk>` 保留数据；若签名/版本冲突，必须由测试执行能力确认数据可丢并记录后才允许卸载安装。安装后拉取 `base.apk` 复算 SHA-256，确认与 AB-004 一致。
-3. iOS：在 Mac 上以修复后源码和实际工程构建；记录 `xcodebuild` 日志、`codesign` 输出、Bundle ID、版本、构建号；通过 `xcrun devicectl` 安装到已连接 iPhone。
-4. 安装后再次读取设备上的包身份/签名/哈希（Android `base.apk`；iOS 安装应用标识与版本），与构建产物绑定。
+1. **选择当次交付**：从当次实现交付清单读取 **A-FINAL**（官方构建入口产物）与 **A-TEST**（`atest`）的源码提交、构建命令、APK SHA-256/大小/签名/versionCode/Name；AB-003/AB-004 **不作为安装门槛**。若需重建，记录源码提交、构建命令/日志、`aapt dump badging`、`apksigner verify --print-certs`。
+2. **A-FINAL 安装**：优先 `adb -s 12f046690506 install -r <A-FINAL.apk>` 保留数据；若签名/版本冲突，必须由测试执行能力确认数据可丢并记录后才允许卸载安装。安装后拉取 `base.apk` 复算 SHA-256，确认与**当次 A-FINAL**一致；**不要求匹配 AB-004 `43906509…`**。
+3. **A-TEST 安装（仅受控输入用例）**：同 applicationId 覆盖安装 A-TEST（`versionName=1.9-atest`），记录安装身份；优先保留数据；A-TEST 不是交付对象。
+4. **A-4 就绪检查**：确认 `atest` 接收器组件存在；每次进程启动/服务重建后发送 `ATEST_ENABLE` 并取得 `ATEST_ENABLE ok`；确认 `MqtttService.current()!=null`、目标 `dev_id` 已绑定、服务在线；发送一条合法 `TEST_FEED_READING` 取得 `ATEST_FEED accept`（详见 TD-MOB-001 §4.3.2/§6.1）。未重新启用即注入应被拒（`not_enabled`）。
+5. **iOS**：在 Mac 上以修复后源码和实际工程构建；记录 `xcodebuild` 日志、`codesign` 输出、Bundle ID、版本、构建号；通过 `xcrun devicectl` 安装到已连接 iPhone；I-FINAL/I-TEST 分别记录。
+6. **安装后身份绑定**：再次读取设备上的包身份/签名/哈希（Android `base.apk`；iOS 安装应用标识与版本），与当次构建产物绑定；记录 A-FINAL/A-TEST 安装/回退前后状态。
+7. **测试后回装**：按 P6/§8 处理测试数据，重装**当次 A-FINAL**（不是 AB-004），回读身份并确认无 `atest` 测试入口。
 
-**产物**：`20_android_build.txt`、`21_android_install.txt`、`22_ios_build_sign.txt`、`23_ios_install.txt`。
+**产物**：`20_android_build.txt`（A-FINAL/A-TEST 分别）、`21_android_install.txt`、`21b_android_atest_ready.txt`、`22_ios_build_sign.txt`、`23_ios_install.txt`、`24_android_restore.txt`。
 
 ### P4 服务、网络与测试身份
 
@@ -204,7 +207,7 @@
 
 ### P6 刺激、记录与恢复
 
-1. 按 TD-MOB-001 v1.3 执行正常/异常/报警/取消/守护/重启等用例；每例记录刺激、时刻、版本、设备、参数、观察结果。
+1. 按 TD-MOB-001 v1.5 执行正常/异常/报警/取消/守护/重启等用例；每例记录刺激、时刻、版本、设备、参数、观察结果。A-TEST 注入按 TD-MOB-001 §4.3.2/§6.1 记录 `seq` 与来源区分。
 2. 测试注入构建仅用于测试；测试结束恢复发布固件并 `Verify OK`，确认无 `TINJ`。
 3. 恢复临时参数、权限、绑定、网络、App 版本/数据；记录保留或清理的测试数据。
 4. 归档证据，更新 manifest 中的正式产物。
@@ -221,12 +224,14 @@
 
 - `adb devices -l` 中目标 serial 状态为 `device`（非 `unauthorized/offline`）。
 - 型号/OS/API 与配置一致：Redmi 8A、Android 10、API 29、serial `12f046690506`。
-- 本轮 APK 的 SHA-256/versionCode/versionName/签名已记录；设备 `base.apk` 哈希与之一致（AB-004 为 `43906509…b689`）。
+- **当次 A-FINAL** 的 SHA-256/versionCode/versionName/签名已记录；设备 `base.apk` 哈希与**当次 A-FINAL**一致（R13：不以 AB-004 `43906509…b689` 作为门槛）。
+- **A-TEST**（使用受控输入时）的 `1.9-atest`/SHA-256/签名单独记录，且与 A-FINAL 可区分；A-TEST 安装不改变正式交付身份。
+- **A-4 就绪**：`ATEST_ENABLE` 返回/日志 `ok`；服务运行、`dev_id` 已绑定；一次合法 `TEST_FEED_READING` 得到 `ATEST_FEED accept`；重启/服务重建后未重新启用被拒（`not_enabled`）。
 - App 可启动，无启动崩溃/ANR；首页、设备列表、设置页可达。
 - 蓝牙、定位权限实际授予；蓝牙开启；能发起扫描并得到可判定的结果（成功或明确失败原因）。
 - 通知渠道/音量/勿扰/MIUI 省电白名单状态已记录；测试期间观测不被系统清理打断（若发生如实记录）。
 - logcat、UI dump、prefs、DB 读取通道均可用；证据能关联到同一时间窗。
-- Android 三项新增实现（D1/D3、D2、A-3）如未交付，对应用例标记 `NOT_EXECUTED` 并注明实现交付缺项。
+- Android 四项新增实现（D1/D3、D2、A-3、A-4）如未交付，对应用例标记 `NOT_EXECUTED`/`F-IMPL` 并注明实现交付缺项。
 
 ### 6.2 iOS 真机与签名
 
@@ -274,12 +279,14 @@
 
 ## 7. 受控替代方式与证明范围
 
-> 依据 TD-MOB-001 v1.3 §4.2–§4.4。真实条件不足时选择最低必要层级，证据中注明层级；任何替代都不得写成“真实链路通过”或“真机验收通过”。
+> 依据 TD-MOB-001 v1.5 §4.1–§4.4。真实条件不足时选择最低必要层级，证据中注明层级；任何替代都不得写成“真实链路通过”或“真机验收通过”。
+>
+> **层级字典对照（N1）**：本表 L0–L9 是**本环境计划的“替代方式编号”**，与 TD-MOB-001 §4.1 的证据层级（L0/L1a/L1b/L2a/L2b/L3–L8）及 AA-007 A-4 的 `L1` 不是同一字典。对应关系：本表 **L1 读取级受控输入 = TD-MOB-001 `L2a` = AA-007 `L1`**；本表 L2 固件注入对应 TD 的 `L1a`/`L1b`；本表 L3 帧级对应 TD 的 `L2b`。证据中必须同时写出替代方式、`reading/cipher/plain`、包身份与证明范围，不得把读取级（L2a）与固件采样注入（L1a）混用。
 
 | 层级 | 方式 | 使用条件 | 能证明 | 不能证明 |
 |---|---|---|---|---|
 | L0 真实网关缓存复读 | 使用网关已缓存的有效块，App 按 180 s 读取；先记录 `C_old` 再读取 | 网关已有缓存；记录缓存值与读取时刻 | App 读取、解析、显示、入库、报警节流与取消 | 无采样代次/序号，不能证明是新采样；不能证明实时性 |
-| L1 读取级受控输入（APP-CI） | Android `TEST_FEED_READING`/A-TEST；iOS `TestFixture`/I-TEST；默认关闭、正式包排除 | 实现已交付受控读数入口；记录注入层与开关 | 报警触发/取消、下降/紧急、守护新读数恢复等 App 用户可见行为 | 不证明 BLE/433/网关/传感器自然判定；不得作为 I-FINAL/A-FINAL 交付对象 |
+| L1 读取级受控输入（APP-CI；=TD `L2a`；AA-007 `L1`） | Android `TEST_FEED_READING`/A-TEST；iOS `TestFixture`/I-TEST；默认关闭、正式包排除 | 实现已交付受控读数入口；记录注入层与开关 | 报警触发/取消、下降/紧急、守护新读数恢复等 App 用户可见行为 | 不证明 BLE/433/网关/传感器自然判定；不得作为 I-FINAL/A-FINAL 交付对象 |
 | L2 固件注入（FW-INJ-S/L/F） | 传感器测试构建注入判定前采样/判定后强制发送/光照分类 | 测试构建已交付、烧录、`TINJ` 可观测；测试后恢复发布镜像 | 真实判定/组帧/CRC/Feistel/433/网关/BLE/App 的链路转发与显示 | 注入值不是物理量；不证明传感器对物理刺激的响应；缺构建时相关链路用例 `NOT_EXECUTED` |
 | L3 帧级受控输入（APP-FRAME） | Android `TEST_FEED_FRAME cipher/plain`；iOS `IOS-H-FRAME` | 仅测试版；正式候选排除 | App 解密/守卫/解码/分流/无效帧拒绝的真机集成 | 不证明 BLE 传输、433、网关；非退出必需；可只由宿主测试覆盖纯逻辑分支 |
 | L4 上传响应桩（UPLOAD-STUB） | Android `TEST_UPLOAD_BASE_URL`；iOS `IOS-UPLOAD-BASE-URL` | 不改既有服务；仅测试版 | 401/403/4xx/408/429/5xx/网络错误分类与重试保留 | 不证明真实服务受理/持久化/认证 |
@@ -290,7 +297,7 @@
 | L9 合成测试身份 | 合成手机号/MAC/dev_id | 只用于隔离测试数据 | 流程可达性、错误分类 | 不证明真实用户/真实网关身份；合成 MAC 不通过 EMQX 认证 |
 
 **统一规则**：
-- 读取级受控输入（L1）是报警/守护分支的可测性依赖；缺失时对应子项 `NOT_EXECUTED`，阶段按“验证未完成”记录，不判为产品功能缺陷，但也不得自行豁免。
+- 读取级受控输入（本表 L1 = TD `L2a` = AA-007 `L1`）是报警/守护分支的可测性依赖；缺失时对应子项 `NOT_EXECUTED`，阶段按“验证未完成”记录，不判为产品功能缺陷，但也不得自行豁免。
 - 固件注入（L2）、帧级输入（L3）、上传桩（L4）缺失只缩小证明范围；不得把新请求升级为产品缺陷，也不得从必需目标中删除 App 自身可见行为。
 - 固件注入构建不得留在交付板件上；App 注入测试版不得作为本轮交付 APK/IPA；正式包必须无测试入口或夹具符号。
 - 物理刺激（真实升温、真实无光）未取得测量证据时，相关整例保持 `NOT_EXECUTED` 或按替代层级限定结论。
@@ -323,11 +330,11 @@
 ### 9.1 可复用
 
 1. Android 真机 Redmi 8A 与 ADB；JDK 21、SDK 平台、Gradle wrapper、离线依赖缓存。
-2. AB-004 产物身份 `43906509…b689`；AB-003 旧候选 `80232c50…` 可用于安装/回退对照，但**不得作为本轮构建**。
+2. AB-004/AB-003 历史身份（`43906509…b689` / `80232c50…`）可用于对照/回退分析，但**不得作为当次构建或安装/回装门槛**（R13）。
 3. COM43 适配器、CW-DAPLink（COM26 CDC）、FX2 硬件与 sigrok 工具；串口/逻辑分析仪证据规范。
 4. 既有服务入口 `8.140.23.253` 与历史 HTTP/MQTT 记录；只读检查方法。
 5. 既有 Android 测试资产：`evidence/aa005_android_check/`、`evidence/aa006_software_test_20261113/`、`evidence/sw_alarm_chain_20261126/`、`evidence/e2e_joint_p0_platform_20261126/`。
-6. 既有测试设计：TD-MOB-001 v1.3、TD-SW-ALM-001、TD-EMB-ALM-001、E2E-SW-ALM-001、TD-002、TD-E2E-SW-006；本计划不重复其用例，只准备环境。
+6. 既有测试设计：TD-MOB-001 v1.5、TD-SW-ALM-001、TD-EMB-ALM-001、E2E-SW-ALM-001、TD-002、TD-E2E-SW-006；本计划不重复其用例，只准备环境。
 7. iOS 工程源码、`AiShouHuCore`、`scripts/ios/*` 与 11-29 的 Mac 实测记录（Mac/Xcode/SDK/Swift、`xcodebuild -list`、`swift test` 21/21、SPM 解析、Info.plist/entitlements、iOS 14 部署目标）。
 8. iOS 历史需求与资料：`iOS版功能需求文档.md`、`iOS开发所需资料清单.md`、`iOS开发资料/`；只作需求参考。
 9. 发布固件 `fw_release/fw_sensor_FD-002r8.zip` 与烧录/Verify 流程，可用于测试注入后的恢复。
@@ -336,8 +343,8 @@
 
 1. **iOS 修复后未重建**：Mac 本轮不可达，App target 无成功构建产物；运行时、签名、安装全部未验证。
 2. **iOS 功能增量未交付**：本地数据、BLE、MQTT/上传、报警静音、UI 对等、报告/后台、受控夹具、真机构建安装共 8 项尚待实现，功能测试环境需随增量逐项建立。
-3. **Android 三项已批准实现未交付**：D1/D3、D2、A-3；对应用例不能执行，不得以旧候选结论外推。
-4. **受控输入设施未交付**：A-TEST/`TEST_FEED_READING`、I-TEST/`TestFixture`；无它们且无固件注入时，报警/守护分支 `NOT_EXECUTED`。
+3. **Android 四项已批准实现未交付**：D1/D3、D2、A-3、A-4；对应用例不能执行，不得以旧候选结论外推（A-4 未交付 ⇒ `F-IMPL`）。
+4. **受控输入设施未交付**：Android A-4 `atest`/`ATEST_ENABLE`/`TEST_FEED_READING`、iOS I-TEST/`TestFixture`；无它们且无固件注入时，报警/守护分支 `NOT_EXECUTED`。
 5. **iPhone/签名条件未知**：型号、OS、UDID、配对信任、开发者模式、Team/证书/描述文件。
 6. **Mac 当前不可达**：`192.168.0.103:22` 连接被拒；原因未判定，需操作者恢复主机/网络/SSH。
 7. **FX2 实际连接串与配置不一致**（2.32 vs 历史 2.11）；必须按当次枚举使用并更新证据，不猜地址。
@@ -410,8 +417,8 @@
 | iPhone 实体与可用开发者签名（Team/证书/描述文件/UDID） | 操作者/Apple 账号持有者 | iOS 真机安装与验证 | `EXT-02` |
 | iOS 功能增量交付（本地数据、BLE、MQTT/上传、报警静音、UI 对等、报告/后台、夹具、构建安装） | iOS 实现 | iOS 功能测试的前置产物 | `F-IMPL` |
 | iOS 修复后重新构建并给出构建身份 | iOS 实现/构建能力 | 关闭 `IOS-SCAFFOLD-D01` 并产生可安装 App | `EXT-01` |
-| Android 三项已批准实现（D1/D3、D2、A-3） | Android 实现 | 对应缺陷/诊断用例无法执行 | `F-IMPL` / `APP-DIAG` |
-| 读取级受控输入（A-TEST/`TEST_FEED_READING`、I-TEST/`TestFixture`） | Android/iOS 实现 | 无物理刺激时报警/守护分支无法驱动 | `APP-CI` |
+| Android 四项已批准实现（D1/D3、D2、A-3、A-4） | Android 实现 | 对应缺陷/诊断/受控输入用例无法执行 | `F-IMPL` / `APP-DIAG` / `APP-CI-AND` |
+| 读取级受控输入（Android A-4 `ATEST_ENABLE`/`TEST_FEED_READING`；iOS I-TEST/`TestFixture`） | Android/iOS 实现 | 无物理刺激时报警/守护分支无法驱动 | `APP-CI-AND` / `APP-CI-IOS` |
 | 固件注入构建（INJ-S/L/F，默认关闭、可恢复） | 固件/嵌入式 | 跨链路新事件/光照分类验证；非 App 交付义务 | `C-CHAIN` |
 | 隔离测试手机号/账号（可接收短信） | 操作者/产品 | 注册/登录/上传/MQTT 身份 | `EXT-03` |
 | 已确认的网关 MAC、绑定关系、MQTT 业务凭据 | 操作者/网关资料 | MQTT 业务认证与上传归属 | `EXT-04` |
@@ -427,7 +434,25 @@
 
 - **计划交付：就绪**（本文件）。计划包含真实设备/服务入口、刺激与观察方式、准备顺序、逐项就绪判据、证据路径、恢复方式、替代方案与证明边界。
 - **环境整体：未就绪**。
-  - Android：真机、工具链与 AB-004 产物已具备，可先完成 AB-004 安装与旧功能复测；三项新实现交付前，相关用例不能执行。
+  - Android：真机与工具链在位；当次 A-FINAL/A-TEST 交付前，相关用例不能执行（AB-003/AB-004 仅历史对照）；四项新实现交付后先按 P3/§6.1 核验当次身份与 A-4 就绪，再开始功能用例。
   - iOS：源码与历史 Mac 工具链记录在位，但本轮 Mac 不可达、修复后未重建；iPhone/签名与功能增量未就绪，iOS 真机功能测试不能开始。
   - 传感器/网关/服务业务链路与物理刺激仍需按第 12 节补齐；链路结论不得由端口开放或设备枚举推出。
 - **后续动作**：由实际负责的测试执行能力按本计划搭建并逐项记录；发现条件变化时先更新版本/身份与证据，不沿用旧结论。计划中的待办是否采纳由人决定。
+
+---
+
+## 14. 修订记录
+
+### 14.1 R13 修订（2026-12-01）
+
+> 依据 `artifacts/test_design_review_mobile.md` R13。AB-003/AB-004 是本文件 2026-12-01 只读检查窗口的历史实测记录，**不是当次修复包的安装/回装门槛**。
+
+| 修订点 | 原表述/位置 | 现规则/位置 |
+|---|---|---|
+| 构建/安装身份 | P3 要求安装后哈希与 AB-004 `43906509…` 一致；§6.1 以 AB-004 为门槛 | 从当次实现交付清单选择 **A-FINAL/A-TEST**，安装后与**当次 A-FINAL** 一致；AB-003/AB-004 仅历史对照（P3、§6.1、§2 表注、§9.1、§13） |
+| 交付项数量 | 只列 A-1/A-2/A-3 三项 | 四项：`alarm-stop-cancel/v1`、`alarm-episode-dedup/v1`、`alarm-diagnostics/v1`、`controlled-reading-input/v1`（§0.2、§3、§9.2、§12、§13） |
+| A-4 就绪检查 | 无 | P3 新增 `ATEST_ENABLE`/服务重建复位/`dev_id` 绑定/服务在线/一次合法 `TEST_FEED_READING`；§6.1 新增 A-4 就绪判据 |
+| 测试后回装 | 未明确恢复目标 | P3 第 7 步：重装**当次 A-FINAL**（不是 AB-004）并回读身份、确认无测试入口 |
+| 文档版本 | TD-MOB-001 v1.3 | TD-MOB-001 v1.5 |
+
+- 本修订未修改产品源码、构建、烧录、安装或服务；未连接设备/Mac；不要求现在搭建环境；历史 §2 实测原文保留并标注检查窗口。
