@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.jinyuni.dengbei_care.AlarmSilencer
 import com.jinyuni.dengbei_care.MacIdBook
 import com.jinyuni.dengbei_care.MainActivity
 import com.jinyuni.dengbei_care.MqtttService
@@ -166,6 +167,11 @@ class HomeFragment : Fragment() {
             (activity as? MainActivity)?.requestStartupPermissions()
         }
         val guardState = if (isStarted) "0.0" else "1.0"
+        // AA-007 A-1：停止分支先真实取消当前铃声与震动（含守护倒计时到期走同一分支），
+        // 不等待服务/网络；静音失败不影响下面既有的守护状态切换。
+        if (isStarted) {
+            silenceCurrentAlarm("stop_button")
+        }
         val intent = Intent(context, MqtttService::class.java).apply {
             putExtra("guardaction", guardState)
             action = "START_STOP_GUARD"
@@ -207,6 +213,12 @@ class HomeFragment : Fragment() {
             .apply()
         isStarted = !isStarted
         homeViewModel._startData.value = if (isStarted) 1 else 0
+    }
+
+    /** 统一取消入口：context 不可用时安全跳过，不抛异常、不影响守护状态。 */
+    private fun silenceCurrentAlarm(source: String) {
+        val ctx = context ?: activity?.applicationContext ?: return
+        AlarmSilencer.silence(ctx, source)
     }
 
     private fun getCurrentTime(): String {

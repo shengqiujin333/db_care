@@ -1,0 +1,26 @@
+artifact: ALARM-STOP-A1 (AA-007 A-1 / D1+D3)
+base_commit_before_handoff: 244b999998ff3cc8bb97aa4999465fefdbe94cd7
+source_state: working tree modifications (Runtime creates handoff commit)
+product_source_diff_files:
+  - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/BaseActivity.kt
+  - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
+  - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/RingtonePlayer.kt
+  - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/VibrationPlayer.kt
+  - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/home/HomeFragment.kt
+  - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/AlarmSilencer.kt (new)
+  - dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmSilencerItem001VerificationTest.kt (new)
+variant: debug
+build_command: ./gradlew clean :app:assembleDebug --offline
+apk: dengbei_care/app/build/outputs/apk/debug/app-debug.apk
+size: 10373500
+sha256: 3220d5cc45bfde60e89c683fa358f54f7ebe8b14f12528b4850cacb28c497c21
+md5: 6ae957d42859ed707a6fb477355a7bb7
+versionCode: 10
+versionName: 1.9
+signer: C=US, O=Android, CN=Android Debug; cert_sha256: 773e4ef63f06b85b2a1d20fd65a8df6b8dfafce1a41fcb2adddfd513b08d9255
+apk_sig_scheme: v2
+badging_diff_vs_AB-004: none (permissions/components/version identical)
+prior_candidate_AB-004_sha256: 4390650919448b6a7ba4b5b546b69ecc582fc40fd06f87445a433499bdc9b689
+prior_installed_AB-003_sha256: 80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b (not this fix)
+host_tests: suites 40 tests 307 failures 0 errors 0 skipped 0
+new_warnings_vs_AB-004: none (VibrationPlayer unused-context warning removed)

@@ -1275,6 +1275,12 @@ class MqtttService : MqttService() {
         val notification = createNotification()
         startForeground(NOTIFICATION_ID, notification)
 
+        // AA-007 A-1 / D-41：服务收到“停止守护”intent 时再次取消当前铃声与震动（幂等）。
+        // 覆盖非 UI 来源的停止；不改下面的 publish_start_data / time_cali_cnt 语义。
+        if (intent?.action == "START_STOP_GUARD" && intent.getStringExtra("guardaction") == "0.0") {
+            AlarmSilencer.silence(this, "service_guard_stop")
+        }
+
         serviceScope.launch {
             val action = intent?.action
 //            connectToBroker()
