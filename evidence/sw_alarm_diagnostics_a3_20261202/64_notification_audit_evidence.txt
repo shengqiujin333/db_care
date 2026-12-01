@@ -1,0 +1,16 @@
+App-side NotificationAudit (atext L1 injection t=70.0C):
+12-02 05:49:01.200 14343 14343 I AtestFeed: ATEST_ENABLE ok ingest=true
+12-02 05:49:03.497 14343 14409 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=700 h=350 time=1796161743 seq=diagA3 layer=reading
+12-02 05:49:03.626 14343 14409 I NotificationAudit: NotificationAudit stage=preflight dev=6A002C00 notifyId=-1399241572 notifyAllowed=true notificationsEnabled=true channel=alarm_channel channelExists=true channelImportance=4 postNotifications=na sdk=29 blockers=-
+12-02 05:49:03.649 14343 14409 I NotificationAudit: NotificationAudit stage=post dev=6A002C00 notifyId=-1399241572 result=ok check=immediate activeBeforeContains=false activeBeforeCount=1 activeAfterContains=true activeAfterCount=2 notificationsEnabled=true channelExists=true channelImportance=4 postNotifications=na blockers=-
+12-02 05:49:04.460 14343 14379 I NotificationAudit: NotificationAudit stage=post dev=6A002C00 notifyId=-1399241572 result=ok check=delayed_800ms activeBeforeContains=false activeBeforeCount=1 activeAfterContains=false activeAfterCount=1 notificationsEnabled=true channelExists=true channelImportance=4 postNotifications=na blockers=-
+
+System-side dumpsys notification (4s after notify):
+    NotificationRecord(0x08afa425: pkg=com.jinyuni.dengbei_care user=UserHandle{0} id=1 tag=null importance=3 key=0|com.jinyuni.dengbei_care|1|null|10195appImportanceLocked=false: Notification(channel=MqttServiceChannel pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xff607d8b vis=PRIVATE))
+  mSoundNotificationKey=0|com.jinyuni.dengbei_care|1|null|10195
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=0,count=40,muted=40/40,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=1,count=35,muted=35/35,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=3,count=1,muted=1/1,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=5,count=14,muted=14/14,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=6,count=11,muted=11/11,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=7,count=8,muted=8/8,demoted=0}

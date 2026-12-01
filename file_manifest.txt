@@ -2882,6 +2882,46 @@ evidence/sw_alarm_chain_20261126/db_final.sqlite-journal | active | 最终本地
 evidence/sw_alarm_chain_20261126/poll_alarm.py | active | 可复跑的只读震动轮询脚本（每 12 s dumpsys vibrator，记录报警起始时刻）
 evidence/sw_alarm_chain_20261126/query_db.py | active | 可复跑的只读本地库查询脚本（temperature/alarm_events 计数与明细）
 evidence/sw_alarm_chain_20261126/test_report.md | active | 本轮 TestEvidence 正文：TEST_FAIL（MEASURED_DEFECT），版本/时间线/D1-D6/用例矩阵/未执行项/证据索引/交接
+evidence/sw_alarm_diagnostics_a3_20261202/ | active | AA-007 A-3 真机验证证据目录：D4 稳定窗口、D6-b 通知投递审计、D6-a BLE 周期汇总；结论 TEST_FAIL（成功周期 final=CONNECTING）
+evidence/sw_alarm_diagnostics_a3_20261202/01_package_before_install.txt | active | 安装前 dumpsys package（上一版 1.9）
+evidence/sw_alarm_diagnostics_a3_20261202/02_prefs_before_install.txt | active | 安装前 MyPrefs（zhendongalarm=0/xianglingalarm=0）
+evidence/sw_alarm_diagnostics_a3_20261202/03_device_sdk.txt | active | 设备 API 29
+evidence/sw_alarm_diagnostics_a3_20261202/04_prefs_after_install.txt | active | 覆盖安装后 MyPrefs（数据保留）
+evidence/sw_alarm_diagnostics_a3_20261202/05_package_after_install.txt | active | 安装后 dumpsys package
+evidence/sw_alarm_diagnostics_a3_20261202/06_apk_path.txt | active | 设备侧 base.apk 路径
+evidence/sw_alarm_diagnostics_a3_20261202/07_pid_after_install.txt | active | 安装后进程未运行（空）
+evidence/sw_alarm_diagnostics_a3_20261202/09_notification_state_before.txt | active | 初始通知系统状态
+evidence/sw_alarm_diagnostics_a3_20261202/10_logcat_after_launch.txt | active | 旧进程日志（无 A-3 标签，区分版本）
+evidence/sw_alarm_diagnostics_a3_20261202/11_logcat_positive_control_save.txt | active | PrefsAudit 正向对照（dashboard_global_save，两键 old=0 new=0）
+evidence/sw_alarm_diagnostics_a3_20261202/12_prefs_after_positive_control.txt | active | 对照保存后 prefs（两键仍 0/0）
+evidence/sw_alarm_diagnostics_a3_20261202/20_logcat_stable_window.txt | active | 05:36:12–05:48:18 稳定窗口连续 logcat（PrefsAudit=0；3 条 BleCycleSummary）
+evidence/sw_alarm_diagnostics_a3_20261202/21_prefs_after_stable_window.txt | active | 窗口后 prefs（两键 0/0；仅 alarm_episode 变化）
+evidence/sw_alarm_diagnostics_a3_20261202/30_badging_debug.txt | active | A-FINAL aapt badging（versionCode 10/1.9/22 权限）
+evidence/sw_alarm_diagnostics_a3_20261202/31_manifest_tree_debug.txt | active | A-FINAL 清单 xmltree（9 receiver，无 TestFeedReceiver）
+evidence/sw_alarm_diagnostics_a3_20261202/40_atest_service_state.txt | active | A-TEST 期间 MqtttService 前台服务状态
+evidence/sw_alarm_diagnostics_a3_20261202/41_logcat_atest_notification.txt | active | A-TEST 注入（t=70.0℃）与 NotificationAudit 原文
+evidence/sw_alarm_diagnostics_a3_20261202/42_dumpsys_notification_after_inject.txt | active | 注入后系统通知记录（无 alarm_channel；MIUI post_frequency muted）
+evidence/sw_alarm_diagnostics_a3_20261202/43_package_permissions_after_inject.txt | active | A-TEST 包版本与权限
+evidence/sw_alarm_diagnostics_a3_20261202/44_vibrator_after_silence.txt | active | 静音后震动状态（mCurrentVibration=null）
+evidence/sw_alarm_diagnostics_a3_20261202/45_audio_after_silence.txt | active | 静音后音频状态
+evidence/sw_alarm_diagnostics_a3_20261202/46_dumpsys_notification_after_silence.txt | active | 静音后通知系统状态
+evidence/sw_alarm_diagnostics_a3_20261202/47_ui_after_emergency_injection.png | active | 注入后界面截图
+evidence/sw_alarm_diagnostics_a3_20261202/50_package_final_state.txt | active | 第一次恢复 A-FINAL 后的包信息
+evidence/sw_alarm_diagnostics_a3_20261202/51_prefs_final_state.txt | active | 第一次恢复 A-FINAL 后的 prefs
+evidence/sw_alarm_diagnostics_a3_20261202/52_atest_exclusion_runtime.txt | active | A-FINAL 包显式广播 atest 入口的回执
+evidence/sw_alarm_diagnostics_a3_20261202/53_logcat_final_build.txt | active | 第一次恢复 A-FINAL 后的 logcat（无新的 AtestFeed 执行）
+evidence/sw_alarm_diagnostics_a3_20261202/60_host_clean_build.log | active | 宿主机 clean assembleDebug/assembleAtest + 两套单测完整日志
+evidence/sw_alarm_diagnostics_a3_20261202/61_host_test_summary.txt | active | 396/416 项汇总与两次构建 APK SHA-256
+evidence/sw_alarm_diagnostics_a3_20261202/62_kotlin_warnings.txt | active | 去重后 10 条既有 Kotlin 告警（新增文件 0 条）
+evidence/sw_alarm_diagnostics_a3_20261202/63_ble_summary_defect.txt | active | 成功周期原始日志与 MqtttService 成功分支源码行（final=CONNECTING 定位）
+evidence/sw_alarm_diagnostics_a3_20261202/64_notification_audit_evidence.txt | active | NotificationAudit 与 dumpsys 对照摘录
+evidence/sw_alarm_diagnostics_a3_20261202/70_package_final_4ce3.txt | active | 最终安装（4ce3f012…）包信息（1.9，无 TestFeedReceiver）
+evidence/sw_alarm_diagnostics_a3_20261202/71_prefs_final_4ce3.txt | active | 最终安装后 prefs（两键 0/0）
+evidence/sw_alarm_diagnostics_a3_20261202/72_logcat_final_launch.txt | active | 最终安装启动 logcat
+evidence/sw_alarm_diagnostics_a3_20261202/80_install_identity_A.json | active | 阶段 A 安装回读（A-FINAL 92f80ef3…，versionName 1.9）
+evidence/sw_alarm_diagnostics_a3_20261202/81_install_identity_B.json | active | 阶段 B 安装回读（A-TEST 6a3229cf…，versionName 1.9-atest）
+evidence/sw_alarm_diagnostics_a3_20261202/82_install_identity_C.json | active | 阶段 C 安装回读（A-FINAL 4ce3f012…，versionName 1.9）
+evidence/sw_alarm_diagnostics_a3_20261202/test_report.md | active | 软件验证 TestEvidence（EV-SW-ALM-DIAG-20261202）：版本身份、宿主机结果、D4 未定、D6-b 系统侧移除证据、D6-a 汇总缺陷与修复建议
 evidence/sw_alarm_episode_d2_20261202/ | active | D2 普通报警 episode 去重真机复测证据目录（APK sha256 b6f4abcc…；SW-REP-01/REP-03 通过，SW-GRD-02 新值子项 NOT EXECUTED）
 evidence/sw_alarm_episode_d2_20261202/00_dumpsys_package.txt | active | 安装前设备包信息
 evidence/sw_alarm_episode_d2_20261202/00_pm_list.txt | active | 设备包列表

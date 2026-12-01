@@ -1,0 +1,32 @@
+BLE success cycle raw log (stable window):
+12-02 05:37:55.366 13701 13735 I BleCycleSummary: BleCycleSummary attempts=5 final=CONNECT_FAILED elapsedMs=72862 mtu=na valueSize=na devCount=na
+12-02 05:41:33.614 13701 13719 I MqttService: MTU negotiated: mtu=240 (status=0), expectedDevices=1, requiredMtu=35
+12-02 05:41:34.081 13701 13719 I MqttService: GwID=B1:17:9C:7A:4E:E0, dev=1, valueSize=160, mtu=240
+12-02 05:41:34.132 13701 13719 I AlarmEpisode: alarm_episode dev=6A002C00 key=THRESHOLD|204|354 reason=GUARD_OFF lastSideEffectAt=1796160349547 guardOn=false fire=false fired=false
+12-02 05:41:34.145 13701 13719 I MqttService: link_state=DATA_OK msg=网关已连接（最近读取 05:41）
+12-02 05:41:34.145 13701 13719 I MqttService: BLE batch: gw=B1:17:9C:7A:4E:E0 dev=1 valid=1 placeholder=0 valueSize=160 mtu=240
+12-02 05:41:34.148 13701 13719 I MqttService: MQTT offline: keep latest BLE batch (bounded=1)
+12-02 05:41:34.252 13701 13735 I BleCycleSummary: BleCycleSummary attempts=3 final=CONNECTING elapsedMs=38878 mtu=240 valueSize=160 devCount=1
+12-02 05:45:31.813 13701 13735 I BleCycleSummary: BleCycleSummary attempts=5 final=CONNECT_FAILED elapsedMs=57557 mtu=na valueSize=na devCount=na
+
+MqtttService.kt lines 1031-1048 (success/all-placeholder use setLinkStatus, not setCycleStatus):
+1031: 
+1032:         if (valid.isEmpty() && frame.devCount > 0) {
+1033:             Log.i("MqttService", "link_state=GATEWAY_NO_DATA reason=ALL_PLACEHOLDER")
+1034:             val linkStatus = GatewayReadState.success(
+1035:                 timeLabel = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
+1036:                     .format(java.util.Date(receiveTime * 1000)),
+1037:                 devCount = frame.devCount,
+1038:                 validCount = 0
+1039:             )
+1040:             setLinkStatus(linkStatus.code.name, linkStatus.text)
+1041:         } else {
+1042:             val linkStatus = GatewayReadState.success(
+1043:                 timeLabel = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
+1044:                     .format(java.util.Date(receiveTime * 1000)),
+1045:                 devCount = frame.devCount,
+1046:                 validCount = valid.size
+1047:             )
+1048:             setLinkStatus(linkStatus.code.name, linkStatus.text)
+1049:         }
+1050: 
