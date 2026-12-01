@@ -76,6 +76,7 @@ artifacts/android_feasibility.md | active | Android 真机/模拟环境可行性
 artifacts/android_fix_D-AA005-1.md | active | Android 集成调试修复 FIX-AA005-1（401/403/4xx 后全局暂停自动上传；根因、改动、独立用例复验、APK 身份与未执行项）
 artifacts/android_fix_product_D01-D04a.md | active | Android 集成调试修复 FIX-PROD-01（产品验收 D-01/D-02 底部按钮可达、D-03 控件重叠、D-04a 首页文案；根因/改动/自检/实机复测方法与 D-04b 文档交接）
 artifacts/android_implementation.md | active | Android 实现记录 AIMPL-002（按队列项追加；AA-005 七项 + D-AA005-1 + 产品验收 D-01…D-04a + AA-006 N-1/N-2/N-3 实现与自检）
+artifacts/android_implementation_alarm_episode.md | active | Android 实现记录 AA-007 A-2（D2 普通报警 episode 去重：新增纯逻辑 AlarmEpisodeTracker 与 MyPrefs 持久化 AlarmEpisodeStore，MqtttService 替换 lastAlarmTime 时间节流、开关全 0 不消费、START_STOP_GUARD 清除 episode；宿主机 42 套件 354 项通过、clean assembleDebug 与 APK ed67a44c… 身份、真机 SW-REP-01/SW-GRD-02/SW-REP-03 交软件测试）
 artifacts/android_implementation_alarm_stop.md | active | Android 实现记录 AA-007 A-1（新增统一取消入口 AlarmSilencer 并接入停止按钮/服务停止意图/Activity dispatchTouchEvent/倒计时到期；RingtonePlayer 同步化、VibrationPlayer 空缓存重解析；宿主机 40 套件 307 项通过、clean assembleDebug 与 APK 3220d5cc… 身份、真机项交软件测试）
 artifacts/android_tasks.yaml | active | Android 待实现任务清单（AA-007 rev 7.0 4 项：A-1 停止/静音统一取消路径、A-2 普通报警 episode 去重、A-3 D4/D6 诊断、A-4 测试专用受控读数入口 A-TEST；含 objective/input_refs/acceptance/metadata、设备条件、正常异常目标、兼容面与 stable_item_id）
 artifacts/backend_feasibility.md | history | 后端可行性探索 BE-EXP-002（2026-11-09 只读 SSH 实测：EMQX 5.8.0/端口/unit/6 路由/401/零业务流量；历史记录保留不改写，当前入口见 backend_feasibility_current.md）
@@ -151,11 +152,11 @@ dengbei_care/app/src/androidTest/java/com/jinyuni/dengbei_care/verification/ | a
 dengbei_care/app/src/main/AndroidManifest.xml | active | 应用清单
 dengbei_care/app/src/main/assets/ | coarse | 内嵌资源（emqxsl-ca.crt、jd-ca.crt、隐私政策/服务条款 HTML）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ | active | 其余 Android 业务源码（MainActivity、MacIdBox、DeviceParamsBook、MyApplication、ui/*、report/* 等）
-dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/AlarmSilencer.kt | active | 统一取消当前报警入口（AA-007 A-1）：调用 RingtonePlayer.stopAlarm 与 VibrationPlayer.stopVibration，不抛异常、可重复调用、记录 source/耗时，不写 prefs/数据库/守护状态
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/AlarmEpisodeStore.kt | active | 普通报警 episode 状态持久化适配器（AA-007 A-2）：MyPrefs 新键 alarm_episode_<devId>，每设备一条、损坏/过期按空处理并清理、9 台上限淘汰最久未更新、显式清除保留 lastSideEffectAt；不改既有键/SQLite
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/BaseActivity.kt | active | 基类 Activity：dispatchTouchEvent 在 ACTION_DOWN 先静音并清卡片报警态后 return super（不吞触摸）；取代仅接收未消费触摸的 onTouchEvent
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/DeviceState.kt | active | 卡片设备状态（移除“30 分钟无数据⇒离线”，改为相对上报时间语义）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MainActivity.kt | active | 由 android_engineer 新增或修改的项目相关文件
-dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt | active | 前台服务：BLE 轮询（180 s）、权限策略接入、gateway_ble_addr 连接、MTU/返回长度完整性校验、读取终态链路状态（AA-006 N-2）、占位跳过、批次转发（time:temps:humis）、告警判定、入库、上传分类/阻塞/手动重试、容量 ≤9 前置；AA-007 A-1 收到 START_STOP_GUARD guardaction=0.0 时经 AlarmSilencer 取消铃震
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt | active | 前台服务：BLE 轮询（180 s）、权限策略接入、gateway_ble_addr 连接、MTU/返回长度完整性校验、读取终态链路状态（AA-006 N-2）、占位跳过、批次转发（time:temps:humis）、告警判定、入库、上传分类/阻塞/手动重试、容量 ≤9 前置；AA-007 A-1 收到 START_STOP_GUARD guardaction=0.0 时经 AlarmSilencer 取消铃震；AA-007 A-2 普通报警改用 AlarmEpisodeTracker episode 去重（替换 lastAlarmTime），START_STOP_GUARD 1.0/0.0 清除 episode、保留 lastSideEffectAt
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/RingtonePlayer.kt | active | 报警铃声播放（AA-007 A-1：start/stop 同步化、先释放未播放旧实例、stop 后引用置空，不外抛）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/TemperatureDatabaseHelper.kt | active | 本地 SQLite v3（pending_uploads 表/索引、单条读数幂等写入 storeTemperatureReading、时间窗查询 getSamplesInRange）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/VibrationPlayer.kt | active | 报警震动（AA-007 A-1：启停同步化；stopVibration 缓存为空也重新解析 VibratorManager/Vibrator 并 cancel，不外抛）
@@ -174,7 +175,7 @@ dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayReadStat
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/report/ReportActivity.kt | active | 报告页：重新生成串行触发、进度/禁用/恢复、无数据与失败提示；仍读既有缓存键
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/report/ReportGenerator.kt | active | 早起报告文本生成（零样本“昨日无上报”、按条件上报说明）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/report/ReportRegenerateFeedback.kt | active | 报告再生成反馈纯逻辑（成功/无内容/零设备/无样本/失败 → 提示与按钮恢复）
-dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/AlarmEvaluator.kt | active | 报警判定纯逻辑（时间窗下降 5/10/15 min、>65℃ 紧急）
+dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/AlarmEpisodeTracker.kt | active | 普通报警 episode 去重纯逻辑（AA-007 A-2）：(outcome,t10,h10) key、同 key 仅一次副作用、900 s 新 episode floor、guard off 不消费、清除/量化/encode/decode/24 h 过期；无 Android 依赖
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleBatchForwarding.kt | active | BLE 批次转发纯逻辑（数量/ID/顺序按绑定匹配，time:temps:humis，Locale.US，拒绝不产出部分载荷）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/BleObservation.kt | active | 观测分类纯逻辑（8 B 全零占位 vs 有效 ID 的 0.0/0.0，x10 整数组判定）
 dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/ReadingAttribution.kt | active | MQTT 批量载荷严格归因纯逻辑
@@ -201,13 +202,13 @@ dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/protocol/GatewayIdentity
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/protocol/GatewayReadGuardTest.kt | active | 容量/MTU/返回长度矩阵自检（与 codec 帧长一致）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/protocol/GatewayReadStateTest.kt | active | AA-006 N-2 读取终态映射矩阵（有效/占位/零设备/长度/帧头/解密/对齐）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/report/ReportRegenerateFeedbackTest.kt | active | AA-006 N-3 报告再生成反馈矩阵（零设备/无内容/无样本/成功/失败）
-dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/telemetry/BleBatchForwardingTest.kt | active | 批次载荷逐字与全部拒绝分支自检
+dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/telemetry/AlarmEpisodeTrackerTest.kt | active | AA-007 A-2 宿主机矩阵 35 项：同值跨 900 s/6 周期不复发、值/类型变化、清除、guard off/重启、floor 899999/900000/900001、编解码往返/损坏串、24 h 过期、量化负数/0.1/非有限值、顺序与紧急误传防御
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/telemetry/BleObservationTest.kt | active | 占位与合法 0.0/0.0 分类自检
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/detail/DetailPresentationTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/notifications/NotificationsLayoutContractTest.kt | active | 产品验收 D-01/D-02/D-03/D-04a 布局/文案结构回归（NavHost 约束、滚动布局、控件顺序/ID、首页文案；不替代真机 bounds 验收）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/ui/notifications/ScanPermissionWiringTest.kt | active | AA-006 N-1 扫描权限接线静态回归（fragment launcher/无 Activity 级请求/挂起清理）
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/Aa005SevenItemVerificationTest.kt | active | 软件测试独立验证（AA-005 七项增量）：权限矩阵/网关身份/批次转发/观测占位与 x10/上传四分类与“401 后全局暂停自动重试”门禁/容量与完整性/规则文案，共 20 项
-dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmSilencerItem001VerificationTest.kt | active | AA-007 A-1 宿主机静态核查（7 项）：统一入口调用两播放器且兜住异常、停止分支先静音、guardaction=0.0 路径、dispatchTouchEvent 放行且旧 onTouchEvent 移除、stopVibration 空缓存重解析、RingtonePlayer 同步与释放；不替代真机
+dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmEpisodeDedupItem002VerificationTest.kt | active | AA-007 A-2 宿主机持久化/接线核查 12 项：新键往返与既有键不变、损坏/过期清理、9 台上限、守护清除保留 floor、MqtttService 无 lastAlarmTime、fire+开关门控、onSideEffectFired、紧急路径独立、alarm_events 不变；不替代真机
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/DetailPresentationItem012VerificationTest.kt | active | 由 android_engineer 新增或修改的项目相关文件
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/GatewayReadStateItem002VerificationTest.kt | active | 软件测试独立验证（AA-006 N-2）：读取终态映射矩阵、枚举无 CONNECTING、纯逻辑无 Android 依赖
 dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/NotificationsPermissionWiringItem001VerificationTest.kt | active | 软件测试独立验证（AA-006 N-1）：权限原因/文案矩阵与 Fragment launcher/挂起清理静态核查
@@ -444,6 +445,17 @@ evidence/android_aa006_20261113/identity.txt | active | 本增量构建 commit�
 evidence/android_aa006_20261113/static_aa005.log | active | 既有独立静态核查复跑（54/54 PASS）
 evidence/android_aa006_20261113/static_layout_check.log | active | 布局结构静态核查复跑（15/15 PASS）
 evidence/android_aa006_20261113/unit_test.log | active | 全量 testDebugUnitTest --rerun-tasks 原始输出（36 套件 / 279 项 / 0 失败）
+evidence/android_alarm_episode_a2_20261201/ | active | AA-007 A-2（D2）普通报警 episode 去重实现与宿主机构建证据目录（APK ed67a44c…）
+evidence/android_alarm_episode_a2_20261201/apk_badging.txt | active | 修复版 APK aapt badging（与 A-1 包 147 行逐行一致：versionCode 10/versionName 1.9/minSdk 26/targetSdk 34、权限与组件未变）
+evidence/android_alarm_episode_a2_20261201/apk_dex_check.txt | active | dex 核查：测试专用入口标记均为 0；AlarmEpisodeTracker/AlarmEpisodeStore 在包内；lastAlarmTime 为 0
+evidence/android_alarm_episode_a2_20261201/apksigner_verify.txt | active | 修复版 APK apksigner 验证（v2；Android Debug 证书 773e4e…9255）
+evidence/android_alarm_episode_a2_20261201/build_identity.txt | active | A-2 构建身份：变体/版本/源码基线/APK 大小与 sha256/md5/签名/清单无差异
+evidence/android_alarm_episode_a2_20261201/clean_assembleDebug.log | active | clean assembleDebug --offline 原始输出（BUILD SUCCESSFUL；36 tasks executed；Kotlin 告警 10 条与基线一致）
+evidence/android_alarm_episode_a2_20261201/source_changes.txt | active | A-2 变更/新增源码 status/sha256/bytes 与工作区 git status
+evidence/android_alarm_episode_a2_20261201/test_evidence.md | active | A-2 测试证据：构建/单测/APK/清单/排除核查结果与未执行真机项
+evidence/android_alarm_episode_a2_20261201/test_summary.txt | active | 全量用例汇总（42 套件/354 项/0 失败/0 错误/0 跳过；新增 2 套件/47 项）
+evidence/android_alarm_episode_a2_20261201/unit_tests.log | active | testDebugUnitTest --offline 原始输出（BUILD SUCCESSFUL）
+evidence/android_alarm_episode_a2_20261201/verification_notes.md | active | A-2 实现与验证说明：验收项对照、关键细节、CodeGraph 同步记录、未执行真机项与剩余风险
 evidence/android_alarm_stop_a1_20261201/ | active | AA-007 A-1（D1/D3）取消当前报警实现与宿主机构建证据目录（APK 3220d5cc…）
 evidence/android_alarm_stop_a1_20261201/apk_badging.txt | active | 修复版 APK aapt badging（与 AB-004 逐行一致：versionCode 10/versionName 1.9/minSdk 26/targetSdk 34、权限与组件未变）
 evidence/android_alarm_stop_a1_20261201/apk_dex_check.txt | active | 打包 dex 字符串核查（AlarmSilencer/activity_touch/service_guard_stop/stop_button 均在包内）

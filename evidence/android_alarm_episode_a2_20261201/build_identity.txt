@@ -1,0 +1,16 @@
+# 构建与产物身份（AA-007 A-2 / D2 episode 去重）
+
+- 变体：debug（assembleDebug；本项未新增 buildType / 测试源集）
+- applicationId：com.jinyuni.dengbei_care
+- versionCode：10；versionName：1.9（未改）
+- minSdk 26 / targetSdk 34 / compileSdk 34
+- 源码基线：f86768d + 本工作区变更（Runtime 负责交接提交）
+- 构建命令：./gradlew clean :app:assembleDebug --offline
+- 构建结果：BUILD SUCCESSFUL，36 tasks executed
+- APK：dengbei_care/app/build/outputs/apk/debug/app-debug.apk
+- 大小：10381196 B
+- SHA-256：ed67a44cd96943470ebd61e604da9ae78fcc3754233dc8ecfe9fffd49c2b8646
+- MD5：15287535bb4a1631615fb98f28b7f7e4
+- 签名：Android Debug；cert SHA-256 773e4ef63f06b85b2a1d20fd65a8df6b8dfafce1a41fcb2adddfd513b08d9255（与 A-1 包同一调试证书）
+- 清单：与 evidence/android_alarm_stop_a1_20261201/apk_badging.txt 逐行一致（147 行，0 差异），无新增组件/权限
+- 生成时间：2026-12-02 00:47:20

@@ -1,0 +1,18 @@
+# 宿主机测试汇总（AA-007 A-2 / D2 episode 去重）
+
+- 命令：./gradlew :app:testDebugUnitTest --offline
+- 结果：BUILD SUCCESSFUL
+- 套件：42；用例：354；失败：0；错误：0；跳过：0
+- 基线（A-1 交付）：40 套件 / 307 项 / 0 失败
+- 本项新增：2 套件 / 47 项（AlarmEpisodeTrackerTest 35；AlarmEpisodeDedupItem002VerificationTest 12）
+
+## 新增套件明细
+
+| 套件 | 用例 | 失败 | 错误 | 跳过 |
+|---|---|---|---|---|
+| com.jinyuni.dengbei_care.telemetry.AlarmEpisodeTrackerTest | 35 | 0 | 0 | 0 |
+| com.jinyuni.dengbei_care.verification.AlarmEpisodeDedupItem002VerificationTest | 12 | 0 | 0 | 0 |
+
+矩阵覆盖（纯逻辑）：同值跨 900 s/6 周期不复发、值变化、类型变化、正常清除、guard off/重启、floor 899999/900000/900001、序列化往返、损坏串、24 h 过期边界、量化负数/0.1/非有限值、连续读取顺序、并发线程（调用方锁）只产生一次副作用、紧急误传防御。
+持久化覆盖：每设备新键往返、既有键不变、损坏/过期清理、9 台上限淘汰、守护清除保留 lastSideEffectAt。
+接线覆盖：MqtttService 无 lastAlarmTime/deviceHistory、fire+开关门控、onSideEffectFired、START_STOP_GUARD clearEpisodes、紧急路径独立、alarm_events 文案/类型不变。

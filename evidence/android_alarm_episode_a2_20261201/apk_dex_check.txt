@@ -1,0 +1,28 @@
+# 正式包测试入口排除核查（debug/正式候选）
+# 本项未新增任何测试专用源码/Receiver/buildType；下列计数应全为 0
+TestFeedReceiver occurrences: 0
+com/jinyuni/dengbei_care/atest occurrences: 0
+ATEST_INGEST occurrences: 0
+TEST_FEED_READING occurrences: 0
+
+# APK 内 dex 列表
+classes.dex
+classes10.dex
+classes11.dex
+classes12.dex
+classes13.dex
+classes2.dex
+classes3.dex
+classes4.dex
+classes5.dex
+classes6.dex
+classes7.dex
+classes8.dex
+classes9.dex
+
+
+# 生产接线存在性（dex 字符串/符号计数）
+AlarmEpisodeTracker occurrences: 24
+AlarmEpisodeStore occurrences: 15
+alarm_episode_ occurrences: 1
+lastAlarmTime occurrences: 0  (旧时间节流已移除)

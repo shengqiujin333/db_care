@@ -43,6 +43,7 @@ import com.jinyuni.dengbei_care.protocol.GatewayFrameCodec
 import com.jinyuni.dengbei_care.protocol.GatewayIdentity
 import com.jinyuni.dengbei_care.protocol.GatewayReadGuard
 import com.jinyuni.dengbei_care.protocol.GatewayReadState
+import com.jinyuni.dengbei_care.telemetry.AlarmEpisodeTracker
 import com.jinyuni.dengbei_care.telemetry.AlarmEvaluator
 import com.jinyuni.dengbei_care.telemetry.BleBatchForwarding
 import com.jinyuni.dengbei_care.telemetry.BleObservation
@@ -141,12 +142,9 @@ class MqtttService : MqttService() {
         0xA9.toByte(), 0x17.toByte(), 0x6C.toByte(), 0x55.toByte()
     )
 
-    // 单设备的历史读数 + 上次报警时间(替代老 dataA/B/C 5/10/15MinutesAgo 9 个变量 + 全局 timeAlarmBkp)
-    // 多设备场景下每个设备需要独立的历史和报警节流
-    data class DeviceHistory(
-        var lastAlarmTime: Long = 0L   // 上次触发报警的时间(毫秒),用于 900 秒节流
-    )
-    private val deviceHistory = mutableMapOf<String, DeviceHistory>()
+    // 普通报警 episode 的并发保护：BLE 与 MQTT 回调线程可能同时处理读数，
+    // “读状态→判定→副作用→写状态”必须在同一临界区内完成，避免同一 episode 双触发。
+    private val alarmEpisodeLock = Any()
 
     // 云上传编排(待发箱 + 上传):门控/幂等/退避/独立作用域均在其内部,失败不影响 BLE/MQTT 主链路
     private val uploadRepository: CloudUploadRepository by lazy {
@@ -222,10 +220,6 @@ class MqtttService : MqttService() {
     //温湿度数据下降超过了设定值标志
     private var _tempDropAlarmFlag:Int = 0
     private var _humiDropAlarmFlag:Int = 0
-    //    声音和震动报警标志
-    private var voiceAlarmFlag:Int = 0
-    private var vibrationAlarmFlag:Int = 0
-
     //    声音和震动报警使能方式
     private var voiceAlarmEnable = 0
     private var vibrationAlarmEnable = 0
@@ -1084,8 +1078,6 @@ class MqtttService : MqttService() {
         try {
             val currentTime = timeOverride ?: (System.currentTimeMillis() / 1000) // Unix 秒
 
-            val history = deviceHistory.getOrPut(devId) { DeviceHistory() }
-
             // 每设备独立报警参数(未设置的字段 fallback 到 DashboardFragment 全局默认值)
             val params = loadDeviceParams(devId)
 
@@ -1122,14 +1114,29 @@ class MqtttService : MqttService() {
             val alarmMessage = verdict.message
             val alarmSeverity = verdict.severity.toAppSeverity()
 
-            // 震动/铃声开关:仅下降/超限走 900 秒节流通道;紧急报警在下方直接触发(不受节流限制)
-            vibrationAlarmFlag = 0
-            voiceAlarmFlag = 0
-            if (verdict.outcome == AlarmEvaluator.Outcome.DROP ||
-                verdict.outcome == AlarmEvaluator.Outcome.THRESHOLD
-            ) {
-                if (params.voiceAlarmEnable == 1) voiceAlarmFlag = 1
-                if (params.vibrationAlarmEnable == 1) vibrationAlarmFlag = 1
+            // 震动/铃声开关:仅下降/超限走普通 episode 通道;紧急报警在下方直接触发(不受其限制)
+            val ordinaryAlarm = verdict.outcome == AlarmEvaluator.Outcome.DROP ||
+                    verdict.outcome == AlarmEvaluator.Outcome.THRESHOLD
+            val vibrateWanted = ordinaryAlarm && params.vibrationAlarmEnable == 1
+            val ringWanted = ordinaryAlarm && params.voiceAlarmEnable == 1
+
+            // AA-007 A-2/D-44..D-46：普通报警用 episode 去重（同 key 只副作用一次，900 s 仅为
+            // 新 episode 的最小间隔）；守护开关只影响是否放行副作用，不影响 episode 记录。
+            // 紧急报警不进入本判定，仍由下方独立路径每次提醒。
+            if (verdict.outcome != AlarmEvaluator.Outcome.EMERGENCY) {
+                try {
+                    handleAlarmEpisode(
+                        devId = devId,
+                        outcome = verdict.outcome,
+                        temperature = temperature,
+                        humidity = humidity,
+                        guardOn = homeViewModel.startData.value == 1,
+                        vibrateWanted = vibrateWanted,
+                        ringWanted = ringWanted
+                    )
+                } catch (e: Exception) {
+                    Log.w("DataProcessor", "alarm episode handling failed: ${e.message}")
+                }
             }
 
             // 紧急报警(温度超过 65 度,火灾预警):每次都通知,不受 900 秒节流限制。
@@ -1209,33 +1216,87 @@ class MqtttService : MqttService() {
 
             _bkp_all_time = currentTime
 
-            // 报警处理:震动 + 铃声 + 系统通知,按设备节流(900 秒);独立保护
-            if (homeViewModel.startData.value == 1) {
-                if (vibrationAlarmFlag == 1 || voiceAlarmFlag == 1) {
-                    val now = System.currentTimeMillis()
-                    if (now - history.lastAlarmTime > (900 * 1000)) {
-                        history.lastAlarmTime = now
-                        try {
-                            if (vibrationAlarmFlag == 1) {
-                                VibrationPlayer.vibratePhone(this@MqtttService, 300 * 1000, true)
-                            }
-                            if (voiceAlarmFlag == 1) {
-                                RingtonePlayer.startAlarm(this@MqtttService)
-                            }
-                            // 节流期内只发一次通知:告诉用户是哪个设备在报警
-                            val throttledDeviceName = MacIdBook.all(applicationContext).find { it.first == devId }?.second ?: devId
-                            sendAlarmNotification(devId, throttledDeviceName, alarmMessage, alarmSeverity)
-                        } catch (e: Exception) {
-                            Log.w("DataProcessor", "debounced alert side effects failed: ${e.message}")
-                        }
-                    }
-                }
-            }
-
         } catch (e: Exception) {
             Log.e("DataProcessor", "Error processing data", e)
         }
     }
+
+    /**
+     * 普通报警 episode 判定 + 副作用 + 持久化（AA-007 A-2）。
+     *
+     * 在 [alarmEpisodeLock] 内完成“读状态→判定→副作用→写状态”，BLE/MQTT 并发回调不会对同一
+     * episode 双触发。紧急报警不调用本方法（由调用方独立处理，且不更新普通 lastSideEffectAt）。
+     * 震动/响铃开关均为 0 时只记录 episode、不产生副作用、不消耗 episode。
+     */
+    private fun handleAlarmEpisode(
+        devId: String,
+        outcome: AlarmEvaluator.Outcome,
+        temperature: Double,
+        humidity: Double,
+        guardOn: Boolean,
+        vibrateWanted: Boolean,
+        ringWanted: Boolean
+    ) {
+        synchronized(alarmEpisodeLock) {
+            val nowMs = System.currentTimeMillis()
+            val previous = AlarmEpisodeStore.load(applicationContext, devId, nowMs)
+            val decision = AlarmEpisodeTracker.onEvaluation(
+                state = previous,
+                outcome = outcome,
+                temperatureX10 = AlarmEpisodeTracker.quantizeX10(temperature),
+                humidityX10 = AlarmEpisodeTracker.quantizeX10(humidity),
+                nowMs = nowMs,
+                guardOn = guardOn
+            )
+
+            var persisted = decision.nextState
+            var fired = false
+            var suppressed: String? = null
+
+            if (decision.fireSideEffect) {
+                if (!vibrateWanted && !ringWanted) {
+                    // 开关全 0：不产生副作用，也不调用 onSideEffectFired（保留待触发资格）。
+                    suppressed = "switches_off"
+                } else {
+                    fired = true
+                    val deviceName = MacIdBook.all(applicationContext)
+                        .find { it.first == devId }?.second ?: devId
+                    try {
+                        if (vibrateWanted) {
+                            VibrationPlayer.vibratePhone(this@MqtttService, 300 * 1000, true)
+                        }
+                        if (ringWanted) {
+                            RingtonePlayer.startAlarm(this@MqtttService)
+                        }
+                        sendAlarmNotification(devId, deviceName, decisionReasonMessage(outcome), ordinarySeverity())
+                    } catch (e: Exception) {
+                        Log.w("DataProcessor", "episode alert side effects failed: ${e.message}")
+                    }
+                    persisted = AlarmEpisodeTracker.onSideEffectFired(persisted, nowMs)
+                }
+            }
+
+            AlarmEpisodeStore.save(applicationContext, devId, persisted)
+
+            Log.i(
+                "AlarmEpisode",
+                "alarm_episode dev=$devId key=${persisted.episodeKey ?: "-"} reason=${decision.reason}" +
+                        " lastSideEffectAt=${persisted.lastSideEffectAt} guardOn=$guardOn" +
+                        " fire=${decision.fireSideEffect} fired=$fired" +
+                        (suppressed?.let { " suppressed=$it" } ?: "")
+            )
+        }
+    }
+
+    /** 普通报警的通知文案（与 [AlarmEvaluator] 的既有文案一致，不新增文案） */
+    private fun decisionReasonMessage(outcome: AlarmEvaluator.Outcome): String = when (outcome) {
+        AlarmEvaluator.Outcome.DROP -> AlarmEvaluator.MSG_DROP
+        AlarmEvaluator.Outcome.THRESHOLD -> AlarmEvaluator.MSG_THRESHOLD
+        else -> AlarmEvaluator.MSG_NONE
+    }
+
+    /** 普通下降/超限沿用既有 WARNING 级别 */
+    private fun ordinarySeverity(): Severity = Severity.WARNING
 
     /**
      * 取告警判定的时间窗基准样本（AA-002 D-05：基准来自本地库，进程重启后仍可判定）。
@@ -1311,6 +1372,9 @@ class MqtttService : MqttService() {
                 val ga = intent.getStringExtra("guardaction")
                 publish_start_data = "$ga"
                 time_cali_cnt = 3
+                // AA-007 A-2/D-45：显式启动/停止守护是一次会话边界，清除 episode key/alarmed，
+                // 保留 lastSideEffectAt（900 s floor 继续生效）。
+                AlarmEpisodeStore.clearEpisodes(applicationContext)
             }
 
             if (action == "RETRY_UPLOAD") {

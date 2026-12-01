@@ -1,0 +1,17 @@
+# AA-007 A-2 源码变更（相对 f86768d 工作区）
+# status | sha256 | bytes | path | purpose
+M | 6da12b6220e672c0102db9e1e3b5056b2f67e05bcad1f42bffe0fc7f3f3ecb1c | 84414 | dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt | 普通报警改用 AlarmEpisodeTracker 判定，替换 lastAlarmTime；START_STOP_GUARD 清除 episode
+A | 5159752d9ce1454150c562d0da4bbdd0a297545caed0465c7a633ef7c8a71406 | 5578 | dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/AlarmEpisodeStore.kt | MyPrefs 新键 alarm_episode_<devId> 的加载/保存/清除/9 台上限/损坏与过期处理
+A | c490150e2da1195d6607c6ff4a83542da4dd87005fd3007d752a67575fae92f5 | 8500 | dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/AlarmEpisodeTracker.kt | 纯逻辑 episode 判定、量化、encode/decode、24 h 过期
+A | fcda010709ce9c782ebc4a483e8c422ec9819753236f62584a30388cbe7acd57 | 19996 | dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/telemetry/AlarmEpisodeTrackerTest.kt | 宿主机矩阵测试 35 项
+A | 6603f5fb788c27063de1cde9f4c46d08ff66755c561fbd9d0e1016eb7555f3f0 | 13831 | dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmEpisodeDedupItem002VerificationTest.kt | 持久化与 MqtttService 接线静态核查 12 项
+
+# git status --short
+M dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
+ M file_manifest.txt
+?? artifacts/android_implementation_alarm_episode.md
+?? dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/AlarmEpisodeStore.kt
+?? dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/AlarmEpisodeTracker.kt
+?? dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/telemetry/AlarmEpisodeTrackerTest.kt
+?? dengbei_care/app/src/test/java/com/jinyuni/dengbei_care/verification/AlarmEpisodeDedupItem002VerificationTest.kt
+?? evidence/android_alarm_episode_a2_20261201/
