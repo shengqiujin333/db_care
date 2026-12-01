@@ -1,0 +1,32 @@
+AA-007 A-3 修复复验：宿主机 clean 构建与单测汇总
+证据时间：2026-12-02 06:25 (设备本地 UTC+8)
+被测源码：仓库 D:\mypro\beiwo2\AIP，HEAD 34868dc414ed46a9de967d336f014862e6b3107b
+  （[role:android_engineer] Update project work；工作区 git status 干净）
+命令（dengbei_care/）：
+  ./gradlew clean :app:assembleDebug :app:assembleAtest :app:testDebugUnitTest :app:testAtestUnitTest --offline
+
+结果（完整日志 10_host_clean_build.log）：
+  BUILD SUCCESSFUL in 20s
+  85 actionable tasks: 85 executed
+
+单测统计（读取 app/build/test-results/*.xml 逐套件计数）：
+  testDebugUnitTest: 47 套件 / 401 项 / 0 失败 / 0 错误 / 0 跳过
+  testAtestUnitTest: 48 套件 / 421 项 / 0 失败 / 0 错误 / 0 跳过
+
+Kotlin 编译告警（去重后 10 条，均为既有文件，与上一轮基线同一批）：
+  MacIdBox.kt:122
+  MqtttService.kt:392 / 428 / 801 / 802 / 903
+  TemperatureDatabaseHelper.kt:248
+  ui/dashboard/DashboardFragment.kt:64
+  ui/notifications/NotificationsFragment.kt:73
+  ui/zhuce/ZhuCeFragment.kt:351
+  diag/*（PrefsAudit/NotificationAudit/BleCycleSummary）与新增用例：0 条
+
+APK 产物（本机 clean 构建，未用于本轮真机则另行标注）：
+  app/build/outputs/apk/debug/app-debug.apk  10,399,820 B
+    SHA-256 e2cd78eae4a053dd48f1976c83cb7bfe678399fbc61bed5c0b59bee19812f8b0
+  app/build/outputs/apk/atest/app-atest.apk  10,410,635 B
+    SHA-256 d14c773c534a2496eba0cf1b4e783c4e30537fadbb7a05901673e53ee5f1b789
+
+说明：打包非确定性，APK 摘要只对应当前构建；真机结论以 android_test install 回读的
+base.apk SHA-256 为准（见 test_report.md §1）。

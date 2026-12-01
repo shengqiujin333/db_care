@@ -1,0 +1,61 @@
+AA-007 A-3 修复复验：静态核查（源码 HEAD 34868dc，工作区干净）
+工具：Grep/Read（无 .codegraph 索引，使用限定目录的原生检索）
+
+1. PrefsAudit 四条写入路径（每条都有 caller/scope/key/old→new/epochMs）
+   - MainActivity.setupDefaultPreferences(...)
+       MainActivity.kt:146  PrefsAudit.snapshot(sharedPreferences)
+       MainActivity.kt:168-176  PrefsAudit.recordChanges(caller=first_run_defaults, scope=global)
+       默认值写入 MainActivity.kt:148-167（zhendongalarm=1 / xianglingalarm=1 未改）
+   - DashboardFragment.saveCurrentValues() 全局保存
+       DashboardFragment.kt:233-238  写前快照（devId==null → global）
+       DashboardFragment.kt:255-263  recordChanges(caller=dashboard_global_save, scope=global)
+       写入 DashboardFragment.kt:252-253（putString 两键）
+   - DashboardFragment.saveCurrentValues() 单设备保存
+       DashboardFragment.kt:237  写前读 device scope 两键
+       DashboardFragment.kt:277-278  DeviceParamsBook.set(...) 两键
+       DashboardFragment.kt:279-287  recordChanges(caller=dashboard_device_save, scope=device:<devId>)
+   - DeviceParamsBook.initFromGlobalIfAbsent(...)
+       DeviceParamsBook.kt:81  写前 device scope 快照
+       DeviceParamsBook.kt:92-98  recordChanges(caller=device_init_from_global, scope=device:<devId>)
+       复制条件与 PARAMS 范围未改（:77 hasAnyParams 早退、:83-89 PARAMS.forEach）
+
+   主源集内 zhendongalarm/xianglingalarm 的写入点只有上述 4 处（文件：MainActivity /
+   DashboardFragment / DeviceParamsBook）；MqtttService.kt:346/354 与 DashboardFragment.kt:193-194
+   是读取，不是写入。PrefsAudit 不含 putString/putBoolean/.edit()/commit/凭据键（宿主机用例
+   auditCodeNeverWritesPreferencesOrReadsCredentials 通过）。
+
+2. NotificationAudit（sendAlarmNotification，MqtttService.kt:1590-1667）
+   - :1599-1600  capture + logPreflight（总开关/渠道存在性/importance/API33 权限/blockers）
+   - :1601-1605  notifyAllowed=false → logSkip（原静默 return 已改为带原因返回；门控条件未变）
+   - :1644        notify 前 NotificationAudit.active(nm, notifyId)
+   - :1645-1651  try notify / catch → logError(exception 类型+单行消息)
+   - :1653-1655  notify 后立即 active 复读（stage=post check=immediate）
+   - :1657-1666  延迟 800 ms 复读（check=delayed_800ms）
+   - 渠道 id alarm_channel、PRIORITY_HIGH、notifyId=devId.hashCode() 均未改；
+     NotificationAudit.kt 不调用 createNotificationChannel/requestPermissions/AppOps（不绕过系统限制）。
+
+3. BleCycleSummary（每周期一行）
+   - MqtttService.kt:669-676  connectToBluetoothDevice(): val cycle=BleCycleTracker();
+                               try { readCycle(cycle) } finally { BleCycleSummary.emit(cycle.summary()) }
+   - 全源集 BleCycleSummary.emit( 仅 1 处（:674）
+   - 终态接线：
+       :686/:693/:705/:717/:725/:775/:791 早退/失败（权限原因码/GATEWAY_UNSET/BINDING_CAPACITY_EXCEEDED/
+            CONNECT_FAILED/READ_INCOMPLETE）
+       :920 unaligned → READ_* ; :933 rejected → READ_* ; :948 length refused → READ_*
+       :955 processBleSamples(parsed, size, cycle)
+       :1051 全占位 → setCycleStatus(cycle, GATEWAY_NO_DATA)
+       :1059 成功   → setCycleStatus(cycle, DATA_OK)
+       :963 解密/解析异常 → cycle.onLinkState(READ_INVALID)
+   - setCycleStatus 内部先 cycle.onLinkState(status) 再 setLinkStatus(...)（:589-592），
+     UI/链路条行为不变。
+   - BleCycleSummary.kt:  TRANSIENT_STATES={CONNECTING}；onLinkState 仅接受终态；
+     attempts/finalState/mtu/valueSize/devCount 均 @Volatile；emit 包 try/catch(Throwable)。
+   - 重试策略未改：maxAttempts=5、retryDelay=2000L、withTimeout(18000L)、requestMtu(240)、
+     读取 withTimeout(16_000)、GatewayReadGuard 判定顺序（宿主机用例 bleRetryTimeoutAndMtuAreUnchanged 通过）。
+
+4. 版本/组件/权限
+   - 修复提交只改 4 个 Kotlin 文件（MqtttService.kt、diag/BleCycleSummary.kt、2 个测试文件）：
+     git show --stat 34868dc；未改 AndroidManifest.xml / build.gradle.kts / 依赖。
+   - 因此权限/组件/versionCode 10 / versionName 1.9 与上一轮一致（22 权限、无新增组件）。
+   - A-4 测试入口（TestFeedReceiver）只在 atest 源集；本轮 debug 包未含（沿用上一轮 dex 证据，
+     且修复提交未触及清单/deps）。

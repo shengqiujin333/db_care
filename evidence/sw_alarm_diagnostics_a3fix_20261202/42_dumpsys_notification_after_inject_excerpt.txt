@@ -1,0 +1,35 @@
+NotificationAudit 真机系统侧对照摘录（D6-b / L1 受控输入）
+============================================================
+采集命令：adb -s 12f046690506 shell dumpsys notification --noredact
+采集时刻：2026-12-02 06:43:05（注入后约 3 s）
+原始文件状态：该次输出文件在 06:43:28 被一次“补采集”命令覆盖（此时手机 USB 已断开，
+adb 返回 device not found；被覆盖后的原文见 42b_...）。下列内容为 06:43:05 实际终端输出中
+与本结论相关的原始行，按原格式摘录，未改写：
+
+    NotificationRecord(0x0097a9b8: pkg=com.jinyuni.dengbei_care user=UserHandle{0} id=1 tag=null
+      importance=3 key=0|com.jinyuni.dengbei_care|1|null|10195 appImportanceLocked=false:
+      Notification(channel=MqttServiceChannel pri=0 ...))
+
+    AppSettings: com.jinyuni.dengbei_care (10195)
+      NotificationChannel{mId='alarm_channel', mName=设备报警, mDescription=hasDescription ,
+        mImportance=4, ... mVibration=[0, 500, 200, 500], mVibrationEnabled=true, mShowBadge=true,
+        mDeleted=false, ...}
+      NotificationChannel{mId='MqttServiceChannel', ..., mImportance=3, mFgServiceShown=true, ...}
+      NotificationChannel{mId='daily_report_channel', mName=早起报告, ..., mImportance=3, ...}
+
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=0,count=44,muted=44/44,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=1,count=35,muted=35/35,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=3,count=1,muted=1/1,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=5,count=14,muted=14/14,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=6,count=11,muted=11/11,demoted=0}
+    post_frequency{user_id=0,pkg=com.jinyuni.dengbei_care,day=7,count=8,muted=8/8,demoted=0}
+
+关键观察：
+- App 自己的 alarm_channel 存在，importance=4（IMPORTANCE_HIGH），与 preflight 一致；
+- notify 后系统 NotificationRecord 列表中，com.jinyuni.dengbei_care 只有前台服务 id=1
+  (MqttServiceChannel)，没有 alarm_channel / notifyId=-1399241572 的记录；
+- MIUI post_frequency 中该应用所有日期的投递均 muted=count/count。
+
+作为对照，注入前 1 s 的完整原始 dump 见 40_notification_state_before_inject.txt（1803 行，
+未被覆盖），其通知记录同样只有 id=1；注入后 App 侧 logcat（41_logcat_atest_notification.txt）
+显示 immediate activeAfterContains=true/count 2，delayed_800ms 已变为 false/count 1。

@@ -2936,6 +2936,36 @@ evidence/sw_alarm_diagnostics_a3_20261202/80_install_identity_A.json | active | 
 evidence/sw_alarm_diagnostics_a3_20261202/81_install_identity_B.json | active | 阶段 B 安装回读（A-TEST 6a3229cf…，versionName 1.9-atest）
 evidence/sw_alarm_diagnostics_a3_20261202/82_install_identity_C.json | active | 阶段 C 安装回读（A-FINAL 4ce3f012…，versionName 1.9）
 evidence/sw_alarm_diagnostics_a3_20261202/test_report.md | active | 软件验证 TestEvidence（EV-SW-ALM-DIAG-20261202）：版本身份、宿主机结果、D4 未定、D6-b 系统侧移除证据、D6-a 汇总缺陷与修复建议
+evidence/sw_alarm_diagnostics_a3fix_20261202/01_device_sdk.txt | active | 真机 SDK/型号/系统版本
+evidence/sw_alarm_diagnostics_a3fix_20261202/02_package_before_install.txt | active | 安装前包信息（versionName 1.9）
+evidence/sw_alarm_diagnostics_a3fix_20261202/03_prefs_before_install.txt | active | 安装前 prefs（两开关 0/0）
+evidence/sw_alarm_diagnostics_a3fix_20261202/04_notification_before_install.txt | active | 安装前通知状态
+evidence/sw_alarm_diagnostics_a3fix_20261202/05_package_after_install.txt | active | 安装后包信息
+evidence/sw_alarm_diagnostics_a3fix_20261202/05_ui_home.xml | active | 安装后首页 UI 树
+evidence/sw_alarm_diagnostics_a3fix_20261202/10_host_clean_build.log | active | clean 构建与两套单测完整日志
+evidence/sw_alarm_diagnostics_a3fix_20261202/11_host_test_summary.txt | active | 宿主机用例/告警/APK SHA-256 汇总
+evidence/sw_alarm_diagnostics_a3fix_20261202/11_logcat_positive_control_save.txt | active | PrefsAudit dashboard_global_save 正向对照原文
+evidence/sw_alarm_diagnostics_a3fix_20261202/12_prefs_after_positive_control.txt | active | 正向对照后 prefs
+evidence/sw_alarm_diagnostics_a3fix_20261202/13_stable_window_start.txt | active | 稳定窗口开始时间
+evidence/sw_alarm_diagnostics_a3fix_20261202/14_static_coverage.txt | active | 四条写入路径/通知审计/BLE 汇总调用点静态核查
+evidence/sw_alarm_diagnostics_a3fix_20261202/15_process_state.txt | active | 稳定窗口期间进程与前台服务状态
+evidence/sw_alarm_diagnostics_a3fix_20261202/20_logcat_stable_window.txt | active | 13 分 47 秒连续 logcat（7522 行）
+evidence/sw_alarm_diagnostics_a3fix_20261202/21_prefs_after_stable_window.txt | active | 稳定窗口后 prefs
+evidence/sw_alarm_diagnostics_a3fix_20261202/22_stable_window_end.txt | active | 稳定窗口结束时间
+evidence/sw_alarm_diagnostics_a3fix_20261202/30_install_identity_debug.txt | active | A-FINAL debug 设备安装回读（包/版本/权限/时间）
+evidence/sw_alarm_diagnostics_a3fix_20261202/31_install_identity_atest.txt | active | A-TEST atest 设备安装回读（包/版本/权限/时间）
+evidence/sw_alarm_diagnostics_a3fix_20261202/33_badging_debug.txt | active | debug APK badging（22 权限、1.9/10）
+evidence/sw_alarm_diagnostics_a3fix_20261202/34_manifest_debug.txt | active | debug APK 清单树
+evidence/sw_alarm_diagnostics_a3fix_20261202/35_dex_markers_debug.txt | active | debug dex 测试入口排除与诊断类入包核查
+evidence/sw_alarm_diagnostics_a3fix_20261202/40_notification_state_before_inject.txt | active | 注入前完整 dumpsys notification
+evidence/sw_alarm_diagnostics_a3fix_20261202/41_logcat_atest_notification.txt | active | ATEST 注入与 NotificationAudit 原文
+evidence/sw_alarm_diagnostics_a3fix_20261202/41a_broadcast_enable.txt | active | ATEST ENABLE 广播回执
+evidence/sw_alarm_diagnostics_a3fix_20261202/41b_broadcast_feed.txt | active | ATEST FEED 广播回执
+evidence/sw_alarm_diagnostics_a3fix_20261202/42_dumpsys_notification_after_inject_excerpt.txt | active | 注入后系统侧通知相关原始行摘录及采集覆盖说明
+evidence/sw_alarm_diagnostics_a3fix_20261202/42b_dumpsys_recapture_after_usb_disconnect.txt | active | USB 断开后补采集 dumpsys 的原始错误
+evidence/sw_alarm_diagnostics_a3fix_20261202/43b_package_recapture_after_usb_disconnect.txt | active | USB 断开后补采集 package 的原始错误
+evidence/sw_alarm_diagnostics_a3fix_20261202/44b_importance_recapture_after_usb_disconnect.txt | active | USB 断开后补采集 importance 的原始错误
+evidence/sw_alarm_diagnostics_a3fix_20261202/test_report.md | active | 软件验证报告（EV-SW-ALM-DIAG-A3FIX-20261202）：A-3 诊断修复复验，D4 稳定窗口、D6-b 通知审计、D6-a BLE 汇总、宿主机结果与未执行项
 evidence/sw_alarm_episode_d2_20261202/ | active | D2 普通报警 episode 去重真机复测证据目录（APK sha256 b6f4abcc…；SW-REP-01/REP-03 通过，SW-GRD-02 新值子项 NOT EXECUTED）
 evidence/sw_alarm_episode_d2_20261202/00_dumpsys_package.txt | active | 安装前设备包信息
 evidence/sw_alarm_episode_d2_20261202/00_pm_list.txt | active | 设备包列表
