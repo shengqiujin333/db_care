@@ -1,0 +1,90 @@
+== A_enable: ATEST_ENABLE
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.ENABLE
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.ENABLE flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver }
+   12-02 07:26:18.860 18283 18283 I AtestFeed: ATEST_ENABLE ok ingest=true
+
+== B1_bad_dev_missing: missing dev_id
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167578 --es seq bad1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:20.955 18283 18372 W AtestFeed: ATEST_FEED reject reason=bad_dev_id seq=bad1
+
+== B2_bad_dev_short: dev_id 7 chars
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C0 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167578 --es seq bad2
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:22.961 18283 18372 W AtestFeed: ATEST_FEED reject reason=bad_dev_id seq=bad2
+
+== B3_bad_dev_nonhex: dev_id non-hex
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C0G --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167578 --es seq bad3
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:24.979 18283 18372 W AtestFeed: ATEST_FEED reject reason=bad_dev_id seq=bad3
+
+== B4_unbound: unbound dev_id 12345678
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 12345678 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167578 --es seq unb1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:27.000 18283 18372 W AtestFeed: ATEST_FEED reject reason=unbound seq=unb1
+
+== B5_missing_t: missing t_x10
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei h_x10 500 --el time_sec 1796167578 --es seq mt1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:28.998 18283 18372 W AtestFeed: ATEST_FEED reject reason=missing_t seq=mt1
+
+== B6_missing_h: missing h_x10
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --el time_sec 1796167578 --es seq mh1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:31.041 18283 18372 W AtestFeed: ATEST_FEED reject reason=missing_h seq=mh1
+
+== B7_t_low: t_x10=-401
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 -401 --ei h_x10 500 --el time_sec 1796167578 --es seq tl1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:33.061 18283 18372 W AtestFeed: ATEST_FEED reject reason=t_out_of_range seq=tl1
+
+== B8_t_high: t_x10=1001
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 1001 --ei h_x10 500 --el time_sec 1796167578 --es seq th1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:35.059 18283 18372 W AtestFeed: ATEST_FEED reject reason=t_out_of_range seq=th1
+
+== B9_h_low: h_x10=-1
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 -1 --el time_sec 1796167578 --es seq hl1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:37.102 18283 18372 W AtestFeed: ATEST_FEED reject reason=h_out_of_range seq=hl1
+
+== B10_h_high: h_x10=1001
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 1001 --el time_sec 1796167578 --es seq hh1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:39.162 18283 18372 W AtestFeed: ATEST_FEED reject reason=h_out_of_range seq=hh1
+
+== B11_time_old: time_sec=now-3601
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796164000 --es seq tw1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:41.335 18283 18372 W AtestFeed: ATEST_FEED reject reason=time_out_of_window seq=tw1
+
+== B12_time_future: time_sec=now+1
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167602 --es seq tw2
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:43.376 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=300 h=500 time=1796167602 seq=tw2 layer=reading
+
+== B13_valid_default_time: valid, time_sec=now (guard off)
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167605 --es seq mvalid
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:45.636 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=300 h=500 time=1796167605 seq=mvalid layer=reading
+
+== B14_decreasing: time_sec decreasing
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167595 --es seq mdec
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:47.639 18283 18372 W AtestFeed: ATEST_FEED reject reason=time_decreasing seq=mdec
+
+== B15_lowercase_dev: lowercase dev_id 6a002c00
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6a002c00 --ei t_x10 301 --ei h_x10 501 --el time_sec 1796167609 --es seq mlower
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:49.919 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=301 h=501 time=1796167609 seq=mlower layer=reading
+
+== B16_wrong_extra_type: t_x10 sent as string abc
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --es t_x10 abc --ei h_x10 500 --el time_sec 1796167611 --es seq mtype
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:52.042 18283 18372 W AtestFeed: ATEST_FEED reject reason=t_out_of_range seq=mtype
+
+== B17_unknown_action: unknown action
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.UNKNOWN --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --es seq unk1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.UNKNOWN flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:26:54.144 18283 18283 W AtestFeed: ATEST_FEED reject reason=unknown_action action=com.jinyuni.dengbei_care.atest.UNKNOWN
+

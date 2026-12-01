@@ -1,0 +1,65 @@
+== E0_enable: ATEST_ENABLE (reset time record)
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.ENABLE
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.ENABLE flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver }
+   12-02 07:27:23.578 18283 18283 I AtestFeed: ATEST_ENABLE ok ingest=true
+
+== E1_window_edge: time_sec=now-3595 (inside window)
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796164050 --es seq edge1
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:25.741 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=300 h=500 time=1796164050 seq=edge1 layer=reading
+
+== E2_recent: time_sec=now-60
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167585 --es seq edge2
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:27.782 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=300 h=500 time=1796167585 seq=edge2 layer=reading
+
+== E3_future60: time_sec=now+60
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167705 --es seq fut60
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:29.840 18283 18372 W AtestFeed: ATEST_FEED reject reason=time_out_of_window seq=fut60
+
+== E4_t_low_boundary: t_x10=-400 h_x10=0 (range boundaries)
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 -400 --ei h_x10 0 --el time_sec 1796167645 --es seq bndlo
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:31.835 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=-400 h=0 time=1796167645 seq=bndlo layer=reading
+
+== E5_t_high_boundary: t_x10=1000 h_x10=1000 (range boundaries)
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 1000 --ei h_x10 1000 --el time_sec 1796167645 --es seq bndhi
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:33.881 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=1000 h=1000 time=1796167645 seq=bndhi layer=reading
+
+== S0_enable: ATEST_ENABLE (service running)
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.ENABLE
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.ENABLE flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver }
+   12-02 07:27:35.938 18283 18283 I AtestFeed: ATEST_ENABLE ok ingest=true
+
+== S1_feed_after_service_stop: FEED after service stopped
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167660 --es seq svcstop
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:40.399 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=300 h=500 time=1796167660 seq=svcstop layer=reading
+
+== S2_feed_after_service_restart: FEED after service restarted
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167665 --es seq svcnew
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:45.895 18283 18372 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=300 h=500 time=1796167665 seq=svcnew layer=reading
+
+== P0_enable: ATEST_ENABLE before force-stop
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.ENABLE
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.ENABLE flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver }
+   12-02 07:27:47.997 18283 18283 I AtestFeed: ATEST_ENABLE ok ingest=true
+
+== P1_feed_after_process_death: FEED after process death+relaunch, without ENABLE
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167678 --es seq pdth
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:27:58.549 18785 18839 W AtestFeed: ATEST_FEED reject reason=not_enabled seq=pdth
+
+== P2_enable_after_death: ATEST_ENABLE after process death
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.ENABLE
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.ENABLE flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver }
+   12-02 07:28:00.658 18785 18785 I AtestFeed: ATEST_ENABLE ok ingest=true
+
+== P3_feed_after_reenable: FEED after re-enable
+   command: am broadcast -n com.jinyuni.dengbei_care/.atest.TestFeedReceiver -a com.jinyuni.dengbei_care.atest.FEED --es dev_id 6A002C00 --ei t_x10 300 --ei h_x10 500 --el time_sec 1796167682 --es seq preen
+   Broadcasting: Intent { act=com.jinyuni.dengbei_care.atest.FEED flg=0x400000 cmp=com.jinyuni.dengbei_care/.atest.TestFeedReceiver (has extras) }
+   12-02 07:28:02.817 18785 18839 I AtestFeed: ATEST_FEED accept dev=6A002C00 t=300 h=500 time=1796167682 seq=preen layer=reading
+

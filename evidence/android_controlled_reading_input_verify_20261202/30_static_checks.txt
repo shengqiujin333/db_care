@@ -1,0 +1,22 @@
+[main isolation] no TestFeed/AtestFeed/ATEST action identifiers in src/main: PASS
+[entry file locations] dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommand.kt; dengbei_care/app/src/atest/java/com/jinyuni/dengbei_care/atest/TestFeedReceiver.kt
+[entry file locations] only under app/src/atest: PASS
+[signature] processTemperatureHumidityData has 'skipCloudUpload: Boolean = false': PASS
+[call sites] count=2
+  line 1036: skipCloudUpload_present=False :: processTemperatureHumidityData(
+  line 1836: skipCloudUpload_present=False :: processTemperatureHumidityData(
+[call sites] none in MqtttService passes skipCloudUpload: PASS
+[upload gate] 'humistartflag == 1 && !skipCloudUpload': PASS
+[atest call site] passes skipCloudUpload = true: PASS
+[src/atest manifest] components=['receiver']
+[src/atest manifest] only TestFeedReceiver receiver: PASS
+[build.gradle] create("atest"): PASS
+[build.gradle] initWith(debug): PASS
+[build.gradle] versionNameSuffix "-atest": PASS
+[build.gradle] ATEST_INGEST true in atest: PASS
+[build.gradle] ATEST_INGEST false in defaultConfig: PASS
+[build.gradle] applicationId single declaration: PASS
+[main isolation] BuildConfig.ATEST / atest imports: none PASS
+[testAtest] files: dengbei_care/app/src/testAtest/java/com/jinyuni/dengbei_care/atest/AtestFeedCommandTest.kt
+
+OVERALL: PASS

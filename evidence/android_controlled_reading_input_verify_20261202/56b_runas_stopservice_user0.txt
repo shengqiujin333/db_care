@@ -1,0 +1,15 @@
+Security exception: Permission Denial: getCurrentUserId() from pid=19635, uid=10195 requires android.permission.INTERACT_ACROSS_USERS
+
+java.lang.SecurityException: Permission Denial: getCurrentUserId() from pid=19635, uid=10195 requires android.permission.INTERACT_ACROSS_USERS
+	at com.android.server.am.ExtraActivityManagerService.getCurrentUserId(ExtraActivityManagerService.java:570)
+	at com.miui.server.SecurityManagerService.getCurrentUserId(SecurityManagerService.java:1999)
+	at miui.securityspace.CrossUserUtils.getCurrentUserId(CrossUserUtils.java:109)
+	at miui.securityspace.CrossUserUtils.checkUserBeforExec(CrossUserUtils.java:142)
+	at android.os.ShellCommand.exec(ShellCommand.java:107)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:10099)
+	at android.os.Binder.shellCommand(Binder.java:881)
+	at android.os.Binder.onTransact(Binder.java:765)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:4727)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2800)
+	at android.os.Binder.execTransactInternal(Binder.java:1021)
+	at android.os.Binder.execTransact(Binder.java:994)

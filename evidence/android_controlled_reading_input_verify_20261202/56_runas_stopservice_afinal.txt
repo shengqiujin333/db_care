@@ -1,0 +1,18 @@
+Stopping service: Intent { cmp=com.jinyuni.dengbei_care/.MqtttService }
+Security exception: Permission Denial: service asks to run as user -2 but is calling from uid u0a195; this requires android.permission.INTERACT_ACROSS_USERS_FULL or android.permission.INTERACT_ACROSS_USERS
+
+java.lang.SecurityException: Permission Denial: service asks to run as user -2 but is calling from uid u0a195; this requires android.permission.INTERACT_ACROSS_USERS_FULL or android.permission.INTERACT_ACROSS_USERS
+	at com.android.server.am.UserController.handleIncomingUser(UserController.java:1683)
+	at com.android.server.am.ActiveServices.retrieveServiceLocked(ActiveServices.java:2204)
+	at com.android.server.am.ActiveServices.stopServiceLocked(ActiveServices.java:854)
+	at com.android.server.am.ActivityManagerService.stopService(ActivityManagerService.java:14311)
+	at com.android.server.am.ActivityManagerShellCommand.runStopService(ActivityManagerShellCommand.java:672)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:182)
+	at android.os.ShellCommand.exec(ShellCommand.java:111)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:10099)
+	at android.os.Binder.shellCommand(Binder.java:881)
+	at android.os.Binder.onTransact(Binder.java:765)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:4727)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2800)
+	at android.os.Binder.execTransactInternal(Binder.java:1021)
+	at android.os.Binder.execTransact(Binder.java:994)

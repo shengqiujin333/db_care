@@ -842,6 +842,182 @@ evidence/android_controlled_reading_input_20261202/inspect_manifests.py | active
 evidence/android_controlled_reading_input_20261202/test_evidence.md | active | 本项 Android 测试证据：宿主机执行结果、验收项对照、NOT_EXECUTED 真机项与边界
 evidence/android_controlled_reading_input_20261202/update_manifest_entries.py | active | 只读清单维护脚本：插入本项产物/证据条目、更新两个被修改源码描述并逐条核对路径存在
 evidence/android_controlled_reading_input_20261202/verify_manifest_sync.py | active | 只读脚本：核对本证据目录文件与 file_manifest 条目一致、删除临时枚举脚本
+evidence/android_controlled_reading_input_verify_20261202/ | active | APP-CI（A-TEST 受控读数入口）软件测试独立验证原始证据目录：当前提交宿主机复跑、A-FINAL 排除、真机 A-TEST 安装/启用/校验矩阵/SW-GRD-02/下降/超限/紧急、设备本地库与 UI、A-FINAL 重装与设备实际 base.apk 回读
+evidence/android_controlled_reading_input_verify_20261202/00_baseline.txt | active | 起始源码提交 7d2943e 与工作区状态
+evidence/android_controlled_reading_input_verify_20261202/01_device_sdk.txt | active | Redmi 8A / API 29 设备身份
+evidence/android_controlled_reading_input_verify_20261202/02_package_before_install.txt | active | 安装 A-TEST 前设备包状态（1.9-atest 旧版）
+evidence/android_controlled_reading_input_verify_20261202/03_prefs_before_install.txt | active | 安装前 MyPrefs 快照（参数、绑定 6A002C00、守护 stopped、episode）
+evidence/android_controlled_reading_input_verify_20261202/04_process_before.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/05_db_before.err | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/05_db_before.sqlite | active | 安装前本地库只读快照
+evidence/android_controlled_reading_input_verify_20261202/06_db_files.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/07_process_after_launch.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/08_services_after_launch.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/09_device_now.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/10_host_clean_build.log | active | clean assembleDebug/assembleAtest + 两套单测原始输出（BUILD SUCCESSFUL 19s）
+evidence/android_controlled_reading_input_verify_20261202/10_ui_home_before.xml | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/11_unit_test_summary.txt | active | 单测汇总：debug 47 套件 401 项、atest 48 套件 422 项，全部 0 失败/错误/跳过
+evidence/android_controlled_reading_input_verify_20261202/12_kotlin_warnings.txt | active | 去重 10 条既有文件告警；src/atest 与 src/testAtest 0 条
+evidence/android_controlled_reading_input_verify_20261202/13_release_build.log | active | assembleRelease 原始输出（BUILD SUCCESSFUL 10s；离线 lint 排除）
+evidence/android_controlled_reading_input_verify_20261202/20_apk_identity.txt | active | 本次构建 A-FINAL debug/release 与 A-TEST 的大小、SHA-256、版本、sdk、签名
+evidence/android_controlled_reading_input_verify_20261202/20_b_not_enabled.txt | active | 未 ATEST_ENABLE 前 FEED 广播回执
+evidence/android_controlled_reading_input_verify_20261202/20_l_not_enabled.txt | active | 未 ATEST_ENABLE 前拒绝日志（reason=not_enabled）
+evidence/android_controlled_reading_input_verify_20261202/21_A_enable_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_A_enable_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B10_h_high_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B10_h_high_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B11_time_old_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B11_time_old_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B12_time_future_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B12_time_future_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B13_valid_default_time_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B13_valid_default_time_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B14_decreasing_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B14_decreasing_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B15_lowercase_dev_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B15_lowercase_dev_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B16_wrong_extra_type_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B16_wrong_extra_type_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B17_unknown_action_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B17_unknown_action_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B1_bad_dev_missing_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B1_bad_dev_missing_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B2_bad_dev_short_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B2_bad_dev_short_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B3_bad_dev_nonhex_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B3_bad_dev_nonhex_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B4_unbound_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B4_unbound_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B5_missing_t_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B5_missing_t_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B6_missing_h_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B6_missing_h_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B7_t_low_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B7_t_low_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B8_t_high_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B8_t_high_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B9_h_low_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_B9_h_low_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/21_badging_debug.txt | active | A-FINAL debug aapt badging 原始输出
+evidence/android_controlled_reading_input_verify_20261202/21_validation_matrix_summary.txt | active | 真机输入校验矩阵 19 步命令、回执与 AtestFeed 日志汇总
+evidence/android_controlled_reading_input_verify_20261202/21a_badging_atest.txt | active | A-TEST aapt badging 原始输出（1.9-atest、同 applicationId）
+evidence/android_controlled_reading_input_verify_20261202/21b_badging_release.txt | active | A-FINAL release aapt badging 原始输出
+evidence/android_controlled_reading_input_verify_20261202/22_E0_enable_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E0_enable_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E1_window_edge_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E1_window_edge_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E2_recent_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E2_recent_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E3_future60_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E3_future60_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E4_t_low_boundary_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E4_t_low_boundary_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E5_t_high_boundary_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_E5_t_high_boundary_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P0_enable_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P0_enable_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P1_feed_after_process_death_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P1_feed_after_process_death_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P1_forcestop.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P1_pid_after_forcestop.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P1_pid_after_relaunch.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P1_relaunch.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P2_enable_after_death_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P2_enable_after_death_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P3_feed_after_reenable_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_P3_feed_after_reenable_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S0_enable_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S0_enable_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S1_feed_after_service_stop_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S1_feed_after_service_stop_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S1_services_after_stop.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S1_stopservice.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S2_feed_after_service_restart_broadcast.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S2_feed_after_service_restart_logcat.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S2_services_after_start.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_S2_startservice.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/22_dex_markers.txt | active | 三包 classes*.dex 字节扫描：A-FINAL 无 atest 包/类/action，A-TEST 含 TestFeedReceiver 与两个 action
+evidence/android_controlled_reading_input_verify_20261202/22_reset_and_boundaries_summary.txt | active | 时间/范围边界与进程/服务复位尝试汇总
+evidence/android_controlled_reading_input_verify_20261202/23_b_feed_service_not_running.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/23_l_feed_service_not_running.txt | active | 服务未运行时的拒绝日志（reason=service_not_running）
+evidence/android_controlled_reading_input_verify_20261202/23_manifest_summary.txt | active | 三包清单 receiver 汇总与 atest 命中数
+evidence/android_controlled_reading_input_verify_20261202/23_pid_after_enable_no_service.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/23_service_not_running_enable.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/23_services_after_enable_no_service.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/23x_manifest_receivers_detail.txt | active | 三包 receiver 明细（A-FINAL 9 个；A-TEST 10 个含 TestFeedReceiver）
+evidence/android_controlled_reading_input_verify_20261202/24_permission_diff.txt | active | 权限差异：release/atest 相对 debug 均为空
+evidence/android_controlled_reading_input_verify_20261202/24_pid_before_functional.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/24_prefs_before_functional.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/24_services_before_functional.txt | active | 功能测试前 MqtttService 前台运行状态
+evidence/android_controlled_reading_input_verify_20261202/25_enable_functional.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/25_l_enable_functional.txt | active | 功能测试前 ATEST_ENABLE ok 原始日志
+evidence/android_controlled_reading_input_verify_20261202/26_l_guard_on.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/26_prefs_guard_on.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/30_db_before_drop.err | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/30_db_before_drop.sqlite | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/30_static_checks.txt | active | 源码静态核查：main 隔离、入口只在 src/atest、生产调用点不传 skipCloudUpload、上传门控、atest 调用点 true、构建配置
+evidence/android_controlled_reading_input_verify_20261202/31_b_drop_base.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/31_b_drop_now.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/31_db_after_drop.err | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/31_db_after_drop.sqlite | active | 下降注入后本地库快照（含 34.5/60 与 31.0/55 行、drop 报警行）
+evidence/android_controlled_reading_input_verify_20261202/31_l_drop.txt | active | 下降注入：accept、DROP/FIRE episode 原始 logcat
+evidence/android_controlled_reading_input_verify_20261202/31_prefs_after_drop.txt | active | 下降注入后 episode prefs（key DROP-310-550, alarmed=0）
+evidence/android_controlled_reading_input_verify_20261202/32_b_threshold.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/32_db.err | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/32_db_after_threshold.sqlite | active | 超限注入后本地库快照
+evidence/android_controlled_reading_input_verify_20261202/32_l_threshold.txt | active | 超限注入：accept、THRESHOLD/FIRE episode 原始 logcat
+evidence/android_controlled_reading_input_verify_20261202/32_prefs_after_threshold.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/33_b_emergency.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/33_buildconfig_values.txt | active | debug/atest/release BuildConfig 值（ATEST_INGEST false/true、1.9-atest）
+evidence/android_controlled_reading_input_verify_20261202/33_db_after_emergency.sqlite | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/33_l_emergency.txt | active | 紧急注入：accept、响铃/通知审计原始 logcat
+evidence/android_controlled_reading_input_verify_20261202/33_notification_after_emergency.txt | active | 紧急注入后 dumpsys notification（alarm_channel 与投递后系统状态）
+evidence/android_controlled_reading_input_verify_20261202/33b_l_after_tap_silence.txt | active | 点击触发 AlarmSilencer 停止铃/震动的原始日志
+evidence/android_controlled_reading_input_verify_20261202/34_ui_after_emergency.xml | active | 详情页 UI 树（70.0°C/50%，高温）
+evidence/android_controlled_reading_input_verify_20261202/35_prefs_guard_off.txt | active | SW-GRD-02 停止守护后 prefs（measure_state=starting，episode 清空、floor 保留）
+evidence/android_controlled_reading_input_verify_20261202/36_b_y_guard_off.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/36_floor_check.txt | active | 900 s floor 计算（elapsed=7,506,042 ms）
+evidence/android_controlled_reading_input_verify_20261202/36_l_y_guard_off.txt | active | 守护关闭期 y≠x 注入：GUARD_OFF 原始日志
+evidence/android_controlled_reading_input_verify_20261202/36_prefs_after_y_off.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/37_prefs_guard_on_again.txt | active | 重启守护后 prefs（stopping、episode key 清空）
+evidence/android_controlled_reading_input_verify_20261202/38_b_y_guard_on.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/38_l_y_guard_on.txt | active | 重启守护后消费 y：FIRE 原始日志
+evidence/android_controlled_reading_input_verify_20261202/38_prefs_after_y_on.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/39_b_y_again.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/39_l_y_again.txt | active | 同 key 再注入的实际结果（开关 0/0 未消耗，仍 FIRE）
+evidence/android_controlled_reading_input_verify_20261202/39_prefs_after_y_again.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/40_db.err | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/40_db_after_all.sqlite | active | 全部注入后本地库快照
+evidence/android_controlled_reading_input_verify_20261202/40_db_after_all_query.txt | active | 本地库查询：注入读数行、drop/threshold/emergency 报警行、pending_uploads=0
+evidence/android_controlled_reading_input_verify_20261202/41_ui_home_after_y.xml | active | 首页卡片 UI 树（37.0°C/60%，警告，守护停止按钮）
+evidence/android_controlled_reading_input_verify_20261202/42_prefs_after_tests.txt | active | 测试后 prefs（守护恢复停止；参数与绑定未改）
+evidence/android_controlled_reading_input_verify_20261202/43_install_identity_atest.json | active | A-TEST 真机安装身份回读（1.9-atest、SHA-256 8f94aa71…）
+evidence/android_controlled_reading_input_verify_20261202/43_install_verify_atest.txt | active | A-TEST 安装后 dumpsys package 原始输出
+evidence/android_controlled_reading_input_verify_20261202/44_install_identity_afinal_debug.json | active | A-FINAL debug 重装身份回读（1.9、SHA-256 cd8c1d49…）
+evidence/android_controlled_reading_input_verify_20261202/44_install_verify_afinal_debug.txt | active | A-FINAL 重装后 dumpsys package 原始输出
+evidence/android_controlled_reading_input_verify_20261202/50_package_after_afinal_install.txt | active | A-FINAL 设备包状态（1.9、无 TestFeedReceiver 命中）
+evidence/android_controlled_reading_input_verify_20261202/51_b_afinal_enable_attempt.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/51_b_afinal_feed_attempt.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/51_l_afinal_broadcast_attempt.txt | active | A-FINAL 上向测试入口广播后的 logcat（无 AtestFeed 行）
+evidence/android_controlled_reading_input_verify_20261202/52_pm_path_afinal.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/53_device_base_afinal.apk | active | 从设备 /data/app 拉回的 A-FINAL base.apk（SHA-256 与宿主机一致）
+evidence/android_controlled_reading_input_verify_20261202/53_installed_apk_pull_note.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/53_pull.err | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/54_device_afinal_apk_scan.txt | active | 设备实际 A-FINAL APK 的 badging/清单/dex/签名扫描（无测试入口）
+evidence/android_controlled_reading_input_verify_20261202/55_l_after_afinal_launch.txt | active | A-FINAL 启动后 logcat（无 FATAL/ANR）
+evidence/android_controlled_reading_input_verify_20261202/55_pid_after_afinal_launch.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/55_services_after_afinal_launch.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/56_runas_stopservice_afinal.txt | active | 服务停止尝试：shell/run-as 被 not exported 与 MIUI 跨用户权限拒绝的原始错误
+evidence/android_controlled_reading_input_verify_20261202/56_services_after_runas_stop_afinal.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/56b_runas_stopservice_user0.txt | active | 服务停止尝试（--user 0）被 MIUI INTERACT_ACROSS_USERS 拒绝的原始错误
+evidence/android_controlled_reading_input_verify_20261202/56b_services_after_runas_stop_user0.txt | active | 由 software_tester 新增或修改的项目相关文件
+evidence/android_controlled_reading_input_verify_20261202/collect_host_evidence.py | active | 宿主机证据采集脚本（单测汇总/APK 身份/清单/dex/静态核查）
+evidence/android_controlled_reading_input_verify_20261202/query_db.py | active | 拉取后的本地库只读查询脚本
+evidence/android_controlled_reading_input_verify_20261202/run_reset_boundary_checks.sh | active | 真机时间/范围边界与复位检查执行脚本（可复跑）
+evidence/android_controlled_reading_input_verify_20261202/run_validation_matrix.sh | active | 真机输入校验矩阵执行脚本（可复跑）
+evidence/android_controlled_reading_input_verify_20261202/scan_pulled_afinal.py | active | 设备实际 A-FINAL APK 的排除扫描脚本
+evidence/android_controlled_reading_input_verify_20261202/test_report.md | active | 本轮软件验证 TestEvidence 正文：结果 TEST_PASS（App 读取级 L1/L2a）、验收对照、逐项证据、局限与未执行披露
+evidence/android_controlled_reading_input_verify_20261202/update_manifest_entries.py | active | 本轮证据文件清单登记脚本（只追加 file_manifest.txt 条目）
 evidence/android_fix_20261110/ | active | D-AA005-1 修复自检原始证据目录（焦点独立用例、全量单测、静态核查、12 门禁、构建与 APK 身份）
 evidence/android_fix_20261110/TEST-Aa005SevenItemVerificationTest.xml | active | 原受影响独立用例 JUnit XML 副本（20/0/0/0）
 evidence/android_fix_20261110/apk_badging.txt | active | 修复后 APK aapt badging（versionCode 10 / versionName 1.9）
