@@ -141,7 +141,7 @@ artifacts/system_analysis.md | history | 系统架构：历史需求与约束分
 artifacts/system_analysis_current.md | history | 系统架构：上一阶段传感器与 Android 分析；当前双端目标入口见 system_analysis_mobile_current.md
 artifacts/system_analysis_mobile_current.md | active | 系统架构：当前 Android 与 iOS 需求约束、候选身份、历史缺陷边界、Mac 与真机条件及集成缺口分析。
 artifacts/test_design.md | active | 嵌入式联合测试设计 TD-002 rev 10.0（传感器→网关→安卓→平台 E2E）：用户不调温/不改光强且 T=0 时当前量产固件不会自然上报，方案规定测试专用构建在采样后判定前注入 367（36.7℃）走真实 >35 分支，默认关闭、正式版排除、E2E 后恢复发布镜像；含 J-00 先绑定/读就绪、J-01 同一 uid4+367+真实湿度跨端四段证据、J-02 负向不上传、EM-01..08 与退出准则；真实物理 >35℃/升温+无光/双态/功耗/433 电气/平台清理/手机 ADB 未授权/Wi-Fi 未连列 NOT EXECUTED；只做设计不执行）
-artifacts/test_design_review_mobile.md | active | System architecture: mobile test design v1.4 rework review; R11 time and duplicate inputs, R12 injection attribution, R13 build identity gates; coverage and prior reviews retained.
+artifacts/test_design_review_mobile.md | active | 系统架构：双端测试设计 TD-MOB-001 v1.5 独立复审通过；R11 时间与重复、R12 注入归因、R13 当次构建身份及 N1 关闭；逐项覆盖、执行前置、证明边界与历史评审保留。
 artifacts/test_environment_plan_mobile.md | active | 软件测试：Android 与 iOS 手机 App 真机测试环境搭建方案（2026-12-01 更新 + R13：Android 真机在线；AB-003/AB-004 仅历史对照，当次安装/回装按 A-FINAL/A-TEST 身份；P3/§6.1 同步四项交付与 ATEST_ENABLE/服务重建复位/绑定/服务状态/测试后回装；iOS 源码含 D01 修复但 Mac 22 被拒且未重建、功能增量与 iPhone/签名缺口；三类条件、准备顺序、就绪判据、受控替代与证明边界、证据路径与恢复、真实刺激与测试身份缺项；只规划不搭建）
 dengbei_care/ | active | Android App 工程根（Gradle/Kotlin；本轮按 readme 第 6 点同步修改）
 dengbei_care/_REFACTOR_NOTES.md | active | Android 重构说明
