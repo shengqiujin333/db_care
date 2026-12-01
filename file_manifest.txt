@@ -2945,6 +2945,104 @@ evidence/sw_alarm_episode_d2_20261202/scan_dex_markers.py | active | APK dex 标
 evidence/sw_alarm_episode_d2_20261202/summarize_junit.py | active | JUnit XML 汇总脚本（测试辅助）
 evidence/sw_alarm_episode_d2_20261202/test_report.md | active | 软件验证 TestEvidence：版本/安装身份、宿主机构建与 354 项用例、SW-REP-01/REP-03 真机时间线与证据、SW-GRD-02 未执行条件、兼容面与环境异常、结论
 evidence/sw_alarm_episode_d2_20261202/verify_manifest_paths.py | active | 本目录清单路径/遗漏核查脚本（测试辅助，只读）
+evidence/sw_alarm_episode_d2_a4_20261202/ | active | D2 普通报警 episode 去重 + AA-007 A-4 受控读数入口真机复测证据目录（A-TEST 9820de5d…、A-FINAL clean ca25b325…；SW-REP-01/GRD-02/REP-03 通过）
+evidence/sw_alarm_episode_d2_a4_20261202/00_device_props.txt | active | 设备型号/Android 版本/API 级别
+evidence/sw_alarm_episode_d2_a4_20261202/01_dumpsys_package_before.txt | active | 安装 A-TEST 前设备包信息
+evidence/sw_alarm_episode_d2_a4_20261202/02_dumpsys_after_install.txt | active | 安装 A-TEST 后包信息（1.9-atest / lastUpdateTime）
+evidence/sw_alarm_episode_d2_a4_20261202/03_prefs_list.txt | active | App shared_prefs 目录列表
+evidence/sw_alarm_episode_d2_a4_20261202/11_logcat_after_launch.txt | active | 启动 App 后日志
+evidence/sw_alarm_episode_d2_a4_20261202/12_services_after_launch.txt | active | MqtttService 前台运行状态
+evidence/sw_alarm_episode_d2_a4_20261202/13_logcat_first_inject.txt | active | 首次 A-TEST 注入与首次普通副作用日志
+evidence/sw_alarm_episode_d2_a4_20261202/14_vibrator_after_fire1.txt | active | 首次副作用震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/15_audio_after_fire1.txt | active | 首次副作用音频播放器状态
+evidence/sw_alarm_episode_d2_a4_20261202/16_notification_after_fire1.txt | active | 首次副作用通知状态
+evidence/sw_alarm_episode_d2_a4_20261202/17_logcat_after_blank_tap.txt | active | 空白区域静音后的 App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/18_vibrator_after_silence.txt | active | 静音后震动状态（mCurrentVibration=null）
+evidence/sw_alarm_episode_d2_a4_20261202/20_rep01_loop_control.txt | active | 首轮同值注入控制记录（因自然读数插入而中止）
+evidence/sw_alarm_episode_d2_a4_20261202/21_rep01_round_2.app.log | active | 首轮第 2 次注入 App 日志（含值变化/floor 对照）
+evidence/sw_alarm_episode_d2_a4_20261202/21_rep01_round_2.sys.log | active | 首轮第 2 次注入系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/22_app_log_loop_stop.txt | active | 首轮中止时 App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/23_app_log_pre_rep01.txt | active | SW-REP-01 窗口开始前 App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/24_app_log_k1_fire.txt | active | K1（真实缓存 key 206|355）首副作用日志
+evidence/sw_alarm_episode_d2_a4_20261202/24_k1_audio.txt | active | K1 音频播放器状态
+evidence/sw_alarm_episode_d2_a4_20261202/24_k1_notification.txt | active | K1 通知状态
+evidence/sw_alarm_episode_d2_a4_20261202/24_k1_vibrator.txt | active | K1 震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/24b_app_log_after_k1_silence.txt | active | K1 空白静音后日志（守护保持运行）
+evidence/sw_alarm_episode_d2_a4_20261202/25_rep01_loop2_control.txt | active | 同 key 7 次注入控制记录与时间戳
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_1.app.log | active | SW-REP-01 同 key 第 1 轮App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_1.sys.log | active | SW-REP-01 同 key 第 1 轮系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_1.vibrator.txt | active | SW-REP-01 同 key 第 1 轮震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_2.app.log | active | SW-REP-01 同 key 第 2 轮App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_2.sys.log | active | SW-REP-01 同 key 第 2 轮系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_2.vibrator.txt | active | SW-REP-01 同 key 第 2 轮震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_3.app.log | active | SW-REP-01 同 key 第 3 轮App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_3.sys.log | active | SW-REP-01 同 key 第 3 轮系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_3.vibrator.txt | active | SW-REP-01 同 key 第 3 轮震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_4.app.log | active | SW-REP-01 同 key 第 4 轮App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_4.sys.log | active | SW-REP-01 同 key 第 4 轮系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_4.vibrator.txt | active | SW-REP-01 同 key 第 4 轮震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_5.app.log | active | SW-REP-01 同 key 第 5 轮App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_5.sys.log | active | SW-REP-01 同 key 第 5 轮系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_5.vibrator.txt | active | SW-REP-01 同 key 第 5 轮震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_6.app.log | active | SW-REP-01 同 key 第 6 轮App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_6.sys.log | active | SW-REP-01 同 key 第 6 轮系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_6.vibrator.txt | active | SW-REP-01 同 key 第 6 轮震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_7.app.log | active | SW-REP-01 同 key 第 7 轮App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_7.sys.log | active | SW-REP-01 同 key 第 7 轮系统通知日志
+evidence/sw_alarm_episode_d2_a4_20261202/26_rep01_loop2_round_7.vibrator.txt | active | SW-REP-01 同 key 第 7 轮震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/31_host_unit_test_summary.txt | active | 宿主两变体 JUnit 汇总（358/378 全通过）
+evidence/sw_alarm_episode_d2_a4_20261202/32_badging_afinal.txt | active | A-FINAL（实现构建）badging 身份
+evidence/sw_alarm_episode_d2_a4_20261202/32_badging_afinal_cleanbuild.txt | active | 测试证据
+evidence/sw_alarm_episode_d2_a4_20261202/33_badging_atest.txt | active | A-TEST badging 身份（1.9-atest）
+evidence/sw_alarm_episode_d2_a4_20261202/34_manifest_xmltree_afinal.txt | active | A-FINAL（实现构建）清单组件树
+evidence/sw_alarm_episode_d2_a4_20261202/34_manifest_xmltree_afinal_cleanbuild.txt | active | 测试证据
+evidence/sw_alarm_episode_d2_a4_20261202/35_manifest_xmltree_atest.txt | active | A-TEST 清单组件树（含 TestFeedReceiver）
+evidence/sw_alarm_episode_d2_a4_20261202/36_dex_markers_afinal.txt | active | A-FINAL（实现构建）dex 标记扫描
+evidence/sw_alarm_episode_d2_a4_20261202/36_dex_markers_afinal_cleanbuild.txt | active | 测试证据
+evidence/sw_alarm_episode_d2_a4_20261202/37_dex_markers_atest.txt | active | A-TEST dex 标记扫描
+evidence/sw_alarm_episode_d2_a4_20261202/38_clean_assembleDebug.log | active | 独立 clean assembleDebug 原始输出（BUILD SUCCESSFUL，10 条既有告警）
+evidence/sw_alarm_episode_d2_a4_20261202/40_logcat_guard_stop.txt | active | 停止守护日志（clearEpisodes 与真实 BLE 读数）
+evidence/sw_alarm_episode_d2_a4_20261202/40a_vibrator_guard_stop.txt | active | 停止守护时震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/41_logcat_guardoff_y.txt | active | 守护关闭期间注入新值 y 的日志（GUARD_OFF）
+evidence/sw_alarm_episode_d2_a4_20261202/41a_vibrator_guardoff_y.txt | active | 守护关闭注入后震动状态（null）
+evidence/sw_alarm_episode_d2_a4_20261202/41b_notification_guardoff_y.txt | active | 守护关闭注入后通知状态
+evidence/sw_alarm_episode_d2_a4_20261202/41c_sys_notification_guardoff_y.txt | active | 守护关闭注入期间系统通知尝试（无新增）
+evidence/sw_alarm_episode_d2_a4_20261202/42_logcat_guard_restart.txt | active | 重启守护日志（clearEpisodes，保留 lastSideEffectAt）
+evidence/sw_alarm_episode_d2_a4_20261202/43_logcat_after_restart_y_fire.txt | active | 重启守护后注入 y 的 FIRE 日志
+evidence/sw_alarm_episode_d2_a4_20261202/43a_vibrator_after_restart_y.txt | active | 重启后 FIRE 的震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/43b_audio_after_restart_y.txt | active | 重启后 FIRE 的音频状态
+evidence/sw_alarm_episode_d2_a4_20261202/43c_sys_notification_after_restart_y.txt | active | 重启后 FIRE 的通知尝试
+evidence/sw_alarm_episode_d2_a4_20261202/44_logcat_y_repeat.txt | active | 同值再次注入日志（EPISODE_ALREADY_ALARMED）
+evidence/sw_alarm_episode_d2_a4_20261202/44a_vibrator_y_repeat.txt | active | 同值重复注入后震动状态（null）
+evidence/sw_alarm_episode_d2_a4_20261202/44b_sys_notification_y_repeat.txt | active | 同值重复注入期间系统通知尝试（无新增）
+evidence/sw_alarm_episode_d2_a4_20261202/50_services_after_relaunch.txt | active | 进程重启后服务恢复状态
+evidence/sw_alarm_episode_d2_a4_20261202/51_logcat_after_relaunch.txt | active | 进程重启后 App 日志（无 clearEpisodes）
+evidence/sw_alarm_episode_d2_a4_20261202/52_logcat_rep03_samekey.txt | active | 进程重启后同 key 注入日志（持久化生效）
+evidence/sw_alarm_episode_d2_a4_20261202/52a_vibrator_rep03.txt | active | REP-03 注入后震动状态（null）
+evidence/sw_alarm_episode_d2_a4_20261202/52b_sys_notification_rep03.txt | active | REP-03 注入期间系统通知尝试（无新增）
+evidence/sw_alarm_episode_d2_a4_20261202/53_logcat_emergency1.txt | active | 首次紧急注入（66.0/55.0）App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/53a_vibrator_emergency1.txt | active | 首次紧急注入震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/53b_sys_notification_emergency1.txt | active | 首次紧急注入通知尝试
+evidence/sw_alarm_episode_d2_a4_20261202/54_logcat_emergency2.txt | active | 第二次紧急注入 App 日志
+evidence/sw_alarm_episode_d2_a4_20261202/54a_vibrator_emergency2.txt | active | 第二次紧急注入震动状态
+evidence/sw_alarm_episode_d2_a4_20261202/54b_sys_notification_emergency2.txt | active | 第二次紧急注入通知尝试
+evidence/sw_alarm_episode_d2_a4_20261202/60_dumpsys_afinal_restored.txt | active | 恢复 A-FINAL 后安装包信息（无 atest 组件）
+evidence/sw_alarm_episode_d2_a4_20261202/61_logcat_afinal_start.txt | active | A-FINAL 正式包启动日志
+evidence/sw_alarm_episode_d2_a4_20261202/62_full_logcat_buffer_after_restore.txt | active | 恢复正式包时完整 logcat 缓冲（含环境异常定位）
+evidence/sw_alarm_episode_d2_a4_20261202/63_prefs_final.txt | active | 测试结束时 MyPrefs 快照（参数键/既有键未变，episode 新键、lastSideEffectAt）
+evidence/sw_alarm_episode_d2_a4_20261202/capture.py | active | 测试脚本：运行子进程并保存 stdout/stderr
+evidence/sw_alarm_episode_d2_a4_20261202/db_final.sqlite | active | 测试结束时 App SQLite 快照（alarm_events 逐次记录）
+evidence/sw_alarm_episode_d2_a4_20261202/db_final.sqlite-journal | active | SQLite 快照对应 journal
+evidence/sw_alarm_episode_d2_a4_20261202/pull_and_query_db.py | active | 测试脚本：通过 run-as 拉取数据库并查询 alarm_events
+evidence/sw_alarm_episode_d2_a4_20261202/pull_prefs.py | active | 测试脚本：通过 run-as 拉取 MyPrefs 快照
+evidence/sw_alarm_episode_d2_a4_20261202/rep01_loop.sh | active | 测试脚本：首轮同值注入循环（已中止）
+evidence/sw_alarm_episode_d2_a4_20261202/rep01_samekey_loop.sh | active | 测试脚本：SW-REP-01 同 key 180 s 注入循环
+evidence/sw_alarm_episode_d2_a4_20261202/run_clean_build.py | active | 测试脚本：独立 clean assembleDebug 并保存输出
+evidence/sw_alarm_episode_d2_a4_20261202/scan_apk_markers.py | active | 测试脚本：扫描 APK dex/清单测试入口与 D2 标记
+evidence/sw_alarm_episode_d2_a4_20261202/summarize_junit.py | active | 测试脚本：汇总 JUnit XML 套件/用例结果
+evidence/sw_alarm_episode_d2_a4_20261202/test_report.md | active | D2 + A-4 真机复测 TestEvidence（TEST_PASS）
+evidence/sw_alarm_episode_d2_a4_20261202/update_manifest.py | active | 测试证据
+evidence/sw_alarm_episode_d2_a4_20261202/verify_manifest.py | active | 测试脚本：核对本目录 manifest 条目与真实文件一致
 evidence/system_analysis_mobile_20261129.json | active | 系统架构：本次本地版本比较、对象摘要与时点、实时 CodeGraph 源码查询原始证据。
 evidence/test.md | active | 嵌入式验证证据 EV-041（当前轮，置顶）：E2E-JOINT-P0 嵌入式段 TEST_PASS — 构建 axf b6a15fed…/hex 4d728dec… 与发布包逐字节一致、mdk_flash Verify OK、端口先开后下载复位取得有序上电五行与 uid=6A002C00、S k=0/k=3 q=1 r=0 s=0 无 P、首次下载驱动加载失败重试成功；手机/平台段 NOT EXECUTED。EV-040（历史）：当前发布候选 FW-REL-001 rev 3 独立实板复核 — 包 134791 B/md5 5df0c6d4… 三成员 CRC OK、产品源 82a7e74 零差异、重建 axf b6a15fed…/hex 4d728dec… 与包成员逐字节一致、mdk_flash Verify OK、两次端口先开后 pyocd HW reset 取上电五行、COM43 k=0/3/6/9 四连续机会 38/38 断言（q=1、V=0 D=0、p 链匹配、稳定节拍 179.66/179.59 s、无 G/P）；人工 SKIP_CONFIRMED 的 FW-LIGHT-DEF2-ENABLE 明示 NOT EXECUTED 且不作返工依据、E2E-04/真实升温光强/跨链路未执行、可选 L3 未解析；EV-039/EV-038/EV-037 及更早保留为历史
 evidence/test_env_plan_20261129/checks.txt | active | 软件测试：测试环境搭建方案的只读检查原始记录（ADB 设备在线与安装哈希、SDK/Gradle 在位、COM43/DAPLink、FX2 实际 conn=2.11、服务端口/HTTP、Mac 与服务器 SSH 认证未建立、本地无 iOS 工程；未构建/未操作设备/未写入）
