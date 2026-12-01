@@ -1,0 +1,163 @@
+# 测试环境搭建方案 - 本轮限时只读检查记录
+
+记录时点：2026-12-01T12:05Z ~ 2026-12-01T12:10Z（Asia/Shanghai 20:05 ~ 20:10）
+执行角色：软件测试
+性质：只读检查。未构建产品、未安装/卸载/清数据、未启动 App、未烧录/复位、未打开串口采集、未启动逻辑分析仪采集、未登录 Mac、未修改服务或配置。
+说明：以下结果只证明“在位/可达/可读”，不证明业务功能通过；未记录或回显任何口令、密钥、凭据。
+
+## 1. 仓库状态
+
+命令：
+  git status --short
+  git log --oneline -15
+
+结果：
+  git status --short：无输出（工作区干净）
+  HEAD：dd669bb [role:android_engineer] Update project work
+  近期提交：dd669bb, cfc9ddf, b7e0584, 51125e3, b56ead1
+
+边界：只证明当前工作区与提交序列；未执行构建或安装。
+
+## 2. Android 设备
+
+命令：
+  D:/software/platform-tools-latest-windows/platform-tools/adb.exe devices -l
+  ... -s 12f046690506 shell getprop ro.product.model
+  ... -s 12f046690506 shell getprop ro.build.version.release
+  ... -s 12f046690506 shell getprop ro.build.version.sdk
+  ... -s 12f046690506 shell settings get global bluetooth_on
+  ... -s 12f046690506 shell settings get secure location_mode
+
+结果：
+  12f046690506    device product:olivelite model:Redmi_8A device:olivelite transport_id:1
+  ro.product.model=Redmi 8A
+  ro.build.version.release=10
+  ro.build.version.sdk=29
+  bluetooth_on=1
+  location_mode=3
+  注：adb 初次调用启动了本机 adb server（daemon started successfully），未改动设备状态。
+
+## 3. 已安装应用（只读）
+
+命令：
+  ... -s 12f046690506 shell pm path com.jinyuni.dengbei_care
+  ... -s 12f046690506 shell dumpsys package com.jinyuni.dengbei_care
+  ... -s 12f046690506 shell sha256sum /data/app/com.jinyuni.dengbei_care-wVMh10UTzK1iYAZwLAHi5w==/base.apk
+
+结果：
+  package:/data/app/com.jinyuni.dengbei_care-wVMh10UTzK1iYAZwLAHi5w==/base.apk
+  versionCode=10 minSdk=26 targetSdk=34
+  versionName=1.9
+  firstInstallTime=2026-11-26 23:39:36
+  lastUpdateTime=2026-11-26 23:39:36
+  base.apk SHA-256=80232c50f5b132da8747d389fb11402e5110faaf0f740107da202ef8e7d3de4b
+  运行时权限：
+    ACCESS_FINE_LOCATION granted=true
+    ACCESS_COARSE_LOCATION granted=true
+    READ_PHONE_STATE granted=true
+    CAMERA granted=false
+  安装权限（节选）：FOREGROUND_SERVICE/INTERNET/BLUETOOTH/BLUETOOTH_ADMIN/VIBRATE/WAKE_LOCK granted=true
+
+结论：设备上是 AB-003 旧候选字节（与 artifacts/android_build.md 第 5 节记录一致），不是本轮 AB-004。
+边界：未启动 App；不证明扫描/连接/读取/报警/上传等业务行为。
+
+## 4. 本轮 Android APK 产物（只读）
+
+命令：
+  sha256sum dengbei_care/app/build/outputs/apk/debug/app-debug.apk
+  ls -la dengbei_care/app/build/outputs/apk/debug/
+
+结果：
+  文件：dengbei_care/app/build/outputs/apk/debug/app-debug.apk
+  大小：10,370,984 B
+  SHA-256=4390650919448b6a7ba4b5b546b69ecc582fc40fd06f87445a433499bdc9b689
+  与 artifacts/android_build.md（AB-004）声明一致。
+
+结论：候选 APK 在位且哈希与构建记录一致；本轮未安装。
+边界：APK 存在与哈希一致不等于安装成功、启动正常或业务通过。
+
+## 5. Android 构建工具链
+
+命令：
+  java -version
+  ls D:/mylearn/android_jdk/platforms
+  ls dengbei_care/gradle/wrapper
+
+结果：
+  openjdk version "21.0.2" 2024-01-16
+  android-29 android-30 android-31 android-34
+  gradle-wrapper.jar gradle-wrapper.properties
+
+边界：仅证明工具/平台目录与 wrapper 在位；本轮未执行 Gradle 构建。
+
+## 6. 串口与调试器 USB
+
+命令：
+  C:/Users/kason/anaconda3/python.exe -c "from serial.tools import list_ports; ..."
+
+结果：
+  COM43 | Prolific USB-to-Serial Comm Port (COM43) | USB VID:PID=067B:2303 SER= LOCATION=1-9.4.2
+  COM26 | USB 串行设备 (COM26) | USB VID:PID=C251:F001 SER=87094109484987710672FF50
+
+结论：COM43 适配器在位，符合配置候选端口；COM26 为调试器附带 CDC，按约束不是已确认的传感器调试串口。
+边界：未打开 COM43；未验证传感器板供电、UART1 接线、板上镜像或串口输出。
+
+## 7. 网络与服务入口
+
+命令：
+  Python socket.connect，3 s 超时：
+    192.168.0.103:22
+    8.140.23.253:5000
+    8.140.23.253:8883
+    8.140.23.253:18083
+  ssh -o BatchMode=yes -o ConnectTimeout=5 mac@192.168.0.103 true
+
+结果：
+  192.168.0.103:22  FAIL ConnectionRefusedError [WinError 10061] 目标计算机积极拒绝
+  8.140.23.253:5000 OPEN
+  8.140.23.253:8883 OPEN
+  8.140.23.253:18083 OPEN
+  ssh: connect to host 192.168.0.103 port 22: Connection refused（exit 255）
+
+对比：2026-11-29 记录中 192.168.0.103:22 为 OPEN；本轮为连接被拒绝。未判断原因（主机离线、sshd 未运行、网络/防火墙变化均可能），也未使用任何凭据。
+边界：端口可连接不等于服务业务可用；未调用 /login、MQTT 或 /upload_data，未写任何数据。
+服务业务、TLS 证书链、CONNACK、持久化均未核验。
+
+## 8. iOS 工程与历史实测记录
+
+命令/检查：
+  Glob ios/**/*.{swift,pbxproj,xcconfig,resolved,plist,md}
+  Read ios/AiShouHu/Features/Legal/LegalDocumentView.swift（第 78–90 行）
+  Grep evidence/**/*.log 中 BUILD SUCCEEDED/FAILED
+
+结果：
+  ios/ 源码树存在：AiShouHu.xcodeproj、AiShouHu/、Packages/AiShouHuCore、Config、scripts/ios。
+  LegalDocumentView.swift 当前为 `let binding = $loadFailed`（IOS-SCAFFOLD-D01 修复已入源码）。
+  构建日志检索：evidence/ios_scaffold_20261129/xcodebuild_build_full.log 为 ** BUILD FAILED **（修复前）；
+  未发现修复后的 App target 构建成功日志。
+  artifacts/ios_build.md 不存在。
+
+历史实测（2026-11-29，当次窗口，见 evidence/ios_scaffold_20261129/）：
+  Mac macOS 15.5；Xcode 16.4 (16F6)；iPhoneOS SDK 18.5；Apple Swift 6.1.2；同步目录 /Users/mac/aishouhu/AIP。
+  xcodebuild -list 通过；swift test 21 tests / 0 failures；CocoaMQTT 2.4.2 及传递依赖解析一致；
+  Info.plist/entitlements 通过；部署目标 14.0 被接受。
+  同次 App target 构建失败：LegalDocumentView.swift:84:48 error: value of type 'Bool' has no member 'wrappedValue'，退出码 65。
+
+结论：iOS 工程源码已在位，但修复后尚未重新构建；运行时、签名、真机安装均未验证。
+边界：本轮 192.168.0.103:22 连接被拒绝，无法复核 Mac/Xcode/iPhone 当前状态。
+
+## 9. 其他
+
+  scripts/check_file_manifest.py 在本仓库不存在（已知事实），未执行其正式检查。
+
+## 10. 未执行项（因权限/条件或只读边界）
+
+  - 未构建 Android（AB-004 已存在，本轮不重建）。
+  - 未安装/覆盖/卸载 APK，未启动 App，未清数据。
+  - 未打开 COM43 采集，未复位/烧录传感器。
+  - 未运行 sigrok probe/capture；FX2 当次连接串未核验（配置 2.32，历史实测 2.11）。
+  - 未连接 Keil/CW-DAPLink 目标。
+  - 未登录 Mac，未重跑 xcodebuild/swift test。
+  - 未连接 iPhone，未检查签名/描述文件/UDID。
+  - 未调用服务业务接口，未连接 MQTT，未直连数据库。
+  - 未操作网关。

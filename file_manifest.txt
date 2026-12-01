@@ -142,7 +142,7 @@ artifacts/system_analysis_current.md | history | 系统架构：上一阶段传�
 artifacts/system_analysis_mobile_current.md | active | 系统架构：当前 Android 与 iOS 需求约束、候选身份、历史缺陷边界、Mac 与真机条件及集成缺口分析。
 artifacts/test_design.md | active | 嵌入式联合测试设计 TD-002 rev 10.0（传感器→网关→安卓→平台 E2E）：用户不调温/不改光强且 T=0 时当前量产固件不会自然上报，方案规定测试专用构建在采样后判定前注入 367（36.7℃）走真实 >35 分支，默认关闭、正式版排除、E2E 后恢复发布镜像；含 J-00 先绑定/读就绪、J-01 同一 uid4+367+真实湿度跨端四段证据、J-02 负向不上传、EM-01..08 与退出准则；真实物理 >35℃/升温+无光/双态/功耗/433 电气/平台清理/手机 ADB 未授权/Wi-Fi 未连列 NOT EXECUTED；只做设计不执行）
 artifacts/test_design_review_mobile.md | active | 系统架构：双端测试方案 v1.3 独立复审通过，R10 诊断交付、稳定窗口与根因未定三态关闭依据，M01–M10 覆盖及执行边界；保留历史评审。
-artifacts/test_environment_plan_mobile.md | active | 软件测试：Android 与 iOS 手机 App 真机测试环境搭建方案（本轮只读检查与三类条件；Android 真机/构建/串口/调试器/FX2/服务校验；iOS Mac/iPhone/签名缺口；准备顺序、就绪判据、受控替代与证明边界、证据路径与恢复；真实刺激与测试身份缺项；只规划不搭建）
+artifacts/test_environment_plan_mobile.md | active | 软件测试：Android 与 iOS 手机 App 真机测试环境搭建方案（2026-12-01 更新：Android 真机在线、AB-004 产物哈希一致但设备仍为 AB-003、三项新实现未交付；iOS 源码含 D01 修复但 Mac 22 被拒且未重建、功能增量与 iPhone/签名缺口；三类条件、准备顺序、就绪判据、受控替代与证明边界、证据路径与恢复、真实刺激与测试身份缺项；只规划不搭建）
 dengbei_care/ | active | Android App 工程根（Gradle/Kotlin；本轮按 readme 第 6 点同步修改）
 dengbei_care/_REFACTOR_NOTES.md | active | Android 重构说明
 dengbei_care/app/build.gradle.kts | active | App 模块构建脚本（versionCode 10 / versionName 1.9；宿主机单测 isReturnDefaultValues）
@@ -2588,6 +2588,7 @@ evidence/sw_alarm_chain_20261126/test_report.md | active | 本轮 TestEvidence �
 evidence/system_analysis_mobile_20261129.json | active | 系统架构：本次本地版本比较、对象摘要与时点、实时 CodeGraph 源码查询原始证据。
 evidence/test.md | active | 嵌入式验证证据 EV-041（当前轮，置顶）：E2E-JOINT-P0 嵌入式段 TEST_PASS — 构建 axf b6a15fed…/hex 4d728dec… 与发布包逐字节一致、mdk_flash Verify OK、端口先开后下载复位取得有序上电五行与 uid=6A002C00、S k=0/k=3 q=1 r=0 s=0 无 P、首次下载驱动加载失败重试成功；手机/平台段 NOT EXECUTED。EV-040（历史）：当前发布候选 FW-REL-001 rev 3 独立实板复核 — 包 134791 B/md5 5df0c6d4… 三成员 CRC OK、产品源 82a7e74 零差异、重建 axf b6a15fed…/hex 4d728dec… 与包成员逐字节一致、mdk_flash Verify OK、两次端口先开后 pyocd HW reset 取上电五行、COM43 k=0/3/6/9 四连续机会 38/38 断言（q=1、V=0 D=0、p 链匹配、稳定节拍 179.66/179.59 s、无 G/P）；人工 SKIP_CONFIRMED 的 FW-LIGHT-DEF2-ENABLE 明示 NOT EXECUTED 且不作返工依据、E2E-04/真实升温光强/跨链路未执行、可选 L3 未解析；EV-039/EV-038/EV-037 及更早保留为历史
 evidence/test_env_plan_20261129/checks.txt | active | 软件测试：测试环境搭建方案的只读检查原始记录（ADB 设备在线与安装哈希、SDK/Gradle 在位、COM43/DAPLink、FX2 实际 conn=2.11、服务端口/HTTP、Mac 与服务器 SSH 认证未建立、本地无 iOS 工程；未构建/未操作设备/未写入）
+evidence/test_env_plan_20261201/checks.txt | active | 软件测试：2026-12-01 测试环境搭建方案只读检查原始记录（Android 真机在线与 AB-003 安装哈希、AB-004 产物哈希一致、JDK/SDK/wrapper、COM43/COM26、服务 5000/8883/18083 可达、Mac 22 连接被拒、iOS 源码含 D01 修复但无重建日志；未构建/未安装/未操作设备/未写入）
 evidence/triage.md | active | 嵌入式测试失败归因证据（EV-030 置顶，EV-029/EV-027/EV-025/EV-023/EV-021 原文保留）：EV-030 完整交付 TEST_FAIL 复核——同一镜像新增 2 周期 q=1、F-1 保持；剩余为上电段采集编排（串口/下载串行、pyocd 未登记授权）、光敏双态/标定、升温与跨链路刺激、功耗仪器；未见新固件功能缺陷（仅归因，不代表整体通过）
 file_manifest.txt | active | 本清单（planning_context_curator.project_file_inventory 维护，薄的项目相关性地图）
 fw_release/ | active | 传感器固件发布包目录（发布候选；二进制以确定性 zip 入库，避开 .gitignore 的构建产物与 **/Release/ 规则）
