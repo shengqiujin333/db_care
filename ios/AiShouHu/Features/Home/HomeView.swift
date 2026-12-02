@@ -135,9 +135,11 @@ struct HomeView: View {
     private func toggleGuard() {
         if appState.localData.guardStatus.isRunning {
             appState.localData.stopGuard(now: now)
+            appState.guardStateChanged(running: false)
             guardNotice = nil
         } else if appState.localData.startGuard(now: now) {
             guardNotice = nil
+            appState.guardStateChanged(running: true)
             // 启动守护立即读一轮（不等 180 s 节拍）。
             appState.gateway.noteGuardStarted()
         } else {
@@ -256,11 +258,11 @@ struct HomeView: View {
     }
 
     private var readings: [String: GatewayReadingDisplay] {
-        return appState.gateway.readingsByDevice
+        return appState.readings.readingsByDevice
     }
 
     private var unknownReadings: [GatewayReadingDisplay] {
-        return appState.gateway.unknownReadings(boundSensorIds: devices.map { $0.sensorId })
+        return appState.readings.unknownReadings(boundSensorIds: devices.map { $0.sensorId })
     }
 
     /// 网关上报但未绑定的合法 ID：只做本地展示，不归因、不参与整批转发。

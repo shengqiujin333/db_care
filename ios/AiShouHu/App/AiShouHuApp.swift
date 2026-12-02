@@ -16,10 +16,10 @@ struct AiShouHuApp: App {
                 appState.refreshPermissions()
                 appState.localData.refreshGuardStatus()
                 if appState.isPrivacyAccepted {
-                    appState.gateway.activate()
+                    appState.activateCloudServices()
                 }
             } else {
-                appState.gateway.deactivate()
+                appState.deactivateCloudServices()
             }
         }
     }

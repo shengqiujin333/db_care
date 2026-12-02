@@ -54,6 +54,17 @@ scripts/ios/                            # sync_to_mac.sh、run_core_tests_on_mac
 | 绑定写入 | 每次 FFE2 读取回调后按绑定列表写一次 `[0xA1,count,ids…]`（≤9 台）；withResponse 优先，仅 writeWithoutResponse 时降级；按 `maximumWriteValueLength` 检查；无响应写只记“已发送” |
 | 调度 | 前台 180 s；进入前台/保存/启动守护/手动立即读取；停止守护不停止读取；后台不承诺节拍（本增量未注册 BGTask）；冷启动等 `poweredOn` 后自动执行排队读写，不误报“蓝牙关闭” |
 | 诊断 | 每轮一行：终态/返回字节数/期望字节数/devCount/占位数/reason/耗时/标识后 4 位；不含密钥/密文 |
+
+### 1.3 MQTT 与云上传（`mqtt-upload/v1`）
+
+| 主题 | 现状 |
+|---|---|
+| MQTT 连接 | CocoaMQTT 3.1.1（2.4.2）：`ssl://8.140.23.253:8883`、TLS1.2 + 随包 `jd-ca.crt`（证书固定，不降级）、keepalive 20、QoS1、随机 clientId、自动重连 |
+| 分支 | 平台编码空→未配置不连接；`1010` 开头→仅订阅（不启动 BLE 轮询）；否则→发布 BLE 整批不订阅 |
+| 载荷 | `<epoch>:<temps>:<humis>`；数量/ID/重复/顺序/全占位拒绝；离线仅保留最近 1 批；入站严格归因、同 epoch 去重、状态帧镜像既有 `/a/s0` |
+| 上传 | `POST /upload_data`（`phone/mac/readings[devId,time,temperature,humidity]`）；门控=守护中且 `registerphone` 非空；2xx 删除、401/403/其他 4xx 保留并暂停、408/429/5xx/网络退避 60→1800/20 次、手动重试 |
+| 状态展示 | MQTT：未配置/连接中/已联网/断网/认证失败/TLS 失败（含 CONNACK 与失败阶段）；上传：待发数、最近结果、被拒时间、重试上传、门控 |
+| 安全 | 不添加 token/Authorization、不关闭证书校验、日志不输出口令/密文/完整手机号；CA 缺失则拒绝连接 |
 | 本地展示 | 解码后的有效读数（含未绑定 ID）以内存态展示在首页卡片/详情（温度一位小数、湿度整数、最近接收时间）；未收到仍 `--`，不推测在线/离线；尚不写库/不报警 |
 
 ## 2. 身份与配置注入
@@ -189,6 +200,19 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 **不代表**真实网关读取与 0xA1 写入已验收。
 实现边界：解码后的整批读数经 `GatewayCoordinator.onReadings` 交付，入库/报警/上报由后续读数管线增量接入；
 本增量不写库、不发送 MQTT/HTTP。
+
+### 7.3 MQTT 与上传增量（`mqtt-upload/v1`，2026-12-03）
+
+| 项目 | 结果 |
+|---|---|
+| Mac `swift test`（含 `swift package clean`） | `Executed 174 tests, with 0 failures` |
+| App Debug 构建与 `clean build` | 两次 `** BUILD SUCCEEDED **`（0 error） |
+| 产物 | MQTT/上传/管线符号、服务器地址字面量、`jd-ca.crt`（1512 B）均存在 |
+| MQTT TLS/CONNACK（模拟器 + 占位编码） | TLS 握手成功（随包 CA），CONNACK 拒绝 → 认证失败；用例 `TEST SUCCEEDED` |
+| MQTT 真机 | 手机到 8883 `EHOSTUNREACH` → 断网（不是 TLS 失败）；另外真机网络条件未满足 |
+| 真实上传 | **NOT EXECUTED**：`registerphone` 尚无入口（账户增量未交付），未向生产写测试数据 |
+
+原始输出：`evidence/ios_mqtt_upload_20261202/`（`verification_note.md`、`logs/`、`attachments/`）。
 
 ## 8. 已知差异与限制（有意为之，不写成通过）
 

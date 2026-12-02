@@ -7,8 +7,8 @@ enum PrivacyConsentState: Equatable {
     case declined
 }
 
-/// 应用级状态入口：隐私同意、权限、本地域（设备簿/参数/数据库/守护状态）与 BLE 网关链路。
-/// 设备簿与参数的唯一写入入口是 `localData`；网关连接身份的入口是 `gateway`。
+/// 应用级状态入口：隐私同意、权限、本地域、读数管线、BLE 网关、MQTT 与云上传。
+/// 视图只观察 `AppState`；嵌套对象的 `objectWillChange` 在这里统一转发（否则界面不刷新）。
 final class AppState: ObservableObject {
     @Published private(set) var isPrivacyAccepted: Bool
     @Published private(set) var privacyConsent: PrivacyConsentState
@@ -16,7 +16,10 @@ final class AppState: ObservableObject {
 
     let preferences: PreferencesStore
     let localData: LocalDataStore
+    let readings: ReadingPipeline
+    let upload: UploadService
     let gateway: GatewayCoordinator
+    let mqtt: MqttCloudClient
 
     private let permissionCoordinator = PermissionCoordinator()
     private var cancellables: Set<AnyCancellable> = []
@@ -25,25 +28,85 @@ final class AppState: ObservableObject {
         self.preferences = preferences
         let localData = LocalDataStore(keyValue: preferences.keyValueStore)
         self.localData = localData
+
+        let upload = UploadService(
+            keyValue: preferences.keyValueStore,
+            outbox: localData.outbox,
+            guardActive: { localData.guardStatus.isRunning },
+            phone: { preferences.string(forKey: PreferencesKeys.registerPhone) ?? "" },
+            gatewayMac: { preferences.string(forKey: PreferencesKeys.gatewayPlatformCode) ?? "" }
+        )
+        self.upload = upload
+
+        let readings = ReadingPipeline(
+            dependencies: ReadingPipeline.Dependencies(
+                guardActive: { localData.guardStatus.isRunning },
+                storeReading: { deviceId, time, temperature, humidity, guardActive in
+                    localData.storeReading(
+                        deviceId: deviceId,
+                        time: time,
+                        temperature: temperature,
+                        humidity: humidity,
+                        guardActive: guardActive
+                    )
+                },
+                enqueueUpload: { deviceId, time, temperature, humidity in
+                    upload.enqueue(
+                        deviceId: deviceId,
+                        time: time,
+                        temperature: temperature,
+                        humidity: humidity
+                    )
+                },
+                onReadingForAlarm: nil
+            )
+        )
+        self.readings = readings
+
         let gateway = GatewayCoordinator(
             keyValue: preferences.keyValueStore,
             boundDeviceIds: { localData.devices.map { $0.sensorId } }
         )
-        self.gateway = gateway
-        // 删除设备时同步清理该设备的本地展示读数（卡片立即消失）。
-        localData.onDeviceRemoved = { [weak gateway] sensorId in
-            gateway?.discardReadings(deviceId: sensorId)
+        gateway.gatewayPlatformCode = {
+            return preferences.string(forKey: PreferencesKeys.gatewayPlatformCode) ?? ""
         }
+        gateway.onReadings = { [weak readings] snapshot, receivedAt in
+            readings?.ingest(snapshot: snapshot, receivedAt: receivedAt)
+        }
+        self.gateway = gateway
+
+        let mqtt = MqttCloudClient()
+        self.mqtt = mqtt
+        mqtt.onInboundBatch = { [weak readings] batch in
+            readings?.ingest(batch: batch)
+        }
+        readings.onBLEReadings = { [weak mqtt] snapshot, receivedAt in
+            mqtt?.publishBleBatch(snapshot, receivedAt: receivedAt)
+        }
+
+        // 删除设备时同步清理其展示读数（卡片立即消失）。
+        localData.onDeviceRemoved = { [weak readings] sensorId in
+            readings?.discard(deviceId: sensorId)
+        }
+
         let accepted = preferences.bool(forKey: PreferencesKeys.privacyPolicyAccepted)
         self.isPrivacyAccepted = accepted
         self.privacyConsent = accepted ? .accepted : .pending
 
-        // 视图通过 @EnvironmentObject 只观察 AppState；这里转发嵌套状态的变化，
-        // 否则 localData/gateway 的 @Published 更新不会触发界面刷新（实测缺陷 D1）。
+        // 视图通过 @EnvironmentObject 只观察 AppState；转发嵌套状态变化。
         localData.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
         gateway.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        readings.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        upload.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        mqtt.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
 
@@ -54,15 +117,15 @@ final class AppState: ObservableObject {
 
     /// 同意隐私政策后：
     /// 1) 先落库同意状态；
-    /// 2) 才允许请求通知/蓝牙权限。
+    /// 2) 才允许请求通知/蓝牙权限；
+    /// 3) 启动网关循环、MQTT 与上传。
     func acceptPrivacyPolicy() {
         preferences.set(true, forKey: PreferencesKeys.privacyPolicyAccepted)
         isPrivacyAccepted = true
         privacyConsent = .accepted
         AppLog.privacy.info("privacy policy accepted")
         permissionCoordinator.start()
-        // 蓝牙权限提示由 CBCentralManager 创建触发，必须在同意之后才启动网关循环。
-        gateway.activate()
+        activateCloudServices()
     }
 
     /// 不同意：不请求任何权限，由界面按产品要求退出。
@@ -76,5 +139,42 @@ final class AppState: ObservableObject {
     func refreshPermissions() {
         guard isPrivacyAccepted else { return }
         permissionCoordinator.refresh()
+    }
+
+    /// 前台/同意后启动各链路（幂等）。
+    func activateCloudServices() {
+        guard isPrivacyAccepted else { return }
+        localData.refreshGuardStatus()
+        gateway.activate()
+        refreshMqtt()
+        upload.refresh()
+        upload.trigger()
+    }
+
+    /// 进入后台：停 BLE 定时器与 MQTT（不承诺后台固定节拍）。
+    func deactivateCloudServices() {
+        gateway.deactivate()
+        mqtt.deactivate()
+    }
+
+    /// 网关平台编码变化（用户保存/清除）后重配 MQTT，并让 BLE 重新判断 1010 分支。
+    func refreshMqtt() {
+        let code = preferences.string(forKey: PreferencesKeys.gatewayPlatformCode) ?? ""
+        mqtt.configure(
+            gatewayPlatformCode: code,
+            boundSensorIds: { self.localData.devices.map { $0.sensorId } }
+        )
+        if isPrivacyAccepted {
+            mqtt.activate()
+        }
+        upload.trigger()
+    }
+
+    /// 守护状态变化：镜像 Android 的 `<guardaction>` 与上传门控。
+    func guardStateChanged(running: Bool) {
+        mqtt.noteGuardAction(running ? "1.0" : "0.0")
+        if running {
+            upload.trigger()
+        }
     }
 }

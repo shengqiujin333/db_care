@@ -21,7 +21,8 @@ let package = Package(
         .testTarget(
             name: "AiShouHuCoreTests",
             dependencies: ["AiShouHuCore"],
-            path: "Tests/AiShouHuCoreTests"
+            path: "Tests/AiShouHuCoreTests",
+            resources: [.copy("Fixtures")]
         )
     ]
 )

@@ -4,8 +4,9 @@
 依据：`artifacts/ios_architecture.yaml`（IA-001）、`artifacts/ios_tasks.yaml`（8 项）、`artifacts/interface_contract.md`（IC-002）、
 `artifacts/test_environment_plan_mobile.md`、`dengbei_care/app/src/main/AndroidManifest.xml`、
 `dengbei_care/app/src/main/res/values/colors.xml`、`dimens.xml`、`strings.xml`。
-范围：`dengbei14/ios/project-scaffold/v1`（工程基线）、`dengbei14/ios/local-data/v1`（本地域与持久化）与
-`dengbei14/ios/ble-link/v1`（BLE 网关链路）；MQTT/上传、报警/静音、完整 UI、早起报告与受控测试夹具未实现。
+范围：`dengbei14/ios/project-scaffold/v1`（工程基线）、`dengbei14/ios/local-data/v1`（本地域与持久化）、
+`dengbei14/ios/ble-link/v1`（BLE 网关链路）与 `dengbei14/ios/mqtt-upload/v1`（MQTT 与云上传）；
+报警/静音、完整 UI、早起报告与受控测试夹具未实现。
 Mac 侧的工程重建、Core 宿主测试与模拟器 UI 自测已在 2026-12-02 实际执行（任务项 1 见第 9 节，任务项 2 见第 10–15 节，
 任务项 3 见第 16–19 节）；真机安装与签名分发仍未执行。
 兼容面：GATT UUID、AES/ECB、帧布局与 16 B 对齐、容量 9 台/160 B、0xA1 布局、MQTT topic 与载荷、
@@ -497,3 +498,59 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
 `TEST SUCCEEDED`（390 s）。证据：`device_uitest_coldstart_scan_after_fix.log`。
 
 仍未验证（不变）：真实负温/多设备归因、真机权限拒绝/蓝牙关闭分支、9/10 容量、后台/锁屏、“扩大搜索”开关自动化。
+
+---
+
+# 任务项 4：`dengbei14/ios/mqtt-upload/v1`（2026-12-03）
+
+## 24. 实际改动
+
+### 24.1 Core（宿主可测）
+
+| 路径 | 内容 |
+|---|---|
+| `Cloud/CloudConfig.swift` | 服务器常量（8883/5000/upload 路径/keepalive 20/CA 资源名）、`MqttRole`、主题、随机 clientId、状态载荷、连接状态与标题；用户名/密码规则（口令不回显） |
+| `Cloud/ReadingAttribution.swift` | 入站 `<epoch>:<temps>:<humis>` 严格归因（三段/正 epoch/有限值/数量等于绑定数；拒绝不携带读数） |
+| `Cloud/UploadPayload.swift` | `phone/mac/readings[devId,time,temperature,humidity]`、确定 JSON、HTTP 分类（2xx/401/403/其他 4xx/408/429/5xx/无状态） |
+| `Cloud/UploadStatus.swift` | 与 Android 同名键的快照与偏好编解码；展示文案（HTTP 受理/等待重试/被拒） |
+| `Cloud/UploadCoordinator.swift` | 门控、幂等入队、取批（≤50/attempts<20）、成功删除、退避、park+全局暂停、手动重试、待发数、busy 串行 |
+| `Cloud/BundledCA.swift` | PEM/DER 解析；**修复 CRLF 的 Swift grapheme 陷阱**（CRLF 是一个 Character，按 `"\n"` 拆分无效） |
+| 测试 6 个文件 | `MqttRoutingTests` 8、`ReadingAttributionTests` 9、`UploadPayloadTests` 5、`UploadStatusTests` 3、`UploadCoordinatorTests` 13、`BundledCATests` 3（含 CRLF 真实 CA fixture） |
+
+### 24.2 App
+
+| 路径 | 内容 |
+|---|---|
+| `Platform/MQTT/MqttCloudClient.swift` | CocoaMQTT 3.1.1（2.4.2）：TLS1.2 + 随包 CA 固定（`usesSystemTrustStore=false`，不关闭校验）、keepalive 20/QoS1/cleanSession/随机 clientId/自动重连；发布/订阅二选一；离线保留最近 1 批；同 epoch 去重；状态/校准发布镜像 Android；回调切主线程；网络错误与 TLS 失败分开归类 |
+| `Platform/Cloud/UploadService.swift` | `UrlSessionUploadTransport`（POST、超时、无认证头、DEBUG 才有的 `IOS-UPLOAD-BASE-URL`）+ 门控/持久化接线与 `@Published` 快照 |
+| `Platform/Reading/ReadingPipeline.swift` | BLE/MQTT 共用管线：报警钩子 → 按守护写 `temperature` → 上传入队 → 卡片展示；设备删除清理展示 |
+| `AppState` | 组合 `readings/upload/gateway/mqtt`，同意隐私与前台激活后启动；转发嵌套 `objectWillChange`；守护状态同步 `guardaction` 与上传门控 |
+| `GatewaySettingsView` / `ProfileView` | 网关编码（12 位）保存/清除、MQTT 状态/CONNACK/失败阶段、上传待发/阻塞/重试/门控；我的页显示 MQTT 状态 |
+| `Resources/jd-ca.crt` + `pbxproj`/`Package.swift` | CA 原样复制（1512 B）并加入 Resources；3 个新源文件登记；测试包新增 `Fixtures` 资源 |
+
+## 25. 验证与实际结果
+
+| 检查 | 结果 |
+|---|---|
+| Mac `swift test`（含 `swift package clean`） | **174 tests, 0 failures** |
+| App Debug 构建 + `clean build` | 两次 `** BUILD SUCCEEDED **`（0 error；干净重建 124 次 SwiftCompile） |
+| 产物 | `MqttCloudClient`/`UploadService`/`ReadingPipeline` 符号、`8.140.23.253` 字面量、`jd-ca.crt` 1512 B 均在 |
+| MQTT TLS/CONNACK（模拟器，Mac 网络，占位平台编码） | TLS 握手成功（随包 CA 固定）；CONNACK 拒绝占位凭据 → **认证失败**；用例 `TEST SUCCEEDED` |
+| MQTT 真机 | 手机到 `8.140.23.253:8883` **EHOSTUNREACH** → 界面正确显示**断网**（不是 TLS 失败）；用例 `TEST SUCCEEDED` |
+| 上传 | 宿主覆盖分类/退避/20 次/park/reset/门控/批量/幂等；真实 `/upload_data` **NOT EXECUTED**（无 `registerphone` 入口，未授权向生产写测试数据） |
+
+## 26. 差异与限制（记录）
+
+- 平台编码输入：当前在网关设置页提供 12 位输入（保存/清除），因为账户/绑定增量尚未交付；拿到码后 MQTT 才能连接。
+  这是功能入口而非伪造登录；写入的是既有 `mac_addr` 键。
+- `registerphone` 仍由账户增量写入；当前 App 无法开启上传门控，真实上传未验证。
+- iOS 不使用系统信任库，只信任随包 CA；CA 缺失/解析失败时拒绝连接。
+- MQTT 认证失败会停止自动重连（避免反复无效认证），前台重新激活或重新保存编码会重试。
+- 手机网络无法到达服务器时显示“断网”（`NSPOSIXErrorDomain`），不冒充 TLS 失败。
+
+## 27. 交接
+
+- 交软件测试：`IOS-MQTT-01`（需真实平台编码与可用凭据；TLS 与 CONNACK 分开记录）、`IOS-UPL-01`（需`registerphone`
+  的测试身份；2xx 仅写“HTTP 受理”）。宿主覆盖：分类/退避/20 次/park/reset/门控/批量/幂等。
+- 证据：`evidence/ios_mqtt_upload_20261202/`（`verification_note.md`、`logs/`、`attachments/`、`harness/`）。
+- 构建：Debug、开发 Team 签名，非分发 IPA；未改 Android/固件/网关/服务。

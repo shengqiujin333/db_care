@@ -34,8 +34,7 @@ extension GatewayLinkState {
 
 /// 网关链路的应用级入口：保存/清除外设身份、有界扫描、180 s 前台节拍与立即触发。
 ///
-/// 读数消费边界：本增量只解码并交付 `GatewayDecodedSnapshot`（`onReadings`）。
-/// 入库/报警/卡片展示由后续增量接入同一读数管线；这里不写库、不伪造读数。
+/// 读数消费边界：解码后的整批读数经 `onReadings` 交给 `ReadingPipeline`（入库/展示/上传/报警统一入口）。
 final class GatewayCoordinator: ObservableObject {
     @Published private(set) var status: GatewayRuntimeStatus = .unset
     @Published private(set) var scan: GatewayScanStatus = .idle
@@ -45,11 +44,11 @@ final class GatewayCoordinator: ObservableObject {
     @Published private(set) var lastBindWrite: GatewayBindWriteResult = .notAttempted(reason: "尚未读取")
     @Published private(set) var lastReadAt: Date?
     @Published private(set) var capacityNotice: String?
-    /// 解码后的本地展示读数（内存，不含报警/入库/上报）。
-    @Published private(set) var readingsByDevice: [String: GatewayReadingDisplay] = [:]
 
-    /// 解码后的整批读数（占位已跳过）。后续增量在这里接读数管线。
+    /// 解码后的整批读数（占位已跳过），交给读数管线。
     var onReadings: ((GatewayDecodedSnapshot, Date) -> Void)?
+    /// 平台编码提供者：`1010` 前缀时不启动 BLE 轮询（与 Android 分支一致）。
+    var gatewayPlatformCode: () -> String = { "" }
 
     private let keyValue: KeyValueStore
     private let boundDeviceIds: () -> [String]
@@ -57,7 +56,6 @@ final class GatewayCoordinator: ObservableObject {
     /// 必须等到用户同意隐私政策后（`activate()`/扫描/读取）才创建。
     private var client: BleGatewayClient?
     private var scheduler = GatewayReadScheduler()
-    private var displayStore = GatewayReadingDisplayStore()
     private var timer: Timer?
     private var isForeground = false
 
@@ -154,6 +152,14 @@ final class GatewayCoordinator: ObservableObject {
 
     /// 立即触发（进入前台/保存/清除/启动守护/手动）或 180 s 周期读取。
     func trigger(_ trigger: GatewayReadTrigger) {
+        if !MqttRouting.blePollingEnabled(forPlatformCode: gatewayPlatformCode()) {
+            status = GatewayRuntimeStatus(
+                state: .gatewayUnset,
+                detail: "平台编码以 1010 开头：仅 MQTT 订阅，不启动 BLE 轮询",
+                updatedAt: Date()
+            )
+            return
+        }
         refreshCapacityNotice()
         guard let identifier = savedIdentifier else {
             status = GatewayRuntimeStatus(state: .gatewayUnset, detail: "尚未绑定蓝牙网关", updatedAt: Date())
@@ -175,22 +181,6 @@ final class GatewayCoordinator: ObservableObject {
 
     func noteGuardStarted() {
         trigger(.guardStarted)
-    }
-
-    /// 设备被删除后清理其本地展示读数（卡片立即消失）。
-    func discardReadings(deviceId: String) {
-        displayStore.discard(sensorId: deviceId)
-        readingsByDevice = displayStore.allReadings()
-    }
-
-    /// 已绑定设备的最新展示读数（按绑定顺序）。
-    func readings(for sensorIds: [String]) -> [GatewayReadingDisplay] {
-        return displayStore.readings(for: sensorIds)
-    }
-
-    /// 未绑定但网关上报过的合法 ID：本地展示，不参与整批转发。
-    func unknownReadings(boundSensorIds: [String]) -> [GatewayReadingDisplay] {
-        return displayStore.unknownReadings(boundSensorIds: boundSensorIds)
     }
 
     func refreshCapacityNotice() {
@@ -259,11 +249,6 @@ extension GatewayCoordinator: BleGatewayClientDelegate {
         lastDiagnostics = diagnostics
         lastReadAt = receivedAt
         if let snapshot = outcome.snapshot {
-            displayStore.ingest(
-                snapshot: snapshot,
-                receivedAtUnixSeconds: Int64(receivedAt.timeIntervalSince1970)
-            )
-            readingsByDevice = displayStore.allReadings()
             onReadings?(snapshot, receivedAt)
         }
     }

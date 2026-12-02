@@ -1,5 +1,5 @@
-$ APP='/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app'; test -d "$APP" && echo 'product present'; plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|UIDeviceFamily' ; echo '--- codesign ---'; codesign -dv "$APP" 2>&1 | head -5; echo '--- new code symbols ---'; for BIN in "$APP/AiShouHu" "$APP/AiShouHu.debug.dylib"; do   [ -f "$BIN" ] || continue; echo "binary: $BIN";   echo -n 'LocalDataStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c LocalDataStore;   echo -n 'BleGatewayClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c BleGatewayClient;   echo -n 'GatewayCoordinator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayCoordinator;   echo -n 'GatewayReadEvaluator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayReadEvaluator;   echo -n 'AES128ECB symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AES128ECB;   echo -n 'FFE0 literal: '; strings -a "$BIN" | grep -ci '0000FFE0';   echo -n 'FFE2 literal: '; strings -a "$BIN" | grep -ci '0000FFE2';   echo -n 'SQLiteStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c SQLiteStore;   echo -n 'DeviceBook symbols: '; nm -a "$BIN" 2>/dev/null | grep -c DeviceBook;   echo -n 'macid_name_map literal: '; strings -a "$BIN" | grep -c '^macid_name_map$';   echo -n 'db file literal: '; strings -a "$BIN" | grep -c '^bwtemperature_database1.sqlite$'; done
-exit=0 elapsed=7.4s
+$ APP='/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app'; test -d "$APP" && echo 'product present'; plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|UIDeviceFamily' ; echo '--- codesign ---'; codesign -dv "$APP" 2>&1 | head -5; echo '--- new code symbols ---'; for BIN in "$APP/AiShouHu" "$APP/AiShouHu.debug.dylib"; do   [ -f "$BIN" ] || continue; echo "binary: $BIN";   echo -n 'LocalDataStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c LocalDataStore;   echo -n 'BleGatewayClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c BleGatewayClient;   echo -n 'GatewayCoordinator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayCoordinator;   echo -n 'GatewayReadEvaluator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayReadEvaluator;   echo -n 'AES128ECB symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AES128ECB;   echo -n 'FFE0 literal: '; strings -a "$BIN" | grep -ci '0000FFE0';   echo -n 'FFE2 literal: '; strings -a "$BIN" | grep -ci '0000FFE2';   echo -n 'MqttCloudClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c MqttCloudClient;   echo -n 'UploadService symbols: '; nm -a "$BIN" 2>/dev/null | grep -c UploadService;   echo -n 'ReadingPipeline symbols: '; nm -a "$BIN" 2>/dev/null | grep -c ReadingPipeline;   echo -n 'server host literal: '; strings -a "$BIN" | grep -c '8.140.23.253';   echo -n 'SQLiteStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c SQLiteStore;   echo -n 'DeviceBook symbols: '; nm -a "$BIN" 2>/dev/null | grep -c DeviceBook;   echo -n 'macid_name_map literal: '; strings -a "$BIN" | grep -c '^macid_name_map$';   echo -n 'db file literal: '; strings -a "$BIN" | grep -c '^bwtemperature_database1.sqlite$';   echo '--- bundled CA ---'; ls -l "$APP/jd-ca.crt" 2>&1 | head -2;   echo -n 'ca bytes: '; wc -c < "$APP/jd-ca.crt" 2>/dev/null; done
+exit=0 elapsed=10.8s
 --- stdout ---
 product present
   "CFBundleIdentifier" => "com.jinyuni.aishouhu"
@@ -18,19 +18,33 @@ GatewayReadEvaluator symbols: 0
 AES128ECB symbols: 0
 FFE0 literal: 0
 FFE2 literal: 0
+MqttCloudClient symbols: 0
+UploadService symbols: 0
+ReadingPipeline symbols: 0
+server host literal: 0
 SQLiteStore symbols: 0
 DeviceBook symbols: 0
 macid_name_map literal: 0
 db file literal: 0
+--- bundled CA ---
+-rw-r--r--  1 mac  wheel  1512 Dec  3 02:40 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/jd-ca.crt
+ca bytes:     1512
 binary: /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib
-LocalDataStore symbols: 252
+LocalDataStore symbols: 254
 BleGatewayClient symbols: 480
-GatewayCoordinator symbols: 478
+GatewayCoordinator symbols: 454
 GatewayReadEvaluator symbols: 73
 AES128ECB symbols: 131
 FFE0 literal: 1
 FFE2 literal: 1
+MqttCloudClient symbols: 338
+UploadService symbols: 156
+ReadingPipeline symbols: 240
+server host literal: 3
 SQLiteStore symbols: 694
 DeviceBook symbols: 146
 macid_name_map literal: 1
 db file literal: 1
+--- bundled CA ---
+-rw-r--r--  1 mac  wheel  1512 Dec  3 02:40 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/jd-ca.crt
+ca bytes:     1512

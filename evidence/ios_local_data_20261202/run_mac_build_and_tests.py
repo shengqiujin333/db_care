@@ -240,10 +240,16 @@ def main() -> int:
             "  echo -n 'AES128ECB symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c AES128ECB; "
             "  echo -n 'FFE0 literal: '; strings -a \"$BIN\" | grep -ci '0000FFE0'; "
             "  echo -n 'FFE2 literal: '; strings -a \"$BIN\" | grep -ci '0000FFE2'; "
+            "  echo -n 'MqttCloudClient symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c MqttCloudClient; "
+            "  echo -n 'UploadService symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c UploadService; "
+            "  echo -n 'ReadingPipeline symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c ReadingPipeline; "
+            "  echo -n 'server host literal: '; strings -a \"$BIN\" | grep -c '8.140.23.253'; "
             "  echo -n 'SQLiteStore symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c SQLiteStore; "
             "  echo -n 'DeviceBook symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c DeviceBook; "
             "  echo -n 'macid_name_map literal: '; strings -a \"$BIN\" | grep -c '^macid_name_map$'; "
             "  echo -n 'db file literal: '; strings -a \"$BIN\" | grep -c '^bwtemperature_database1.sqlite$'; "
+            "  echo '--- bundled CA ---'; ls -l \"$APP/jd-ca.crt\" 2>&1 | head -2; "
+            "  echo -n 'ca bytes: '; wc -c < \"$APP/jd-ca.crt\" 2>/dev/null; "
             "done",
             "built_app_inspection",
             300,

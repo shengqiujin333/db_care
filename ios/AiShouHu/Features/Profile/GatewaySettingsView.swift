@@ -1,11 +1,14 @@
 import AiShouHuCore
 import SwiftUI
+import UIKit
 
-/// 网关与上传设置：蓝牙外设身份（CBPeripheral.identifier）、有界扫描、链路终态与绑定写入结果。
-/// 上传状态仍为后续增量；MQTT/上传的可用性不在此伪造。
+/// 网关与上传设置：网关平台编码（MQTT/上传身份）、蓝牙外设、有界扫描、链路终态，
+/// 以及 MQTT 连接状态与云上传待发/阻塞状态。上传 2xx 仅表示 HTTP 受理。
 struct GatewaySettingsView: View {
     @EnvironmentObject private var appState: AppState
     @State private var expandSearch = false
+    @State private var gatewayCodeInput = ""
+    @State private var identityMessage: String?
 
     private var gateway: GatewayCoordinator {
         return appState.gateway
@@ -15,13 +18,50 @@ struct GatewaySettingsView: View {
         return appState.preferences.string(forKey: PreferencesKeys.gatewayPlatformCode) ?? ""
     }
 
+    private var mqttStatus: MqttStatusSnapshot {
+        return appState.mqtt.status
+    }
+
+    private var uploadSnapshot: UploadStatusSnapshot {
+        return appState.upload.snapshot
+    }
+
     var body: some View {
         List {
             Section(
-                header: Text("网关身份"),
-                footer: Text("蓝牙连接只使用系统外设标识（CBPeripheral.identifier），不使用 MAC；清除后不会回退任何默认地址。")
+                header: Text("网关身份").onTapGesture {
+                    hideKeyboard()
+                },
+                footer: Text("网关编码用于 MQTT 用户名与 /upload_data.mac（12 位，与 Android 校验一致）；蓝牙连接只使用系统外设标识，不使用 MAC。")
             ) {
-                statusRow(title: "网关编码", value: gatewayCode.isEmpty ? "未设置" : gatewayCode)
+                TextField("网关编码（12 位）", text: $gatewayCodeInput)
+                    .autocapitalization(.allCharacters)
+                    .disableAutocorrection(true)
+                HStack {
+                    Button("保存网关编码") {
+                        saveGatewayCode()
+                    }
+                    Spacer()
+                    if !gatewayCode.isEmpty {
+                        Text("当前：" + gatewayCode)
+                            .font(BrandFont.caption)
+                            .foregroundColor(BrandPalette.onSurfaceVariant)
+                    }
+                }
+                if let identityMessage = identityMessage {
+                    Text(identityMessage)
+                        .font(BrandFont.caption)
+                        .foregroundColor(BrandPalette.onSurfaceVariant)
+                }
+                if !gatewayCode.isEmpty {
+                    Button("清除网关编码") {
+                        appState.preferences.setString(nil, forKey: PreferencesKeys.gatewayPlatformCode)
+                        gatewayCodeInput = ""
+                        identityMessage = "已清除网关编码"
+                        appState.refreshMqtt()
+                    }
+                    .foregroundColor(BrandPalette.error)
+                }
                 statusRow(title: "蓝牙外设", value: gateway.savedDisplay)
                 if gateway.savedIdentifier != nil {
                     Button("清除网关身份") {
@@ -112,13 +152,54 @@ struct GatewaySettingsView: View {
                 }
             }
 
-            Section(header: Text("联网与上传")) {
-                statusRow(title: "MQTT", value: gatewayCode.isEmpty ? "未配置" : "未连接")
-                statusRow(title: "待发条数", value: "0")
-                statusRow(title: "最近结果", value: "尚无上传")
-                Text("上传状态只描述 HTTP 受理结果；2xx 不等于服务端已持久化。")
+            Section(
+                header: Text("MQTT"),
+                footer: Text("TLS 1.2 + 随包 CA；用户名/密码使用网关编码，日志不记录口令。连接状态区分未配置/连接中/已联网/断网/认证失败。")
+            ) {
+                statusRow(title: "状态", value: mqttStatus.displayTitle)
+                Text(mqttStatus.detail)
                     .font(BrandFont.caption)
                     .foregroundColor(BrandPalette.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let connAck = mqttStatus.connAck {
+                    statusRow(title: "CONNACK", value: connAck)
+                }
+                if let stage = mqttStatus.lastErrorStage {
+                    statusRow(title: "失败阶段", value: stage)
+                }
+                if !gatewayCode.isEmpty {
+                    Button("重新连接 MQTT") {
+                        appState.refreshMqtt()
+                    }
+                    .foregroundColor(BrandPalette.primary)
+                }
+            }
+
+            Section(
+                header: Text("云上传"),
+                footer: Text("门控：守护运行中且已注册手机号。2xx 仅表示 HTTP 受理，不代表服务端已持久化。")
+            ) {
+                statusRow(title: "待发条数", value: "\(uploadSnapshot.pendingCount)")
+                statusRow(title: "最近结果", value: uploadSnapshot.displayStatus)
+                if !uploadSnapshot.lastStatus.isEmpty {
+                    statusRow(title: "最近 HTTP/状态", value: uploadSnapshot.lastStatus)
+                }
+                if let unavailable = appState.upload.unavailableReason {
+                    Text(unavailable)
+                        .font(BrandFont.caption)
+                        .foregroundColor(BrandPalette.error)
+                }
+                if uploadSnapshot.isBlocked {
+                    statusRow(title: "被拒时间", value: timeText(uploadSnapshot.blockedAt))
+                    Button("重试上传") {
+                        appState.upload.retry()
+                    }
+                    .foregroundColor(BrandPalette.primary)
+                }
+                statusRow(
+                    title: "门控",
+                    value: appState.localData.guardStatus.isRunning ? "守护中" : "守护未启动"
+                )
             }
 
             if appState.permissions.bluetoothDenied || appState.permissions.bluetoothOff {
@@ -129,10 +210,42 @@ struct GatewaySettingsView: View {
         }
         .listStyle(InsetGroupedListStyle())
         .navigationBarTitle("网关与上传设置", displayMode: .inline)
+        .onAppear {
+            gatewayCodeInput = gatewayCode
+            appState.upload.refresh()
+        }
         .onDisappear {
             // 页面销毁时停止扫描并释放回调（不自动连接）。
             appState.gateway.stopScan()
         }
+    }
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil,
+            from: nil,
+            for: nil
+        )
+    }
+
+    private func saveGatewayCode() {
+        guard let code = GatewayIdentity.normalizeGatewayPlatformCode(gatewayCodeInput) else {
+            identityMessage = "网关编码需要正好 12 位字符（与 Android 校验一致）"
+            return
+        }
+        appState.preferences.setString(code, forKey: PreferencesKeys.gatewayPlatformCode)
+        gatewayCodeInput = code
+        identityMessage = "已保存网关编码"
+        appState.refreshMqtt()
+    }
+
+    private func timeText(_ unixSeconds: Int64) -> String {
+        guard unixSeconds > 0 else { return "-" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "MM-dd HH:mm:ss"
+        return formatter.string(from: Date(timeIntervalSince1970: TimeInterval(unixSeconds)))
     }
 
     private var bluetoothNotice: String {

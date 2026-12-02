@@ -44,6 +44,14 @@ struct ProfileView: View {
                         .foregroundColor(BrandPalette.onSurfaceVariant)
                 }
                 HStack {
+                    Text("MQTT")
+                        .font(BrandFont.body)
+                    Spacer()
+                    Text(appState.mqtt.status.displayTitle)
+                        .font(BrandFont.body)
+                        .foregroundColor(BrandPalette.onSurfaceVariant)
+                }
+                HStack {
                     Text("蓝牙网关")
                         .font(BrandFont.body)
                     Spacer()

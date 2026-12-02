@@ -26,7 +26,8 @@ SRC = "/tmp/aishouhu_localdata_20261202/AIP/ios"
 HARNESS = "/tmp/aishouhu_localdata_20261202/ble_uitest_harness"
 DD = "/tmp/aishouhu_localdata_dd"
 DEVICE = "99E3934E-56AC-4B55-B468-EAD0E9ED2DA7"
-TEST = "TesterUITests/TesterShellUITests/testGatewayScanUnavailableStateIsVisible"
+TEST = os.environ.get("UITEST_NAME", "TesterUITests/TesterShellUITests/testGatewayScanUnavailableStateIsVisible")
+HARNESS_SRC_DIR = os.environ.get("HARNESS_DIR", os.path.join(ROOT, "evidence", "ios_ble_verify_20261202", "uitest_harness_tester"))
 
 
 def ensure_remote_dir(sftp, remote_dir: str) -> None:
@@ -99,7 +100,7 @@ def main() -> int:
             uploaded = upload_tree(sftp, os.path.join(ROOT, "ios"), SRC)
             uploaded += upload_tree(
                 sftp,
-                os.path.join(ROOT, "evidence", "ios_ble_verify_20261202", "uitest_harness_tester"),
+                HARNESS_SRC_DIR,
                 HARNESS,
             )
         finally:

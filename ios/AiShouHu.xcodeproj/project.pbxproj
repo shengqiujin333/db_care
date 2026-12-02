@@ -26,6 +26,10 @@
 		AB0000000000000000001061 /* LocalDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001060 /* LocalDataStore.swift */; };
 		AB0000000000000000001073 /* BleGatewayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001070 /* BleGatewayClient.swift */; };
 		AB0000000000000000001074 /* GatewayCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001071 /* GatewayCoordinator.swift */; };
+		AB0000000000000000001084 /* MqttCloudClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001080 /* MqttCloudClient.swift */; };
+		AB0000000000000000001085 /* UploadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001081 /* UploadService.swift */; };
+		AB0000000000000000001086 /* ReadingPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001082 /* ReadingPipeline.swift */; };
+		AB0000000000000000001087 /* jd-ca.crt in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001083 /* jd-ca.crt */; };
 		AB0000000000000000001028 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001011 /* Assets.xcassets */; };
 		AB0000000000000000001029 /* privacy_policy.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001012 /* privacy_policy.html */; };
 		AB000000000000000000102A /* terms_of_service.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001013 /* terms_of_service.html */; };
@@ -53,6 +57,10 @@
 		AB0000000000000000001060 /* LocalDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDataStore.swift; sourceTree = "<group>"; };
 		AB0000000000000000001070 /* BleGatewayClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BleGatewayClient.swift; sourceTree = "<group>"; };
 		AB0000000000000000001071 /* GatewayCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayCoordinator.swift; sourceTree = "<group>"; };
+		AB0000000000000000001080 /* MqttCloudClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MqttCloudClient.swift; sourceTree = "<group>"; };
+		AB0000000000000000001081 /* UploadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadService.swift; sourceTree = "<group>"; };
+		AB0000000000000000001082 /* ReadingPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingPipeline.swift; sourceTree = "<group>"; };
+		AB0000000000000000001083 /* jd-ca.crt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "jd-ca.crt"; sourceTree = "<group>"; };
 		AB0000000000000000001011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AB0000000000000000001012 /* privacy_policy.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = privacy_policy.html; sourceTree = "<group>"; };
 		AB0000000000000000001013 /* terms_of_service.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = terms_of_service.html; sourceTree = "<group>"; };
@@ -170,9 +178,12 @@
 			children = (
 				AB0000000000000000001044 /* Background */,
 				AB0000000000000000001072 /* Platform/BLE */,
+				AB0000000000000000001089 /* Platform/Cloud */,
 				AB0000000000000000001045 /* Diagnostics */,
+				AB0000000000000000001088 /* Platform/MQTT */,
 				AB0000000000000000001046 /* Permissions */,
 				AB0000000000000000001047 /* Preferences */,
+				AB000000000000000000108A /* Platform/Reading */,
 				AB0000000000000000001062 /* Platform/Storage */,
 			);
 			path = Platform;
@@ -227,12 +238,37 @@
 			path = BLE;
 			sourceTree = "<group>";
 		};
+		AB0000000000000000001088 /* Platform/MQTT */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000001080 /* MqttCloudClient.swift */,
+			);
+			path = MQTT;
+			sourceTree = "<group>";
+		};
+		AB0000000000000000001089 /* Platform/Cloud */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000001081 /* UploadService.swift */,
+			);
+			path = Cloud;
+			sourceTree = "<group>";
+		};
+		AB000000000000000000108A /* Platform/Reading */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000001082 /* ReadingPipeline.swift */,
+			);
+			path = Reading;
+			sourceTree = "<group>";
+		};
 		AB0000000000000000001048 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				AB0000000000000000001015 /* AiShouHu.entitlements */,
 				AB0000000000000000001011 /* Assets.xcassets */,
 				AB0000000000000000001014 /* Info.plist */,
+				AB0000000000000000001083 /* jd-ca.crt */,
 				AB0000000000000000001049 /* Legal */,
 			);
 			path = Resources;
@@ -338,6 +374,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AB0000000000000000001028 /* Assets.xcassets in Resources */,
+				AB0000000000000000001087 /* jd-ca.crt in Resources */,
 				AB0000000000000000001029 /* privacy_policy.html in Resources */,
 				AB000000000000000000102A /* terms_of_service.html in Resources */,
 			);
@@ -369,6 +406,9 @@
 				AB0000000000000000001061 /* LocalDataStore.swift in Sources */,
 				AB0000000000000000001073 /* BleGatewayClient.swift in Sources */,
 				AB0000000000000000001074 /* GatewayCoordinator.swift in Sources */,
+				AB0000000000000000001084 /* MqttCloudClient.swift in Sources */,
+				AB0000000000000000001085 /* UploadService.swift in Sources */,
+				AB0000000000000000001086 /* ReadingPipeline.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

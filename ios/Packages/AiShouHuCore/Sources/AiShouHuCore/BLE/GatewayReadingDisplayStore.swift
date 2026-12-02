@@ -65,6 +65,21 @@ public struct GatewayReadingDisplayStore {
         }
     }
 
+    /// 单条更新（BLE/MQTT 共用的读数管线逐条调用）。
+    public mutating func upsert(
+        sensorId: String,
+        temperatureX10: Int,
+        humidityX10: Int,
+        receivedAtUnixSeconds: Int64
+    ) {
+        rows[sensorId] = GatewayReadingDisplay(
+            sensorId: sensorId,
+            temperatureX10: temperatureX10,
+            humidityX10: humidityX10,
+            receivedAtUnixSeconds: receivedAtUnixSeconds
+        )
+    }
+
     public func reading(for sensorId: String) -> GatewayReadingDisplay? {
         return rows[sensorId]
     }

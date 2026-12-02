@@ -147,6 +147,26 @@ final class LocalDataStore: ObservableObject {
         keyValue.setString(transition.finishTime, forKey: GuardCountdown.finishTimeKey)
     }
 
+    /// 按守护门控写入一条读数（数据库不可用时返回失败，不伪造成功）。
+    func storeReading(
+        deviceId: String,
+        time: Int64,
+        temperature: Double,
+        humidity: Double,
+        guardActive: Bool
+    ) -> StoreWriteOutcome {
+        guard let database = database else {
+            return .failed(message: "database unavailable")
+        }
+        return database.storeReading(
+            deviceId: deviceId,
+            time: time,
+            temperature: temperature,
+            humidity: humidity,
+            guardActive: guardActive
+        )
+    }
+
     // MARK: - 本地数据库
 
     private func openDatabase() {
