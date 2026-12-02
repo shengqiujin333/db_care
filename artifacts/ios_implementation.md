@@ -462,3 +462,38 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
 - 交软件测试：同一任务项 `IOS-RD-01-REAL-DEVICE`。设备/Team 已就绪，建议在 App 内按正常流程完成
   “扫描 → 保存网关 → 等待读取”，记录每轮一行诊断与最终终态（`DATA_OK` 或明确失败原因），再验证 0xA1 与 180 s。
 - 构建身份：Debug、开发证书签名（个人 Team），**非**分发/IPA；正式发布签名与包检查不在本项。
+
+## 23. 真机复验 D3 修复（2026-12-02 23:0x）
+
+软件测试真机报告（`evidence/ios_ble_device_verify_20261202/test_report.md`）发现 D3：冷启动后首次 BLE 操作被
+误报“蓝牙已关闭”，需手动或 180 s 后才恢复；首次过滤扫描也可能未启动。
+
+**根因**：`CBCentralManager` 刚创建时为 `.unknown/.resetting`，旧代码把这些状态与 `.poweredOff` 一并映射为
+`BLUETOOTH_OFF`；`poweredOn` 回调到达后不重试挂起动作。
+
+**修复**（`Platform/BLE/BleGatewayClient.swift`）：
+
+- 新增 `PendingAction`（scan/read）队列：中央设备未就绪时排队，显示“正在等待蓝牙就绪…/正在搜索…”，
+  不再落错误的 `BLUETOOTH_OFF`；
+- `.poweredOn` 时执行排队动作；`.poweredOff`/`.unauthorized` 分别落 `BLUETOOTH_OFF`/`PERMISSION_DENIED`；
+  `.unsupported` 的扫描落 `scanFailed`（可区分），链接态保留“当前设备不支持蓝牙”；
+- 排队 10 s 未就绪时读落 `READ_INCOMPLETE`、扫描落 `scanFailed`，不残留 `CONNECTING`；
+- 后台/停止扫描清理排队。
+
+**真机复测**（同一 iPhone 13，测试者原用例 `testRealGatewayScanToggleBindWriteAndColdLaunch`，只读复用）：
+
+| 观察点 | 修复前 | 修复后 |
+|---|---|---|
+| 冷启动 4 s / 14 s 链路 | 蓝牙已关闭 / 蓝牙已关闭 | **已连接 / 已连接** |
+| 已保存网关读取 | 手动或 180 s 后才 `DATA_OK` | 首轮 `DATA_OK`：`bytes=160 expected=32 devCount=1 elapsedMs=217` |
+| 绑定写入 | 手动读取后成功 | 首轮 `已写入 6 B（有响应确认）` |
+
+用例 `TEST SUCCEEDED`（89.6 s）。证据：`evidence/ios_ble_device_20261202/device_uitest_coldlaunch_after_fix.log`、
+`screenshots_after_fix/`。回归：Mac 133/0、App 构建与 `clean build` 均成功、模拟器原用例仍通过。
+
+**冷启动首次扫描（干净安装）**：测试者 `testRealGatewayScanSaveReadBindCadenceAndClear`（未展开搜索）→
+`candidate_count=1`、`…AE13 · 含 FFE0 || RSSI -38 dBm`、`first_terminal=已连接`、
+`first_diagnostics=DATA_OK bytes=160 expected=32 devCount=1`、无绑定 `未写入：没有绑定设备`、清除后 `未绑定网关`；
+`TEST SUCCEEDED`（390 s）。证据：`device_uitest_coldstart_scan_after_fix.log`。
+
+仍未验证（不变）：真实负温/多设备归因、真机权限拒绝/蓝牙关闭分支、9/10 容量、后台/锁屏、“扩大搜索”开关自动化。

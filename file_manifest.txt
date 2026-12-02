@@ -121,7 +121,7 @@ artifacts/health_evidence_reliability_8883.yaml | active | HealthEvidence 指针
 artifacts/health_evidence_reliability_upload_contract.yaml | active | HealthEvidence 指针：上传受理修复后健康证据逐项判定
 artifacts/interface_contract.md | active | 系统架构：IC-002 v4.0，撤旧1/3强制要求、保留无光判据未决；兼容RF/BLE/平台，明确160B容量与完整读取、占位、观测时间、错误分类及服务闭合条件
 artifacts/ios_architecture.yaml | active | iOS 工程：IA-002 rev 2 原生 iOS App 方案（复核 IA-001，Android 1.9 行为对等、BLE/MQTT/HTTP/SQLite/告警/守护/报告契约、iOS 平台适配与真机验证边界；新增读取终态判定顺序、READ_INVALID/READ_INCOMPLETE 拆分、无 MTU_TOO_SMALL、I-FINAL/I-TEST 交付身份与 TestFixture 契约；含当前脚手架/D01 修复未重建事实、未决条件与交接；无构建/设备操作）
-artifacts/ios_implementation.md | active | iOS 实现交接：工程结构与设计对应、身份/依赖/权限配置、实现侧自检项，以及 2026-12-02 在 Mac 上完成 xcodebuild 重建（含干净重建）、swift test 21/0、SPM 解析核对与模拟器 UI 自测的实际结果和未验证边界（IOS-SCAFFOLD-D01 关闭）；任务项 2 local-data/v1（77/0）、任务项 3 ble-link/v1（133/0、App 构建、state_order 矩阵、D1/D2 修复与模拟器复验）与真机条件就绪后的签名/安装/启动/真实扫描自检（第 21 节）
+artifacts/ios_implementation.md | active | iOS 实现交接：工程结构与设计对应、身份/依赖/权限配置、实现侧自检项，以及 2026-12-02 在 Mac 上完成 xcodebuild 重建（含干净重建）、swift test 21/0、SPM 解析核对与模拟器 UI 自测的实际结果和未验证边界（IOS-SCAFFOLD-D01 关闭）；任务项 2 local-data/v1（77/0）、任务项 3 ble-link/v1（133/0、App 构建、state_order 矩阵、D1/D2 修复、真机签名/安装/启动/真实读取与 D3 冷启动修复复测）
 artifacts/ios_scaffold_fix.md | active | iOS 脚手架缺陷修复记录（IOS-SCAFFOLD-D01）：原失败/复现命令、Binding 投影误用根因、单行修复与修改前后 SHA-256、静态自测项、索引状态与路由观察；第 8 节记录 2026-12-02 在 Mac 上的复验结果（原命令与干净重建均 BUILD SUCCEEDED、法律文本运行时可打开、回归通过）与残余边界
 artifacts/ios_tasks.yaml | active | iOS 工程：iOS 实现任务清单（9 项：脚手架/D01 重建、数据层、BLE、MQTT/上传、报警/静音、UI、报告/后台、集成与 I-TEST 夹具、I-FINAL/I-TEST 构建签名安装；含 objective/input_refs/acceptance/metadata、稳定项身份、验证引用与条件）
 artifacts/monitoring_reliability_8883.yaml | active | MonitoringArtifact 指针：证书变更后可靠性观测与监控方案
@@ -2615,7 +2615,10 @@ evidence/ios_ble_device_20261202/device_launch.log | active | `devicectl device 
 evidence/ios_ble_device_20261202/device_processes.log | active | 设备进程列表（启动后可见 AiShouHu）
 evidence/ios_ble_device_20261202/device_readiness.log | active | 条件复核：设备连接状态、签名身份（不含凭据）
 evidence/ios_ble_device_20261202/device_reinstall.log | active | 真机 UI 用例前重新安装 App 的输出
-evidence/ios_ble_device_20261202/device_uitest_scan_state.log | active | 软件测试者原用例在真机上的运行日志：TEST SUCCEEDED，真实蓝牙扫描状态可见
+evidence/ios_ble_device_20261202/device_reinstall_keepdata.log | active | 保留应用数据的重装输出（冷启动复测需要保留已保存网关）
+evidence/ios_ble_device_20261202/device_uitest_coldlaunch_after_fix.log | active | D3 修复后真机复跑测试者冷启动用例：TEST SUCCEEDED，cold_launch_4s/14s=已连接、DATA_OK、已写入 6 B
+evidence/ios_ble_device_20261202/device_uitest_coldstart_scan_after_fix.log | active | D3 修复后干净安装的冷启动首次过滤扫描用例：TEST SUCCEEDED，used_expanded=false、candidate=AE13、首轮 DATA_OK、无绑定不写、清除后未绑定
+evidence/ios_ble_device_20261202/device_uitest_scan_state.log | active | 由 ios_engineer 新增或修改的项目相关文件
 evidence/ios_ble_device_20261202/device_uninstall.log | active | 真机 UI 用例前卸载旧包的输出
 evidence/ios_ble_device_20261202/keychain_unlock.log | active | 钥匙串解锁步骤（命令含凭据，未记录内容，仅退出码）
 evidence/ios_ble_device_20261202/probe_codesign.py | active | 只读探测：钥匙串解锁与 codesign 可用性（不记录口令）
@@ -2625,9 +2628,18 @@ evidence/ios_ble_device_20261202/screenshots/ | active | 真机 UI 自检截图�
 evidence/ios_ble_device_20261202/screenshots/B1_gateway_settings_before_scan.png | active | 由 ios_engineer 新增或修改的项目相关文件
 evidence/ios_ble_device_20261202/screenshots/B2_scan_state_reflected.png | active | 由 ios_engineer 新增或修改的项目相关文件
 evidence/ios_ble_device_20261202/screenshots/manifest.json | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_ble_device_20261202/screenshots_after_fix/ | active | D3 修复后的真机截图：H3 已连接/诊断、H6 冷启动 4 s、H7 冷启动 14 s；R1 同意后、R2 冷启动首次过滤扫描候选、R10 前台触发、R11 扩大搜索、R12 清除后
+evidence/ios_ble_device_20261202/screenshots_after_fix/H3_saved_terminal.png | active | 修复后已保存网关的首轮终态与诊断/绑定写入截图
+evidence/ios_ble_device_20261202/screenshots_after_fix/H6_cold_launch_4s.png | active | 修复后冷启动 4 s：链路显示已连接（不再是蓝牙已关闭）
+evidence/ios_ble_device_20261202/screenshots_after_fix/H7_cold_launch_14s.png | active | 修复后冷启动 14 s：链路仍为已连接
+evidence/ios_ble_device_20261202/screenshots_after_fix/R10_foreground_trigger.png | active | 前台切换后的立即读取界面
+evidence/ios_ble_device_20261202/screenshots_after_fix/R11_expanded_search_phase.png | active | 扩大搜索阶段界面
+evidence/ios_ble_device_20261202/screenshots_after_fix/R12_after_clear.png | active | 清除网关后显示未绑定（无默认回退）
+evidence/ios_ble_device_20261202/screenshots_after_fix/R1_after_consent.png | active | 干净安装后同意隐私并进入主界面（冷启动扫描用例起点）
+evidence/ios_ble_device_20261202/screenshots_after_fix/R2_filtered_scan_candidates.png | active | 冷启动后首次 FFE0 过滤扫描发现 AE13 候选（含 FFE0/RSSI）
 evidence/ios_ble_device_20261202/signed_app_check.log | active | `codesign --verify --deep --strict` 与 entitlements（Team/app-id/get-task-allow）
 evidence/ios_ble_device_20261202/signed_build.log | active | 开发 Team 签名构建完整日志：BUILD SUCCEEDED、自动描述文件嵌入；含首次 errSecInternalComponent 与重试记录
-evidence/ios_ble_device_20261202/verification_note_device.md | active | 真机条件复核与实现侧自检记录：签名/安装/启动/真实扫描结果、过程问题、仍未执行的真机验收项与复现命令
+evidence/ios_ble_device_20261202/verification_note_device.md | active | 真机条件复核与实现侧自检记录：签名/安装/启动/真实扫描结果、过程问题、D3 冷启动修复与真机复测（冷启动 4 s/14 s 已连接）、仍未执行的真机验收项与复现命令
 evidence/ios_ble_device_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
 evidence/ios_ble_device_verify_20261202/logs/bindwrite2_summary.txt | active | 原始日志/层级树：iOS BLE 真机复验
 evidence/ios_ble_device_verify_20261202/logs/device_bindwrite2_run_summary.log | active | 原始日志/层级树：iOS BLE 真机复验
@@ -3688,7 +3700,7 @@ ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的壳：登录状
 ios/AiShouHu/Features/Profile/ReportView.swift | active | 报告页壳：缓存报告与空态，不生成伪报告
 ios/AiShouHu/Features/Profile/SensorListView.swift | active | 传感器列表：新增/左滑删除设备、校验与 9 台容量提示、name→id 排序；删除清理 dev_<id>_* 并立即移除卡片
 ios/AiShouHu/Features/Settings/SettingsView.swift | active | 设定：按 Android 同名键展示守护/下降/阈值/报警方式参数，默认值来源为 ParameterDefaults（全局 → 代码默认），不写入存储
-ios/AiShouHu/Platform/BLE/BleGatewayClient.swift | active | CoreBluetooth 网关链路：FFE0 有界扫描（10 s）、连接 FFE0、读 FFE2、终态、0xA1 写 FFE3（withResponse 优先/无响应降级/最大写长检查）、超时与清理，不 requestMtu
+ios/AiShouHu/Platform/BLE/BleGatewayClient.swift | active | CoreBluetooth 网关链路：FFE0 有界扫描（10 s）、连接 FFE0、读 FFE2、终态、0xA1 写 FFE3（withResponse 优先/无响应降级/最大写长检查）、超时与清理；冷启动等 `poweredOn` 后执行排队读写，不误报蓝牙关闭；不 requestMtu
 ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift | active | 网关应用入口：保存/清除 CBPeripheral.identifier、180 s 前台节拍与立即触发、扫描/链路/诊断状态、内存态读数展示（含未绑定 ID）、隐私同意后才创建 CBCentralManager
 ios/AiShouHu/Platform/Background/BackgroundTaskIdentifiers.swift | active | BGTaskScheduler 标识由 Bundle ID 推导（report.refresh / report.processing）
 ios/AiShouHu/Platform/Diagnostics/AppLog.swift | active | os.Logger 分类日志（lifecycle/privacy/permissions/ui/diagnostics/storage；不记录密钥/口令/密文/完整手机号）

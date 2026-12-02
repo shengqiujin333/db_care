@@ -69,3 +69,46 @@ MAC_SSH_PASSWORD=... MAC_DEV_TEAM=M72X5MLWSN \
 MAC_SSH_PASSWORD=... MAC_DEV_TEAM=M72X5MLWSN \
   python evidence/ios_ble_device_20261202/run_device_uitest.py     # 真机 UI 自检（测试者原用例）
 ```
+
+## 6. D3 修复与真机复测（2026-12-02 23:0x）
+
+软件测试真机报告 `evidence/ios_ble_device_verify_20261202/test_report.md` 的 D3：冷启动后首次 BLE 操作被误报
+“蓝牙已关闭”，需手动/180 s 后才恢复。根因已核实：`CBCentralManager` 刚创建时为 `.unknown/.resetting`，
+旧代码把它们与 `.poweredOff` 一起映射为 `BLUETOOTH_OFF`，且 `poweredOn` 到达后不重试挂起动作。
+
+**修复（`Platform/BLE/BleGatewayClient.swift`）**：
+
+- 新增 `PendingAction`（scan/read）队列：中央设备未就绪时排队并显示“正在等待蓝牙就绪…/正在搜索…”，
+  不再落错误的 `BLUETOOTH_OFF`；
+- `centralManagerDidUpdateState(.poweredOn)` 执行排队动作；`.poweredOff/.unauthorized` 分别落
+  `BLUETOOTH_OFF`/`PERMISSION_DENIED` 并清理排队；`.unsupported` 的扫描落 `scanFailed`（可区分），
+  链接态保留“当前设备不支持蓝牙”说明；
+- 排队动作 10 s 未等到 `poweredOn` 时落 `READ_INCOMPLETE`（读）/`scanFailed`（扫描），不残留 `CONNECTING`；
+- 进入后台/停止扫描会清理排队，避免旧动作在新会话里执行。
+
+**真机复测（同一 iPhone 13 / iOS 17.6.1，测试者原用例 `testRealGatewayScanToggleBindWriteAndColdLaunch`，只读复用）**：
+
+| 观察点 | 修复前（测试者报告） | 修复后（本次） |
+|---|---|---|
+| 冷启动 4 s 链路 | 蓝牙已关闭 | **已连接** |
+| 冷启动 14 s 链路 | 蓝牙已关闭 | **已连接** |
+| 已保存网关读取 | 需手动/180 s 后 `DATA_OK` | 立即 `DATA_OK`：`bytes=160 expected=32 devCount=1 placeholder=0 elapsedMs=217 id=AE13` |
+| 绑定写入 | 手动读取后 `已写入 6 B（有响应确认）` | 保存后首轮即 `已写入 6 B（有响应确认）` |
+
+用例结果：**TEST SUCCEEDED**（89.6 s）。原始日志：`device_uitest_coldlaunch_after_fix.log`；
+截图：`screenshots_after_fix/H6_cold_launch_4s.png`、`H7_cold_launch_14s.png`、`H3_saved_terminal.png`。
+本次运行首页 ID 提取为空（`reported_ids=`），因此未执行“绑定真实 ID 后手动读取”子步骤；
+已保存网关的首轮读取与 0xA1 写入已在 `saved_*` 字段观察到。
+
+**回归**：Mac `swift test` 133/0（含 `swift package clean`）；App Debug 构建与 `clean build` 均 `BUILD SUCCEEDED`；
+模拟器原用例（`.unsupported` 分支）仍 `TEST SUCCEEDED`。
+
+**冷启动首次扫描（D3 的另一个子项）**：在干净安装后立即用测试者的
+`testRealGatewayScanSaveReadBindCadenceAndClear` 复测（同一 iPhone，未展开搜索）：
+`used_expanded=false`、`candidate_count=1`、候选 `…AE13 · 含 FFE0 || RSSI -38 dBm`、
+`first_terminal=已连接`、`first_diagnostics=DATA_OK bytes=160 expected=32 devCount=1 placeholder=0 elapsedMs=135`、
+无绑定设备时 `未写入：没有绑定设备`、清除后 `未绑定网关/未绑定`。用例 `TEST SUCCEEDED`（390 s）。
+证据：`device_uitest_coldstart_scan_after_fix.log`、`screenshots_after_fix/R1…R12`。
+
+**仍未验证（不变）**：真实负温/多设备归因、真机权限拒绝/蓝牙关闭分支、9/10 容量拒绝、
+后台/锁屏行为、以及“扩大搜索”开关的自动化（测试者列为 NOT VERIFIED）。

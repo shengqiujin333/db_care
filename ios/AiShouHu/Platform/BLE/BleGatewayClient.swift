@@ -87,6 +87,16 @@ final class BleGatewayClient: NSObject {
     private var pendingWriteBytes = 0
     private var lastReportedState: GatewayLinkState?
 
+    /// 冷启动时 `CBCentralManager` 初始为 `.unknown/.resetting`；此期间的扫描/读取必须排队，
+    /// 等 `poweredOn` 后再执行，不能误报为“蓝牙已关闭”（真机实测缺陷 D3）。
+    private enum PendingAction {
+        case scan(filterByService: Bool)
+        case read(identifier: String)
+    }
+
+    private var pendingAction: PendingAction?
+    private var pendingActionTimeout: DispatchWorkItem?
+
     private var discoveredPeripherals: [String: CBPeripheral] = [:]
     private var discoveredCandidates: [String: GatewayCandidate] = [:]
 
@@ -114,18 +124,27 @@ final class BleGatewayClient: NSObject {
         }
         switch central.state {
         case .poweredOn:
-            break
+            performScan(filterByService: filterByService)
         case .unauthorized:
             delegate?.gatewayClient(self, didUpdateScan: .permissionDenied)
-            return
-        case .poweredOff, .resetting, .unsupported, .unknown:
+        case .poweredOff:
             delegate?.gatewayClient(self, didUpdateScan: .bluetoothOff)
-            return
+        case .unsupported:
+            delegate?.gatewayClient(self, didUpdateScan: .scanFailed)
+        case .resetting, .unknown:
+            pendingAction = .scan(filterByService: filterByService)
+            delegate?.gatewayClient(self, didUpdateScan: .scanning(filteredByService: filterByService))
+            schedulePendingActionTimeout()
         @unknown default:
+            delegate?.gatewayClient(self, didUpdateScan: .scanFailed)
+        }
+    }
+
+    private func performScan(filterByService: Bool) {
+        guard let central = central else {
             delegate?.gatewayClient(self, didUpdateScan: .scanFailed)
             return
         }
-
         stopScan(reason: nil, report: false)
         discoveredPeripherals.removeAll()
         discoveredCandidates.removeAll()
@@ -156,6 +175,11 @@ final class BleGatewayClient: NSObject {
     }
 
     private func stopScan(reason: String?, report: Bool) {
+        if let action = pendingAction, case .scan = action {
+            pendingAction = nil
+            pendingActionTimeout?.cancel()
+            pendingActionTimeout = nil
+        }
         scanWorkItem?.cancel()
         scanWorkItem = nil
         guard isScanning else {
@@ -192,18 +216,27 @@ final class BleGatewayClient: NSObject {
         }
         switch central.state {
         case .poweredOn:
-            break
+            performReadRound(identifier: identifier)
         case .unauthorized:
             report(.permissionDenied, "蓝牙权限未授予")
-            return
-        case .poweredOff, .resetting, .unsupported, .unknown:
+        case .poweredOff:
             report(.bluetoothOff, "蓝牙未开启")
-            return
+        case .unsupported:
+            report(.bluetoothOff, "当前设备不支持蓝牙")
+        case .resetting, .unknown:
+            pendingAction = .read(identifier: identifier)
+            report(.connecting, "正在等待蓝牙就绪…")
+            schedulePendingActionTimeout()
         @unknown default:
             report(.connectFailed, "蓝牙状态未知")
+        }
+    }
+
+    private func performReadRound(identifier: String) {
+        guard let central = central else {
+            report(.connectFailed, "蓝牙不可用")
             return
         }
-
         if let capacity = GatewayBindList.capacityState(boundCount: boundDeviceIds().count) {
             report(capacity, GatewayBindList.capacityMessage)
             return
@@ -254,6 +287,7 @@ final class BleGatewayClient: NSObject {
     /// 取消当前轮（进入后台/页面销毁/清除网关）。不改写终态。
     func suspend() {
         stopScan(reason: nil, report: false)
+        cancelPendingAction()
         cancelPendingTimers()
         disconnectCurrentPeripheral()
         let wasConnecting = lastReportedState == .connecting
@@ -412,6 +446,61 @@ final class BleGatewayClient: NSObject {
         writeWorkItem = nil
     }
 
+    // MARK: - 蓝牙就绪前的排队
+
+    private func schedulePendingActionTimeout() {
+        pendingActionTimeout?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self = self, let action = self.pendingAction else { return }
+            self.pendingAction = nil
+            switch action {
+            case .scan:
+                self.delegate?.gatewayClient(self, didUpdateScan: .scanFailed)
+                AppLog.ble.info("pending scan timed out before central poweredOn")
+            case .read:
+                self.report(.readIncomplete, "蓝牙状态未就绪（10 秒超时）")
+                AppLog.ble.info("pending read timed out before central poweredOn")
+            }
+        }
+        pendingActionTimeout = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: workItem)
+    }
+
+    private func cancelPendingAction() {
+        pendingAction = nil
+        pendingActionTimeout?.cancel()
+        pendingActionTimeout = nil
+    }
+
+    private func performPendingAction() {
+        pendingActionTimeout?.cancel()
+        pendingActionTimeout = nil
+        guard let action = pendingAction else { return }
+        pendingAction = nil
+        switch action {
+        case .scan(let filterByService):
+            performScan(filterByService: filterByService)
+        case .read(let identifier):
+            performReadRound(identifier: identifier)
+        }
+    }
+
+    /// 状态变为不可用/无权限时，把排队中的动作落成一个明确终态。
+    private func failPendingAction(
+        readState: GatewayLinkState,
+        detail: String,
+        scanStatus: GatewayScanStatus
+    ) {
+        let action = pendingAction
+        cancelPendingAction()
+        switch action {
+        case .scan:
+            delegate?.gatewayClient(self, didUpdateScan: scanStatus)
+        case .read, .none:
+            report(readState, detail)
+        }
+    }
+
     private func disconnectCurrentPeripheral() {
         guard let peripheral = peripheral else { return }
         peripheral.delegate = nil
@@ -436,14 +525,28 @@ extension BleGatewayClient: CBCentralManagerDelegate {
         switch central.state {
         case .poweredOn:
             AppLog.ble.info("central poweredOn")
+            // 冷启动：执行排队中的扫描/读取，而不是让它们以“蓝牙关闭”结束。
+            performPendingAction()
         case .unauthorized:
-            report(.permissionDenied, "蓝牙权限未授予")
+            failPendingAction(
+                readState: .permissionDenied,
+                detail: "蓝牙权限未授予",
+                scanStatus: .permissionDenied
+            )
             suspend()
         case .poweredOff:
-            report(.bluetoothOff, "蓝牙未开启")
+            failPendingAction(
+                readState: .bluetoothOff,
+                detail: "蓝牙未开启",
+                scanStatus: .bluetoothOff
+            )
             suspend()
         case .unsupported:
-            report(.bluetoothOff, "当前设备不支持蓝牙")
+            failPendingAction(
+                readState: .bluetoothOff,
+                detail: "当前设备不支持蓝牙",
+                scanStatus: .scanFailed
+            )
             suspend()
         case .resetting, .unknown:
             break

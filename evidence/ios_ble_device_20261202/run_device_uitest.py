@@ -27,9 +27,10 @@ DEVICE = os.environ.get("MAC_DEVICE_ID", "9933C55E-D770-55AD-8866-A02EFA325B3F")
 # Xcode 的 destination id 是硬件 UDID（不是 devicectl 的 CoreDevice UUID）。
 DEST = os.environ.get("MAC_DEVICE_DEST", "00008110-001179523E53801E")
 KEYCHAIN = "/Users/mac/Library/Keychains/login.keychain-db"
-HARNESS_SRC = os.path.join(ROOT, "evidence", "ios_ble_verify_20261202", "uitest_harness_tester")
+HARNESS_SRC = os.environ.get("HARNESS_DIR", os.path.join(ROOT, "evidence", "ios_ble_verify_20261202", "uitest_harness_tester"))
+KEEP_APP_DATA = os.environ.get("KEEP_APP_DATA", "0") == "1"
 HARNESS_REMOTE = "/tmp/aishouhu_device_20261202/uitest_harness_tester"
-TEST = "TesterUITests/TesterShellUITests/testGatewayScanUnavailableStateIsVisible"
+TEST = os.environ.get("UITEST_NAME", "TesterUITests/TesterShellUITests/testGatewayScanUnavailableStateIsVisible")
 
 
 def ensure_remote_dir(sftp, remote_dir: str) -> None:
@@ -113,20 +114,29 @@ def main() -> int:
             secret=True,
         )
 
-        # 重新安装当前 App，确保隐私同意页为初始状态。
-        run(
-            client,
-            "xcrun devicectl device uninstall app --device " + DEVICE + " com.jinyuni.aishouhu 2>&1",
-            "device_uninstall",
-            300,
-        )
-        run(
-            client,
-            "xcrun devicectl device install app --device " + DEVICE +
-            " '/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app' 2>&1",
-            "device_reinstall",
-            600,
-        )
+        # 默认重新安装以获得干净隐私状态；KEEP_APP_DATA=1 时保留已保存的网关/设备（冷启动用例需要）。
+        if KEEP_APP_DATA:
+            run(
+                client,
+                "xcrun devicectl device install app --device " + DEVICE +
+                " '/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app' 2>&1",
+                "device_reinstall_keepdata",
+                600,
+            )
+        else:
+            run(
+                client,
+                "xcrun devicectl device uninstall app --device " + DEVICE + " com.jinyuni.aishouhu 2>&1",
+                "device_uninstall",
+                300,
+            )
+            run(
+                client,
+                "xcrun devicectl device install app --device " + DEVICE +
+                " '/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app' 2>&1",
+                "device_reinstall",
+                600,
+            )
 
         status, body = run(
             client,
