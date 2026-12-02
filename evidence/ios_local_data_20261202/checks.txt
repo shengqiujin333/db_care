@@ -1,0 +1,55 @@
+== 环境事实 ==
+date: 2026-12-02T07:08:21Z
+Mac: macOS 15.5 / Xcode 16.4 (16F6) / iPhoneOS SDK 18.5 / Swift 6.1.2（mac/mac_environment.log）
+
+== 1) Mac 源码一致性 ==
+(逐文件 SHA-256：43 个 Swift/Package.swift + project.pbxproj 与工作区一致，0 差异；mac/remote_source_hashes.log)
+
+== 2) Mac swift test ==
+swift_test_mac: Executed 77 tests, with 0 failures (0 unexpected) in 0.368 (0.379) seconds
+swift_test_mac_clean: Executed 77 tests, with 0 failures (0 unexpected) in 0.397 (0.406) seconds
+
+== 3) Mac App 构建 ==
+xcodebuild_app_debug: ** BUILD SUCCEEDED ** | errors= 0 | SwiftCompile= 49
+xcodebuild_app_debug_clean: ** BUILD SUCCEEDED ** | errors= 0 | SwiftCompile= 106
+
+== 4) 产物身份与符号 ==
+  "MinimumOSVersion" => "14.0"
+  "UIDeviceFamily" => [
+--- codesign ---
+/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app: code object is not signed at all
+--- new code symbols ---
+binary: /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu
+LocalDataStore symbols: 0
+SQLiteStore symbols: 0
+DeviceBook symbols: 0
+macid_name_map literal: 0
+db file literal: 0
+binary: /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib
+LocalDataStore symbols: 230
+SQLiteStore symbols: 694
+DeviceBook symbols: 146
+macid_name_map literal: 1
+db file literal: 1
+
+== 5) Swift 语法结构检查（本机） ==
+OK      ios/AiShouHu/Platform/Diagnostics/AppLog.swift  tests=0  lines=16
+
+TOTAL swift files=22 tests=56 failures=0
+
+== 6) 工程/清单机械检查（本机） ==
+OK   Base.xcconfig contains 'PRODUCT_BUNDLE_IDENTIFIER'
+
+failures=0
+
+== 7) Linux 容器交叉复核 ==
+Executed 77 tests, with 0 failures (0 unexpected) in 4.046 (4.046) seconds
+
+== 8) 清单行格式 ==
+lines=3590 format_bad=0 missing_total=0
+RESULT PASS
+
+== 9) 未执行项 ==
+真机安装/重启/覆盖安装持久化: NOT EXECUTED (iPhone 未连接、无签名身份)
+模拟器 UI 走动: NOT EXECUTED (本轮只做宿主测试与 App 编译)
+签名/Archive/IPA: NOT EXECUTED (无 Team/证书/描述文件，属 build-install/v1)

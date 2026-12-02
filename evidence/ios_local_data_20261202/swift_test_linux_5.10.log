@@ -1,0 +1,248 @@
+== 环境 ==
+docker server 29.4.0
+== 复制源码（逐字节） ==
+== 源码一致性（仓库 vs 临时目录） ==
+OK  25 个 Swift 文件逐字节一致
+== 准备镜像（含 libsqlite3-dev/pkg-config） ==
+== swift test ==
+Swift version 5.10.1 (swift-5.10.1-RELEASE)
+Target: x86_64-unknown-linux-gnu
+Building for debugging...
+[0/13] Write sources
+[2/13] Write swift-version-24593BA9C3E375BF.txt
+[4/29] Compiling AiShouHuCore ReportModels.swift
+[5/29] Compiling AiShouHuCore ParamsBook.swift
+[6/29] Compiling AiShouHuCore GatewayFrameLayout.swift
+[7/29] Compiling AiShouHuCore UploadPolicyTypes.swift
+[8/29] Compiling AiShouHuCore SQLiteUploadOutboxStore.swift
+[9/29] Compiling AiShouHuCore UploadOutbox.swift
+[10/29] Compiling AiShouHuCore BleObservation.swift
+[11/29] Compiling AiShouHuCore GatewayProtocol.swift
+[12/29] Compiling AiShouHuCore GatewayIdentity.swift
+[13/29] Compiling AiShouHuCore CoreBaseline.swift
+[14/29] Emitting module AiShouHuCore
+[15/29] Compiling AiShouHuCore AlarmDomain.swift
+[16/29] Compiling AiShouHuCore GuardCountdown.swift
+[17/29] Compiling AiShouHuCore DeviceBook.swift
+[18/29] Compiling AiShouHuCore KeyValueStore.swift
+[19/29] Compiling AiShouHuCore SQLiteStore.swift
+[20/30] Wrapping AST for AiShouHuCore for debugging
+[22/41] Compiling AiShouHuCoreTests ScaffoldTests.swift
+[23/41] Compiling AiShouHuCoreTests GatewayIdentityTests.swift
+[24/41] Compiling AiShouHuCoreTests GatewayFrameLayoutTests.swift
+[25/41] Compiling AiShouHuCoreTests GuardCountdownTests.swift
+[26/41] Compiling AiShouHuCoreTests DomainAndPolicyTests.swift
+[27/41] Compiling AiShouHuCoreTests DeviceBookTests.swift
+[28/41] Emitting module AiShouHuCoreTests
+[29/41] Compiling AiShouHuCoreTests UploadOutboxTests.swift
+[30/41] Compiling AiShouHuCoreTests TestSupport.swift
+[31/41] Compiling AiShouHuCoreTests ParamsBookTests.swift
+[32/41] Compiling AiShouHuCoreTests SQLiteStoreTests.swift
+[33/42] Wrapping AST for AiShouHuCoreTests for debugging
+[34/42] /work/.build/x86_64-unknown-linux-gnu/debug/AiShouHuCorePackageDiscoveredTests.derived/all-discovered-tests.swift
+[35/42] Write sources
+[37/45] Compiling AiShouHuCorePackageDiscoveredTests all-discovered-tests.swift
+[38/45] Compiling AiShouHuCorePackageDiscoveredTests AiShouHuCoreTests.swift
+[39/45] Emitting module AiShouHuCorePackageDiscoveredTests
+[40/46] /work/.build/x86_64-unknown-linux-gnu/debug/AiShouHuCorePackageTests.derived/runner.swift
+[41/46] Write sources
+[42/46] Wrapping AST for AiShouHuCorePackageDiscoveredTests for debugging
+[44/48] Emitting module AiShouHuCorePackageTests
+[45/48] Compiling AiShouHuCorePackageTests runner.swift
+[46/49] Wrapping AST for AiShouHuCorePackageTests for debugging
+[47/49] Write Objects.LinkFileList
+[48/49] Linking AiShouHuCorePackageTests.xctest
+Build complete! (17.64s)
+Test Suite 'All tests' started at 2026-12-02 07:03:51.174
+Test Suite 'debug.xctest' started at 2026-12-02 07:03:51.185
+Test Suite 'AlarmDomainTests' started at 2026-12-02 07:03:51.185
+Test Case 'AlarmDomainTests.testAlarmEventTypes' started at 2026-12-02 07:03:51.185
+Test Case 'AlarmDomainTests.testAlarmEventTypes' passed (0.001 seconds)
+Test Case 'AlarmDomainTests.testRuleConstantsMatchDesign' started at 2026-12-02 07:03:51.186
+Test Case 'AlarmDomainTests.testRuleConstantsMatchDesign' passed (0.0 seconds)
+Test Case 'AlarmDomainTests.testSeverityAndMessageMapping' started at 2026-12-02 07:03:51.186
+Test Case 'AlarmDomainTests.testSeverityAndMessageMapping' passed (0.0 seconds)
+Test Suite 'AlarmDomainTests' passed at 2026-12-02 07:03:51.186
+Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'BleObservationTests' started at 2026-12-02 07:03:51.186
+Test Case 'BleObservationTests.testAllZeroDeviceBlockIsPlaceholder' started at 2026-12-02 07:03:51.186
+Test Case 'BleObservationTests.testAllZeroDeviceBlockIsPlaceholder' passed (0.002 seconds)
+Test Case 'BleObservationTests.testLegalZeroReadingIsNotPlaceholder' started at 2026-12-02 07:03:51.188
+Test Case 'BleObservationTests.testLegalZeroReadingIsNotPlaceholder' passed (0.0 seconds)
+Test Case 'BleObservationTests.testReadingScalesOnce' started at 2026-12-02 07:03:51.189
+Test Case 'BleObservationTests.testReadingScalesOnce' passed (0.0 seconds)
+Test Suite 'BleObservationTests' passed at 2026-12-02 07:03:51.189
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'DeviceBookTests' started at 2026-12-02 07:03:51.189
+Test Case 'DeviceBookTests.testAddStoresUppercaseIdAndNormalizedLatinName' started at 2026-12-02 07:03:51.189
+Test Case 'DeviceBookTests.testAddStoresUppercaseIdAndNormalizedLatinName' passed (0.001 seconds)
+Test Case 'DeviceBookTests.testAddingDeviceDoesNotCopyGlobalParamsIntoDeviceScope' started at 2026-12-02 07:03:51.190
+Test Case 'DeviceBookTests.testAddingDeviceDoesNotCopyGlobalParamsIntoDeviceScope' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testClearRemovesAllDevices' started at 2026-12-02 07:03:51.190
+Test Case 'DeviceBookTests.testClearRemovesAllDevices' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testCorruptedJsonFallsBackToEmptyAndStaysWritable' started at 2026-12-02 07:03:51.190
+Test Case 'DeviceBookTests.testCorruptedJsonFallsBackToEmptyAndStaysWritable' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testDevicesSortedByDisplayNameThenId' started at 2026-12-02 07:03:51.190
+Test Case 'DeviceBookTests.testDevicesSortedByDisplayNameThenId' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testDuplicateIdIsRejectedEvenWithDifferentName' started at 2026-12-02 07:03:51.191
+Test Case 'DeviceBookTests.testDuplicateIdIsRejectedEvenWithDifferentName' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testHanNameAllowsAtMostThreeCharacters' started at 2026-12-02 07:03:51.191
+Test Case 'DeviceBookTests.testHanNameAllowsAtMostThreeCharacters' passed (0.007 seconds)
+Test Case 'DeviceBookTests.testIdMustBeExactlyEightHexAndUppercased' started at 2026-12-02 07:03:51.198
+Test Case 'DeviceBookTests.testIdMustBeExactlyEightHexAndUppercased' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testInvalidInputsAreRejectedWithDistinctReasons' started at 2026-12-02 07:03:51.198
+Test Case 'DeviceBookTests.testInvalidInputsAreRejectedWithDistinctReasons' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testLatinNameIsLowercasedAndLimitedToOneToEight' started at 2026-12-02 07:03:51.198
+Test Case 'DeviceBookTests.testLatinNameIsLowercasedAndLimitedToOneToEight' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testNinthDeviceAcceptedAndTenthRejectedWithCapacityMessage' started at 2026-12-02 07:03:51.199
+Test Case 'DeviceBookTests.testNinthDeviceAcceptedAndTenthRejectedWithCapacityMessage' passed (0.001 seconds)
+Test Case 'DeviceBookTests.testNonStringValuesAreIgnored' started at 2026-12-02 07:03:51.199
+Test Case 'DeviceBookTests.testNonStringValuesAreIgnored' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testRegistryRemoveClearsDeviceParamsAndNotifiesCardCleanup' started at 2026-12-02 07:03:51.200
+Test Case 'DeviceBookTests.testRegistryRemoveClearsDeviceParamsAndNotifiesCardCleanup' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testRemoveReturnsEntryAndIsIdempotent' started at 2026-12-02 07:03:51.200
+Test Case 'DeviceBookTests.testRemoveReturnsEntryAndIsIdempotent' passed (0.0 seconds)
+Test Case 'DeviceBookTests.testStoredJsonSurvivesNewBookInstance' started at 2026-12-02 07:03:51.200
+Test Case 'DeviceBookTests.testStoredJsonSurvivesNewBookInstance' passed (0.0 seconds)
+Test Suite 'DeviceBookTests' passed at 2026-12-02 07:03:51.200
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'GatewayFrameLayoutTests' started at 2026-12-02 07:03:51.200
+Test Case 'GatewayFrameLayoutTests.testBindFrameEncoding' started at 2026-12-02 07:03:51.200
+Test Case 'GatewayFrameLayoutTests.testBindFrameEncoding' passed (0.0 seconds)
+Test Case 'GatewayFrameLayoutTests.testCiphertextRejectsEmptyAndUnaligned' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayFrameLayoutTests.testCiphertextRejectsEmptyAndUnaligned' passed (0.0 seconds)
+Test Case 'GatewayFrameLayoutTests.testExpectedFrameBytes' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayFrameLayoutTests.testExpectedFrameBytes' passed (0.0 seconds)
+Test Case 'GatewayFrameLayoutTests.testPlaintextAcceptsCompleteFrameAndIgnoresTrailingBlock' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayFrameLayoutTests.testPlaintextAcceptsCompleteFrameAndIgnoresTrailingBlock' passed (0.0 seconds)
+Test Case 'GatewayFrameLayoutTests.testPlaintextHeaderTooShort' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayFrameLayoutTests.testPlaintextHeaderTooShort' passed (0.0 seconds)
+Test Case 'GatewayFrameLayoutTests.testPlaintextIncompleteIsRejected' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayFrameLayoutTests.testPlaintextIncompleteIsRejected' passed (0.0 seconds)
+Test Case 'GatewayFrameLayoutTests.testPlaintextZeroDeviceIsRejected' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayFrameLayoutTests.testPlaintextZeroDeviceIsRejected' passed (0.0 seconds)
+Test Suite 'GatewayFrameLayoutTests' passed at 2026-12-02 07:03:51.201
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'GatewayIdentityTests' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayIdentityTests.testGatewayPlatformCodeKeepsAndroidLeniency' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayIdentityTests.testGatewayPlatformCodeKeepsAndroidLeniency' passed (0.0 seconds)
+Test Case 'GatewayIdentityTests.testSensorIdBytes' started at 2026-12-02 07:03:51.201
+Test Case 'GatewayIdentityTests.testSensorIdBytes' passed (0.0 seconds)
+Test Case 'GatewayIdentityTests.testSensorIdNormalization' started at 2026-12-02 07:03:51.202
+Test Case 'GatewayIdentityTests.testSensorIdNormalization' passed (0.0 seconds)
+Test Case 'GatewayIdentityTests.testSubscriptionOnlyBranch' started at 2026-12-02 07:03:51.202
+Test Case 'GatewayIdentityTests.testSubscriptionOnlyBranch' passed (0.0 seconds)
+Test Suite 'GatewayIdentityTests' passed at 2026-12-02 07:03:51.202
+Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'GuardCountdownTests' started at 2026-12-02 07:03:51.202
+Test Case 'GuardCountdownTests.testCrossDayFinishKeepsDateAndRemaining' started at 2026-12-02 07:03:51.202
+Test Case 'GuardCountdownTests.testCrossDayFinishKeepsDateAndRemaining' passed (0.002 seconds)
+Test Case 'GuardCountdownTests.testDisplayTextIsBoundedAtZero' started at 2026-12-02 07:03:51.204
+Test Case 'GuardCountdownTests.testDisplayTextIsBoundedAtZero' passed (0.0 seconds)
+Test Case 'GuardCountdownTests.testFormatParseRoundTripUsesSecondResolution' started at 2026-12-02 07:03:51.204
+Test Case 'GuardCountdownTests.testFormatParseRoundTripUsesSecondResolution' passed (0.001 seconds)
+Test Case 'GuardCountdownTests.testFractionalGuardHoursMatchAndroidHourPlusMinuteAddition' started at 2026-12-02 07:03:51.204
+Test Case 'GuardCountdownTests.testFractionalGuardHoursMatchAndroidHourPlusMinuteAddition' passed (0.001 seconds)
+Test Case 'GuardCountdownTests.testInvalidFinishStringsAreReportedNotTreatedAsRunning' started at 2026-12-02 07:03:51.205
+Test Case 'GuardCountdownTests.testInvalidFinishStringsAreReportedNotTreatedAsRunning' passed (0.001 seconds)
+Test Case 'GuardCountdownTests.testInvalidGuardHoursProduceNoTransition' started at 2026-12-02 07:03:51.205
+Test Case 'GuardCountdownTests.testInvalidGuardHoursProduceNoTransition' passed (0.0 seconds)
+Test Case 'GuardCountdownTests.testMeasureStateEncodingKeepsAndroidNames' started at 2026-12-02 07:03:51.206
+Test Case 'GuardCountdownTests.testMeasureStateEncodingKeepsAndroidNames' passed (0.0 seconds)
+Test Case 'GuardCountdownTests.testRemainingIsFinishMinusNowWithoutMultiplier' started at 2026-12-02 07:03:51.206
+Test Case 'GuardCountdownTests.testRemainingIsFinishMinusNowWithoutMultiplier' passed (0.0 seconds)
+Test Case 'GuardCountdownTests.testStatusRunningExpiredAndStopped' started at 2026-12-02 07:03:51.206
+Test Case 'GuardCountdownTests.testStatusRunningExpiredAndStopped' passed (0.001 seconds)
+Test Case 'GuardCountdownTests.testStopTransitionWritesStoppedStateAndNow' started at 2026-12-02 07:03:51.207
+Test Case 'GuardCountdownTests.testStopTransitionWritesStoppedStateAndNow' passed (0.0 seconds)
+Test Suite 'GuardCountdownTests' passed at 2026-12-02 07:03:51.207
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'ParamsBookTests' started at 2026-12-02 07:03:51.207
+Test Case 'ParamsBookTests.testBlankValuesAreTreatedAsUnset' started at 2026-12-02 07:03:51.207
+Test Case 'ParamsBookTests.testBlankValuesAreTreatedAsUnset' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testClearDeviceOnlyRemovesThatDeviceKeys' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testClearDeviceOnlyRemovesThatDeviceKeys' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testDefaultTablesStayAlignedWithAndroidSource' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testDefaultTablesStayAlignedWithAndroidSource' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testFirstRunWritesDesignDefaultsOnce' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testFirstRunWritesDesignDefaultsOnce' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testFormResetDoesNotWriteStorage' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testFormResetDoesNotWriteStorage' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testKeysAreNamedLikeAndroidPerDeviceKeys' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testKeysAreNamedLikeAndroidPerDeviceKeys' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testParamNamesAndUnitsAreUnchanged' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testParamNamesAndUnitsAreUnchanged' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testResolutionOrderDeviceThenGlobalThenCodeDefault' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testResolutionOrderDeviceThenGlobalThenCodeDefault' passed (0.0 seconds)
+Test Case 'ParamsBookTests.testSwitchSemanticsMatchAndroidZeroOneStrings' started at 2026-12-02 07:03:51.208
+Test Case 'ParamsBookTests.testSwitchSemanticsMatchAndroidZeroOneStrings' passed (0.0 seconds)
+Test Suite 'ParamsBookTests' passed at 2026-12-02 07:03:51.208
+Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SQLiteStoreTests' started at 2026-12-02 07:03:51.208
+Test Case 'SQLiteStoreTests.testAlarmEventsAppendPerEventAndQueryByDeviceOrAll' started at 2026-12-02 07:03:51.208
+Test Case 'SQLiteStoreTests.testAlarmEventsAppendPerEventAndQueryByDeviceOrAll' passed (0.358 seconds)
+Test Case 'SQLiteStoreTests.testDailyStatsNilWhenNoSamplesAndCorrectAggregates' started at 2026-12-02 07:03:51.566
+Test Case 'SQLiteStoreTests.testDailyStatsNilWhenNoSamplesAndCorrectAggregates' passed (0.668 seconds)
+Test Case 'SQLiteStoreTests.testDropBaselineWindowIsNowMinusWindowMinusThirtyMinutes' started at 2026-12-02 07:03:52.234
+Test Case 'SQLiteStoreTests.testDropBaselineWindowIsNowMinusWindowMinusThirtyMinutes' passed (0.614 seconds)
+Test Case 'SQLiteStoreTests.testEmptyDatabaseReturnsEmptyNotFakeZero' started at 2026-12-02 07:03:52.849
+Test Case 'SQLiteStoreTests.testEmptyDatabaseReturnsEmptyNotFakeZero' passed (0.348 seconds)
+Test Case 'SQLiteStoreTests.testGuardInactiveWritesNothing' started at 2026-12-02 07:03:53.197
+Test Case 'SQLiteStoreTests.testGuardInactiveWritesNothing' passed (0.373 seconds)
+Test Case 'SQLiteStoreTests.testLatestReadingPerDeviceUsesMaxTime' started at 2026-12-02 07:03:53.570
+Test Case 'SQLiteStoreTests.testLatestReadingPerDeviceUsesMaxTime' passed (0.295 seconds)
+Test Case 'SQLiteStoreTests.testMissingTableDegradesWithoutCrash' started at 2026-12-02 07:03:53.864
+Test Case 'SQLiteStoreTests.testMissingTableDegradesWithoutCrash' passed (0.578 seconds)
+Test Case 'SQLiteStoreTests.testOpenFailsCleanlyForMissingDirectory' started at 2026-12-02 07:03:54.442
+Test Case 'SQLiteStoreTests.testOpenFailsCleanlyForMissingDirectory' passed (0.202 seconds)
+Test Case 'SQLiteStoreTests.testOpenFailsCleanlyForNonDatabaseFile' started at 2026-12-02 07:03:54.645
+Test Case 'SQLiteStoreTests.testOpenFailsCleanlyForNonDatabaseFile' passed (0.118 seconds)
+Test Case 'SQLiteStoreTests.testSameTimeAndDeviceIsIdempotent' started at 2026-12-02 07:03:54.762
+Test Case 'SQLiteStoreTests.testSameTimeAndDeviceIsIdempotent' passed (0.019 seconds)
+Test Case 'SQLiteStoreTests.testSamplesInRangeAreInclusiveAndAscending' started at 2026-12-02 07:03:54.781
+Test Case 'SQLiteStoreTests.testSamplesInRangeAreInclusiveAndAscending' passed (0.022 seconds)
+Test Case 'SQLiteStoreTests.testSchemaIsCreatedOnlyOncePerFile' started at 2026-12-02 07:03:54.803
+Test Case 'SQLiteStoreTests.testSchemaIsCreatedOnlyOncePerFile' passed (0.016 seconds)
+Test Case 'SQLiteStoreTests.testSchemaMatchesAndroidV3' started at 2026-12-02 07:03:54.820
+Test Case 'SQLiteStoreTests.testSchemaMatchesAndroidV3' passed (0.044 seconds)
+Test Case 'SQLiteStoreTests.testSparklineReturnsLatestThirtyInAscendingOrder' started at 2026-12-02 07:03:54.863
+Test Case 'SQLiteStoreTests.testSparklineReturnsLatestThirtyInAscendingOrder' passed (0.064 seconds)
+Test Suite 'SQLiteStoreTests' passed at 2026-12-02 07:03:54.927
+Executed 14 tests, with 0 failures (0 unexpected) in 3.719 (3.719) seconds
+Test Suite 'ScaffoldTests' started at 2026-12-02 07:03:54.928
+Test Case 'ScaffoldTests.testCoreBaselineIsDeclared' started at 2026-12-02 07:03:54.928
+Test Case 'ScaffoldTests.testCoreBaselineIsDeclared' passed (0.0 seconds)
+Test Case 'ScaffoldTests.testCoreLayersMatchDesign' started at 2026-12-02 07:03:54.928
+Test Case 'ScaffoldTests.testCoreLayersMatchDesign' passed (0.0 seconds)
+Test Case 'ScaffoldTests.testLinkStatesAreTerminalExceptConnecting' started at 2026-12-02 07:03:54.928
+Test Case 'ScaffoldTests.testLinkStatesAreTerminalExceptConnecting' passed (0.101 seconds)
+Test Suite 'ScaffoldTests' passed at 2026-12-02 07:03:55.029
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'UploadOutboxTests' started at 2026-12-02 07:03:55.029
+Test Case 'UploadOutboxTests.testAckRemovesRowAndKeepsOthers' started at 2026-12-02 07:03:55.029
+Test Case 'UploadOutboxTests.testAckRemovesRowAndKeepsOthers' passed (0.033 seconds)
+Test Case 'UploadOutboxTests.testBackoffSequenceIsBoundedAtThirtyMinutes' started at 2026-12-02 07:03:55.062
+Test Case 'UploadOutboxTests.testBackoffSequenceIsBoundedAtThirtyMinutes' passed (0.02 seconds)
+Test Case 'UploadOutboxTests.testDueBatchRespectsLimitAndOrder' started at 2026-12-02 07:03:55.082
+Test Case 'UploadOutboxTests.testDueBatchRespectsLimitAndOrder' passed (0.02 seconds)
+Test Case 'UploadOutboxTests.testEnqueueIsIdempotentPerDeviceAndTime' started at 2026-12-02 07:03:55.102
+Test Case 'UploadOutboxTests.testEnqueueIsIdempotentPerDeviceAndTime' passed (0.02 seconds)
+Test Case 'UploadOutboxTests.testFailureIncrementsAttemptsAndBacksOff' started at 2026-12-02 07:03:55.122
+Test Case 'UploadOutboxTests.testFailureIncrementsAttemptsAndBacksOff' passed (0.027 seconds)
+Test Case 'UploadOutboxTests.testMemoryStoreDegradesWhenInsertFails' started at 2026-12-02 07:03:55.149
+Test Case 'UploadOutboxTests.testMemoryStoreDegradesWhenInsertFails' passed (0.019 seconds)
+Test Case 'UploadOutboxTests.testMissingOutboxTableDegradesWithoutCrash' started at 2026-12-02 07:03:55.168
+Test Case 'UploadOutboxTests.testMissingOutboxTableDegradesWithoutCrash' passed (0.041 seconds)
+Test Case 'UploadOutboxTests.testParkKeepsRowAndResetRestoresManualRetry' started at 2026-12-02 07:03:55.209
+Test Case 'UploadOutboxTests.testParkKeepsRowAndResetRestoresManualRetry' passed (0.023 seconds)
+Test Suite 'UploadOutboxTests' passed at 2026-12-02 07:03:55.232
+Executed 8 tests, with 0 failures (0 unexpected) in 0.203 (0.203) seconds
+Test Suite 'UploadPolicyTests' started at 2026-12-02 07:03:55.232
+Test Case 'UploadPolicyTests.testPolicyConstants' started at 2026-12-02 07:03:55.232
+Test Case 'UploadPolicyTests.testPolicyConstants' passed (0.0 seconds)
+Test Suite 'UploadPolicyTests' passed at 2026-12-02 07:03:55.233
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'debug.xctest' passed at 2026-12-02 07:03:55.233
+Executed 77 tests, with 0 failures (0 unexpected) in 4.046 (4.046) seconds
+Test Suite 'All tests' passed at 2026-12-02 07:03:55.233
+	 Executed 77 tests, with 0 failures (0 unexpected) in 4.046 (4.046) seconds

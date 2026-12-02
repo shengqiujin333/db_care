@@ -82,4 +82,16 @@ public enum AlarmRules {
 
     /// 普通报警 episode 状态过期时间（秒）。
     public static let episodeExpirySeconds = 86_400
+
+    /// 下降判定的基线查询区间：`[now - W - 30min, now - W]`。
+    /// W 为判定窗口分钟数（设计 `alarm_evaluator`，例如 5/10/15 分钟）。
+    /// `windowMinutes <= 0` 返回 nil，调用方按“无基准”处理，不得兜底成 0 值样本。
+    public static func baselineWindow(now: Int64, windowMinutes: Int) -> (from: Int64, to: Int64)? {
+        guard windowMinutes > 0 else { return nil }
+        let windowSeconds = Int64(windowMinutes) * 60
+        let slackSeconds = Int64(baselineSlackMinutes) * 60
+        let to = now - windowSeconds
+        let from = to - slackSeconds
+        return (from: from, to: to)
+    }
 }

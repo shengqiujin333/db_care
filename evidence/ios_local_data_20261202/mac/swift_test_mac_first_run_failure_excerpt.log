@@ -1,0 +1,23 @@
+# 首跑失败摘录（Mac swift test，2026-12-02 14:51，修复前）
+
+说明：该次运行的完整日志已被修复后同一路径的重跑覆盖（`swift_test_mac.log` 现保存最终通过版本）。
+下面三行是从首跑输出中原样摘录的失败记录，作为“实测发现缺陷”的最小证据；修复内容与结论见
+`../verification_note.md` §1 与 `artifacts/ios_implementation.md` 第 13.1 节。
+
+```
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testInvalidFinishStringsAreReportedNotTreatedAsRunning]' started.
+/private/tmp/aishouhu_localdata_20261202/AIP/ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GuardCountdownTests.swift:101: error: -[AiShouHuCoreTests.GuardCountdownTests testInvalidFinishStringsAreReportedNotTreatedAsRunning] : XCTAssertNil failed: "2026-12-02 14:00:00 +0000" - 分隔符不符必须拒绝
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testInvalidFinishStringsAreReportedNotTreatedAsRunning]' failed (0.189 seconds)
+```
+
+汇总行（同次运行末尾）：
+
+```
+Test Suite 'All tests' failed at 2026-12-02 14:51:59.288.
+	 Executed 77 tests, with 1 failure (0 unexpected) in 0.528 (0.538) seconds
+```
+
+根因：macOS `DateFormatter`（`isLenient = false`）仍会接受 `2026/12/02 22:00:00` 这类分隔符差异，
+与 Android `SimpleDateFormat` 不一致。修复：`GuardCountdown.parse` 增加固定 19 字符形状校验，
+并要求“格式化回写 == 输入”（拒绝分隔符差异与非法日期进位）；补充两条断言。
+修复后 Mac 增量与清空 `.build` 的重跑均为 77/0（见 `swift_test_mac.log`、`swift_test_mac_clean.log`）。

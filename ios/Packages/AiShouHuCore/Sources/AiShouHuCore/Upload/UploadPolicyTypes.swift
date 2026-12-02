@@ -23,4 +23,19 @@ public enum UploadPolicy {
     /// HTTP 只使用既有字段，不追加 Authorization/token/签名头。
     public static let requestFieldNames = ["phone", "mac", "readings"]
     public static let readingFieldNames = ["devId", "time", "temperature", "humidity"]
+
+    /// 第 n 次失败后的退避秒数：60 s 起，指数翻倍，上限 1800 s。
+    /// 与设计 `upload.retry` 和 Android `CloudUploadRepository.Config` 一致。
+    /// - Parameter attempt: 已经失败的次数（1 表示第一次失败）。
+    public static func backoffSeconds(afterAttempt attempt: Int) -> Int64 {
+        guard attempt > 1 else { return Int64(initialBackoffSeconds) }
+        var value = Int64(initialBackoffSeconds)
+        for _ in 1..<attempt {
+            value *= 2
+            if value >= Int64(maxBackoffSeconds) {
+                return Int64(maxBackoffSeconds)
+            }
+        }
+        return value
+    }
 }

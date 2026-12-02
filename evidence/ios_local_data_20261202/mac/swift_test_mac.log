@@ -1,0 +1,232 @@
+$ cd '/tmp/aishouhu_localdata_20261202/AIP/ios/Packages/AiShouHuCore' && swift test 2>&1
+exit=0 elapsed=15.2s
+--- stdout ---
+[0/1] Planning build
+Building for debugging...
+[0/4] Write sources
+[2/4] Write swift-version--58304C5D6DBC2206.txt
+[4/19] Compiling AiShouHuCore DeviceBook.swift
+[5/19] Compiling AiShouHuCore GuardCountdown.swift
+[6/19] Compiling AiShouHuCore KeyValueStore.swift
+[7/19] Compiling AiShouHuCore ParamsBook.swift
+[8/19] Compiling AiShouHuCore GatewayProtocol.swift
+[9/19] Compiling AiShouHuCore ReportModels.swift
+[10/19] Compiling AiShouHuCore GatewayFrameLayout.swift
+[11/19] Compiling AiShouHuCore GatewayIdentity.swift
+[12/19] Compiling AiShouHuCore CoreBaseline.swift
+[13/19] Compiling AiShouHuCore AlarmDomain.swift
+[14/19] Emitting module AiShouHuCore
+[15/19] Compiling AiShouHuCore SQLiteStore.swift
+[16/19] Compiling AiShouHuCore SQLiteUploadOutboxStore.swift
+[17/19] Compiling AiShouHuCore BleObservation.swift
+[18/19] Compiling AiShouHuCore UploadOutbox.swift
+[19/20] Compiling AiShouHuCore UploadPolicyTypes.swift
+[20/30] Compiling AiShouHuCoreTests TestSupport.swift
+[21/30] Compiling AiShouHuCoreTests GuardCountdownTests.swift
+[22/30] Compiling AiShouHuCoreTests GatewayFrameLayoutTests.swift
+[23/30] Compiling AiShouHuCoreTests GatewayIdentityTests.swift
+[24/31] Compiling AiShouHuCoreTests ScaffoldTests.swift
+[25/31] Compiling AiShouHuCoreTests DeviceBookTests.swift
+[26/31] Compiling AiShouHuCoreTests DomainAndPolicyTests.swift
+[27/31] Compiling AiShouHuCoreTests ParamsBookTests.swift
+[28/31] Emitting module AiShouHuCoreTests
+[29/31] Compiling AiShouHuCoreTests SQLiteStoreTests.swift
+[30/31] Compiling AiShouHuCoreTests UploadOutboxTests.swift
+Build complete! (8.10s)
+Test Suite 'All tests' started at 2026-12-02 14:59:48.902.
+Test Suite 'AiShouHuCorePackageTests.xctest' started at 2026-12-02 14:59:48.904.
+Test Suite 'AlarmDomainTests' started at 2026-12-02 14:59:48.904.
+Test Case '-[AiShouHuCoreTests.AlarmDomainTests testAlarmEventTypes]' started.
+Test Case '-[AiShouHuCoreTests.AlarmDomainTests testAlarmEventTypes]' passed (0.002 seconds).
+Test Case '-[AiShouHuCoreTests.AlarmDomainTests testRuleConstantsMatchDesign]' started.
+Test Case '-[AiShouHuCoreTests.AlarmDomainTests testRuleConstantsMatchDesign]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.AlarmDomainTests testSeverityAndMessageMapping]' started.
+Test Case '-[AiShouHuCoreTests.AlarmDomainTests testSeverityAndMessageMapping]' passed (0.000 seconds).
+Test Suite 'AlarmDomainTests' passed at 2026-12-02 14:59:48.906.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'BleObservationTests' started at 2026-12-02 14:59:48.907.
+Test Case '-[AiShouHuCoreTests.BleObservationTests testAllZeroDeviceBlockIsPlaceholder]' started.
+Test Case '-[AiShouHuCoreTests.BleObservationTests testAllZeroDeviceBlockIsPlaceholder]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.BleObservationTests testLegalZeroReadingIsNotPlaceholder]' started.
+Test Case '-[AiShouHuCoreTests.BleObservationTests testLegalZeroReadingIsNotPlaceholder]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.BleObservationTests testReadingScalesOnce]' started.
+Test Case '-[AiShouHuCoreTests.BleObservationTests testReadingScalesOnce]' passed (0.000 seconds).
+Test Suite 'BleObservationTests' passed at 2026-12-02 14:59:48.908.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'DeviceBookTests' started at 2026-12-02 14:59:48.908.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testAddingDeviceDoesNotCopyGlobalParamsIntoDeviceScope]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testAddingDeviceDoesNotCopyGlobalParamsIntoDeviceScope]' passed (0.005 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testAddStoresUppercaseIdAndNormalizedLatinName]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testAddStoresUppercaseIdAndNormalizedLatinName]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testClearRemovesAllDevices]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testClearRemovesAllDevices]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testCorruptedJsonFallsBackToEmptyAndStaysWritable]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testCorruptedJsonFallsBackToEmptyAndStaysWritable]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testDevicesSortedByDisplayNameThenId]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testDevicesSortedByDisplayNameThenId]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testDuplicateIdIsRejectedEvenWithDifferentName]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testDuplicateIdIsRejectedEvenWithDifferentName]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testHanNameAllowsAtMostThreeCharacters]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testHanNameAllowsAtMostThreeCharacters]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testIdMustBeExactlyEightHexAndUppercased]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testIdMustBeExactlyEightHexAndUppercased]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testInvalidInputsAreRejectedWithDistinctReasons]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testInvalidInputsAreRejectedWithDistinctReasons]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testLatinNameIsLowercasedAndLimitedToOneToEight]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testLatinNameIsLowercasedAndLimitedToOneToEight]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testNinthDeviceAcceptedAndTenthRejectedWithCapacityMessage]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testNinthDeviceAcceptedAndTenthRejectedWithCapacityMessage]' passed (0.002 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testNonStringValuesAreIgnored]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testNonStringValuesAreIgnored]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testRegistryRemoveClearsDeviceParamsAndNotifiesCardCleanup]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testRegistryRemoveClearsDeviceParamsAndNotifiesCardCleanup]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testRemoveReturnsEntryAndIsIdempotent]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testRemoveReturnsEntryAndIsIdempotent]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testStoredJsonSurvivesNewBookInstance]' started.
+Test Case '-[AiShouHuCoreTests.DeviceBookTests testStoredJsonSurvivesNewBookInstance]' passed (0.000 seconds).
+Test Suite 'DeviceBookTests' passed at 2026-12-02 14:59:48.925.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.015 (0.016) seconds
+Test Suite 'GatewayFrameLayoutTests' started at 2026-12-02 14:59:48.925.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testBindFrameEncoding]' started.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testBindFrameEncoding]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testCiphertextRejectsEmptyAndUnaligned]' started.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testCiphertextRejectsEmptyAndUnaligned]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testExpectedFrameBytes]' started.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testExpectedFrameBytes]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextAcceptsCompleteFrameAndIgnoresTrailingBlock]' started.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextAcceptsCompleteFrameAndIgnoresTrailingBlock]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextHeaderTooShort]' started.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextHeaderTooShort]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextIncompleteIsRejected]' started.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextIncompleteIsRejected]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextZeroDeviceIsRejected]' started.
+Test Case '-[AiShouHuCoreTests.GatewayFrameLayoutTests testPlaintextZeroDeviceIsRejected]' passed (0.000 seconds).
+Test Suite 'GatewayFrameLayoutTests' passed at 2026-12-02 14:59:48.928.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'GatewayIdentityTests' started at 2026-12-02 14:59:48.928.
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testGatewayPlatformCodeKeepsAndroidLeniency]' started.
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testGatewayPlatformCodeKeepsAndroidLeniency]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testSensorIdBytes]' started.
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testSensorIdBytes]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testSensorIdNormalization]' started.
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testSensorIdNormalization]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testSubscriptionOnlyBranch]' started.
+Test Case '-[AiShouHuCoreTests.GatewayIdentityTests testSubscriptionOnlyBranch]' passed (0.001 seconds).
+Test Suite 'GatewayIdentityTests' passed at 2026-12-02 14:59:48.931.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'GuardCountdownTests' started at 2026-12-02 14:59:48.931.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testCrossDayFinishKeepsDateAndRemaining]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testCrossDayFinishKeepsDateAndRemaining]' passed (0.005 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testDisplayTextIsBoundedAtZero]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testDisplayTextIsBoundedAtZero]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testFormatParseRoundTripUsesSecondResolution]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testFormatParseRoundTripUsesSecondResolution]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testFractionalGuardHoursMatchAndroidHourPlusMinuteAddition]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testFractionalGuardHoursMatchAndroidHourPlusMinuteAddition]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testInvalidFinishStringsAreReportedNotTreatedAsRunning]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testInvalidFinishStringsAreReportedNotTreatedAsRunning]' passed (0.002 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testInvalidGuardHoursProduceNoTransition]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testInvalidGuardHoursProduceNoTransition]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testMeasureStateEncodingKeepsAndroidNames]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testMeasureStateEncodingKeepsAndroidNames]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testRemainingIsFinishMinusNowWithoutMultiplier]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testRemainingIsFinishMinusNowWithoutMultiplier]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testStatusRunningExpiredAndStopped]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testStatusRunningExpiredAndStopped]' passed (0.002 seconds).
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testStopTransitionWritesStoppedStateAndNow]' started.
+Test Case '-[AiShouHuCoreTests.GuardCountdownTests testStopTransitionWritesStoppedStateAndNow]' passed (0.001 seconds).
+Test Suite 'GuardCountdownTests' passed at 2026-12-02 14:59:48.947.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.015 (0.016) seconds
+Test Suite 'ParamsBookTests' started at 2026-12-02 14:59:48.947.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testBlankValuesAreTreatedAsUnset]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testBlankValuesAreTreatedAsUnset]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testClearDeviceOnlyRemovesThatDeviceKeys]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testClearDeviceOnlyRemovesThatDeviceKeys]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testDefaultTablesStayAlignedWithAndroidSource]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testDefaultTablesStayAlignedWithAndroidSource]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testFirstRunWritesDesignDefaultsOnce]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testFirstRunWritesDesignDefaultsOnce]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testFormResetDoesNotWriteStorage]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testFormResetDoesNotWriteStorage]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testKeysAreNamedLikeAndroidPerDeviceKeys]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testKeysAreNamedLikeAndroidPerDeviceKeys]' passed (0.001 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testParamNamesAndUnitsAreUnchanged]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testParamNamesAndUnitsAreUnchanged]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testResolutionOrderDeviceThenGlobalThenCodeDefault]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testResolutionOrderDeviceThenGlobalThenCodeDefault]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testSwitchSemanticsMatchAndroidZeroOneStrings]' started.
+Test Case '-[AiShouHuCoreTests.ParamsBookTests testSwitchSemanticsMatchAndroidZeroOneStrings]' passed (0.000 seconds).
+Test Suite 'ParamsBookTests' passed at 2026-12-02 14:59:48.952.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'SQLiteStoreTests' started at 2026-12-02 14:59:48.953.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testAlarmEventsAppendPerEventAndQueryByDeviceOrAll]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testAlarmEventsAppendPerEventAndQueryByDeviceOrAll]' passed (0.017 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testDailyStatsNilWhenNoSamplesAndCorrectAggregates]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testDailyStatsNilWhenNoSamplesAndCorrectAggregates]' passed (0.014 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testDropBaselineWindowIsNowMinusWindowMinusThirtyMinutes]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testDropBaselineWindowIsNowMinusWindowMinusThirtyMinutes]' passed (0.020 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testEmptyDatabaseReturnsEmptyNotFakeZero]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testEmptyDatabaseReturnsEmptyNotFakeZero]' passed (0.013 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testGuardInactiveWritesNothing]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testGuardInactiveWritesNothing]' passed (0.013 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testLatestReadingPerDeviceUsesMaxTime]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testLatestReadingPerDeviceUsesMaxTime]' passed (0.012 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testMissingTableDegradesWithoutCrash]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testMissingTableDegradesWithoutCrash]' passed (0.014 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testOpenFailsCleanlyForMissingDirectory]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testOpenFailsCleanlyForMissingDirectory]' passed (0.011 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testOpenFailsCleanlyForNonDatabaseFile]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testOpenFailsCleanlyForNonDatabaseFile]' passed (0.012 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSameTimeAndDeviceIsIdempotent]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSameTimeAndDeviceIsIdempotent]' passed (0.012 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSamplesInRangeAreInclusiveAndAscending]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSamplesInRangeAreInclusiveAndAscending]' passed (0.012 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSchemaIsCreatedOnlyOncePerFile]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSchemaIsCreatedOnlyOncePerFile]' passed (0.012 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSchemaMatchesAndroidV3]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSchemaMatchesAndroidV3]' passed (0.012 seconds).
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSparklineReturnsLatestThirtyInAscendingOrder]' started.
+Test Case '-[AiShouHuCoreTests.SQLiteStoreTests testSparklineReturnsLatestThirtyInAscendingOrder]' passed (0.016 seconds).
+Test Suite 'SQLiteStoreTests' passed at 2026-12-02 14:59:49.147.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.192 (0.194) seconds
+Test Suite 'ScaffoldTests' started at 2026-12-02 14:59:49.147.
+Test Case '-[AiShouHuCoreTests.ScaffoldTests testCoreBaselineIsDeclared]' started.
+Test Case '-[AiShouHuCoreTests.ScaffoldTests testCoreBaselineIsDeclared]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.ScaffoldTests testCoreLayersMatchDesign]' started.
+Test Case '-[AiShouHuCoreTests.ScaffoldTests testCoreLayersMatchDesign]' passed (0.000 seconds).
+Test Case '-[AiShouHuCoreTests.ScaffoldTests testLinkStatesAreTerminalExceptConnecting]' started.
+Test Case '-[AiShouHuCoreTests.ScaffoldTests testLinkStatesAreTerminalExceptConnecting]' passed (0.001 seconds).
+Test Suite 'ScaffoldTests' passed at 2026-12-02 14:59:49.148.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'UploadOutboxTests' started at 2026-12-02 14:59:49.148.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testAckRemovesRowAndKeepsOthers]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testAckRemovesRowAndKeepsOthers]' passed (0.014 seconds).
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testBackoffSequenceIsBoundedAtThirtyMinutes]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testBackoffSequenceIsBoundedAtThirtyMinutes]' passed (0.016 seconds).
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testDueBatchRespectsLimitAndOrder]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testDueBatchRespectsLimitAndOrder]' passed (0.017 seconds).
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testEnqueueIsIdempotentPerDeviceAndTime]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testEnqueueIsIdempotentPerDeviceAndTime]' passed (0.018 seconds).
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testFailureIncrementsAttemptsAndBacksOff]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testFailureIncrementsAttemptsAndBacksOff]' passed (0.020 seconds).
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testMemoryStoreDegradesWhenInsertFails]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testMemoryStoreDegradesWhenInsertFails]' passed (0.017 seconds).
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testMissingOutboxTableDegradesWithoutCrash]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testMissingOutboxTableDegradesWithoutCrash]' passed (0.015 seconds).
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testParkKeepsRowAndResetRestoresManualRetry]' started.
+Test Case '-[AiShouHuCoreTests.UploadOutboxTests testParkKeepsRowAndResetRestoresManualRetry]' passed (0.014 seconds).
+Test Suite 'UploadOutboxTests' passed at 2026-12-02 14:59:49.280.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.130 (0.132) seconds
+Test Suite 'UploadPolicyTests' started at 2026-12-02 14:59:49.280.
+Test Case '-[AiShouHuCoreTests.UploadPolicyTests testPolicyConstants]' started.
+Test Case '-[AiShouHuCoreTests.UploadPolicyTests testPolicyConstants]' passed (0.001 seconds).
+Test Suite 'UploadPolicyTests' passed at 2026-12-02 14:59:49.281.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AiShouHuCorePackageTests.xctest' passed at 2026-12-02 14:59:49.281.
+	 Executed 77 tests, with 0 failures (0 unexpected) in 0.368 (0.377) seconds
+Test Suite 'All tests' passed at 2026-12-02 14:59:49.281.
+	 Executed 77 tests, with 0 failures (0 unexpected) in 0.368 (0.379) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: x86_64-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.

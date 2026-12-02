@@ -11,4 +11,5 @@ enum AppLog {
     static let permissions = Logger(subsystem: subsystem, category: "permissions")
     static let ui = Logger(subsystem: subsystem, category: "ui")
     static let diagnostics = Logger(subsystem: subsystem, category: "diagnostics")
+    static let storage = Logger(subsystem: subsystem, category: "storage")
 }

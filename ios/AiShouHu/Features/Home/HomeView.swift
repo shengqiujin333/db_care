@@ -1,18 +1,23 @@
 import AiShouHuCore
+import Combine
 import SwiftUI
 import UIKit
 
-/// 首页（基线壳）：
-/// - 守护状态与入口（守护计时/报警副作用由后续增量接入，此处不伪造运行状态）；
+/// 首页：
+/// - 守护状态与倒计时（`measure_state` + `finish_guard_time`，remaining=finish-now）；
 /// - 链路状态；
 /// - 权限降级提示；
-/// - 设备卡片墙 / 空态（空态可导航到传感器列表）；
+/// - 设备卡片墙 / 空态（设备来自 `LocalDataStore`，删除后立即消失）；
 /// - 未收到数据一律显示 `--`，不显示占位 0 ℃ / 0 %RH。
 struct HomeView: View {
     @EnvironmentObject private var appState: AppState
+    @State private var now = Date()
+    @State private var guardNotice: String?
 
-    private var devices: [PreferencesStore.DeviceSummary] {
-        return appState.preferences.devices()
+    private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private var devices: [DeviceEntry] {
+        return appState.localData.devices
     }
 
     private var gatewayConfigured: Bool {
@@ -49,6 +54,12 @@ struct HomeView: View {
         .navigationBarTitle("爱守护", displayMode: .inline)
         .onAppear {
             appState.refreshPermissions()
+            appState.localData.refreshGuardStatus(now: now)
+        }
+        .onReceive(clock) { value in
+            now = value
+            // 到期/非法字符串会在这里落 stopped 并写回本地存储。
+            appState.localData.refreshGuardStatus(now: value)
         }
     }
 
@@ -60,24 +71,74 @@ struct HomeView: View {
                         Text("守护")
                             .font(BrandFont.title)
                             .foregroundColor(BrandPalette.onSurface)
-                        Text("未启动")
+                        Text(guardSubtitle)
                             .font(BrandFont.caption)
                             .foregroundColor(BrandPalette.onSurfaceVariant)
                     }
                     Spacer()
-                    Text("启动")
-                        .font(BrandFont.body.weight(.semibold))
-                        .padding(.horizontal, BrandMetrics.spacingMD)
-                        .padding(.vertical, BrandMetrics.spacingSM)
-                        .background(BrandPalette.surfaceVariant)
-                        .foregroundColor(BrandPalette.onSurfaceVariant)
-                        .cornerRadius(8)
+                    Button(action: toggleGuard) {
+                        Text(guardButtonTitle)
+                            .font(BrandFont.body.weight(.semibold))
+                            .padding(.horizontal, BrandMetrics.spacingMD)
+                            .padding(.vertical, BrandMetrics.spacingSM)
+                            .background(guardButtonColor)
+                            .foregroundColor(BrandPalette.onPrimary)
+                            .cornerRadius(8)
+                    }
                 }
-                Text("工程基线：守护计时、报警与静音流程将在后续增量接入，此按钮暂不改变状态。")
+                Text(guardDetail)
                     .font(BrandFont.caption)
                     .foregroundColor(BrandPalette.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
+                if let notice = appState.localData.storageNotice {
+                    Text(notice)
+                        .font(BrandFont.caption)
+                        .foregroundColor(BrandPalette.warning)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+        }
+    }
+
+    private var guardSubtitle: String {
+        switch appState.localData.guardStatus {
+        case .running(let seconds):
+            return "守护中 · 剩余 " + GuardCountdown.displayText(remainingSeconds: seconds)
+        case .expired(let overdue):
+            return "已到期（超时 \(overdue) 秒）"
+        case .invalidFinishTime:
+            return "守护中 · 结束时间无法解析"
+        case .stopped:
+            return "未启动"
+        }
+    }
+
+    private var guardButtonTitle: String {
+        return appState.localData.guardStatus.isRunning ? "停止" : "启动"
+    }
+
+    private var guardButtonColor: Color {
+        return appState.localData.guardStatus.isRunning ? BrandPalette.error : BrandPalette.primary
+    }
+
+    private var guardDetail: String {
+        if let guardNotice = guardNotice {
+            return guardNotice
+        }
+        if appState.localData.guardStatus.isRunning {
+            return "结束时间由本地存储恢复；后台/锁屏不保证准点，回前台后按剩余时间重新判定。读数、报警与静音由后续增量接入。"
+        }
+        return "启动后按「设定」里的守护时长写入结束时间，到期自动停止。读数、报警与静音由后续增量接入。"
+    }
+
+    private func toggleGuard() {
+        if appState.localData.guardStatus.isRunning {
+            appState.localData.stopGuard(now: now)
+            guardNotice = nil
+        } else if appState.localData.startGuard(now: now) {
+            guardNotice = nil
+        } else {
+            guardNotice = "守护时长无效：请在「设定」页填写 0 到 100 的数字。"
         }
     }
 
@@ -222,7 +283,7 @@ struct DeviceCardView: View {
 
 /// 详情页在基线阶段只保证可达与明确的空态，不绘制伪造图表数据。
 struct DeviceDetailPlaceholderView: View {
-    let device: PreferencesStore.DeviceSummary
+    let device: DeviceEntry
 
     var body: some View {
         ScrollView {

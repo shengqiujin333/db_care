@@ -4,9 +4,9 @@
 依据：`artifacts/ios_architecture.yaml`（IA-001）、`artifacts/ios_tasks.yaml`（8 项）、`artifacts/interface_contract.md`（IC-002）、
 `artifacts/test_environment_plan_mobile.md`、`dengbei_care/app/src/main/AndroidManifest.xml`、
 `dengbei_care/app/src/main/res/values/colors.xml`、`dimens.xml`、`strings.xml`。
-范围：仅当前指派项 `dengbei14/ios/project-scaffold/v1`；BLE 链路、MQTT/上传、报警/静音、完整 UI、
-早起报告与受控测试夹具未在本轮实现。Mac 侧的工程重建、Core 宿主测试与模拟器 UI 自测已在
-2026-12-02 的后续调用中实际执行，结果见第 9 节；真机安装与签名分发仍未执行。
+范围：`dengbei14/ios/project-scaffold/v1`（工程基线）与 `dengbei14/ios/local-data/v1`（本地域与持久化）；
+BLE 链路、MQTT/上传、报警/静音、完整 UI、早起报告与受控测试夹具未实现。Mac 侧的工程重建、Core 宿主测试与
+模拟器 UI 自测已在 2026-12-02 实际执行（任务项 1 见第 9 节，任务项 2 见第 10–15 节）；真机安装与签名分发仍未执行。
 兼容面：GATT UUID、AES/ECB、帧布局与 16 B 对齐、容量 9 台/160 B、0xA1 布局、MQTT topic 与载荷、
 HTTP 字段、SQLite 三表语义、告警阈值/文案、偏好键名——本轮只写入类型与常量，未改动任何既有端，
 也未修改 Android/固件/网关/服务源码。
@@ -194,3 +194,125 @@ App，**没有向产品工程添加测试 target、测试入口或调试开关**
 
 **未修改**：Android/固件/网关/服务源码；`ios/` 下 Swift 源码、Info.plist、entitlements、`Base.xcconfig`、
 部署目标、SPM 依赖与 `Package.resolved`、pbxproj、法律文本均未改动（本轮只上传既有内容 + 改 README 与脚本默认地址）。
+
+---
+
+# 任务项 2：`dengbei14/ios/local-data/v1`（2026-12-02）
+
+目标：实现 iOS 本地域与持久化，与当前 Android 行为对等（设备簿、参数簿、SQLite v3、查询、上传待发箱、
+守护倒计时与状态编码）。新装直接建 v3，不迁移 Android 数据；不写占位数据、不伪造 0 值、不用数据龄推断在线/离线。
+
+## 10. 实际改动
+
+### 10.1 新增（Core，可在宿主测试）
+
+| 路径 | 内容 |
+|---|---|
+| `ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/KeyValueStore.swift` | `KeyValueStore` 抽象（含 `contains` 语义）+ `UserDefaultsKeyValueStore` |
+| `.../Storage/DeviceBook.swift` | 设备簿：ID/别称规则、重复拒绝、name→id 排序、9 台容量、`macid_name_map` JSON 持久化、损坏 JSON 降级；`DeviceRegistry` 删除时清理 `dev_<id>_` 参数并回调卡片移除 |
+| `.../Storage/ParamsBook.swift` | `DeviceParameter`（与 Android 同名键）、三张默认值表、`dev_<id>_<param>` → 全局 → 代码默认、空值视作未设置、删除清理 |
+| `.../Storage/GuardCountdown.swift` | `measure_state` 编码（starting=停止/stopping=运行）、`yyyy-MM-dd HH:mm:ss`、`remaining=finish-now`、到期/非法/跨日、启动/停止转换 |
+| `.../Storage/SQLiteStore.swift` | SQLite v3（系统 libsqlite3，WAL）：三表 + 三索引 + `PRAGMA user_version=3`、幂等写入、最新/范围/基线/报警/日统计/sparkline、待发箱 SQL、结构自检、异常降级 |
+| `.../Storage/SQLiteUploadOutboxStore.swift` | 待发箱 SQLite 适配器（失败返回 false/空批/0，不抛异常） |
+| `.../Upload/UploadOutbox.swift` | 队列策略：幂等入队、到期取批（attempts<20）、失败退避、ack、park、手动 reset、pendingCount |
+| `ios/AiShouHu/Platform/Storage/LocalDataStore.swift` | App 侧唯一本地域入口：设备/参数/SQLite/待发箱/守护状态；删除后立即刷新卡片；数据库异常可见 `storageNotice` |
+| 测试 6 个文件（`TestSupport` + DeviceBook/ParamsBook/SQLiteStore/UploadOutbox/GuardCountdown） | 56 个新增用例 |
+
+### 10.2 修改（未改 Android/固件/网关/服务）
+
+| 路径 | 改动 |
+|---|---|
+| `.../Upload/UploadPolicyTypes.swift` | 新增 `backoffSeconds(afterAttempt:)`（60 s 起、指数、上限 1800 s），常量不改 |
+| `.../Domain/AlarmDomain.swift` | 新增 `AlarmRules.baselineWindow(now:windowMinutes:)` = `[now-W-30min, now-W]`；既有阈值/文案/常量不改 |
+| `ios/AiShouHu/Platform/Preferences/PreferencesStore.swift` | 键名改为引用 Core 常量；设备映射读取委托 `DeviceBook`（不再保留第二份解析）；移除 `DeviceSummary` |
+| `ios/AiShouHu/App/AppState.swift` | 新增 `localData`（唯一本地写入入口） |
+| `ios/AiShouHu/Features/Home/HomeView.swift` | 卡片来自 `LocalDataStore.devices`（删除即消失）；守护卡片显示真实状态/倒计时，到期落 stopped；显示存储降级提示 |
+| `ios/AiShouHu/Features/Profile/SensorListView.swift` | 新增/左滑删除、校验与容量提示、删除清理参数 |
+| `ios/AiShouHu/Features/Settings/SettingsView.swift` | 默认值来源统一为 `ParameterDefaults`（全局 → 代码默认），仍只读 |
+| `ios/AiShouHu/Platform/Diagnostics/AppLog.swift` | 新增 `storage` 分类 |
+| `ios/AiShouHu.xcodeproj/project.pbxproj` | 登记 `LocalDataStore.swift`（FileReference/BuildFile/group/Sources） |
+| `file_manifest.txt` | 新增/更新条目 |
+
+## 11. 与 Android 的差异（均为明确决定，不改 Android）
+
+| # | 主题 | Android 现状 | iOS 实现 |
+|---|---|---|---|
+| D-1 | 删除设备后的卡片 | `removeDevice` 未接线，卡片留到重启 | 删除同时清 `dev_<id>_` 参数并立即刷新 `devices`，卡片/sparkline 立即消失 |
+| D-2 | 新设备参数初始化 | `initFromGlobalIfAbsent` 把全局值复制成 `dev_<id>_` 快照 | 不写快照；解析时按 `dev_<id>_<param>` → 全局 → 代码默认 回退（用户可见行为等价，且不会冻结旧默认值） |
+| D-3 | 守护恢复倒计时（P-09） | `calculateMinutesDifference(...) * 3600000` 把分钟当小时，放大约 60 倍 | `remaining = finishEpoch - nowEpoch` 秒，不乘 60；单测含回归守卫 |
+| D-4 | 容量 | `MacIdBook.add` 本身不校验容量 | 第 10 台显式拒绝并给出容量提示（`最多支持 9 台设备…`） |
+| D-5 | 数据库异常 | `SQLiteOpenHelper` 崩溃/回退策略分散 | 统一降级：读返回空、写返回 `.failed`、打开失败不崩溃并显示 `storageNotice` |
+| D-6 | 新装 schema | v1→v2→v3 迁移 | 新装直接 v3；仅当磁盘 `user_version` < 3 时补待发箱表，不改既有列语义、不迁移 Android 数据 |
+
+## 12. 默认值来源（三张表，互不替代）
+
+| 表 | 用途 | 关键值 |
+|---|---|---|
+| `ParameterDefaults.firstRun` | 首装写入偏好（`isFirstRun` 守卫，来源 `MainActivity.setupDefaultPreferences`） | `humdrop=0.1`、`delayalarm=10`、`hummax=75`、`guardtime=8`、`report_time=07:00` 等 |
+| `ParameterDefaults.codeDefaults` | 偏好/每设备都缺失时的代码兜底（来源 `DashboardFragment.loadCurrentValues`） | `humdrop=1`、`delayalarm=8` |
+| `ParameterDefaults.formReset` | 设定页「恢复默认」按钮只重置输入（来源 `DashboardFragment.defaultButton`） | 1 / 4 / 35 / 29 / 70 / 40 / 8 / 5 |
+
+## 13. 本轮验证（实际执行）
+
+### 13.1 Mac 实测（macOS 15.5 / Xcode 16.4 / iPhoneOS SDK 18.5 / Swift 6.1.2）
+
+源码经 SFTP 同步到远端临时目录，先逐文件 SHA-256 比对：43 个 Swift/`Package.swift` 与 `project.pbxproj`
+与工作区一致（0 差异），再执行下列命令。原始日志：`evidence/ios_local_data_20261202/mac/`。
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| `xcodebuild -list` | `xcodebuild -list -project AiShouHu.xcodeproj` | 退出 0；Targets `AiShouHu`；SPM 解析 CocoaMQTT 2.4.2 / Starscream 4.0.8 / MqttCocoaAsyncSocket 1.0.8 |
+| 宿主测试 | `cd ios/Packages/AiShouHuCore && swift test` | 退出 0；`Executed 77 tests, with 0 failures`（21 基线 + 56 本次） |
+| 宿主测试（清空 `.build`） | `swift package clean && swift test` | 退出 0；仍 `Executed 77 tests, with 0 failures` |
+| App 构建 | `xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu -configuration Debug -destination "generic/platform=iOS" -derivedDataPath /tmp/aishouhu_localdata_dd CODE_SIGNING_ALLOWED=NO build` | 退出 0；`** BUILD SUCCEEDED **`；0 error，1 条 AppIntents 元数据警告 |
+| App 干净重建 | 删除 DerivedData 后同一命令 | 退出 0；`** BUILD SUCCEEDED **`；106 次 `SwiftCompile`；0 error |
+| 产物身份（只读） | `plutil -p` / `codesign -dv` / `nm` / `strings` | Bundle ID `com.jinyuni.aishouhu`、1.9(10)、`MinimumOSVersion=14.0`；未签名（本轮不做签名）；Debug 构建代码在 `AiShouHu.debug.dylib`：`LocalDataStore` 230、`SQLiteStore` 694、`DeviceBook` 146 条符号，`macid_name_map` 与 `bwtemperature_database1.sqlite` 字面量各 1 条 |
+
+**实测发现并修复的问题**：Mac 首跑 `swift test` 为 77/1。`GuardCountdownTests` 中
+`parse("2026/12/02 22:00:00")` 的“必须拒绝”断言在 macOS 上失败：Foundation `DateFormatter`
+宽容接受分隔符差异（Linux ICU 拒绝）。由此确认 `finish_guard_time` 解析在 macOS 上比 Android
+`SimpleDateFormat` 宽松，属行为差异而非单纯测试问题。修复：`GuardCountdown.parse` 先做固定
+19 字符形状校验（`yyyy-MM-dd HH:mm:ss`），再要求“格式化回写 == 输入”，拒绝分隔符差异与
+非法日期进位；同时补两条断言（不存在的日期、24 点）。修复后 Mac/ Linux 双方均 77/0，
+App 干净重建仍 `BUILD SUCCEEDED`。首跑完整日志已被重跑覆盖，原样失败行与根因说明保留在
+`evidence/ios_local_data_20261202/mac/swift_test_mac_first_run_failure_excerpt.log`。
+
+### 13.2 本机与本项自检
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| Swift 语法树 | `python evidence/ios_local_data_20261202/check_swift_syntax.py .` | 22 文件无 ERROR/MISSING；无 BOM/CRLF；56 个新增测试方法 |
+| 工程/清单 | `python evidence/ios_local_data_20261202/check_project_and_manifest.py .` | 94 对括号、83 个对象 ID 唯一且引用完整、`LocalDataStore.swift` 四阶段登记齐全、Info.plist/entitlements/xcconfig 关键键未变 |
+| 清单行格式 | `python evidence/ios_local_data_20261202/check_manifest_lines.py .` | 3577 行，格式错误 0，缺失路径 0 |
+| Linux 容器交叉复核 | `bash evidence/ios_local_data_20261202/run_core_tests_in_linux_container.sh` | Swift 5.10.1 + 系统 SQLite3：77/0；25 个 Swift 文件与仓库逐字节一致 |
+
+### 13.3 未执行（缺条件，不声明通过）
+
+| 项目 | 状态 | 原因 |
+|---|---|---|
+| 真机安装/启动/重启/覆盖安装持久化 | NOT EXECUTED | iPhone 未连接；本轮 `CODE_SIGNING_ALLOWED=NO`，无签名身份 |
+| 模拟器 UI 走动（新增/删除设备、守护倒计时显示） | NOT EXECUTED | 本轮只做宿主测试与 App 编译；UI 验证属后续测试窗口 |
+| 签名 / Archive / IPA / 分发 | NOT EXECUTED | 未提供 Team/证书/描述文件（`build-install/v1` 与发布能力范围） |
+| 后台/锁屏行为 | NOT EXECUTED | 需真机与环境 |
+
+`BUILD SUCCEEDED` 与 77/0 均不代表真机功能或签名分发通过。
+原始输出见 `evidence/ios_local_data_20261202/checks.txt`、`verification_note.md`、`mac/`。
+
+## 14. 索引同步
+
+本次改动的源码全部位于 `ios/`（Swift/ObjC 工程）。`artifacts/codegraph_mobile_index.md` 已记录原生 iOS root 未被索引
+（当时发现阶段无 Swift/SwiftPM/pbxproj），本仓库无 `.codegraph/` 目录，本会话也没有可调用的 `codegraph_explore` 工具；
+按约束不新建索引。Android/固件/网关源码未改动，因此无已索引源的同步项。索引状态：**未覆盖本增量**（与
+`codegraph_mobile_index.md` 的 iOS 缺口一致）。
+
+## 15. 交接
+
+- 交软件测试：`IOS-DEV-01`（校验/重复/9 台容量/排序/删除清理/重启保留）、`IOS-PRM-01`（首装默认、三段回退、默认按钮、删除清理）、
+  `IOS-GRD-03`（`remaining=finish-now`、到期、非法字符串、跨日）、`IOS-HOST-01`（Mac `swift test` 77/0，含清空 `.build` 重跑）。
+  真机可先核对 `UserDefaults` 的 `macid_name_map` 与 `dev_<id>_` 参数键、应用沙箱内
+  `Application Support/AiShouHu/bwtemperature_database1.sqlite` 的 `user_version=3` 与三表结构。
+- 构建：Debug / `generic/platform=iOS` / 未签名的 App 构建与干净重建均 `BUILD SUCCEEDED`（Xcode 16.4、SDK 18.5）。
+  真机安装、重启/覆盖安装持久化、模拟器 UI 走动与签名属于后续窗口（iPhone 本轮未连接，未签名）。
+- 复现命令：`MAC_SSH_PASSWORD=... python evidence/ios_local_data_20261202/run_mac_build_and_tests.py`
+  （仅从环境变量读凭据）；或 `scripts/ios/sync_to_mac.sh` + `scripts/ios/run_core_tests_on_mac.sh` + 第 13.1 节的 xcodebuild 命令。
+- 后续增量：`ble-link/v1` 起才会写入读数/报警；本增量不产生任何读数、不写 `alarm_events`、不发送上传。

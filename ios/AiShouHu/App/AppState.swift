@@ -7,19 +7,21 @@ enum PrivacyConsentState: Equatable {
     case declined
 }
 
-/// 应用级状态入口。基线阶段只承载隐私同意与权限状态；
-/// 设备簿、守护、报警、上传等状态由后续增量接入同一入口，避免多个状态源。
+/// 应用级状态入口：隐私同意、权限，以及本地域（设备簿/参数/数据库/守护状态）。
+/// 设备簿与参数的唯一写入入口是 `localData`，避免多个状态源。
 final class AppState: ObservableObject {
     @Published private(set) var isPrivacyAccepted: Bool
     @Published private(set) var privacyConsent: PrivacyConsentState
     @Published private(set) var permissions = PermissionSnapshot()
 
     let preferences: PreferencesStore
+    let localData: LocalDataStore
 
     private let permissionCoordinator = PermissionCoordinator()
 
     init(preferences: PreferencesStore = PreferencesStore()) {
         self.preferences = preferences
+        self.localData = LocalDataStore(keyValue: preferences.keyValueStore)
         let accepted = preferences.bool(forKey: PreferencesKeys.privacyPolicyAccepted)
         self.isPrivacyAccepted = accepted
         self.privacyConsent = accepted ? .accepted : .pending
