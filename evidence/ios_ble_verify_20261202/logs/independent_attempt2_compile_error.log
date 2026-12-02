@@ -1,0 +1,38 @@
+Building for debugging...
+[0/8] /private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/.build/x86_64-apple-macosx/debug/IOSBleIndependentChecksPackageTests.derived/runner.swift
+[1/8] Write sources
+[5/8] Write swift-version--58304C5D6DBC2206.txt
+[7/30] Emitting module IndependentChecks
+[8/30] Compiling IndependentChecks IndependentChecks.swift
+[9/30] Emitting module AiShouHuCore
+[10/32] Compiling AiShouHuCore UploadOutbox.swift
+[11/32] Compiling AiShouHuCore UploadPolicyTypes.swift
+[12/32] Compiling AiShouHuCore CoreBaseline.swift
+[13/32] Compiling AiShouHuCore AlarmDomain.swift
+[14/32] Compiling AiShouHuCore AES128ECB.swift
+[15/32] Compiling AiShouHuCore SQLiteStore.swift
+[16/32] Compiling AiShouHuCore SQLiteUploadOutboxStore.swift
+[17/32] Compiling AiShouHuCore BleObservation.swift
+[18/32] Compiling AiShouHuCore GatewayBatchForwarding.swift
+[19/32] Compiling AiShouHuCore GatewayBindList.swift
+[20/32] Compiling AiShouHuCore GatewayCandidate.swift
+[21/32] Compiling AiShouHuCore GatewayReadScheduler.swift
+[22/32] Compiling AiShouHuCore GuardCountdown.swift
+[23/32] Compiling AiShouHuCore KeyValueStore.swift
+[24/32] Compiling AiShouHuCore ParamsBook.swift
+[25/32] Compiling AiShouHuCore GatewayFrameLayout.swift
+[26/32] Compiling AiShouHuCore GatewayIdentity.swift
+[27/32] Compiling AiShouHuCore GatewayProtocol.swift
+[28/32] Compiling AiShouHuCore GatewayReadEvaluator.swift
+[29/32] Compiling AiShouHuCore ReportModels.swift
+[30/32] Compiling AiShouHuCore DeviceBook.swift
+[31/34] Emitting module IndependentChecksTests
+[32/34] Compiling IndependentChecksTests IndependentBleTests.swift
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:117:40: error: cannot convert value of type 'Double?' to expected argument type 'Double'
+115 |         let readings = try XCTUnwrap(outcome.snapshot?.readings)
+116 |         XCTAssertEqual(readings.map { $0.sensorId }, ["01020304"], "尾块不得当作设备")
+117 |         XCTAssertEqual(readings.first?.temperatureCelsius, 30.5, accuracy: 0.0001)
+    |                                        `- error: cannot convert value of type 'Double?' to expected argument type 'Double'
+118 |     }
+119 | 
+error: fatalError

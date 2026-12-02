@@ -1,0 +1,278 @@
+Building for debugging...
+[0/8] /private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/.build/x86_64-apple-macosx/debug/IOSBleIndependentChecksPackageTests.derived/runner.swift
+[1/8] Write sources
+[5/8] Write swift-version--58304C5D6DBC2206.txt
+[7/30] Compiling IndependentChecks IndependentChecks.swift
+[8/30] Emitting module IndependentChecks
+[9/30] Emitting module AiShouHuCore
+[10/32] Compiling AiShouHuCore UploadOutbox.swift
+[11/32] Compiling AiShouHuCore UploadPolicyTypes.swift
+[12/32] Compiling AiShouHuCore BleObservation.swift
+[13/32] Compiling AiShouHuCore GatewayBatchForwarding.swift
+[14/32] Compiling AiShouHuCore GatewayBindList.swift
+[15/32] Compiling AiShouHuCore GatewayCandidate.swift
+[16/32] Compiling AiShouHuCore GatewayReadScheduler.swift
+[17/32] Compiling AiShouHuCore CoreBaseline.swift
+[18/32] Compiling AiShouHuCore AlarmDomain.swift
+[19/32] Compiling AiShouHuCore AES128ECB.swift
+[20/32] Compiling AiShouHuCore GatewayFrameLayout.swift
+[21/32] Compiling AiShouHuCore GatewayIdentity.swift
+[22/32] Compiling AiShouHuCore GatewayProtocol.swift
+[23/32] Compiling AiShouHuCore GuardCountdown.swift
+[24/32] Compiling AiShouHuCore KeyValueStore.swift
+[25/32] Compiling AiShouHuCore ParamsBook.swift
+[26/32] Compiling AiShouHuCore SQLiteStore.swift
+[27/32] Compiling AiShouHuCore SQLiteUploadOutboxStore.swift
+[28/32] Compiling AiShouHuCore GatewayReadEvaluator.swift
+[29/32] Compiling AiShouHuCore ReportModels.swift
+[30/32] Compiling AiShouHuCore DeviceBook.swift
+error: emit-module command failed with exit code 1 (use -v to see invocation)
+[31/34] Emitting module IndependentChecksTests
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:18:39: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 16 |     // Ciphertext generated independently with OpenSSL AES-128-ECB/NoPadding over the
+ 17 |     // plaintext frames described by IC-002. Test key above; not the product key.
+ 18 |     private let cipherValidNegative = hex("4D37DAB4A52D1F9B7B9ED774C776FB7FC6DAB4F3E0DF5DDADD673BED11453628")
+    |                                       `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:19:34: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 17 |     // plaintext frames described by IC-002. Test key above; not the product key.
+ 18 |     private let cipherValidNegative = hex("4D37DAB4A52D1F9B7B9ED774C776FB7FC6DAB4F3E0DF5DDADD673BED11453628")
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+    |                                  `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:20:40: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 18 |     private let cipherValidNegative = hex("4D37DAB4A52D1F9B7B9ED774C776FB7FC6DAB4F3E0DF5DDADD673BED11453628")
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+    |                                        `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:21:35: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+    |                                   `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:22:36: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+    |                                    `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:23:31: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+    |                               `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+ 25 |     private let cipherTwoDevices = hex("498A60CD7E914EE65C21A6838C0AC8C757FD18CE4CB9BC9C0A591629343068A358D5F7B483A6D5FD735F648C6978CC1E")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:24:35: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+    |                                   `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 25 |     private let cipherTwoDevices = hex("498A60CD7E914EE65C21A6838C0AC8C757FD18CE4CB9BC9C0A591629343068A358D5F7B483A6D5FD735F648C6978CC1E")
+ 26 | 
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:25:36: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+ 25 |     private let cipherTwoDevices = hex("498A60CD7E914EE65C21A6838C0AC8C757FD18CE4CB9BC9C0A591629343068A358D5F7B483A6D5FD735F648C6978CC1E")
+    |                                    `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 26 | 
+ 27 |     private func hex(_ text: String) -> [UInt8] {
+[32/34] Compiling IndependentChecksTests IndependentBleTests.swift
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:18:39: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 16 |     // Ciphertext generated independently with OpenSSL AES-128-ECB/NoPadding over the
+ 17 |     // plaintext frames described by IC-002. Test key above; not the product key.
+ 18 |     private let cipherValidNegative = hex("4D37DAB4A52D1F9B7B9ED774C776FB7FC6DAB4F3E0DF5DDADD673BED11453628")
+    |                                       `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:19:34: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 17 |     // plaintext frames described by IC-002. Test key above; not the product key.
+ 18 |     private let cipherValidNegative = hex("4D37DAB4A52D1F9B7B9ED774C776FB7FC6DAB4F3E0DF5DDADD673BED11453628")
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+    |                                  `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:20:40: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 18 |     private let cipherValidNegative = hex("4D37DAB4A52D1F9B7B9ED774C776FB7FC6DAB4F3E0DF5DDADD673BED11453628")
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+    |                                        `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:21:35: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 19 |     private let cipherNoDevice = hex("07EF648ED4F10716ED04BBFEF8EE10D6")
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+    |                                   `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:22:36: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 20 |     private let cipherAllPlaceholder = hex("498A60CD7E914EE65C21A6838C0AC8C7FDE4FBAE4A09E020EFF722969F83832BFDE4FBAE4A09E020EFF722969F83832B")
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+    |                                    `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:23:31: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 21 |     private let cipherTailBlock = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F093EAAA1FC3A132066D8510C9D59C9844E817E93B68F9648139C9A789EA1347E")
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+    |                               `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+ 25 |     private let cipherTwoDevices = hex("498A60CD7E914EE65C21A6838C0AC8C757FD18CE4CB9BC9C0A591629343068A358D5F7B483A6D5FD735F648C6978CC1E")
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:24:35: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 22 |     private let cipherShortForN2 = hex("498A60CD7E914EE65C21A6838C0AC8C7AFC67CD3DA8FE052E3640946E8305953")
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+    |                                   `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 25 |     private let cipherTwoDevices = hex("498A60CD7E914EE65C21A6838C0AC8C757FD18CE4CB9BC9C0A591629343068A358D5F7B483A6D5FD735F648C6978CC1E")
+ 26 | 
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:25:36: error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 23 |     private let cipherMixed = hex("67217F878AE553F434A94C06F66CB697FDE4FBAE4A09E020EFF722969F83832B093EAAA1FC3A132066D8510C9D59C984FDE4FBAE4A09E020EFF722969F83832B")
+ 24 |     private let cipherZeroValid = hex("4D37DAB4A52D1F9B7B9ED774C776FB7F31E6DFA7BACFA7966F3FFF2DE0A1CBEE")
+ 25 |     private let cipherTwoDevices = hex("498A60CD7E914EE65C21A6838C0AC8C757FD18CE4CB9BC9C0A591629343068A358D5F7B483A6D5FD735F648C6978CC1E")
+    |                                    `- error: cannot use instance member 'hex' within property initializer; property initializers run before 'self' is available
+ 26 | 
+ 27 |     private func hex(_ text: String) -> [UInt8] {
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:67:40: error: type 'Equatable' has no member 'dataOK'
+ 65 |     func testValidFrameNegativeTemperatureAndBigEndian() throws {
+ 66 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherValidNegative, key: key)
+ 67 |         XCTAssertEqual(outcome.state, .dataOK)
+    |                                        `- error: type 'Equatable' has no member 'dataOK'
+ 68 |         XCTAssertNil(outcome.reason)
+ 69 |         XCTAssertEqual(outcome.actualBytes, 32)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:71:28: error: generic parameter 'T' could not be inferred
+ 69 |         XCTAssertEqual(outcome.actualBytes, 32)
+ 70 |         XCTAssertEqual(outcome.expectedBytes, 32)
+ 71 |         let snapshot = try XCTUnwrap(outcome.snapshot)
+    |                            `- error: generic parameter 'T' could not be inferred
+ 72 |         XCTAssertEqual(snapshot.gatewayIdHex, "0C:11:82:24:AB:CD")
+ 73 |         XCTAssertEqual(snapshot.deviceCount, 1)
+
+XCTest.XCTUnwrap:1:13: note: in call to function 'XCTUnwrap(_:_:file:line:)'
+1 | public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  |             `- note: in call to function 'XCTUnwrap(_:_:file:line:)'
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:75:27: error: generic parameter 'T' could not be inferred
+ 73 |         XCTAssertEqual(snapshot.deviceCount, 1)
+ 74 |         XCTAssertEqual(snapshot.placeholderCount, 0)
+ 75 |         let reading = try XCTUnwrap(snapshot.readings.first)
+    |                           `- error: generic parameter 'T' could not be inferred
+ 76 |         XCTAssertEqual(reading.sensorId, "01020304")
+ 77 |         XCTAssertEqual(reading.temperatureX10, -50)
+
+XCTest.XCTUnwrap:1:13: note: in call to function 'XCTUnwrap(_:_:file:line:)'
+1 | public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  |             `- note: in call to function 'XCTUnwrap(_:_:file:line:)'
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:85:40: error: type 'Equatable' has no member 'dataOK'
+ 83 |     func testTwoDevicesAreDecodedInFrameOrder() throws {
+ 84 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherTwoDevices, key: key)
+ 85 |         XCTAssertEqual(outcome.state, .dataOK)
+    |                                        `- error: type 'Equatable' has no member 'dataOK'
+ 86 |         let readings = try XCTUnwrap(outcome.snapshot?.readings)
+ 87 |         XCTAssertEqual(readings.map { $0.sensorId }, ["A1B2C3D4", "01020304"])
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:96:40: error: type 'Equatable' has no member 'gatewayNoDevice'
+ 94 |     func testZeroDeviceCountIsGatewayNoDevice() {
+ 95 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherNoDevice, key: key)
+ 96 |         XCTAssertEqual(outcome.state, .gatewayNoDevice)
+    |                                        `- error: type 'Equatable' has no member 'gatewayNoDevice'
+ 97 |         XCTAssertNil(outcome.reason)
+ 98 |         XCTAssertNil(outcome.snapshot)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:104:40: error: type 'Equatable' has no member 'gatewayNoData'
+102 |     func testAllPlaceholderIsGatewayNoDataAndSkipped() throws {
+103 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherAllPlaceholder, key: key)
+104 |         XCTAssertEqual(outcome.state, .gatewayNoData)
+    |                                        `- error: type 'Equatable' has no member 'gatewayNoData'
+105 |         XCTAssertEqual(outcome.snapshot?.placeholderCount, 2)
+106 |         XCTAssertEqual(outcome.snapshot?.readings.isEmpty, true)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:112:40: error: type 'Equatable' has no member 'dataOK'
+110 |     func testTailBlockIsConsumedOnlyByDeviceCount() throws {
+111 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherTailBlock, key: key)
+112 |         XCTAssertEqual(outcome.state, .dataOK)
+    |                                        `- error: type 'Equatable' has no member 'dataOK'
+113 |         XCTAssertEqual(outcome.actualBytes, 48)
+114 |         XCTAssertEqual(outcome.expectedBytes, 32)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:117:40: error: cannot convert value of type 'Double?' to expected argument type 'Double'
+115 |         let readings = try XCTUnwrap(outcome.snapshot?.readings)
+116 |         XCTAssertEqual(readings.map { $0.sensorId }, ["01020304"], "尾块不得当作设备")
+117 |         XCTAssertEqual(readings.first?.temperatureCelsius, 30.5, accuracy: 0.0001)
+    |                                        `- error: cannot convert value of type 'Double?' to expected argument type 'Double'
+118 |     }
+119 | 
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:122:40: error: type 'Equatable' has no member 'readIncomplete'
+120 |     func testAlignedButShortForN2IsIncompleteLengthMismatch() {
+121 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherShortForN2, key: key)
+122 |         XCTAssertEqual(outcome.state, .readIncomplete)
+    |                                        `- error: type 'Equatable' has no member 'readIncomplete'
+123 |         XCTAssertEqual(outcome.reason, .lengthMismatch)
+124 |         XCTAssertEqual(outcome.actualBytes, 32)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:123:41: error: type 'Equatable' has no member 'lengthMismatch'
+121 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherShortForN2, key: key)
+122 |         XCTAssertEqual(outcome.state, .readIncomplete)
+123 |         XCTAssertEqual(outcome.reason, .lengthMismatch)
+    |                                         `- error: type 'Equatable' has no member 'lengthMismatch'
+124 |         XCTAssertEqual(outcome.actualBytes, 32)
+125 |         XCTAssertEqual(outcome.expectedBytes, 48)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:131:40: error: type 'Equatable' has no member 'dataOK'
+129 |     func testMixedPlaceholderAndValidBlocks() throws {
+130 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherMixed, key: key)
+131 |         XCTAssertEqual(outcome.state, .dataOK)
+    |                                        `- error: type 'Equatable' has no member 'dataOK'
+132 |         XCTAssertEqual(outcome.snapshot?.placeholderCount, 2)
+133 |         XCTAssertEqual(outcome.snapshot?.deviceCount, 3)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:139:40: error: type 'Equatable' has no member 'dataOK'
+137 |     func testLegalBoundIdWithZeroValuesIsNotPlaceholder() throws {
+138 |         let outcome = GatewayReadEvaluator.evaluateReadCallback(cipherZeroValid, key: key)
+139 |         XCTAssertEqual(outcome.state, .dataOK)
+    |                                        `- error: type 'Equatable' has no member 'dataOK'
+140 |         XCTAssertEqual(outcome.snapshot?.placeholderCount, 0)
+141 |         let reading = try XCTUnwrap(outcome.snapshot?.readings.first)
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:168:39: error: type 'Equatable' has no member 'readInvalid'
+166 |         XCTAssertEqual(empty.reason, .ciphertextNotAligned)
+167 |         let badKey = GatewayReadEvaluator.evaluateDirectCiphertext(cipherNoDevice, key: Array(repeating: 0, count: 15))
+168 |         XCTAssertEqual(badKey.state, .readInvalid)
+    |                                       `- error: type 'Equatable' has no member 'readInvalid'
+169 |         XCTAssertEqual(badKey.reason, .decryptFailed)
+170 |     }
+
+/private/tmp/aishouhu_ble_verify_20261202/evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift:169:40: error: type 'Equatable' has no member 'decryptFailed'
+167 |         let badKey = GatewayReadEvaluator.evaluateDirectCiphertext(cipherNoDevice, key: Array(repeating: 0, count: 15))
+168 |         XCTAssertEqual(badKey.state, .readInvalid)
+169 |         XCTAssertEqual(badKey.reason, .decryptFailed)
+    |                                        `- error: type 'Equatable' has no member 'decryptFailed'
+170 |     }
+171 | 
+error: fatalError

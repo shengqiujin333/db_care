@@ -2608,6 +2608,33 @@ evidence/fw_release_20261113/mdk_build_release_r3.err.txt | active | 发布 rev 
 evidence/fw_release_20261113/mdk_build_release_r3.out.json | active | 发布 rev 3 mdk_build rebuild 原始返回（0E/1W、Code 25964、axf b6a15fed…）
 evidence/fw_release_20261113/package_verify_r3.txt | active | 发布 rev 3 包完整性校验输出：zip md5/CRC OK、三成员与期望一致、与 Keil 重建一致、RESULT PASS
 evidence/interface_contract_validation.md | active | 系统架构：IC-002 v4.0源码核对与CRC/65536温度字/12资格向量/容量/缓存键算术自检、当前对象摘要和未验证边界
+evidence/ios_ble_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
+evidence/ios_ble_verify_20261202/independent_tests/Package.swift | active | 独立验证包：仅通过路径依赖引用交付的 AiShouHuCore，不进入 App 构建
+evidence/ios_ble_verify_20261202/independent_tests/Sources/IndependentChecks/IndependentChecks.swift | active | 独立 BLE 用例：state_order/解码/0xA1/候选/调度/转发（自建测试密钥与密文）
+evidence/ios_ble_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentBleTests.swift | active | 独立 BLE 用例：state_order/解码/0xA1/候选/调度/转发（自建测试密钥与密文）
+evidence/ios_ble_verify_20261202/logs/gateway_settings_hierarchy_after_scan_tap.txt | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/independent_attempt1_compile_error.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/independent_attempt2_compile_error.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/independent_attempt3_expectation_error.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/independent_final_pass.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/mac_core_swift_test_126_pass.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/mac_simulator_build.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/mac_xcodebuild_app_debug.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/mac_xcodebuild_list.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/static_checks_output.txt | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/uitest_attempt1_specific_message.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/logs/uitest_final_scan_state_not_reflected.log | active | 原始日志/输出：iOS BLE 复验过程
+evidence/ios_ble_verify_20261202/mac_source_sync_check.py | active | 测试脚本：本地与 Mac 源树逐文件 SHA-256 一致性比对（凭据仅从环境变量读取）
+evidence/ios_ble_verify_20261202/screenshots/B1_gateway_settings_before_scan.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_ble_verify_20261202/screenshots/B2_scan_state_not_reflected.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_ble_verify_20261202/static_checks.py | active | 测试脚本：GATT/0xA1/超时/写类型/AES 同值/无 MTU/UI 观察缺口的只读静态核对（不输出密钥）
+evidence/ios_ble_verify_20261202/test_report.md | active | iOS BLE 链路独立复验报告：宿主矩阵、App 构建、模拟器状态观察缺陷与未执行项
+evidence/ios_ble_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/project.pbxproj | active | 测试侧独立 UI 测试工程（不进入产品构建）
+evidence/ios_ble_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | 测试侧独立 UI 测试 scheme
+evidence/ios_ble_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift | active | 测试侧 UI 用例：蓝牙不可用/扫描状态是否在界面可观察
+evidence/ios_ble_verify_20261202/uitest_harness_tester/run_ble_uitests.sh | active | 测试脚本：模拟器安装与 BLE 扫描状态 UI 用例执行
+evidence/ios_ble_verify_20261202/update_evidence_manifest.py | active | 测试脚本：证据登记与 file_manifest.txt 只读一致性核对
+evidence/ios_ble_verify_20261202/verify_manifest_consistency.py | active | 测试脚本：证据登记与 file_manifest.txt 只读一致性核对
 evidence/ios_local_data_20261202/ | active | iOS 实现证据目录（本地域 local-data/v1 与 BLE 链路 ble-link/v1）：Swift 语法结构检查、Xcode 工程/清单机械核对、Mac 宿主测试与构建、产物符号与未执行说明；不含凭据
 evidence/ios_local_data_20261202/check_manifest_lines.py | active | 只读核对脚本：file_manifest.txt 行格式（path|status|purpose）与路径存在性（history 状态视为合法）
 evidence/ios_local_data_20261202/check_project_and_manifest.py | active | 只读核对脚本：pbxproj 括号/对象 ID/新增源文件登记、manifest 路径存在性、Info.plist/entitlements/xcconfig 关键键
