@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Append the fix-verification evidence files to file_manifest.txt (idempotent)."""
+import os
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+MANIFEST = os.path.join(ROOT, "file_manifest.txt")
+
+
+def purpose(rel):
+    low = rel.lower()
+    if rel.endswith("test_report.md"):
+        return "iOS BLE D3 修复真机复验报告：冷启动/首扫描/0xA1/节拍/触发/异常状态逐项通过"
+    if rel.endswith("evidence_test.yaml"):
+        return "软件验证 TestEvidence 指针（指向 test_report.md）"
+    if rel.endswith("mac_source_sync_check.py"):
+        return "测试脚本：本地与 Mac 产品源/证据逐文件 SHA-256 比对（凭据仅从环境变量读取）"
+    if rel.endswith("static_checks.py"):
+        return "测试脚本：GATT/0xA1/超时/AES 同值/无 MTU/观察与展示的只读静态核对"
+    if rel.endswith("update_evidence_manifest.py") or rel.endswith("verify_manifest_consistency.py"):
+        return "测试脚本：证据登记与 file_manifest.txt 只读一致性核对"
+    if "uitest_harness_tester" in low and rel.endswith(".sh"):
+        return "测试脚本：真机签名构建/安装/各验收流程（口令只从环境变量读取）"
+    if "uitest_harness_tester" in low and rel.endswith("project.pbxproj"):
+        return "测试侧独立 UI 测试工程（不进入产品构建）"
+    if "uitest_harness_tester" in low and rel.endswith(".xcscheme"):
+        return "测试侧独立 UI 测试 scheme"
+    if "uitest_harness_tester" in low and rel.endswith("TesterShellUITests.swift"):
+        return "测试侧真机用例：冷启动/扫描/读取/绑定/0xA1/节拍/触发/开关/异常状态"
+    if rel.startswith("evidence/ios_ble_fixverify_20261202/logs/"):
+        return "原始日志/层级树：iOS BLE D3 修复真机复验"
+    if rel.startswith("evidence/ios_ble_fixverify_20261202/screenshots/"):
+        return "真机截图：冷启动/扫描/读取/绑定写入/异常状态"
+    return "iOS BLE D3 修复复验证据"
+
+
+def main():
+    with open(MANIFEST, encoding="utf-8") as fh:
+        lines = fh.readlines()
+    known = set()
+    for line in lines:
+        path = line.split("|", 1)[0].strip().replace("\\", "/")
+        if path:
+            known.add(path)
+
+    base = os.path.join(ROOT, "evidence", "ios_ble_fixverify_20261202")
+    new = []
+    for cur, _dirs, files in os.walk(base):
+        for f in files:
+            rel = os.path.relpath(os.path.join(cur, f), ROOT).replace("\\", "/")
+            if rel not in known:
+                new.append(rel)
+    new.sort()
+
+    with open(MANIFEST, "a", encoding="utf-8", newline="") as fh:
+        for rel in new:
+            fh.write("%s | active | %s\n" % (rel, purpose(rel)))
+    print("appended", len(new))
+    for rel in new:
+        print(rel)
+
+
+if __name__ == "__main__":
+    main()

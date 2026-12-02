@@ -1,0 +1,32 @@
+KEYCHAIN_UNLOCK_EXIT=0
+=== signed build (current fix source) ===
+SIGNED_BUILD_EXIT=0
+    builtin-validationUtility /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+CODESIGN_EXIT=0
+=== clean install ===
+UNINSTALL_EXIT=0
+INSTALL_EXIT=0
+=== test B ===
+FIX_SCAN_EXIT=0
+Test Case '-[TesterUITests.TesterShellUITests testColdStartFirstScanAndBind]' started.
+DEVSUMMARY first_scan_phase=正在搜索附近网关（按 FFE0 过滤，最多 10 秒）…
+DEVSUMMARY first_scan_finished=nil
+DEVSUMMARY first_scan_count=1
+DEVSUMMARY first_scan_tags=…AE13 · 含 FFE0 || RSSI -37 dBm
+DEVSUMMARY saved_terminal=已连接
+DEVSUMMARY saved_diagnostics=link_state=DATA_OK bytes=160 expected=32 devCount=1 placeholder=0 reason=- elapsedMs=133 id=AE13
+DEVSUMMARY saved_bind_no_device=未写入：没有绑定设备
+DEVSUMMARY reported_ids=6A002C00
+DEVSUMMARY bound_count=1
+DEVSUMMARY manual_terminal=已连接
+DEVSUMMARY manual_diagnostics=link_state=DATA_OK bytes=160 expected=32 devCount=1 placeholder=0 reason=- elapsedMs=288 id=AE13
+DEVSUMMARY manual_bind=已写入 6 B（有响应确认）
+DEVSUMMARY toggle_before=0
+DEVSUMMARY toggle_after_on=0
+DEVSUMMARY toggle_expanded_phase=nil
+DEVSUMMARY toggle_stopped_phase=扫描结束（未自动连接）
+Test Case '-[TesterUITests.TesterShellUITests testColdStartFirstScanAndBind]' passed (91.157 seconds).
+** TEST SUCCEEDED **
