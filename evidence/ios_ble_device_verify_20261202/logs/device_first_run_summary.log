@@ -1,0 +1,36 @@
+=== unlock keychain ===
+KEYCHAIN_UNLOCK_EXIT=0
+=== signed product build ===
+SIGNED_BUILD_EXIT=0
+    builtin-validationUtility /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+=== codesign verify ===
+CODESIGN_EXIT=0
+Executable=/private/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu
+Identifier=com.jinyuni.aishouhu
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=920 flags=0x0(none) hashes=18+7 location=embedded
+Signature size=4791
+Signed Time=Dec 2, 2026 at 22:24:17
+Info.plist entries=33
+TeamIdentifier=M72X5MLWSN
+Sealed Resources version=2 rules=10 files=9
+Internal requirements count=1 size=192
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>application-identifier</key><string>M72X5MLWSN.com.jinyuni.aishouhu</string><key>com.apple.developer.team-identifier</key><string>M72X5MLWSN</string><key>get-task-allow</key><true/></dict></plist>
+=== fresh install ===
+UNINSTALL_EXIT=0
+INSTALL_EXIT=0
+? launchServicesIdentifier: unknown
+? databaseUUID: F42F3323-3F17-40F6-8333-49D395DE2C5D
+? databaseSequenceNumber: 9328
+? options: 
+=== real-device UI flow ===
+DEVICE_UITEST_EXIT=65
+Test Case '-[TesterUITests.TesterShellUITests testRealGatewayScanSaveReadBindCadenceAndClear]' started.
+/tmp/aishouhu_device_verify_20261202/evidence/ios_ble_device_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift:97: error: -[TesterUITests.TesterShellUITests testRealGatewayScanSaveReadBindCadenceAndClear] : XCTAssertTrue failed - 输入框不存在
+/tmp/aishouhu_device_verify_20261202/evidence/ios_ble_device_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift:98: error: -[TesterUITests.TesterShellUITests testRealGatewayScanSaveReadBindCadenceAndClear] : Failed to tap "设备编码（8 位 HEX）" TextField: No matches found for Descendants matching type TextField from input {(
+Test Case '-[TesterUITests.TesterShellUITests testRealGatewayScanSaveReadBindCadenceAndClear]' failed (93.990 seconds).
+** TEST FAILED **
