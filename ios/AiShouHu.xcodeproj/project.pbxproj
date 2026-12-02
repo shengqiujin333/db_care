@@ -24,6 +24,8 @@
 		AB0000000000000000001026 /* PermissionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000100F /* PermissionCoordinator.swift */; };
 		AB0000000000000000001027 /* PreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001010 /* PreferencesStore.swift */; };
 		AB0000000000000000001061 /* LocalDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001060 /* LocalDataStore.swift */; };
+		AB0000000000000000001073 /* BleGatewayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001070 /* BleGatewayClient.swift */; };
+		AB0000000000000000001074 /* GatewayCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001071 /* GatewayCoordinator.swift */; };
 		AB0000000000000000001028 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001011 /* Assets.xcassets */; };
 		AB0000000000000000001029 /* privacy_policy.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001012 /* privacy_policy.html */; };
 		AB000000000000000000102A /* terms_of_service.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001013 /* terms_of_service.html */; };
@@ -49,6 +51,8 @@
 		AB000000000000000000100F /* PermissionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionCoordinator.swift; sourceTree = "<group>"; };
 		AB0000000000000000001010 /* PreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesStore.swift; sourceTree = "<group>"; };
 		AB0000000000000000001060 /* LocalDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDataStore.swift; sourceTree = "<group>"; };
+		AB0000000000000000001070 /* BleGatewayClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BleGatewayClient.swift; sourceTree = "<group>"; };
+		AB0000000000000000001071 /* GatewayCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayCoordinator.swift; sourceTree = "<group>"; };
 		AB0000000000000000001011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AB0000000000000000001012 /* privacy_policy.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = privacy_policy.html; sourceTree = "<group>"; };
 		AB0000000000000000001013 /* terms_of_service.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = terms_of_service.html; sourceTree = "<group>"; };
@@ -165,6 +169,7 @@
 			isa = PBXGroup;
 			children = (
 				AB0000000000000000001044 /* Background */,
+				AB0000000000000000001072 /* Platform/BLE */,
 				AB0000000000000000001045 /* Diagnostics */,
 				AB0000000000000000001046 /* Permissions */,
 				AB0000000000000000001047 /* Preferences */,
@@ -211,6 +216,15 @@
 				AB0000000000000000001060 /* LocalDataStore.swift */,
 			);
 			path = Storage;
+			sourceTree = "<group>";
+		};
+		AB0000000000000000001072 /* Platform/BLE */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000001070 /* BleGatewayClient.swift */,
+				AB0000000000000000001071 /* GatewayCoordinator.swift */,
+			);
+			path = BLE;
 			sourceTree = "<group>";
 		};
 		AB0000000000000000001048 /* Resources */ = {
@@ -353,6 +367,8 @@
 				AB0000000000000000001026 /* PermissionCoordinator.swift in Sources */,
 				AB0000000000000000001027 /* PreferencesStore.swift in Sources */,
 				AB0000000000000000001061 /* LocalDataStore.swift in Sources */,
+				AB0000000000000000001073 /* BleGatewayClient.swift in Sources */,
+				AB0000000000000000001074 /* GatewayCoordinator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,5 +1,5 @@
-$ APP='/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app'; test -d "$APP" && echo 'product present'; plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|UIDeviceFamily' ; echo '--- codesign ---'; codesign -dv "$APP" 2>&1 | head -5; echo '--- new code symbols ---'; for BIN in "$APP/AiShouHu" "$APP/AiShouHu.debug.dylib"; do   [ -f "$BIN" ] || continue; echo "binary: $BIN";   echo -n 'LocalDataStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c LocalDataStore;   echo -n 'SQLiteStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c SQLiteStore;   echo -n 'DeviceBook symbols: '; nm -a "$BIN" 2>/dev/null | grep -c DeviceBook;   echo -n 'macid_name_map literal: '; strings -a "$BIN" | grep -c '^macid_name_map$';   echo -n 'db file literal: '; strings -a "$BIN" | grep -c '^bwtemperature_database1.sqlite$'; done
-exit=0 elapsed=3.5s
+$ APP='/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app'; test -d "$APP" && echo 'product present'; plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|UIDeviceFamily' ; echo '--- codesign ---'; codesign -dv "$APP" 2>&1 | head -5; echo '--- new code symbols ---'; for BIN in "$APP/AiShouHu" "$APP/AiShouHu.debug.dylib"; do   [ -f "$BIN" ] || continue; echo "binary: $BIN";   echo -n 'LocalDataStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c LocalDataStore;   echo -n 'BleGatewayClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c BleGatewayClient;   echo -n 'GatewayCoordinator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayCoordinator;   echo -n 'GatewayReadEvaluator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayReadEvaluator;   echo -n 'AES128ECB symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AES128ECB;   echo -n 'FFE0 literal: '; strings -a "$BIN" | grep -ci '0000FFE0';   echo -n 'FFE2 literal: '; strings -a "$BIN" | grep -ci '0000FFE2';   echo -n 'SQLiteStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c SQLiteStore;   echo -n 'DeviceBook symbols: '; nm -a "$BIN" 2>/dev/null | grep -c DeviceBook;   echo -n 'macid_name_map literal: '; strings -a "$BIN" | grep -c '^macid_name_map$';   echo -n 'db file literal: '; strings -a "$BIN" | grep -c '^bwtemperature_database1.sqlite$'; done
+exit=0 elapsed=7.1s
 --- stdout ---
 product present
   "CFBundleIdentifier" => "com.jinyuni.aishouhu"
@@ -12,12 +12,24 @@ product present
 --- new code symbols ---
 binary: /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu
 LocalDataStore symbols: 0
+BleGatewayClient symbols: 0
+GatewayCoordinator symbols: 0
+GatewayReadEvaluator symbols: 0
+AES128ECB symbols: 0
+FFE0 literal: 0
+FFE2 literal: 0
 SQLiteStore symbols: 0
 DeviceBook symbols: 0
 macid_name_map literal: 0
 db file literal: 0
 binary: /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib
 LocalDataStore symbols: 230
+BleGatewayClient symbols: 398
+GatewayCoordinator symbols: 430
+GatewayReadEvaluator symbols: 73
+AES128ECB symbols: 131
+FFE0 literal: 1
+FFE2 literal: 1
 SQLiteStore symbols: 694
 DeviceBook symbols: 146
 macid_name_map literal: 1

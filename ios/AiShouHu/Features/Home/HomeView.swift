@@ -20,14 +20,8 @@ struct HomeView: View {
         return appState.localData.devices
     }
 
-    private var gatewayConfigured: Bool {
-        let code = appState.preferences.string(forKey: PreferencesKeys.gatewayPlatformCode) ?? ""
-        return !code.isEmpty
-    }
-
-    private var gatewayBound: Bool {
-        let identifier = appState.preferences.string(forKey: PreferencesKeys.gatewayPeripheralIdentifier) ?? ""
-        return !identifier.isEmpty
+    private var gatewayStatus: GatewayRuntimeStatus {
+        return appState.gateway.status
     }
 
     var body: some View {
@@ -137,6 +131,8 @@ struct HomeView: View {
             guardNotice = nil
         } else if appState.localData.startGuard(now: now) {
             guardNotice = nil
+            // 启动守护立即读一轮（不等 180 s 节拍）。
+            appState.gateway.noteGuardStarted()
         } else {
             guardNotice = "守护时长无效：请在「设定」页填写 0 到 100 的数字。"
         }
@@ -168,24 +164,35 @@ struct HomeView: View {
     }
 
     private var linkTitle: String {
-        if !gatewayConfigured { return GatewayLinkState.gatewayUnset.rawValue }
-        if !gatewayBound { return "未绑定设备" }
-        return GatewayLinkState.gatewayNoData.rawValue
+        return gatewayStatus.state.displayTitle
     }
 
     private var linkTint: Color {
-        if !gatewayConfigured || !gatewayBound { return BrandPalette.warning }
-        return BrandPalette.onSurfaceVariant
+        switch gatewayStatus.state {
+        case .dataOK:
+            return BrandPalette.ok
+        case .gatewayNoData, .gatewayNoDevice, .gatewayUnset, .connecting:
+            return BrandPalette.onSurfaceVariant
+        default:
+            return BrandPalette.warning
+        }
     }
 
     private var linkDetail: String {
-        if !gatewayConfigured {
-            return "尚未设置网关编码。收到网关快照前不会产生任何温湿度读数。"
+        if appState.gateway.savedIdentifier == nil {
+            return "尚未绑定蓝牙网关。蓝牙外设身份与网关编码分开保存，清除后不会回退默认地址。"
         }
-        if !gatewayBound {
-            return "已设置网关编码，尚未选择蓝牙网关。iOS 使用系统外设标识连接，不使用 MAC 地址。"
+        if let last = appState.gateway.lastReadAt {
+            return gatewayStatus.detail + "（最近读取 " + timeText(last) + "）"
         }
-        return "最近一次读取状态会显示在这里；当前基线未接入 BLE 读取，状态不作为测量结果。"
+        return gatewayStatus.detail
+    }
+
+    private func timeText(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter.string(from: date)
     }
 
     @ViewBuilder

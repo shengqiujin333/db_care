@@ -32,6 +32,8 @@ HOST = os.environ.get("MAC_HOST", "192.168.0.100")
 USER = os.environ.get("MAC_USER", "mac")
 REMOTE = os.environ.get("MAC_REMOTE", "/tmp/aishouhu_localdata_20261202/AIP")
 DERIVED = "/tmp/aishouhu_localdata_dd"
+# MAC_STEPS=core 只同步 Core 并跑 swift test（快速迭代）；默认 all 跑完整链路。
+STEPS = os.environ.get("MAC_STEPS", "all")
 
 
 def local_files(sub: str):
@@ -178,6 +180,10 @@ def main() -> int:
         print("swift test tail:", (body or err).strip().splitlines()[-1:] if (body or err) else "")
         failures += 0 if status == 0 else 1
 
+        if STEPS == "core":
+            print("FAILURES:", failures)
+            return 0 if failures == 0 else 1
+
         # 清空 .build 后重跑，排除缓存掩盖
         status, body, err = run(
             client,
@@ -227,6 +233,12 @@ def main() -> int:
             "for BIN in \"$APP/AiShouHu\" \"$APP/AiShouHu.debug.dylib\"; do "
             "  [ -f \"$BIN\" ] || continue; echo \"binary: $BIN\"; "
             "  echo -n 'LocalDataStore symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c LocalDataStore; "
+            "  echo -n 'BleGatewayClient symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c BleGatewayClient; "
+            "  echo -n 'GatewayCoordinator symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c GatewayCoordinator; "
+            "  echo -n 'GatewayReadEvaluator symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c GatewayReadEvaluator; "
+            "  echo -n 'AES128ECB symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c AES128ECB; "
+            "  echo -n 'FFE0 literal: '; strings -a \"$BIN\" | grep -ci '0000FFE0'; "
+            "  echo -n 'FFE2 literal: '; strings -a \"$BIN\" | grep -ci '0000FFE2'; "
             "  echo -n 'SQLiteStore symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c SQLiteStore; "
             "  echo -n 'DeviceBook symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c DeviceBook; "
             "  echo -n 'macid_name_map literal: '; strings -a \"$BIN\" | grep -c '^macid_name_map$'; "

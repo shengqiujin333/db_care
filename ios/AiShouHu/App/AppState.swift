@@ -7,8 +7,8 @@ enum PrivacyConsentState: Equatable {
     case declined
 }
 
-/// 应用级状态入口：隐私同意、权限，以及本地域（设备簿/参数/数据库/守护状态）。
-/// 设备簿与参数的唯一写入入口是 `localData`，避免多个状态源。
+/// 应用级状态入口：隐私同意、权限、本地域（设备簿/参数/数据库/守护状态）与 BLE 网关链路。
+/// 设备簿与参数的唯一写入入口是 `localData`；网关连接身份的入口是 `gateway`。
 final class AppState: ObservableObject {
     @Published private(set) var isPrivacyAccepted: Bool
     @Published private(set) var privacyConsent: PrivacyConsentState
@@ -16,12 +16,18 @@ final class AppState: ObservableObject {
 
     let preferences: PreferencesStore
     let localData: LocalDataStore
+    let gateway: GatewayCoordinator
 
     private let permissionCoordinator = PermissionCoordinator()
 
     init(preferences: PreferencesStore = PreferencesStore()) {
         self.preferences = preferences
-        self.localData = LocalDataStore(keyValue: preferences.keyValueStore)
+        let localData = LocalDataStore(keyValue: preferences.keyValueStore)
+        self.localData = localData
+        self.gateway = GatewayCoordinator(
+            keyValue: preferences.keyValueStore,
+            boundDeviceIds: { localData.devices.map { $0.sensorId } }
+        )
         let accepted = preferences.bool(forKey: PreferencesKeys.privacyPolicyAccepted)
         self.isPrivacyAccepted = accepted
         self.privacyConsent = accepted ? .accepted : .pending
@@ -40,6 +46,8 @@ final class AppState: ObservableObject {
         privacyConsent = .accepted
         AppLog.privacy.info("privacy policy accepted")
         permissionCoordinator.start()
+        // 蓝牙权限提示由 CBCentralManager 创建触发，必须在同意之后才启动网关循环。
+        gateway.activate()
     }
 
     /// 不同意：不请求任何权限，由界面按产品要求退出。

@@ -24,16 +24,28 @@ DEF_RE_NO_COMMENT = re.compile(r"^\t\t(AB[0-9A-F]{22})\s*=\s*\{", re.MULTILINE)
 
 APP_FILES = [
     "LocalDataStore.swift",
+    "BleGatewayClient.swift",
+    "GatewayCoordinator.swift",
     "PreferencesStore.swift",
     "AppState.swift",
+    "AiShouHuApp.swift",
     "HomeView.swift",
     "SensorListView.swift",
     "SettingsView.swift",
+    "GatewaySettingsView.swift",
     "AppLog.swift",
 ]
 
 MANIFEST_PATHS = [
     "ios/AiShouHu/Platform/Storage/LocalDataStore.swift",
+    "ios/AiShouHu/Platform/BLE/BleGatewayClient.swift",
+    "ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift",
+    "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/AES128ECB.swift",
+    "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/GatewayReadEvaluator.swift",
+    "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayCandidate.swift",
+    "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayBindList.swift",
+    "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadScheduler.swift",
+    "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/GatewayBatchForwarding.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/KeyValueStore.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/DeviceBook.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/ParamsBook.swift",
@@ -47,6 +59,11 @@ MANIFEST_PATHS = [
     "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/SQLiteStoreTests.swift",
     "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadOutboxTests.swift",
     "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GuardCountdownTests.swift",
+    "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/AES128ECBTests.swift",
+    "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayReadEvaluatorTests.swift",
+    "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayBindListTests.swift",
+    "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayDiscoveryTests.swift",
+    "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayBatchForwardingTests.swift",
 ]
 
 

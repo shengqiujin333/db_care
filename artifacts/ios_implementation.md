@@ -4,9 +4,10 @@
 依据：`artifacts/ios_architecture.yaml`（IA-001）、`artifacts/ios_tasks.yaml`（8 项）、`artifacts/interface_contract.md`（IC-002）、
 `artifacts/test_environment_plan_mobile.md`、`dengbei_care/app/src/main/AndroidManifest.xml`、
 `dengbei_care/app/src/main/res/values/colors.xml`、`dimens.xml`、`strings.xml`。
-范围：`dengbei14/ios/project-scaffold/v1`（工程基线）与 `dengbei14/ios/local-data/v1`（本地域与持久化）；
-BLE 链路、MQTT/上传、报警/静音、完整 UI、早起报告与受控测试夹具未实现。Mac 侧的工程重建、Core 宿主测试与
-模拟器 UI 自测已在 2026-12-02 实际执行（任务项 1 见第 9 节，任务项 2 见第 10–15 节）；真机安装与签名分发仍未执行。
+范围：`dengbei14/ios/project-scaffold/v1`（工程基线）、`dengbei14/ios/local-data/v1`（本地域与持久化）与
+`dengbei14/ios/ble-link/v1`（BLE 网关链路）；MQTT/上传、报警/静音、完整 UI、早起报告与受控测试夹具未实现。
+Mac 侧的工程重建、Core 宿主测试与模拟器 UI 自测已在 2026-12-02 实际执行（任务项 1 见第 9 节，任务项 2 见第 10–15 节，
+任务项 3 见第 16–19 节）；真机安装与签名分发仍未执行。
 兼容面：GATT UUID、AES/ECB、帧布局与 16 B 对齐、容量 9 台/160 B、0xA1 布局、MQTT topic 与载荷、
 HTTP 字段、SQLite 三表语义、告警阈值/文案、偏好键名——本轮只写入类型与常量，未改动任何既有端，
 也未修改 Android/固件/网关/服务源码。
@@ -302,7 +303,7 @@ App 干净重建仍 `BUILD SUCCEEDED`。首跑完整日志已被重跑覆盖，�
 
 本次改动的源码全部位于 `ios/`（Swift/ObjC 工程）。`artifacts/codegraph_mobile_index.md` 已记录原生 iOS root 未被索引
 （当时发现阶段无 Swift/SwiftPM/pbxproj），本仓库无 `.codegraph/` 目录，本会话也没有可调用的 `codegraph_explore` 工具；
-按约束不新建索引。Android/固件/网关源码未改动，因此无已索引源的同步项。索引状态：**未覆盖本增量**（与
+按约束不新建索引。Android/固件/网关源码未改动，因此无已索引源的同步项。索引状态：**未覆盖本增量**（含 local-data/v1 与 ble-link/v1；与
 `codegraph_mobile_index.md` 的 iOS 缺口一致）。
 
 ## 15. 交接
@@ -316,3 +317,69 @@ App 干净重建仍 `BUILD SUCCEEDED`。首跑完整日志已被重跑覆盖，�
 - 复现命令：`MAC_SSH_PASSWORD=... python evidence/ios_local_data_20261202/run_mac_build_and_tests.py`
   （仅从环境变量读凭据）；或 `scripts/ios/sync_to_mac.sh` + `scripts/ios/run_core_tests_on_mac.sh` + 第 13.1 节的 xcodebuild 命令。
 - 后续增量：`ble-link/v1` 起才会写入读数/报警；本增量不产生任何读数、不写 `alarm_events`、不发送上传。
+
+---
+
+# 任务项 3：`dengbei14/ios/ble-link/v1`（2026-12-02）
+
+目标：CoreBluetooth 有界发现、连接 FFE0、读 FFE2、AES-128/ECB 解密、按 IC-002 解码、严格 state_order 终态、
+0xA1 绑定列表写入、180 s 前台节拍与立即触发；iOS 不 requestMtu、不使用 MAC、不自动连接。
+
+## 16. 实际改动
+
+### 16.1 Core（宿主可测）
+
+| 路径 | 内容 |
+|---|---|
+| `Protocol/AES128ECB.swift` | AES-128/ECB/NoPadding 纯 Swift 解密（加密仅供测试构造），无第三方依赖；密钥只存在于二进制 |
+| `Protocol/GatewayReadEvaluator.swift` | 读回调/直接解密/明文三个入口；state_order 顺序、reason 取值、actual/expected、占位跳过、合法 0、每轮一行 `GatewayReadDiagnostics` |
+| `BLE/GatewayCandidate.swift` | 候选去重（同标识含 FFE0 优先→RSSI）、排序（FFE0→RSSI→标识）、展示名/后 4 位、扫描阶段与 10/12/8/5 s 超时参数 |
+| `BLE/GatewayBindList.swift` | `[0xA1,count,4B×ids]` 单包、≤9 台、去重、非法 ID、写长度判定、超容量状态 |
+| `BLE/GatewayReadScheduler.swift` | 180 s 前台节拍与立即触发；停止守护不影响读取 |
+| `Telemetry/GatewayBatchForwarding.swift` | 整批转发拒绝矩阵（数量/未知/重复/顺序/全占位）与 `<epoch>:<temps>:<humis>` 格式 |
+
+### 16.2 App
+
+| 路径 | 内容 |
+|---|---|
+| `Platform/BLE/BleGatewayClient.swift` | CBCentralManager：10 s（可切换不过滤）扫描、连接超时 12 s、`discoverServices([FFE0])`、发现 FFE2/FFE3、读超时 8 s、写超时 5 s；读回调后无论终态都尝试一次 0xA1；withResponse 优先、仅 writeWithoutResponse 时降级并按 `maximumWriteValueLength(for:)` 检查；不 requestMtu |
+| `Platform/BLE/GatewayCoordinator.swift` | 保存/清除 `CBPeripheral.identifier`、清除不回退；前台 180 s Timer + 立即触发（前台/保存/守护启动/手动）；发布扫描、链路、诊断与写结果；`CBCentralManager` 延迟到同意隐私后才创建 |
+| `AppState` / `AiShouHuApp` | 注入 `gateway`；scenePhase active 且已同意才 `activate()`，后台 `deactivate()`；同意隐私时立即 `activate()` |
+| `HomeView` | 链路卡片显示真实终态/详情/最近读取时间；启动守护后立即读一轮 |
+| `GatewaySettingsView` | 外设保存/清除、扫描（含扩大搜索/停止）、候选（名称/RSSI/后 4 位/FFE0）、容量提示、链路诊断与绑定写入结果、页面销毁停扫描 |
+| `AppLog` / `pbxproj` | 新增 `ble` 日志分类；登记 2 个新源文件与 `Platform/BLE` 分组 |
+
+## 17. 与 Android/设计的差异（记录，不改 Android）
+
+| # | 主题 | 说明 |
+|---|---|---|
+| D-7 | 连接身份 | iOS 用 `CBPeripheral.identifier`，不使用 MAC；候选排序以标识代替 MAC |
+| D-8 | MTU | iOS 不 requestMtu、不预判，不存在 `MTU_TOO_SMALL`；只按实际返回字节判 READ_INCOMPLETE |
+| D-9 | 后台 | 本增量未注册 BGAppRefresh：进入后台停 180 s 定时器并取消本轮，回前台立即补读；后台固定节拍**未承诺、未验证** |
+| D-10 | 读数消费 | 解码后的整批读数经 `GatewayCoordinator.onReadings` 交付；入库/报警/上报由 `mqtt-upload/v1`、`alarm-silence/v1` 接入，本增量不写库 |
+| D-11 | withoutResponse | 无回调：界面显示“已发送（无响应确认）”，不宣称网关确认 |
+
+## 18. 本轮验证（实际执行）
+
+| 检查 | 结果 |
+|---|---|
+| Mac `swift test`（含 `swift package clean` 重跑） | 两次均 `Executed 126 tests, with 0 failures`（77 既有 + 49 本次） |
+| Mac App 构建（Debug / generic/platform=iOS / 未签名）与删除 DerivedData 的干净重建 | 两次均 `** BUILD SUCCEEDED **`；干净重建 114 次 `SwiftCompile`、0 error |
+| 产物符号（只读） | `BleGatewayClient` 390、`GatewayCoordinator` 430、`GatewayReadEvaluator` 73、`AES128ECB` 131；`0000FFE0`/`0000FFE2` 字面量各 1 |
+| 本机静态 | 35 个 Swift 文件无语法错误（105 个测试方法）；pbxproj 对象引用完整；清单格式/路径 0 失败 |
+
+**过程失败（已修复）**：`GatewayBindList.Failure` 未 conform `Error`、测试中 `Array(repeating:)` 被推断为 `[Int]`；
+一次干净构建因远端 SPM 拉取失败（重跑成功）。均为实现/环境问题，不是产品缺陷。
+
+**未执行**：真实网关真机读取（`IOS-RD-F01`）、真实扫描/保存/清除（`IOS-GW-01`）、`F16/F18`、0xA1 真机确认、
+后台/锁屏节拍、模拟器 UI 操作。原因：iPhone 未连接、未签名、网关供电/配对未验证；模拟器无蓝牙硬件。
+
+## 19. 交接
+
+- 宿主侧已覆盖 `IOS-RD-F02`–`F14`、`F19` 的纯逻辑与 `F05/F09/F10`（含 N=2/32 B → `READ_INCOMPLETE`+
+  `LENGTH_MISMATCH`，不出现 `MTU_TOO_SMALL`）；`IOS-RD-F15` 的容量拒绝已由设备簿 + 绑定列表覆盖。
+- 真机需要：绑定真实网关后在网关设置页扫描/保存，观察每轮一行日志（终态/字节数/devCount/占位数/耗时/标识后 4 位）
+  与 0xA1 写入结果；断连、蓝牙关闭、权限拒绝分别验证；真实 FFE2 返回长度须如实记录。
+- 读数仍不进库/不展示（`onReadings` 目前无消费者），`IOS-RD-F01` 的“入库/显示”应在读数管线增量后复验。
+- 复现：`MAC_SSH_PASSWORD=... python evidence/ios_local_data_20261202/run_mac_build_and_tests.py`；
+  证据：`evidence/ios_local_data_20261202/verification_note_ble_link.md`、`mac/`。

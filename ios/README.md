@@ -43,6 +43,18 @@ scripts/ios/                            # sync_to_mac.sh、run_core_tests_on_mac
 | 待发箱 | `UploadOutbox`：幂等入队、`attempts<20` 到期取批、60→1800 s 指数退避、ack 删除、park、手动 reset、pendingCount；DB 异常降级不崩溃 |
 | 守护 | `GuardCountdown`：`measure_state`（starting=停止/stopping=运行）、`finish_guard_time` 字符串、`remaining=finish-now` 秒；到期/非法/跨日处理；不复刻 Android 的 60 倍放大 |
 
+### 1.2 BLE 网关链路（`ble-link/v1`）
+
+| 主题 | 现状 |
+|---|---|
+| 发现 | `CBCentralManager` 有界扫描 10 s（默认 FFE0 过滤，可切换不过滤）；候选按 FFE0→RSSI→标识排序，展示名称/RSSI/标识后 4 位；不自动连接 |
+| 连接身份 | 保存 `CBPeripheral.identifier`（`gateway_peripheral_identifier`/`_name`），不使用 MAC；清除不回退默认 |
+| 读取/解码 | 连接 FFE0 → 读 FFE2 → AES-128/ECB/NoPadding → `GatewayReadEvaluator` 按 `state_order` 落终态；不 requestMtu |
+| 占位/零值 | 8 B 全零占位跳过并计入；合法 ID 的 0.0 ℃/0.0 %RH 保留 |
+| 绑定写入 | 每次 FFE2 读取回调后按绑定列表写一次 `[0xA1,count,ids…]`（≤9 台）；withResponse 优先，仅 writeWithoutResponse 时降级；按 `maximumWriteValueLength` 检查；无响应写只记“已发送” |
+| 调度 | 前台 180 s；进入前台/保存/启动守护/手动立即读取；停止守护不停止读取；后台不承诺节拍（本增量未注册 BGTask） |
+| 诊断 | 每轮一行：终态/返回字节数/期望字节数/devCount/占位数/reason/耗时/标识后 4 位；不含密钥/密文 |
+
 ## 2. 身份与配置注入
 
 | 项 | 值/来源 |
@@ -161,6 +173,20 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 
 脚本 `scripts/ios/*.sh` 仍使用 `ssh -o BatchMode=yes`；无可用密钥/凭据时立即失败并说明原因。
 
+### 7.2 BLE 网关链路增量（`dengbei14/ios/ble-link/v1`，2026-12-02）
+
+| 项目 | 结果 |
+|---|---|
+| Mac `swift test`（含 `swift package clean` 重跑） | `Executed 126 tests, with 0 failures`（77 既有 + 49 本次） |
+| App 构建与删除 DerivedData 的干净重建 | 两次均 `** BUILD SUCCEEDED **`；干净重建 114 次 `SwiftCompile`、0 error |
+| 产物符号（只读） | `BleGatewayClient` 390、`GatewayCoordinator` 430、`GatewayReadEvaluator` 73、`AES128ECB` 131；FFE0/FFE2 常量均在 |
+| 真机扫描/连接/读取/0xA1 写入 | **NOT EXECUTED**：iPhone 未连接、未签名；网关供电/配对未验证 |
+| 后台/锁屏读取 | **NOT EXECUTED**；本增量未注册 BGTask，后台不承诺节拍 |
+
+原始输出：`evidence/ios_local_data_20261202/`（`verification_note_ble_link.md`、`checks.txt`、`mac/`）。
+实现边界：解码后的整批读数经 `GatewayCoordinator.onReadings` 交付，入库/报警/上报由后续读数管线增量接入；
+本增量不写库、不发送 MQTT/HTTP。
+
 ## 8. 已知差异与限制（有意为之，不写成通过）
 
 - iOS 不能用蓝牙 MAC 连接外设，使用系统 `CBPeripheral.identifier`；与 Android 按 MAC 直连不同；
@@ -168,6 +194,9 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 - 后台/锁屏的循环响铃与震动不保证；没有 critical alert entitlement，不假设强提醒必达；
 - 守护倒计时按真实剩余秒实现，**不复刻** Android 恢复时约 60 倍的已知缺陷；
 - 删除设备会立即移除卡片（Android 目前留到重启）；新设备不把全局参数复制成每设备快照（解析时回退）；
+- BLE 用 `CBPeripheral.identifier` 连接（不用 MAC）；不 requestMtu，不存在 `MTU_TOO_SMALL`；
+  后台不注册 BGTask，进入后台停止 180 s 定时器并在回前台时补读；0xA1 无响应写只记“已发送”；
+- 解码后的读数尚未入库/展示（读数管线属后续增量）；
 - 基线界面不显示任何读数（未收到显示 `--`），不显示“离线”、光照值或上报原因；
 - “不同意即退出”用 `exit(0)` 实现，属产品要求与平台惯例的冲突点，存在审核风险；
 - 基线中的守护按钮、账号、扫描、参数编辑、报告生成等入口为可见但未接线的明确说明，

@@ -14,6 +14,12 @@ struct AiShouHuApp: App {
         .onChange(of: scenePhase) { phase in
             if phase == .active {
                 appState.refreshPermissions()
+                appState.localData.refreshGuardStatus()
+                if appState.isPrivacyAccepted {
+                    appState.gateway.activate()
+                }
+            } else {
+                appState.gateway.deactivate()
             }
         }
     }

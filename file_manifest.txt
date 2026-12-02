@@ -121,7 +121,7 @@ artifacts/health_evidence_reliability_8883.yaml | active | HealthEvidence 指针
 artifacts/health_evidence_reliability_upload_contract.yaml | active | HealthEvidence 指针：上传受理修复后健康证据逐项判定
 artifacts/interface_contract.md | active | 系统架构：IC-002 v4.0，撤旧1/3强制要求、保留无光判据未决；兼容RF/BLE/平台，明确160B容量与完整读取、占位、观测时间、错误分类及服务闭合条件
 artifacts/ios_architecture.yaml | active | iOS 工程：IA-002 rev 2 原生 iOS App 方案（复核 IA-001，Android 1.9 行为对等、BLE/MQTT/HTTP/SQLite/告警/守护/报告契约、iOS 平台适配与真机验证边界；新增读取终态判定顺序、READ_INVALID/READ_INCOMPLETE 拆分、无 MTU_TOO_SMALL、I-FINAL/I-TEST 交付身份与 TestFixture 契约；含当前脚手架/D01 修复未重建事实、未决条件与交接；无构建/设备操作）
-artifacts/ios_implementation.md | active | iOS 实现交接：工程结构与设计对应、身份/依赖/权限配置、实现侧自检项，以及 2026-12-02 在 Mac 上完成 xcodebuild 重建（含干净重建）、swift test 21/0、SPM 解析核对与模拟器 UI 自测的实际结果和未验证边界（IOS-SCAFFOLD-D01 关闭）；新增任务项 2 local-data/v1 的本地域实现、与 Android 的 6 项差异、默认值三张表，以及 Mac 上 swift test 77/0（含清空 .build 重跑）与 Debug App 构建/干净重建 BUILD SUCCEEDED、产物符号核对和未执行的真机/签名边界
+artifacts/ios_implementation.md | active | iOS 实现交接：工程结构与设计对应、身份/依赖/权限配置、实现侧自检项，以及 2026-12-02 在 Mac 上完成 xcodebuild 重建（含干净重建）、swift test 21/0、SPM 解析核对与模拟器 UI 自测的实际结果和未验证边界（IOS-SCAFFOLD-D01 关闭）；任务项 2 local-data/v1（77/0）与任务项 3 ble-link/v1（126/0、App 构建/干净重建、BLE 符号核对、state_order 矩阵、未执行的真机/后台项）
 artifacts/ios_scaffold_fix.md | active | iOS 脚手架缺陷修复记录（IOS-SCAFFOLD-D01）：原失败/复现命令、Binding 投影误用根因、单行修复与修改前后 SHA-256、静态自测项、索引状态与路由观察；第 8 节记录 2026-12-02 在 Mac 上的复验结果（原命令与干净重建均 BUILD SUCCEEDED、法律文本运行时可打开、回归通过）与残余边界
 artifacts/ios_tasks.yaml | active | iOS 工程：iOS 实现任务清单（9 项：脚手架/D01 重建、数据层、BLE、MQTT/上传、报警/静音、UI、报告/后台、集成与 I-TEST 夹具、I-FINAL/I-TEST 构建签名安装；含 objective/input_refs/acceptance/metadata、稳定项身份、验证引用与条件）
 artifacts/monitoring_reliability_8883.yaml | active | MonitoringArtifact 指针：证书变更后可靠性观测与监控方案
@@ -2608,11 +2608,11 @@ evidence/fw_release_20261113/mdk_build_release_r3.err.txt | active | 发布 rev 
 evidence/fw_release_20261113/mdk_build_release_r3.out.json | active | 发布 rev 3 mdk_build rebuild 原始返回（0E/1W、Code 25964、axf b6a15fed…）
 evidence/fw_release_20261113/package_verify_r3.txt | active | 发布 rev 3 包完整性校验输出：zip md5/CRC OK、三成员与期望一致、与 Keil 重建一致、RESULT PASS
 evidence/interface_contract_validation.md | active | 系统架构：IC-002 v4.0源码核对与CRC/65536温度字/12资格向量/容量/缓存键算术自检、当前对象摘要和未验证边界
-evidence/ios_local_data_20261202/ | active | iOS 本地域与持久化实现证据目录（dengbei14/ios/local-data/v1）：Swift 语法结构检查、Xcode 工程/清单机械核对、宿主测试条件与未执行说明；不含凭据
+evidence/ios_local_data_20261202/ | active | iOS 实现证据目录（本地域 local-data/v1 与 BLE 链路 ble-link/v1）：Swift 语法结构检查、Xcode 工程/清单机械核对、Mac 宿主测试与构建、产物符号与未执行说明；不含凭据
 evidence/ios_local_data_20261202/check_manifest_lines.py | active | 只读核对脚本：file_manifest.txt 行格式（path|status|purpose）与路径存在性（history 状态视为合法）
 evidence/ios_local_data_20261202/check_project_and_manifest.py | active | 只读核对脚本：pbxproj 括号/对象 ID/新增源文件登记、manifest 路径存在性、Info.plist/entitlements/xcconfig 关键键
 evidence/ios_local_data_20261202/check_swift_syntax.py | active | 只读核对脚本：tree-sitter-swift 解析本次全部 Swift 文件（语法层，不替代 swift build/test）
-evidence/ios_local_data_20261202/checks.txt | active | 汇总原始输出：Mac 源码一致性、Mac swift test 77/0（含 clean 重跑）、App 构建与干净重建、产物符号、语法/工程/清单/Linux 交叉复核、未执行项
+evidence/ios_local_data_20261202/checks.txt | active | 汇总原始输出：Mac 源码一致性、Mac swift test 126/0（含 clean 重跑）与各套件用例、App 构建与干净重建、BLE 产物符号、语法/工程/清单检查、未执行项
 evidence/ios_local_data_20261202/mac/ | active | Mac 实测原始日志目录（macOS 15.5 / Xcode 16.4 / SDK 18.5 / Swift 6.1.2）：源码摘要、环境、swift test、xcodebuild list/build/clean build、产物身份与符号；凭据不写入
 evidence/ios_local_data_20261202/mac/built_app_inspection.log | active | 只读产物核对：Bundle ID/版本 1.9(10)/MinimumOSVersion 14.0、未签名状态、Debug dylib 中 LocalDataStore/SQLiteStore/DeviceBook 符号与偏好键/库文件名字面量
 evidence/ios_local_data_20261202/mac/mac_environment.log | active | Mac 环境：macOS 15.5 (24F74)、Xcode 16.4 (16F6)、iPhoneOS SDK 18.5、Swift 6.1.2
@@ -2628,9 +2628,11 @@ evidence/ios_local_data_20261202/mac/xcodebuild_list.log | active | `xcodebuild 
 evidence/ios_local_data_20261202/project_manifest_check_output.txt | active | pbxproj/清单/Info.plist/entitlements/xcconfig 机械核对原始输出（failures=0）
 evidence/ios_local_data_20261202/run_core_tests_in_linux_container.sh | active | 可复跑脚本：逐字节复制 Core 源码到临时目录，用 Swift 5.10.1 + 系统 SQLite3 容器执行 swift test（不修改产品工程，不替代 Mac 构建）
 evidence/ios_local_data_20261202/run_mac_build_and_tests.py | active | Mac 执行脚本：SFTP 上传、逐文件 SHA-256 比对、swift test（含 clean）、xcodebuild -list/build/clean build、产物符号只读核对；凭据仅从环境变量读取
+evidence/ios_local_data_20261202/summarize_swift_test.py | active | 从 Mac swift test 日志汇总各测试套件用例数与总用例数（只读）
 evidence/ios_local_data_20261202/swift_test_linux_5.10.log | active | Linux Swift 5.10.1 容器 swift test 完整日志：Executed 77 tests, with 0 failures；运行前 25 个 Swift 文件 SHA-256 与仓库一致
-evidence/ios_local_data_20261202/syntax_check_output.txt | active | tree-sitter-swift 语法结构检查原始输出：22 个文件全部 OK，failures=0
-evidence/ios_local_data_20261202/verification_note.md | active | 验证状态记录：Mac 实测命令/结果（77/0 含 clean 重跑、构建与干净重建、产物身份）、首跑发现并修复的 macOS DateFormatter 宽容解析缺陷、未执行的真机/模拟器/签名项、复现方式与边界
+evidence/ios_local_data_20261202/syntax_check_output.txt | active | tree-sitter-swift 语法结构检查原始输出：35 个文件全部 OK（105 个测试方法），failures=0
+evidence/ios_local_data_20261202/verification_note.md | active | 本地域验证记录：Mac 实测命令/结果（77/0 含 clean 重跑、构建与干净重建、产物身份）、首跑发现并修复的 macOS DateFormatter 宽容解析缺陷、未执行的真机/模拟器/签名项、复现方式与边界
+evidence/ios_local_data_20261202/verification_note_ble_link.md | active | BLE 链路验证记录：126/0 宿主测试、App 构建与干净重建、产物 BLE 符号、验收覆盖表、未执行的真机/后台项与已知差异
 evidence/ios_localdata_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
 evidence/ios_localdata_verify_20261202/independent_tests/Package.swift | active | 独立验证包：仅通过路径依赖引用交付的 AiShouHuCore，不进入 App 构建
 evidence/ios_localdata_verify_20261202/independent_tests/Sources/IndependentChecks/IndependentChecks.swift | active | 独立验证用例：设备簿/参数/SQLite/待发箱/守护的公开 API 断言
@@ -3545,6 +3547,8 @@ ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的壳：登录状
 ios/AiShouHu/Features/Profile/ReportView.swift | active | 报告页壳：缓存报告与空态，不生成伪报告
 ios/AiShouHu/Features/Profile/SensorListView.swift | active | 传感器列表：新增/左滑删除设备、校验与 9 台容量提示、name→id 排序；删除清理 dev_<id>_* 并立即移除卡片
 ios/AiShouHu/Features/Settings/SettingsView.swift | active | 设定：按 Android 同名键展示守护/下降/阈值/报警方式参数，默认值来源为 ParameterDefaults（全局 → 代码默认），不写入存储
+ios/AiShouHu/Platform/BLE/BleGatewayClient.swift | active | CoreBluetooth 网关链路：FFE0 有界扫描（10 s）、连接 FFE0、读 FFE2、终态、0xA1 写 FFE3（withResponse 优先/无响应降级/最大写长检查）、超时与清理，不 requestMtu
+ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift | active | 网关应用入口：保存/清除 CBPeripheral.identifier、180 s 前台节拍与立即触发、扫描/链路/诊断状态、隐私同意后才创建 CBCentralManager
 ios/AiShouHu/Platform/Background/BackgroundTaskIdentifiers.swift | active | BGTaskScheduler 标识由 Bundle ID 推导（report.refresh / report.processing）
 ios/AiShouHu/Platform/Diagnostics/AppLog.swift | active | os.Logger 分类日志（lifecycle/privacy/permissions/ui/diagnostics/storage；不记录密钥/口令/密文/完整手机号）
 ios/AiShouHu/Platform/Permissions/PermissionCoordinator.swift | active | 通知授权与蓝牙授权/开关状态采集，主线程回调供可见降级；拒绝不反复弹窗
@@ -3583,11 +3587,16 @@ ios/AiShouHu/Resources/Legal/terms_of_service.html | active | 服务条款（与
 ios/Config/Base.xcconfig | active | 共享工程配置：Bundle ID 占位/版本 1.9/构建号 10/部署目标 14.0/签名风格/Info.plist/entitlements/资源名，可选引入本地签名覆盖
 ios/Config/Signing.example.xcconfig | active | 签名样例（占位 Team/Bundle ID/签名方式），不含真实凭据
 ios/Packages/AiShouHuCore/Package.swift | active | 本地 Swift Package：iOS 14 / macOS 11、无外部依赖、library + test target
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayBindList.swift | active | 0xA1 单包编码（[0xA1,count,4B×ids]、≤9 台、去重）、写长度判定与容量门（BINDING_CAPACITY_EXCEEDED）
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayCandidate.swift | active | 扫描候选：FFE0 优先/RSSI/标识升序、同标识去重、展示名与标识后 4 位、扫描阶段与超时参数
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadScheduler.swift | active | 前台 180 s 读取节拍与立即触发（前台/保存/清除/守护启动/手动），停止守护不停止读取
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/CoreBaseline.swift | active | 核心包基线标识与平台/分层声明
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Domain/AlarmDomain.swift | active | 报警域类型：严重度/结果/文案/事件类型/65.0℃、900 s、24 h 常量；下降判定基线窗口 [now-W-30min, now-W]
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/AES128ECB.swift | active | AES-128/ECB/NoPadding 解密（纯 Swift，无第三方；FIPS-197 向量验证），密钥不在文档/日志/证据回显
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/GatewayFrameLayout.swift | active | 帧布局：16B 头 + 16B/设备、N@6、长度对齐与完整性判定、0xA1 绑定帧编码
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/GatewayIdentity.swift | active | 8 位 HEX 设备 ID 规范化/校验/字节化、12 位网关编码长度校验、1010 订阅分支判定
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/GatewayProtocol.swift | active | GATT UUID、容量 9 台/160B/16B 块、0xA1 操作码、读取终态枚举
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/GatewayReadEvaluator.swift | active | FFE2 读取终态判定：state_order、解密/短头/N=0/长度不足/占位/合法 0、actual/expected 与每轮一行诊断
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Report/ReportModels.swift | active | DailyStats 模型与报告标题/空态/缓存键常量
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/DeviceBook.swift | active | 设备簿：8 位 HEX/名称规则、重复拒绝、name→id 排序、9 台容量、JSON(macid_name_map) 持久化、损坏 JSON 降级；DeviceRegistry 删除时清理参数并回调卡片移除
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/GuardCountdown.swift | active | 守护状态编码（starting=停止/stopping=运行）、yyyy-MM-dd HH:mm:ss、remaining=finish-now（不乘 60）、到期/非法/跨日与启动/停止转换
@@ -3596,20 +3605,26 @@ ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/ParamsBook.swift | active
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/SQLiteStore.swift | active | SQLite v3（系统 libsqlite3，WAL）：temperature/alarm_events/pending_uploads 三表与索引、幂等写入、最新/范围/基线/报警/日统计/sparkline 查询、待发箱 SQL、结构自检、异常降级
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/SQLiteUploadOutboxStore.swift | active | 待发箱 SQLite 适配器：insert/due/delete/updateRetry/count/park/reset，异常返回安全默认值
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/BleObservation.swift | active | 单设备观测模型（/10 一次）与 8B 全零占位判定
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/GatewayBatchForwarding.swift | active | 整批转发计划：数量/ID/重复/顺序/全占位拒绝矩阵与 `<epoch>:<temps>:<humis>` 载荷格式
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadOutbox.swift | active | 上传待发箱策略：幂等入队、到期取批（attempts<20）、失败递增 attempts/next_attempt_at、成功删除、park、手动 reset、pendingCount
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadPolicyTypes.swift | active | 上传结果分类类型与策略常量（50 行/60→1800 s 指数退避/20 次/字段名/退避函数）
-ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ | active | XCTest：基线占位、帧布局/对齐/0xA1 边界、ID 规则、报警文案与常量、占位与 0.0 区分、上传策略常量；本地域新增设备簿/参数/SQLite/待发箱/倒计时 56 个用例
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ | active | XCTest：基线/帧布局/ID/报警常量/上传策略 + 本地域（设备簿/参数/SQLite/待发箱/倒计时）+ BLE（AES/终态/绑定/扫描/转发）共 105 个用例；Mac `swift test` 126/0
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/AES128ECBTests.swift | active | AES 测试：FIPS-197 附录 C.1/B 向量、多块 ECB、非法密钥长度、空/非对齐输入
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/DeviceBookTests.swift | active | 设备簿用例：ID/名称边界、重复、9 台容量、name→id 排序、持久化、损坏 JSON、删除清理参数与卡片回调、不写全局快照
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/DomainAndPolicyTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayBatchForwardingTests.swift | active | 整批转发矩阵：数量/未知 ID/重复/顺序/全占位、大写归一与一位小数格式
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayBindListTests.swift | active | 0xA1 编码用例：单包格式、9/10 台、非法 ID、去重、写长度上限
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayDiscoveryTests.swift | active | 扫描候选排序/去重/展示与 180 s 节拍用例（含立即触发与超时参数）
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayFrameLayoutTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayIdentityTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayReadEvaluatorTests.swift | active | state_order 用例：F02–F13/F19、尾块、actual/expected、负温/合法 0、诊断行
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GuardCountdownTests.swift | active | 倒计时用例：状态编码、remaining=finish-now（P-09 回归守卫）、到期/非法/跨日、小数时长、停止转换、展示格式
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ParamsBookTests.swift | active | 参数用例：三段回退、首装默认值、代码默认/重置表、空值、键名、删除清理、新增设备不写快照
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/SQLiteStoreTests.swift | active | SQLite 用例：v3 三表/主键/索引/版本、幂等、区间与基线窗口、报警与日统计、sparkline、缺表/坏文件降级、空库不返回伪造 0
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ScaffoldTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/TestSupport.swift | active | 宿主测试夹具：内存偏好存储、内存待发箱存储、临时 SQLite 文件
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadOutboxTests.swift | active | 待发箱用例：幂等入队、到期取批排序/上限、失败退避 60→1800、ack 删除、park/reset、缺表降级
-ios/README.md | active | iOS 工程说明：目录结构、身份/版本经 xcconfig 注入、CocoaMQTT 2.4.2 固定版本与传递依赖、权限/后台模式、ATS 明文例外风险、构建命令、2026-12-02 Mac 实测构建与 Core 测试结果、本地域（设备簿/参数/SQLite v3/待发箱/倒计时）现状与差异、真机/签名未验证边界与已知限制
+ios/README.md | active | iOS 工程说明：目录结构、身份/版本经 xcconfig 注入、CocoaMQTT 2.4.2 固定版本与传递依赖、权限/后台模式、ATS 明文例外风险、构建命令、2026-12-02 Mac 实测构建与 Core 测试结果、本地域与 BLE 链路（扫描/终态/0xA1/180 s/后台限制）现状与差异、真机/签名未验证边界与已知限制
 readme.txt | active | 用户当前需求：GXHT40、光敏、180s采样、升温>0.9℃且无光或>35℃、Android与UART1；已删除旧1/3要求，当前有光且禁止安排调温调光功耗硬件测试
 scripts/emqx_8883_cert_replace.sh | active | E2E-JOINT-P0 平台段 8883 证书替换单入口执行器（recon/issue/apply/rollback）：只读侦察、无 CA 私钥或 CA 与 App 信任锚不匹配即拒签、签发链+IP SAN+负例硬门禁、备份后安装重载、TLS/verify_ip/其他端口复核、复核失败自动回退；不打印或回传私钥，不得用于跳过硬名校验或自签替代
 scripts/emqx_8883_cert_verify.sh | active | 8883 listener 叶子证书只读核验脚本（--expect-new 判 SAN/链/IP 命中且 serial 已变，--expect-baseline 记录已知失败；负例对照防判据放宽；只做握手与本地 openssl 校验）
