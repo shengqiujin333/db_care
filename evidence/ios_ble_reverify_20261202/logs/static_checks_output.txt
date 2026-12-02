@@ -1,0 +1,26 @@
+iOS BLE link independent static checks
+PASS GATT UUIDs FFE0/FFE2/FFE3 identical to Android
+PASS AES-128 key equals Android (values not printed)
+PASS no requestMtu call in production Swift
+PASS GatewayLinkState has no MTU_TOO_SMALL
+PASS GatewayLinkState has the 11 designed states
+PASS scan=10 s, connect=12 s, read=8 s, write=5 s
+PASS 0xA1 opcode / max 9 / 4-byte sensor id
+PASS bind frame is single packet [0xA1,count,ids...]
+PASS withResponse preferred, writeWithoutResponse only fallback
+PASS write length checked with maximumWriteValueLength(for:)
+PASS bind list written after every FFE2 read callback
+PASS no bind list write when no device bound
+PASS no automatic connect on discovery
+PASS save persists CBPeripheral.identifier key
+PASS clear removes identifier/name and does not fall back to a default
+PASS page destruction stops scanning
+PASS immediate triggers: foreground/saved/guardStarted/manual
+PASS 180 s foreground timer
+PASS root owns AppState as @StateObject
+PASS AppState forwards localData and gateway objectWillChange
+PASS device removal cleans gateway display readings
+PASS display store retains unknown ids, overwrites per device, supports discard
+PASS coordinator publishes readingsByDevice and ingests decoded snapshots
+PASS home card/detail render bound and unknown local readings
+SUMMARY: 24 checks, 24 passed, 0 failed

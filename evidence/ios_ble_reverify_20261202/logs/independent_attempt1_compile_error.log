@@ -1,0 +1,56 @@
+Building for debugging...
+[0/8] /private/tmp/aishouhu_ble_reverify_20261202/evidence/ios_ble_reverify_20261202/independent_tests/.build/x86_64-apple-macosx/debug/IOSBleIndependentChecksPackageTests.derived/runner.swift
+[1/8] Write sources
+[5/8] Write swift-version--58304C5D6DBC2206.txt
+[7/31] Compiling IndependentChecks IndependentChecks.swift
+[8/31] Emitting module IndependentChecks
+[9/31] Emitting module AiShouHuCore
+[10/33] Compiling AiShouHuCore UploadOutbox.swift
+[11/33] Compiling AiShouHuCore UploadPolicyTypes.swift
+[12/33] Compiling AiShouHuCore GatewayProtocol.swift
+[13/33] Compiling AiShouHuCore GatewayReadEvaluator.swift
+[14/33] Compiling AiShouHuCore ReportModels.swift
+[15/33] Compiling AiShouHuCore GatewayBindList.swift
+[16/33] Compiling AiShouHuCore GatewayCandidate.swift
+[17/33] Compiling AiShouHuCore GatewayReadScheduler.swift
+[18/33] Compiling AiShouHuCore DeviceBook.swift
+[19/33] Compiling AiShouHuCore GuardCountdown.swift
+[20/33] Compiling AiShouHuCore KeyValueStore.swift
+[21/33] Compiling AiShouHuCore BleObservation.swift
+[22/33] Compiling AiShouHuCore GatewayBatchForwarding.swift
+[23/33] Compiling AiShouHuCore GatewayReadingDisplayStore.swift
+[24/33] Compiling AiShouHuCore CoreBaseline.swift
+[25/33] Compiling AiShouHuCore AlarmDomain.swift
+[26/33] Compiling AiShouHuCore ParamsBook.swift
+[27/33] Compiling AiShouHuCore SQLiteStore.swift
+[28/33] Compiling AiShouHuCore SQLiteUploadOutboxStore.swift
+[29/33] Compiling AiShouHuCore AES128ECB.swift
+[30/33] Compiling AiShouHuCore GatewayFrameLayout.swift
+[31/33] Compiling AiShouHuCore GatewayIdentity.swift
+[32/36] Emitting module IndependentChecksTests
+[33/36] Compiling IndependentChecksTests IndependentBleTests.swift
+[34/36] Compiling IndependentChecksTests GatewayReadingDisplayIndependentTests.swift
+/private/tmp/aishouhu_ble_reverify_20261202/evidence/ios_ble_reverify_20261202/independent_tests/Tests/IndependentChecksTests/GatewayReadingDisplayIndependentTests.swift:31:56: error: cannot convert value of type 'Double?' to expected argument type 'Double'
+29 |         XCTAssertEqual(store.count, 2)
+30 |         XCTAssertEqual(store.reading(for: "01020304")?.receivedAtUnixSeconds, 100)
+31 |         XCTAssertEqual(store.reading(for: "01020304")?.temperatureCelsius, -5.0, accuracy: 0.0001)
+   |                                                        `- error: cannot convert value of type 'Double?' to expected argument type 'Double'
+32 |         XCTAssertEqual(store.reading(for: "01020304")?.humidityPercent, 60.0, accuracy: 0.0001)
+33 | 
+
+/private/tmp/aishouhu_ble_reverify_20261202/evidence/ios_ble_reverify_20261202/independent_tests/Tests/IndependentChecksTests/GatewayReadingDisplayIndependentTests.swift:32:56: error: cannot convert value of type 'Double?' to expected argument type 'Double'
+30 |         XCTAssertEqual(store.reading(for: "01020304")?.receivedAtUnixSeconds, 100)
+31 |         XCTAssertEqual(store.reading(for: "01020304")?.temperatureCelsius, -5.0, accuracy: 0.0001)
+32 |         XCTAssertEqual(store.reading(for: "01020304")?.humidityPercent, 60.0, accuracy: 0.0001)
+   |                                                        `- error: cannot convert value of type 'Double?' to expected argument type 'Double'
+33 | 
+34 |         // Same device, new receive time: overwrite (not a duplicate row).
+
+/private/tmp/aishouhu_ble_reverify_20261202/evidence/ios_ble_reverify_20261202/independent_tests/Tests/IndependentChecksTests/GatewayReadingDisplayIndependentTests.swift:41:56: error: cannot convert value of type 'Double?' to expected argument type 'Double'
+39 |         XCTAssertEqual(store.count, 2)
+40 |         XCTAssertEqual(store.reading(for: "01020304")?.receivedAtUnixSeconds, 200)
+41 |         XCTAssertEqual(store.reading(for: "01020304")?.temperatureCelsius, -4.9, accuracy: 0.0001)
+   |                                                        `- error: cannot convert value of type 'Double?' to expected argument type 'Double'
+42 |     }
+43 | 
+error: fatalError
