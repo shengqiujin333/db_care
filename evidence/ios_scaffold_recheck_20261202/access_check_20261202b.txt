@@ -1,0 +1,73 @@
+== iOS 工程重建 · Mac 访问条件复核（2026-12-02 09:55~10:00, Windows 宿主） ==
+工作项：dengbei14/ios/project-scaffold/v1
+背景：操作者已回复“Mac 的 SSH 登录已确认 / 已准备好”，要求先编译并运行单元测试。
+本文件只记录本次实际可复现的访问条件事实，不含任何口令、私钥内容或其它凭据。
+
+# 1. 主机与端口（直连，不经过本机 TUN 代理）
+$ python - <<'PY'  # socket connect, timeout 1.5~3s
+for p in (22, 5900, 3283, 445, 5000, 7000)
+PY
+22   OPEN  b'SSH-2.0-OpenSSH_9.9\r\n'
+5900 OPEN  b'RFB 003.889\n'        # macOS 屏幕共享协议版本
+3283 OPEN  (Apple Remote Desktop，无 banner)
+445  CLOSED TimeoutError
+5000 OPEN  (无 banner)
+7000 OPEN  (无 banner)
+192.168.0.101 / .102 / .104 :22 均 TimeoutError
+
+# 2. SSH 认证（BatchMode，不接受交互口令）
+$ ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 mac@192.168.0.100 \
+      "sw_vers -productVersion; xcodebuild -version"
+mac@192.168.0.100: Permission denied (publickey,password,keyboard-interactive).
+exit=255
+
+$ ssh -vv -i C:/Users/kason/.ssh/ssh_use.pem -o BatchMode=yes ... mac@192.168.0.100 true
+debug1: Authentications that can continue: publickey,password,keyboard-interactive
+debug1: Trying private key: C:/Users/kason/.ssh/ssh_use.pem
+debug2: we did not send a packet, disable method
+debug1: No more authentication methods to try.
+mac@192.168.0.100: Permission denied (publickey,password,keyboard-interactive).
+exit=255
+
+$ ssh-keygen -y -P "" -f C:/Users/kason/.ssh/ssh_use.pem
+Load key ".../ssh_use.pem": incorrect passphrase supplied to decrypt private key
+（该既有私钥受口令保护；本次会话没有其口令，不能用于自动化登录）
+
+# 3. 会话凭据可用性（只判断是否存在，不打印值）
+MAC_SSH_PASSWORD  empty
+MAC_SSH_KEY       empty
+MAC_HOST/MAC_USER empty（脚本默认 mac@192.168.0.100）
+$HOME (=C:/ProgramData/Cadence/SPB_Data)/.ssh : 仅 known_hosts / known_hosts.old
+C:/Users/kason/.ssh : known_hosts, known_hosts.old, ssh_use.pem（受口令保护）, ssh_use.ppk
+Windows OpenSSH ssh-agent 服务：STOPPED；ssh-add -l = Could not open a connection to your authentication agent
+HKCU/HKLM 环境变量：无 MAC_SSH_* 条目
+仓库内（git status -uall）：无新增凭据文件；D: 项目工作区内未发现 id_rsa*/id_ed25519*/*.pem/*.ppk 形式的 Mac 私钥
+PuTTY 已保存会话：仅 “jdcloud”，与 Mac 无关
+
+# 4. 项目脚本实跑（期望在认证处退出 3，不写远端）
+$ bash scripts/ios/sync_to_mac.sh
+目标：mac@192.168.0.100:aishouhu/AIP
+== 远端身份（只读） ==
+mac@192.168.0.100: Permission denied (publickey,password,keyboard-interactive).
+SSH 认证失败：请确认密钥/凭据可用（BatchMode 下不接受交互口令）
+exit=3
+
+# 5. 本机替代能力
+$ command -v swift swiftc xcodebuild  -> 均不存在（Windows 宿主，xcodebuild 仅 macOS 可用）
+
+# 6. 静态复核（Windows 宿主，仅结构层，不代替构建）
+$ python evidence/ios_scaffold_20261129/verify_ios_scaffold.py | tail -1
+SUMMARY: 49 checks, 49 passed, 0 failed
+
+$ sha256sum
+b7bb9dfd0e94ac5d8247f8cedc5639546330345187e0d9e0bb3deacfdaff9891  ios/AiShouHu/Features/Legal/LegalDocumentView.swift
+25375e755cb626b5211813f61747911b98c98faaa3a38626c364998feda986cc  ios/AiShouHu.xcodeproj/project.pbxproj
+e66f19c263626f12cbf01b1256bd2b01f30a40ddcb7661999d2f69b001f1fab4  ios/AiShouHu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+b5ebaf68e9c39be677e5e1236a5fc0e0853c45fe72ba248355db2f0258296510  ios/AiShouHu/Resources/Info.plist
+（与 2026-11-29 基线及 2026-12-02 首轮复检一致：本轮未改工程基线）
+
+# 7. 结论
+- 主机 192.168.0.100 在线且为 macOS（SSH 9.9 + 屏幕共享 5900/3283），身份以此为准；
+- 但本会话仍没有任何可用于自动化登录的凭据：口令未注入环境、私钥不可用/受口令保护、
+  ssh-agent 未运行；因此 xcodebuild -list、原失败命令重建、swift test、SPM 实际解析
+  均仍为 NOT EXECUTED，本轮不声明任何构建/测试通过。

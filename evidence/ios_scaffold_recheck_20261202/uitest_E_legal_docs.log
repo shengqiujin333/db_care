@@ -1,0 +1,54 @@
+### script: uitest_run_E.sh
+device=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7 app=/tmp/aishouhu_dd_sim/Build/Products/Debug-iphonesimulator/AiShouHu.app test=testLegalDocumentsOpenFromConsent
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== fresh install ===
+=== run testLegalDocumentsOpenFromConsent ===
+    t =    11.58s         Capturing element debug description
+    t =    12.46s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    12.46s         Checking existence of `StaticText (First Match)`
+    t =    12.53s         Capturing element debug description
+    t =    13.45s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    13.46s         Checking existence of `StaticText (First Match)`
+    t =    14.39s Added attachment named '11_privacy_policy_webview'
+    t =    14.39s Tap Button (Element at index 0)
+    t =    14.39s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.40s     Find the Button (Element at index 0)
+    t =    15.01s     Check for interrupting elements affecting "返回" Button
+    t =    15.27s     Synthesize event
+    t =    15.60s     Wait for com.jinyuni.aishouhu to idle
+    t =    15.99s Waiting 10.0s for "同意并继续" Button to exist
+    t =    17.04s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    17.04s         Checking existence of `"同意并继续" Button`
+    t =    17.06s Tap "《服务条款》" Button
+    t =    17.06s     Wait for com.jinyuni.aishouhu to idle
+    t =    17.07s     Find the "《服务条款》" Button
+    t =    17.10s     Check for interrupting elements affecting "《服务条款》" Button
+    t =    17.15s     Synthesize event
+    t =    17.50s     Wait for com.jinyuni.aishouhu to idle
+    t =    17.90s Waiting 10.0s for "服务条款" NavigationBar to exist
+    t =    18.94s     Checking `Expect predicate `existsNoRetry == 1` for object "服务条款" NavigationBar`
+    t =    18.94s         Checking existence of `"服务条款" NavigationBar`
+    t =    19.36s Checking existence of `"无法打开服务条款" StaticText`
+    t =    19.95s Added attachment named '12_terms_webview'
+    t =    19.96s Tear Down
+Test Case '-[UITestHarness.ShellUITests testLegalDocumentsOpenFromConsent]' passed (20.219 seconds).
+Test Suite 'ShellUITests' passed at 2026-12-02 11:58:11.458.
+	 Executed 1 test, with 0 failures (0 unexpected) in 20.219 (20.222) seconds
+Test Suite 'UITestHarness.xctest' passed at 2026-12-02 11:58:11.461.
+	 Executed 1 test, with 0 failures (0 unexpected) in 20.219 (20.225) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 11:58:11.463.
+	 Executed 1 test, with 0 failures (0 unexpected) in 20.219 (20.229) seconds
+2026-12-02 11:58:11.810 xcodebuild[18242:1684169] [MT] IDETestOperationsObserverDebug: 27.989 elapsed -- Testing started completed.
+2026-12-02 11:58:11.810 xcodebuild[18242:1684169] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 11:58:11.811 xcodebuild[18242:1684169] [MT] IDETestOperationsObserverDebug: 27.989 sec, +27.989 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/uitest_result_testLegalDocumentsOpenFromConsent.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+
+[EXIT 0] [elapsed 37.0s]

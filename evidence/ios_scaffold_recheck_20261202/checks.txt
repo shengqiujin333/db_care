@@ -1,0 +1,120 @@
+== iOS 脚手架复检 · 原始命令输出（2026-12-02, Windows 宿主） ==
+
+# date
+Wed Dec  2 09:20:23     2026
+
+# git HEAD
+1a2060dac7973ac5f6a87bc9ed035a27df6ce212
+2026-12-02 09:12:49 +0800 [role:system_architect] Update project work
+
+# ios 树最后提交
+dd669bb 2026-11-29 17:13:49 +0800 [role:android_engineer] Update project work
+
+# 本机 IPv4
+172.28.96.1
+198.18.0.1
+169.254.170.251
+169.254.153.172
+192.168.0.103
+127.0.0.1
+
+# ARP 邻居（本机 192.168.0.103 属 WLAN；.100 有真实 ARP 条目）
+�ӿ�: 192.168.0.103 --- 0x11
+  192.168.0.1           7c-21-d8-60-71-57     ��̬        
+  192.168.0.100         c4-0f-08-9f-a5-f1     ��̬        
+
+# ping 192.168.0.100
+    ���ݰ�: �ѷ��� = 2���ѽ��� = 2����ʧ = 0 (0% ��ʧ)��
+�����г̵Ĺ���ʱ��(�Ժ���Ϊ��λ):
+    ��� = 1ms��� = 37ms��ƽ�� = 19ms
+
+# 说明：本机存在 TUN/代理网卡（198.18.0.1、172.28.96.1），其 fake-IP 会接受任意 TCP 连接，
+#       因此全 /24 端口扫描结果不可信，未用于本记录；只用 ARP+ping 确认的主机做探测。
+
+# 192.168.0.100:22 直接取 banner
+b'SSH-2.0-OpenSSH_9.9\r\n'
+
+# ssh mac@192.168.0.100 (BatchMode, 8s)
+mac@192.168.0.100: Permission denied (publickey,password,keyboard-interactive).
+exit=255
+
+# ssh mac@192.168.0.103 (旧记录地址，现为本机 WLAN 地址)
+ssh: connect to host 192.168.0.103 port 22: Connection refused
+exit=255
+
+# 本机 Swift/Xcode 工具链
+swift: not found
+swiftc: not found
+xcodebuild: not found
+
+# 凭据可用性（只看是否存在，不打印值）
+MAC_SSH_PASSWORD unset
+MAC_SSH_KEY unset
+user_ssh_entries: ['known_hosts', 'known_hosts.old', 'ssh_use.pem', 'ssh_use.ppk']
+
+# bash -n 脚本语法
+syntax_ok
+
+# scripts/ios/sync_to_mac.sh 实跑（预期在认证处退出 3，不写入远端）
+目标：mac@192.168.0.100:aishouhu/AIP
+== 远端身份（只读） ==
+mac@192.168.0.100: Permission denied (publickey,password,keyboard-interactive).
+SSH 认证失败：请确认密钥/凭据可用（BatchMode 下不接受交互口令）
+exit=3
+
+# 关键文件 SHA-256（与 2026-11-29 报告对照）
+25375e755cb626b5211813f61747911b98c98faaa3a38626c364998feda986cc ios/AiShouHu.xcodeproj/project.pbxproj
+e66f19c263626f12cbf01b1256bd2b01f30a40ddcb7661999d2f69b001f1fab4 ios/AiShouHu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+fe325ddd42c511d3ee7fbb08ee1f2d03bad3d4ba6edad424e6e2d25498185aa2 ios/Packages/AiShouHuCore/Package.swift
+b5ebaf68e9c39be677e5e1236a5fc0e0853c45fe72ba248355db2f0258296510 ios/AiShouHu/Resources/Info.plist
+b5ffd45f294d9fddfd3ed528d32439939a18e4ce68a4ea36bf8929aeec9bdbee ios/AiShouHu/Resources/AiShouHu.entitlements
+b7bb9dfd0e94ac5d8247f8cedc5639546330345187e0d9e0bb3deacfdaff9891 ios/AiShouHu/Features/Legal/LegalDocumentView.swift
+1373441e1a66f26e3be07c6ac0f76ca21a816b308ca2b05255b1e2425542801a ios/Config/Base.xcconfig
+
+# Info.plist / entitlements 解析（plistlib）
+NSBluetoothAlwaysUsageDescription: True
+NSCameraUsageDescription: True
+UIBackgroundModes: ['bluetooth-central', 'audio', 'fetch', 'processing']
+BGTaskSchedulerPermittedIdentifiers: ['$(PRODUCT_BUNDLE_IDENTIFIER).report.refresh', '$(PRODUCT_BUNDLE_IDENTIFIER).report.processing']
+NSAppTransportSecurity: {'NSAllowsArbitraryLoads': True}
+forbidden_usage_keys: []
+entitlements_empty: True
+
+# Base.xcconfig 关键行
+6:PRODUCT_BUNDLE_IDENTIFIER = com.jinyuni.aishouhu
+8:MARKETING_VERSION = 1.9
+9:CURRENT_PROJECT_VERSION = 10
+12:IPHONEOS_DEPLOYMENT_TARGET = 14.0
+13:SDKROOT = iphoneos
+23:DEVELOPMENT_TEAM =
+
+# Package.resolved 固定版本
+9:        "version" : "2.4.2"
+18:        "version" : "1.0.8"
+27:        "version" : "4.0.8"
+31:  "version" : 2
+
+# Package.swift 平台与依赖
+8:    platforms: [
+9:        .iOS(.v14),
+10:        .macOS(.v11)
+15:    dependencies: [],
+23:            dependencies: ["AiShouHuCore"],
+
+# SPM 需求（pbxproj）
+299:				AB0000000000000000001039 /* XCRemoteSwiftPackageReference "CocoaMQTT" */,
+300-			);
+301-			productRefGroup = AB000000000000000000104C /* Products */;
+302-			projectDirPath = "";
+--
+516:		AB0000000000000000001039 /* XCRemoteSwiftPackageReference "CocoaMQTT" */ = {
+517-			isa = XCRemoteSwiftPackageReference;
+518-			repositoryURL = "https://github.com/emqx/CocoaMQTT.git";
+
+# Core 测试用例统计（源码静态计数，非执行结果）
+test_files: 4 test_funcs: 21
+
+# 静态结构校验脚本复跑（Windows 宿主，非构建）
+PASS every manifest ios/ path exists on disk :: []
+
+SUMMARY: 49 checks, 49 passed, 0 failed

@@ -4,7 +4,8 @@
 set -euo pipefail
 
 MAC_USER="${MAC_USER:-mac}"
-MAC_HOST="${MAC_HOST:-192.168.0.103}"
+# MAC_HOST 为 DHCP 地址；默认值取 2026-12-02 实测开放 SSH 的 192.168.0.100。
+MAC_HOST="${MAC_HOST:-192.168.0.100}"
 MAC_PROJECT_DIR="${MAC_PROJECT_DIR:-aishouhu/AIP}"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new)
 CORE_DIR="${MAC_PROJECT_DIR}/ios/Packages/AiShouHuCore"

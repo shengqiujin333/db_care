@@ -1,0 +1,46 @@
+### script: uitest_build.sh
+=== xcodebuild -list (harness) ===
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -list -project UITestHarness.xcodeproj
+
+Information about project "UITestHarness":
+    Targets:
+        UITestHarness
+
+    Build Configurations:
+        Debug
+        Release
+
+    If no build configuration is specified and -scheme is not passed then "Release" is used.
+
+    Schemes:
+        UITestHarness
+
+=== build-for-testing ===
+    cd /tmp/uitestharness
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/Frameworks
+
+Copy /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/Frameworks/XCTest.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'UITestHarness' from project 'UITestHarness')
+    cd /tmp/uitestharness
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/Frameworks
+
+Copy /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'UITestHarness' from project 'UITestHarness')
+    cd /tmp/uitestharness
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/Frameworks
+
+Copy /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/Frameworks/Testing.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'UITestHarness' from project 'UITestHarness')
+    cd /tmp/uitestharness
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/Frameworks
+
+RegisterExecutionPolicyException /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest (in target 'UITestHarness' from project 'UITestHarness')
+    cd /tmp/uitestharness
+    builtin-RegisterExecutionPolicyException /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest
+
+Touch /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest (in target 'UITestHarness' from project 'UITestHarness')
+    cd /tmp/uitestharness
+    /usr/bin/touch -c /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest
+
+** TEST BUILD SUCCEEDED **
+
+
+[EXIT 0] [elapsed 28.6s]

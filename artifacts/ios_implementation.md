@@ -5,7 +5,8 @@
 `artifacts/test_environment_plan_mobile.md`、`dengbei_care/app/src/main/AndroidManifest.xml`、
 `dengbei_care/app/src/main/res/values/colors.xml`、`dimens.xml`、`strings.xml`。
 范围：仅当前指派项 `dengbei14/ios/project-scaffold/v1`；BLE 链路、MQTT/上传、报警/静音、完整 UI、
-早起报告、受控测试夹具、Mac 构建安装均未在本轮实现，也未用任何方式宣称通过。
+早起报告与受控测试夹具未在本轮实现。Mac 侧的工程重建、Core 宿主测试与模拟器 UI 自测已在
+2026-12-02 的后续调用中实际执行，结果见第 9 节；真机安装与签名分发仍未执行。
 兼容面：GATT UUID、AES/ECB、帧布局与 16 B 对齐、容量 9 台/160 B、0xA1 布局、MQTT topic 与载荷、
 HTTP 字段、SQLite 三表语义、告警阈值/文案、偏好键名——本轮只写入类型与常量，未改动任何既有端，
 也未修改 Android/固件/网关/服务源码。
@@ -98,19 +99,22 @@ HTTP 字段、SQLite 三表语义、告警阈值/文案、偏好键名——本�
 | 清单读回 | 逐条检查 `file_manifest.txt` 中新增路径是否存在 | 新增 42 条路径全部存在；`ios/` 下所有文件均被单独列出或被 `Assets.xcassets/` 目录条目覆盖 |
 | 资源与图标 | 生成脚本 + PIL 读取 | 9 个 AppIcon PNG + 1024 营销图；1024 图为 RGB（无 alpha）；12 个 colorset（含深色变体）与 AccentColor/LaunchBackground |
 | 法律文本一致性 | `md5sum` 对比 `dengbei_care/app/src/main/assets/privacy_policy.html` 与副本 | `74e3a1921d8dd877a92ab428aabe89fd` 一致 |
-| 同步脚本可用性 | `bash scripts/ios/sync_to_mac.sh` | 按设计在 SSH 认证处退出码 3，原始错误：`mac@192.168.0.103: Permission denied (publickey,password,keyboard-interactive).` |
+| 同步脚本可用性 | `bash scripts/ios/sync_to_mac.sh` | 按设计在 SSH 认证处退出码 3，原始错误：`mac@192.168.0.103: Permission denied (publickey,password,keyboard-interactive).`（2026-11-29 当场；地址其后变化，见第 8 节） |
 | 清单校验脚本 | `scripts/check_file_manifest.py` | 该脚本在本仓库不存在（`scripts/` 只有 2 个证书脚本 + 本轮的 `ios/`），未能执行其正式检查；已用本地读回脚本核对新增路径均存在 |
 | 敏感信息扫描 | 检查新增文件 | 未出现 AES 密钥、MQTT 口令、CA 私钥、真实 Team/证书；`Signing.example.xcconfig` 仅占位 |
 
-## 5. 未执行项与条件（不得写成通过）
+## 5. 验证状态（当前有效状态见第 9 节）
+
+11-29 首次交付里，Mac 侧命令只到同步脚本的认证失败；2026-12-02 拿到 Mac 访问条件后已实际执行
+`xcodebuild -list`、原失败命令重建（含清空 DerivedData 的干净重建）、`swift test`、SPM 实际解析、
+`plutil -lint`、`-showBuildSettings` 与模拟器 UI 自测，结果见第 9 节。下表只保留仍未执行的项目。
 
 | 项目 | 状态 | 原因/条件 |
 |---|---|---|
-| `xcodebuild -list` 读出 app scheme | NOT EXECUTED | Windows 主机无 Xcode；Mac `mac@192.168.0.103` 可达但无可用 SSH 认证（原始错误见第 4 节） |
-| `swift test`（AiShouHuCore） | NOT EXECUTED | 本机无 Swift 工具链，且无法登录 Mac；测试代码未编译执行 |
-| CocoaMQTT SPM 实际解析 | NOT EXECUTED | 同上；`Package.resolved` 的修订取自上游 tag（`git ls-remote`），需 Mac 首次解析确认并记录 |
-| 真机安装、启动、隐私/权限流程 | NOT EXECUTED | 需要 Mac 构建产物、签名身份（Team/证书/描述文件）与已配对 iPhone；当前均未确认 |
-| iOS 14 最低版本兼容性 | NOT EXECUTED | 需 Mac 的 Xcode/SDK 与目标 iPhone OS 实际版本；若冲突按设计记录并提交产品决定，不提高最低版本 |
+| 真机安装/启动、真机隐私与权限流程 | NOT EXECUTED | 操作者明确“iPhone 暂未连接”；无配对设备与签名身份，模拟器结果不计为真机验收 |
+| 签名、Team、Archive/IPA 分发 | NOT EXECUTED | 本轮构建用 `CODE_SIGNING_ALLOWED=NO`；仓库无 Team/证书/描述文件，签名属后续 `build-install/v1` |
+| iOS 14 运行时兼容 | NOT EXECUTED | 部署目标 14.0 已由构建设置与产物 `MinimumOSVersion` 证实；Mac 仅装 iOS 18.6 模拟器运行时，未在 iOS 14 系统上运行 |
+| Release 配置构建 | NOT EXECUTED | 本项验收只要求 Debug；Release 未构建 |
 
 Mac 侧执行命令与判据：`bash scripts/ios/sync_to_mac.sh` → `bash scripts/ios/run_core_tests_on_mac.sh`
 → `bash scripts/ios/build_install_on_mac.sh`；任一步失败按原始错误记录，不跳步宣称通过。
@@ -128,3 +132,65 @@ Mac 侧执行命令与判据：`bash scripts/ios/sync_to_mac.sh` → `bash scrip
   Info.plist 键集合、xcconfig 注入、无占位 0 值”逐条核验；Mac 构建与真机安装的条件缺项见第 5 节。
 - 后续增量：`local-data/v1`（设备簿/参数/SQLite/待发箱/倒计时）、`ble-link/v1`、`mqtt-upload/v1`、
   `alarm-silence/v1`、`ui-parity/v1`、`report-background/v1`、`integration-fixture/v1`、`build-install/v1`。
+
+## 8. 2026-12-02 上午复检（IOS-SCAFFOLD-D01 重建尝试，当时被 SSH 认证阻断）
+
+本节记录的是当天上午**未拿到 Mac 凭据时**的尝试，保留为历史；其结论已被第 9 节的实际执行取代。
+详细原始输出：`evidence/ios_scaffold_recheck_20261202/attempt_log.md`、`checks.txt`。
+
+| 项 | 结果 |
+|---|---|
+| 源码修复 | 仍在位：`LegalDocumentView.swift` SHA-256 `b7bb9dfd…9891`，`let binding = $loadFailed`；本轮无需再改 |
+| 工程基线未被动过 | `project.pbxproj` / `Package.resolved` / `Package.swift` / `Info.plist` 摘要与 2026-11-29 完全一致 |
+| 静态结构校验 | 复跑 49 项，49 通过（仅结构层，不代替构建） |
+| 部署目标/xcconfig/Info.plist/entitlements/SPM 固定版本 | 逐项复核与设计一致（iOS 14.0、com.jinyuni.aishouhu、1.9/10、空 entitlements、CocoaMQTT 2.4.2 + Starscream 4.0.8 + MqttCocoaAsyncSocket 1.0.8） |
+| `xcodebuild -list` / 原失败命令重建 / `swift test` / SPM 实际解析 | **NOT EXECUTED**：Mac SSH 认证不可用 |
+| 运行时隐私/权限/三页签 | **NOT EXECUTED**：无构建产物 |
+
+Mac 侧实测条件：原记录地址 `192.168.0.103` 现为本机 Windows 地址（`Connection refused`）；同网段 ARP+ping 确认的 `192.168.0.100:22` 开放（`SSH-2.0-OpenSSH_9.9`），但 `mac` 用户 `BatchMode` 登录为 `Permission denied (publickey,password,keyboard-interactive)`，环境无 `MAC_SSH_PASSWORD`/`MAC_SSH_KEY`。本机无 `swift`/`swiftc`/`xcodebuild`，无法本地替代。
+
+因此本次**不声明** `BUILD SUCCEEDED`、不声明 Core 测试当前通过、不声明任何运行时验收通过；等待可用的 Mac SSH 认证后按 `attempt_log.md` 第 7 节原命令重跑。同时已将 `scripts/ios/*.sh` 的默认 `MAC_HOST` 从失效的 `192.168.0.103` 更正为实测的 `192.168.0.100`（仅默认值与注释，`bash -n` 通过，实跑仍在认证处退出 3）。
+
+
+## 9. 2026-12-02 11:20–12:00 实际执行（Mac 已登录，IOS-SCAFFOLD-D01 关闭）
+
+操作者提供 Mac 访问条件后，本能力在 Mac 上完成源码同步、构建、Core 宿主测试、SPM 解析核对与模拟器 UI 自测。
+所有原始输出在 `evidence/ios_scaffold_recheck_20261202/`，汇总报告 `verification_report_20261202.md`。
+
+**环境事实**：Mac `mac@192.168.0.100`（口令由操作者本次提供，只用于本次连接，未写入仓库/证据/日志）；
+macOS 15.5（24F74）、Xcode 16.4（16F6）、iPhoneOS SDK 18.5、模拟器运行时 iOS 18.6。
+远端工作目录 `/Users/mac/aishouhu/AIP`，本轮上传 5 个文件（`LegalDocumentView.swift`、`ios/README.md`、3 个 `scripts/ios/*.sh`），
+其余 63 个 `ios/` 文件与 11-29 版本逐字节一致（SHA-256 比对）。
+
+| 验收项 | 实际结果 | 证据 |
+|---|---|---|
+| `xcodebuild -list` | 退出码 0；Targets `AiShouHu`；Schemes `AiShouHu`、`AiShouHuCore`；解析出 CocoaMQTT 2.4.2 / AiShouHuCore(local) / Starscream 4.0.8 / MqttCocoaAsyncSocket 1.0.8 | `xcodebuild_list.log` |
+| 原失败命令重建（保留 11-29 DerivedData） | 退出码 0，`** BUILD SUCCEEDED **`，17.3 s；日志中 `SwiftCompile … LegalDocumentView.swift` 实际执行，0 error，1 条 AppIntents 元数据跳过 warning | `xcodebuild_app_debug.log` |
+| 同一命令 + 清空 DerivedData 干净重建 | 退出码 0，`** BUILD SUCCEEDED **`，60.9 s，98 次 `SwiftCompile`，0 error | `xcodebuild_app_debug_clean.log` |
+| AiShouHuCore `swift test` | `Executed 21 tests, with 0 failures`（增量 7.1 s）；再执行 `swift package clean` + `rm -rf .build` 后干净重跑仍 21/0 | `swift_test.log`、`swift_test_clean.log` |
+| SPM 实际解析与 `Package.resolved` | DerivedData `workspace-state.json` 修订 `236ff06…`(2.4.2)、`c6bfd1a…`(4.0.8)、`ce3e186…`(1.0.8)；仓库 `Package.resolved` SHA-256 与 11-29 相同，未被解析改写 | `built_app_inspection.log` |
+| 部署目标/身份注入 | `IPHONEOS_DEPLOYMENT_TARGET=14.0`、`PRODUCT_BUNDLE_IDENTIFIER=com.jinyuni.aishouhu`、`MARKETING_VERSION=1.9`、`CURRENT_PROJECT_VERSION=10`、`TARGETED_DEVICE_FAMILY=1`、`SUPPORTS_MACCATALYST=NO`、`SDKROOT=iPhoneOS18.5`、`DEVELOPMENT_TEAM` 为空未下发 | `build_settings.log` |
+| Info.plist / entitlements | `plutil -lint` 三项 OK；产物 Info.plist 含 `NSBluetoothAlwaysUsageDescription`、`NSCameraUsageDescription`、4 个 `UIBackgroundModes`、已展开的 2 个 BGTask 标识、`NSAllowsArbitraryLoads=true`、`MinimumOSVersion=14.0`、`CFBundleVersion=10`、`CFBundleShortVersionString=1.9`、`UIDeviceFamily=[1]`；无位置/健康/麦克风/通讯录键；entitlements 为空字典 | `plutil_lint.log`、`built_app_inspection.log` |
+| 首次启动隐私页 | 模拟器构建安装启动；截图 OCR 得到隐私/服务条款入口、“同意并继续/不同意”与“不同意将退出应用，且不会请求任何系统权限” | `simulator_build_launch.log`、`screenshots/A_01.png`、`ocr_first_launch.log` |
+| 同意后才请求权限 | XCUITest：同意前无系统弹窗；点“同意并继续”后出现系统通知弹窗并点到“允许”（`com.apple.springboard`），随后进入三页签 | `uitest_A_consent_shell.log` |
+| 三页签/空态/无伪造读数 | 首页/设定/我的三页签均可达；空态“还没有传感器/去添加”；首页无任何 `℃`/`%RH` 读数（不出现伪造 0℃/0%RH） | `uitest_A_consent_shell.log`、`ocr_simulator_screens.log` |
+| 拒绝通知后的降级与不重复弹窗 | 点“不允许”后首页出现“通知权限未授予…/打开系统设置”；重启后不再弹系统弹窗且降级提示仍在 | `uitest_B_denied_degraded.log`、`screenshots/B_07/B_08` |
+| 不同意路径 | 截图记录可见提示“您需要同意隐私政策才能继续使用应用”；无任何系统弹窗；进程退出（`wait(.notRunning)` 通过）；测试后 app 容器无 `privacy_policy_accepted` 键、无残留进程 | `uitest_C_decline_exit.log`、`screenshots/C_09` |
+| 设备卡片占位（夹具注入设备簿） | 预置 `macid_name_map` 夹具后设备卡片显示 `--℃ / --%RH` 与“尚未收到读数”，无 0℃/0%RH，三页签可见 | `uitest_D_device_placeholder.log`、`screenshots/D_10` |
+| 法律文本（D01 视图）运行时可打开 | 隐私政策、服务条款均渲染出正文，未落入“无法打开…”错误态 | `uitest_E_legal_docs.log`、`screenshots/E_11/E_12` |
+
+**运行时自测工具说明**：UI 自动化用独立测试工程（`/tmp/uitestharness`，源码与运行脚本保存在
+`evidence/ios_scaffold_recheck_20261202/uitest_harness/`），通过 `XCUIApplication(bundleIdentifier:)` 驱动已安装的
+App，**没有向产品工程添加测试 target、测试入口或调试开关**，因此正式 archive/IPA 无需排除任何测试专用代码
+（排除配置不适用，因为没有新增）。该测试工程不属于产品源码，也未进入 IPA。
+
+**模拟器与真机边界**：以上运行时结果全部来自 iPhone 16 Pro / iOS 18.6 模拟器。模拟器无蓝牙硬件，
+`CBCentralManager` 状态为 `unsupported`，因此“蓝牙已关闭”提示是降级分支可渲染的证据，**不是**真机蓝牙拒绝/关闭验收；
+通知弹窗是真实系统权限面板，但仅覆盖模拟器。真机安装、真机权限、签名/分发仍未执行。
+
+**一次工具性失败（如实记录）**：`testLegalDocumentsOpenFromConsent` 首跑（11:56）在测试运行器启动阶段崩溃
+（`UITestHarness-Runner … Early unexpected exit … Hash table corrupted`），同一二进制与代码在 11:58 重跑通过；
+判定为 Xcode/模拟器测试运行器的偶发启动失败，不是被测 App 缺陷。首跑原始日志已被重跑覆盖，此处只保留结论。
+
+**未修改**：Android/固件/网关/服务源码；`ios/` 下 Swift 源码、Info.plist、entitlements、`Base.xcconfig`、
+部署目标、SPM 依赖与 `Package.resolved`、pbxproj、法律文本均未改动（本轮只上传既有内容 + 改 README 与脚本默认地址）。

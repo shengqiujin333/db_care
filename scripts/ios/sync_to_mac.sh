@@ -2,13 +2,15 @@
 # 把当前仓库的 iOS 工程与脚本同步到已授权的 Mac。
 # 只做传输与身份记录：不创建分支、不在 Mac 上改源码、不写凭据。
 # 用法：bash scripts/ios/sync_to_mac.sh
-# 可用环境变量：MAC_USER（默认 mac）、MAC_HOST（默认 192.168.0.103）、
+# 可用环境变量：MAC_USER（默认 mac）、MAC_HOST（默认 192.168.0.100）、
 #              MAC_PROJECT_DIR（默认 aishouhu/AIP，相对 Mac 用户主目录）
+# MAC_HOST 为 DHCP 地址：2026-12-02 实测 192.168.0.100 开放 SSH，原 192.168.0.103 已被
+# Windows 开发机占用；主机地址变化时用 MAC_HOST 覆盖，不要沿用旧值。
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MAC_USER="${MAC_USER:-mac}"
-MAC_HOST="${MAC_HOST:-192.168.0.103}"
+MAC_HOST="${MAC_HOST:-192.168.0.100}"
 MAC_PROJECT_DIR="${MAC_PROJECT_DIR:-aishouhu/AIP}"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new)
 

@@ -1,0 +1,66 @@
+### script: uitest_run_C.sh
+device=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7 app=/tmp/aishouhu_dd_sim/Build/Products/Debug-iphonesimulator/AiShouHu.app test=testDeclineExitsWithoutRequestingPermissions
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== fresh install (clears app data) ===
+=== run testDeclineExitsWithoutRequestingPermissions ===
+    builtin-infoPlistUtility /tmp/uitest_dd/Build/Intermediates.noindex/UITestHarness.build/Debug-iphonesimulator/UITestHarness.build/empty-UITestHarness.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/uitest_dd/Build/Intermediates.noindex/UITestHarness.build/Debug-iphonesimulator/UITestHarness.build/ProductTypeInfoPlistAdditions.plist -o /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/Info.plist
+
+CopySwiftLibs /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest (in target 'UITestHarness' from project 'UITestHarness')
+    cd /tmp/uitestharness
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/UITestHarness --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/Frameworks --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/PlugIns --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/SystemExtensions --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/uitest_dd/Build/Intermediates.noindex/UITestHarness.build/Debug-iphonesimulator/UITestHarness.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-02 11:48:34.415447+0800 UITestHarness-Runner[17707:1667834] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-02 11:48:35.843.
+Test Suite 'UITestHarness.xctest' started at 2026-12-02 11:48:35.845.
+Test Suite 'ShellUITests' started at 2026-12-02 11:48:35.846.
+Test Case '-[UITestHarness.ShellUITests testDeclineExitsWithoutRequestingPermissions]' started.
+    t =     0.00s Start Test at 2026-12-02 11:48:35.848
+    t =     0.14s Set Up
+    t =     0.16s Open com.jinyuni.aishouhu
+    t =     0.17s     Launch com.jinyuni.aishouhu
+    t =     0.46s         Setting up automation session
+    t =     2.82s         Wait for com.jinyuni.aishouhu to idle
+    t =     4.95s Waiting 15.0s for "不同意" Button to exist
+    t =     5.98s     Checking `Expect predicate `existsNoRetry == 1` for object "不同意" Button`
+    t =     5.98s         Checking existence of `"不同意" Button`
+    t =     6.11s Tap "不同意" Button
+    t =     6.12s     Wait for com.jinyuni.aishouhu to idle
+    t =     6.13s     Find the "不同意" Button
+    t =     6.16s     Check for interrupting elements affecting "不同意" Button
+    t =     6.20s     Synthesize event
+    t =     6.54s     Wait for com.jinyuni.aishouhu to idle
+    t =     6.76s Added attachment named '09_decline_notice'
+    t =     6.77s Get number of matches for: Descendants matching type Alert
+    t =     6.85s Wait for com.jinyuni.aishouhu to become Not Running
+    t =     7.64s Tear Down
+    t =     7.71s Checking for crash reports corresponding to unexpected termination of com.jinyuni.aishouhu
+Test Case '-[UITestHarness.ShellUITests testDeclineExitsWithoutRequestingPermissions]' passed (27.723 seconds).
+Test Suite 'ShellUITests' passed at 2026-12-02 11:49:03.570.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.723 (27.724) seconds
+Test Suite 'UITestHarness.xctest' passed at 2026-12-02 11:49:03.572.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.723 (27.727) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 11:49:03.573.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.723 (27.730) seconds
+2026-12-02 11:49:03.890 xcodebuild[17692:1667466] [MT] IDETestOperationsObserverDebug: 35.253 elapsed -- Testing started completed.
+2026-12-02 11:49:03.890 xcodebuild[17692:1667466] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 11:49:03.890 xcodebuild[17692:1667466] [MT] IDETestOperationsObserverDebug: 35.253 sec, +35.253 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/uitest_result_testDeclineExitsWithoutRequestingPermissions.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+=== container prefs after test (decline must not persist consent) ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/19F57C83-731C-4C0B-A648-3C668B7F0CC2
+File Doesn't Exist, Will Create: /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/19F57C83-731C-4C0B-A648-3C668B7F0CC2/Library/Preferences/com.jinyuni.aishouhu.plist
+Dict {
+}
+=== app process state ===
+NO_AISHOUHU_PROCESS
+
+[EXIT 0] [elapsed 48.1s]

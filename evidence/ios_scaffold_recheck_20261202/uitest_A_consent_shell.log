@@ -1,0 +1,69 @@
+### script: uitest_run_A.sh
+device=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7 app=/tmp/aishouhu_dd_sim/Build/Products/Debug-iphonesimulator/AiShouHu.app test=testAcceptConsentAndShell
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+    iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7) (Booted) 
+=== fresh install (clears app data) ===
+=== run testAcceptConsentAndShell ===
+    t =    11.99s Get number of matches for: Elements containing elements matching predicate 'label CONTAINS "%RH"'
+    t =    12.21s Added attachment named '03_home_three_tabs'
+    t =    12.21s Tap "设定" Button
+    t =    12.21s     Wait for com.jinyuni.aishouhu to idle
+    t =    12.22s     Find the "设定" Button
+    t =    12.26s     Check for interrupting elements affecting "slider.horizontal.3" Button
+    t =    12.31s     Synthesize event
+    t =    12.64s     Wait for com.jinyuni.aishouhu to idle
+    t =    13.03s Waiting 8.0s for "设定" NavigationBar to exist
+    t =    14.06s     Checking `Expect predicate `existsNoRetry == 1` for object "设定" NavigationBar`
+    t =    14.06s         Checking existence of `"设定" NavigationBar`
+    t =    14.47s Added attachment named '04_settings_tab'
+    t =    14.48s Tap "我的" Button
+    t =    14.48s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.48s     Find the "我的" Button
+    t =    14.60s     Check for interrupting elements affecting "person.crop.circle" Button
+    t =    14.72s     Synthesize event
+    t =    15.05s     Wait for com.jinyuni.aishouhu to idle
+    t =    15.28s Waiting 8.0s for "我的" NavigationBar to exist
+    t =    16.32s     Checking `Expect predicate `existsNoRetry == 1` for object "我的" NavigationBar`
+    t =    16.33s         Checking existence of `"我的" NavigationBar`
+    t =    16.78s Added attachment named '05_profile_tab'
+    t =    16.78s Tap "首页" Button
+    t =    16.78s     Wait for com.jinyuni.aishouhu to idle
+    t =    16.79s     Find the "首页" Button
+    t =    16.94s     Check for interrupting elements affecting "house.fill" Button
+    t =    17.11s     Synthesize event
+    t =    17.44s     Wait for com.jinyuni.aishouhu to idle
+    t =    17.99s Waiting 8.0s for "还没有传感器" StaticText to exist
+    t =    19.04s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    19.04s         Checking existence of `"还没有传感器" StaticText`
+    t =    19.28s Added attachment named '06_home_back'
+    t =    19.28s Tear Down
+Test Case '-[UITestHarness.ShellUITests testAcceptConsentAndShell]' passed (19.540 seconds).
+Test Suite 'ShellUITests' passed at 2026-12-02 11:44:33.935.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.540 (19.542) seconds
+Test Suite 'UITestHarness.xctest' passed at 2026-12-02 11:44:33.937.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.540 (19.545) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 11:44:33.938.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.540 (19.548) seconds
+2026-12-02 11:44:34.282 xcodebuild[17446:1659127] [MT] IDETestOperationsObserverDebug: 27.038 elapsed -- Testing started completed.
+2026-12-02 11:44:34.282 xcodebuild[17446:1659127] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 11:44:34.282 xcodebuild[17446:1659127] [MT] IDETestOperationsObserverDebug: 27.038 sec, +27.038 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/uitest_result_testAcceptConsentAndShell.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+=== container prefs after test ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/A519B706-7E6C-4FAE-8348-DBE066E7AC33
+total 8
+drwxr-xr-x  3 mac  staff   96 Dec  2 11:44 .
+drwxr-xr-x  6 mac  staff  192 Dec  2 11:44 ..
+-rw-------  1 mac  staff   73 Dec  2 11:44 com.jinyuni.aishouhu.plist
+Dict {
+    privacy_policy_accepted = true
+}
+
+[EXIT 0] [elapsed 40.3s]

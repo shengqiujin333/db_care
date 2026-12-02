@@ -85,3 +85,21 @@ DispatchQueue.main.async { binding.wrappedValue = true }   // Bool 无 wrappedVa
 
 - 当前运行在 Android 泳道（`android_repair` → `android_engineer.android_integration_debug`），而工作流同时存在 iOS 泳道节点 `ios_repair`（`ios_engineer.ios_integration_debug`）与 `ios_implement`；本项的 `IMPLEMENTED` 记录归在 `android_engineer.android_implementation`。本次按 Runtime 已下发的当前任务与“该项实现产物由本泳道产出”的事实完成修复；若规划意图是 iOS 泳道归属，请由 Runtime 更正派发，本记录不代替该决定。
 - 本轮“Operator recovery instruction：网络已恢复，重试当前 Android 构建”与本工作项（iOS 脚手架）无关，未执行；Android 构建重试属 `android_release` 节点职责，需由其按当前候选重新执行，此处仅记录输入不一致。
+
+
+## 8. 2026-12-02 复验结果（IOS-SCAFFOLD-D01 关闭）
+
+修复后首次在 Mac 上完成的实测（环境 macOS 15.5 / Xcode 16.4 / iPhoneOS SDK 18.5，源码
+`LegalDocumentView.swift` SHA-256 `b7bb9dfd…9891` = 修复版）：
+
+| 复测项 | 结果 |
+|---|---|
+| 原失败命令（`/tmp/aishouhu_dd`、`CODE_SIGNING_ALLOWED=NO`） | 退出码 0，`BUILD SUCCEEDED`；日志确认 `LegalDocumentView.swift` 实际参与编译，0 error |
+| 清空 DerivedData 干净重建 | 退出码 0，98 次 SwiftCompile，0 error |
+| 法律文本运行时路径 | 模拟器 XCUITest 打开隐私政策/服务条款，均渲染正文，未落入“无法打开…”错误态 |
+| 回归 | `xcodebuild -list` 仍列出 `AiShouHu`/`AiShouHuCore`；`swift test` 21/0（含干净重跑）；Info.plist/entitlements/`Package.resolved` 摘要未变 |
+
+结论：原编译错误未复现，也未暴露新的编译错误。原始日志、截图与复现步骤见
+`evidence/ios_scaffold_recheck_20261202/verification_report_20261202.md`。
+残余边界：真机安装与签名分发未执行（iPhone 未连接、无签名身份），属后续 `ios_build` 工作项；
+本记录不代替独立软件验证的最终判定。

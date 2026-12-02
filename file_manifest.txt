@@ -121,8 +121,8 @@ artifacts/health_evidence_reliability_8883.yaml | active | HealthEvidence 指针
 artifacts/health_evidence_reliability_upload_contract.yaml | active | HealthEvidence 指针：上传受理修复后健康证据逐项判定
 artifacts/interface_contract.md | active | 系统架构：IC-002 v4.0，撤旧1/3强制要求、保留无光判据未决；兼容RF/BLE/平台，明确160B容量与完整读取、占位、观测时间、错误分类及服务闭合条件
 artifacts/ios_architecture.yaml | active | iOS 工程：IA-002 rev 2 原生 iOS App 方案（复核 IA-001，Android 1.9 行为对等、BLE/MQTT/HTTP/SQLite/告警/守护/报告契约、iOS 平台适配与真机验证边界；新增读取终态判定顺序、READ_INVALID/READ_INCOMPLETE 拆分、无 MTU_TOO_SMALL、I-FINAL/I-TEST 交付身份与 TestFixture 契约；含当前脚手架/D01 修复未重建事实、未决条件与交接；无构建/设备操作）
-artifacts/ios_implementation.md | active | iOS 实现记录 IIMPL-001（增量 1 project-scaffold）：工程/包/配置/资源清单、关键决策、已执行与未执行的构建与宿主测试、Mac 认证实际错误、已知差异与交接
-artifacts/ios_scaffold_fix.md | active | iOS 脚手架缺陷修复记录（IOS-SCAFFOLD-D01）：原失败/复现命令、Binding 投影误用根因、单行修复与修改前后 SHA-256、静态自测项、未执行 Mac 构建的具体缺项与复测命令、索引状态与路由观察
+artifacts/ios_implementation.md | active | iOS 实现交接：工程结构与设计对应、身份/依赖/权限配置、实现侧自检项，以及 2026-12-02 在 Mac 上完成 xcodebuild 重建（含干净重建）、swift test 21/0、SPM 解析核对与模拟器 UI 自测的实际结果和未验证边界（IOS-SCAFFOLD-D01 关闭）
+artifacts/ios_scaffold_fix.md | active | iOS 脚手架缺陷修复记录（IOS-SCAFFOLD-D01）：原失败/复现命令、Binding 投影误用根因、单行修复与修改前后 SHA-256、静态自测项、索引状态与路由观察；第 8 节记录 2026-12-02 在 Mac 上的复验结果（原命令与干净重建均 BUILD SUCCEEDED、法律文本运行时可打开、回归通过）与残余边界
 artifacts/ios_tasks.yaml | active | iOS 工程：iOS 实现任务清单（9 项：脚手架/D01 重建、数据层、BLE、MQTT/上传、报警/静音、UI、报告/后台、集成与 I-TEST 夹具、I-FINAL/I-TEST 构建签名安装；含 objective/input_refs/acceptance/metadata、稳定项身份、验证引用与条件）
 artifacts/monitoring_reliability_8883.yaml | active | MonitoringArtifact 指针：证书变更后可靠性观测与监控方案
 artifacts/monitoring_reliability_upload_contract.yaml | active | MonitoringArtifact 指针：上传受理修复后可靠性观测与监控方案
@@ -2621,6 +2621,61 @@ evidence/ios_scaffold_20261129/xcodebuild_build_full.log | active | Mac App targ
 evidence/ios_scaffold_20261129/xcodebuild_list.txt | active | Mac xcodebuild -list 原始输出：Targets AiShouHu、Schemes AiShouHu/AiShouHuCore、SPM 实际解析版本
 evidence/ios_scaffold_failure_analysis_20261129/ | active | iOS 工程脚手架失败分析证据目录（dengbei14/ios/project-scaffold/v1）：原始 TEST_FAIL 版本核对、编译失败机制、竞争假设与复验目标
 evidence/ios_scaffold_failure_analysis_20261129/triage.md | active | iOS 脚手架失败归因报告：确认 IOS-SCAFFOLD-D01 为 LegalDocumentView.swift:83-84 的 Binding 投影误用（同版本原始日志 + 源码复核）；排除环境/测试/工具因素；结论 REPAIR_REQUIRED，返工对象与复验命令明确
+evidence/ios_scaffold_recheck_20261202/ | active | iOS 工程基线复验证据目录（dengbei14/ios/project-scaffold/v1，2026-12-02）：上午 SSH 认证缺失时的可达性实测与静态复核，以及拿到 Mac 访问条件后的 xcodebuild/swift test/SPM 解析/Info.plist/模拟器 UI 自测原始输出与截图
+evidence/ios_scaffold_recheck_20261202/access_check_20261202b.txt | active | 2026-12-02 第二轮 Mac 访问条件复核原始输出：192.168.0.100 端口/SSH/屏幕共享 banner、BatchMode 认证拒绝、受口令保护私钥与 ssh-agent 状态、环境变量缺失、sync 脚本退出码 3、静态 49/49 与关键文件 SHA-256（不含任何凭据）
+evidence/ios_scaffold_recheck_20261202/attempt_log.md | active | iOS 脚手架复检全过程记录：Binding 修复仍在位与关键文件摘要、49/49 静态校验、scripts/ios 默认 Mac 地址更正、SSH 认证缺失时两轮未执行的真实原因与复测步骤，以及拿到访问条件后完成构建/单测/模拟器 UI 自测的结论（详见 verification_report_20261202.md）
+evidence/ios_scaffold_recheck_20261202/build_settings.log | active | `xcodebuild -showBuildSettings` 关键有效值：部署目标 14.0、Bundle ID/版本 1.9/构建号 10、entitlements 与 Info.plist 路径、iPhoneOS18.5 SDK、设备族 1、无 Catalyst
+evidence/ios_scaffold_recheck_20261202/built_app_inspection.log | active | 构建产物核对：AiShouHu.app Info.plist 全部键值（权限/后台模式/BGTask 展开/ATS/最低版本）、空 entitlements、DerivedData workspace-state.json 的 SPM 修订、产物目录内容
+evidence/ios_scaffold_recheck_20261202/checks.txt | active | 2026-12-02 复检原始命令输出：本机地址/ARP/ping、192.168.0.100 SSH banner 与认证拒绝、凭据存在性、脚本语法与实跑退出码、关键文件 SHA-256、Info.plist/entitlements 解析、SPM 固定版本
+evidence/ios_scaffold_recheck_20261202/final_source_hashes.log | active | 构建后 Mac 侧关键源码/配置 SHA-256 复核：LegalDocumentView.swift、project.pbxproj、Info.plist、Package.swift、Package.resolved、Base.xcconfig、entitlements 与仓库逐字节一致；产物仍在 /tmp/aishouhu_dd_clean，产品工程目录无测试工程残留
+evidence/ios_scaffold_recheck_20261202/gui_access_check.log | active | 说明性证据：尝试用 osascript/System Events 直接点击模拟器窗口时超时（无辅助功能授权），因此改用独立 XCUITest 工程做界面驱动
+evidence/ios_scaffold_recheck_20261202/ocr_first_launch.log | active | 上述首屏截图的本地 OCR 文本：隐私/服务条款入口、同意/不同意按钮与退出说明
+evidence/ios_scaffold_recheck_20261202/ocr_legal_docs.log | active | 隐私政策/服务条款页截图的 OCR 文本：正文实际渲染，非错误态
+evidence/ios_scaffold_recheck_20261202/ocr_simulator_screens.log | active | 5 个 UI 用例截图的本地 OCR 文本：三页签、降级提示、拒绝通知、不同意提示、-- 占位等界面文字（与测试日志互为佐证）
+evidence/ios_scaffold_recheck_20261202/plutil_lint.log | active | Mac `plutil -lint` 原始输出：Info.plist、AiShouHu.entitlements、project.pbxproj 均 OK
+evidence/ios_scaffold_recheck_20261202/screenshots/ | active | UI 自测截图（12 张 PNG）：A_01 首次同意页、A_02/A_03 同意后首页、A_04 设定、A_05 我的、A_06 返回首页、B_07 拒绝通知降级、B_08 重启不重复弹窗、C_09 不同意提示、D_10 设备 -- 占位、E_11 隐私政策、E_12 服务条款
+evidence/ios_scaffold_recheck_20261202/screenshots/A_01.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/A_02.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/A_03.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/A_04.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/A_05.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/A_06.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/B_07_notification_denied.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/B_08_relaunch_no_repeat.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/C_09_decline_notice.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/D_10_device_card.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/E_11_privacy_policy.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/screenshots/E_12_terms.png | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/sim_first_launch_privacy.png | active | 首次启动隐私同意页模拟器截图（安装后直接启动，未预置任何偏好）
+evidence/ios_scaffold_recheck_20261202/sim_tools_check.log | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/simulator_build_launch.log | active | 模拟器目标构建 + simctl 安装/启动原始日志：BUILD SUCCEEDED、launch pid、首屏截图写入（运行时的可安装产物来源）
+evidence/ios_scaffold_recheck_20261202/simulator_inventory.log | active | Mac 模拟器清单：仅 iOS 18.6 运行时；iPhone 16 Pro 等可用设备；Xcode 16.4 与 iPhoneOS18.5/iphonesimulator18.5 SDK
+evidence/ios_scaffold_recheck_20261202/simulator_inventory2.log | active | 复测中途的模拟器清单复查：设备仍为 Booted，用于排除设备被删除导致的 `Invalid device` 误判
+evidence/ios_scaffold_recheck_20261202/swift_test.log | active | Mac `swift test`（AiShouHuCore）原始输出：Executed 21 tests, with 0 failures
+evidence/ios_scaffold_recheck_20261202/swift_test_clean.log | active | 执行 `swift package clean` 与删除 .build 后的干净重跑：仍 21 tests / 0 failures
+evidence/ios_scaffold_recheck_20261202/uitest_A_consent_shell.log | active | UI 用例 A 原始日志：同意前无系统弹窗、同意后系统通知弹窗点“允许”、三页签可达、空态、首页无任何温湿度读数；PASS 19.5 s
+evidence/ios_scaffold_recheck_20261202/uitest_B_denied_degraded.log | active | UI 用例 B 原始日志：拒绝通知后可见降级提示、重启不再弹窗且提示仍在、蓝牙不可用降级提示；PASS 25.6 s
+evidence/ios_scaffold_recheck_20261202/uitest_C_decline_exit.log | active | UI 用例 C 原始日志：不同意路径的进程退出断言通过；测试后 app 容器无privacy_policy_accepted 键、无残留进程；PASS 27.7 s
+evidence/ios_scaffold_recheck_20261202/uitest_D_device_placeholder.log | active | UI 用例 D 原始日志：预置设备簿夹具后设备卡片显示 --℃/--%RH、无 0 值；PASS 7.2 s
+evidence/ios_scaffold_recheck_20261202/uitest_E_legal_docs.log | active | UI 用例 E 原始日志：隐私政策与服务条款在 WKWebView 渲染出正文、未进入“无法打开”错误态；PASS 20.2 s（首跑运行器崩溃后重跑，见报告 §6）
+evidence/ios_scaffold_recheck_20261202/uitest_harness/ | active | 独立 UI 自测工程源码与脚本（非产品源码，不进入 IPA）：XCUITest 工程 pbxproj/scheme、5 个用例的 Swift 源、设备簿夹具脚本、A–E 运行脚本、截图 OCR 工具；通过 XCUIApplication(bundleIdentifier:) 驱动已安装 App，产品工程无测试入口变动
+evidence/ios_scaffold_recheck_20261202/uitest_harness/ShellUITests.swift | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/UITestHarness.xcscheme | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/ocr.swift | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/project.pbxproj | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/run_A.sh | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/run_B.sh | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/run_C.sh | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/run_D.sh | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/run_E.sh | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness/seed_prefs.py | active | 由 ios_engineer 新增或修改的项目相关文件
+evidence/ios_scaffold_recheck_20261202/uitest_harness_build.log | active | 独立 XCUITest 测试工程（/tmp/uitestharness）的 -list 与 build-for-testing 输出：TEST BUILD SUCCEEDED（该工程不属于产品 App，不进入 IPA）
+evidence/ios_scaffold_recheck_20261202/verification_report_20261202.md | active | 2026-12-02 Mac 实测复验报告：环境事实、原失败命令与干净重建的命令/退出码/BUILD SUCCEEDED、swift test 21/0、SPM 解析与 Package.resolved 一致、部署目标与 Info.plist/entitlements、5 个模拟器 UI 用例结果、明确未验证的真机与签名边界、过程异常与复现步骤
+evidence/ios_scaffold_recheck_20261202/verify_ios_scaffold_output.txt | active | 复跑 iOS 工程静态核对脚本原始输出：SUMMARY 49 checks, 49 passed, 0 failed（仅结构层，不代替 Mac 构建）
+evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug.log | active | 原失败命令（Debug、generic/platform=iOS、/tmp/aishouhu_dd、CODE_SIGNING_ALLOWED=NO）完整日志：退出码 0、BUILD SUCCEEDED、LegalDocumentView.swift 实际参与编译、0 error
+evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug_clean.log | active | 清空 DerivedData 后同一构建命令的完整日志：98 次 SwiftCompile、0 error、BUILD SUCCEEDED（排除缓存掩盖修复）
+evidence/ios_scaffold_recheck_20261202/xcodebuild_list.log | active | Mac `xcodebuild -list` 原始输出：Targets AiShouHu、Schemes AiShouHu/AiShouHuCore、SPM 实际解析版本（CocoaMQTT 2.4.2/Starscream 4.0.8/MqttCocoaAsyncSocket 1.0.8）
+evidence/ios_scaffold_recheck_20261202/xcresult_attachments_export.log | active | 从 xcresult 导出 UI 用例截图的原始输出与附件清单
 evidence/product_acceptance_20261111/ | active | 软件测试产品整体功能验收原始证据目录（PRODUCT-ACCEPTANCE-001）：COM43 实板周期、安卓真机 UI/冷启动/守护启停/页面缺陷复现、候选与设备身份复算
 evidence/product_acceptance_20261111/PRODUCT-ACCEPTANCE-001.md | active | 产品整体功能验收报告：当前完整候选（固件 FD-002r8 / 安卓 1.9 / 既有网关与平台 / 文档 rev 9）逐项结果；实测缺陷 D-01「查看今日报告」与 D-02「打开传感器列表」被底部导航拦截、D-03 网关按钮重叠、D-04 首页文案与“无 UI 路径”文档错误；未执行项含 FW-LIGHT-DEF2-ENABLE（人工 SKIP_CONFIRMED）、真实升温/光强双态、跨链路、平台写入、功耗；结论 TEST_FAIL（MEASURED_DEFECT）
 evidence/product_acceptance_20261111/SOFTWARE-TRIAGE-001.md | active | 产品验收失败软件归因：Android D-01/D-02/D-03/D-04a 实测复现（含原始坐标触摸）、源码机制与复验目标；D-04b 文档责任、R4 人工跳过与未执行项边界；结论 REPAIR_REQUIRED
@@ -3443,7 +3498,7 @@ ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/DomainAndPolicyTests.swift | a
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayFrameLayoutTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayIdentityTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ScaffoldTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
-ios/README.md | active | iOS 工程说明：目录结构、身份/版本经 xcconfig 注入、CocoaMQTT 2.4.2 固定版本与传递依赖、权限/后台模式、ATS 明文例外风险、构建命令、实际验证状态与已知限制
+ios/README.md | active | iOS 工程说明：目录结构、身份/版本经 xcconfig 注入、CocoaMQTT 2.4.2 固定版本与传递依赖、权限/后台模式、ATS 明文例外风险、构建命令、2026-12-02 Mac 实测构建与 Core 测试结果、真机/签名未验证边界与已知限制
 readme.txt | active | 用户当前需求：GXHT40、光敏、180s采样、升温>0.9℃且无光或>35℃、Android与UART1；已删除旧1/3要求，当前有光且禁止安排调温调光功耗硬件测试
 scripts/emqx_8883_cert_replace.sh | active | E2E-JOINT-P0 平台段 8883 证书替换单入口执行器（recon/issue/apply/rollback）：只读侦察、无 CA 私钥或 CA 与 App 信任锚不匹配即拒签、签发链+IP SAN+负例硬门禁、备份后安装重载、TLS/verify_ip/其他端口复核、复核失败自动回退；不打印或回传私钥，不得用于跳过硬名校验或自签替代
 scripts/emqx_8883_cert_verify.sh | active | 8883 listener 叶子证书只读核验脚本（--expect-new 判 SAN/链/IP 命中且 serial 已变，--expect-baseline 记录已知失败；负例对照防判据放宽；只做握手与本地 openssl 校验）

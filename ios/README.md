@@ -55,8 +55,8 @@ Bundle ID、版本、构建号、部署目标、Team 都不在 Swift 源码里�
 
 `Package.resolved` 位于 `ios/AiShouHu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`，
 修订号取自上游 tag（`git ls-remote` 实测：CocoaMQTT 2.4.2 = `236ff06…`，Starscream 4.0.8 = `c6bfd1a…`，
-MqttCocoaAsyncSocket 1.0.8 = `ce3e186…`）。**SPM 解析尚未在 Mac 上执行**；Mac 首次构建会校验/重写该文件，
-届时必须以实际解析结果为准并记录（若出现版本变化，按设计评审，不静默换库）。
+MqttCocoaAsyncSocket 1.0.8 = `ce3e186…`）。**2026-12-02 已在 Mac 上完成 SPM 实际解析复核**：
+Xcode 16.4 解析出的版本与修订与上表、与仓库 `Package.resolved` 完全一致，`Package.resolved` 未被改写。
 SQLite 使用系统 `libsqlite3`，图表自绘，状态管理与网络不引入第三方。
 
 ## 4. 权限、后台模式与 ATS
@@ -106,27 +106,33 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 
 脚本使用 `ssh -o BatchMode=yes`，没有可用密钥/凭据时会立即失败并说明原因，不会退化成猜测身份。
 
-## 7. 本轮实际验证状态
+## 7. 当前验证状态（2026-12-02 Mac 实测）
 
-已执行（Windows 开发机）：
+2026-11-29 曾因 `LegalDocumentView.swift` 的 Binding 投影误用导致 App target 编译失败（`IOS-SCAFFOLD-D01`）。
+修复入库后，2026-12-02 在 Mac（macOS 15.5 / Xcode 16.4 / iPhoneOS SDK 18.5）上重新构建，结果：
 
-- Xcode 工程结构校验：大括号/圆括号平衡、80 个对象无重复 ID、80 个被引用 ID 全部有定义、
-  16 个 Swift 源文件全部进入 Sources 阶段、资源与配置文件进入正确分组/阶段；
-- 资源生成与核对：品牌色 colorset、AppIcon PNG（不透明 RGB，无 alpha）、随包 HTML 与 Android assets
-  逐字节一致（MD5 相同）；
-- 自动化脚本实际运行一次：`bash scripts/ios/sync_to_mac.sh` 在 SSH 认证处退出码 3，
-  原始错误 `mac@192.168.0.103: Permission denied (publickey,password,keyboard-interactive).`。
+| 项目 | 结果 |
+|---|---|
+| `xcodebuild -list` | 列出 Targets `AiShouHu`、Schemes `AiShouHu` / `AiShouHuCore` |
+| 原失败命令 `... -destination "generic/platform=iOS" -derivedDataPath /tmp/aishouhu_dd CODE_SIGNING_ALLOWED=NO build` | `** BUILD SUCCEEDED **`，退出码 0，0 error |
+| 清空 DerivedData 干净重建 | `** BUILD SUCCEEDED **`，98 次 SwiftCompile，0 error |
+| `swift test`（AiShouHuCore） | `Executed 21 tests, with 0 failures`（含清空 `.build` 的干净重跑） |
+| SPM 解析 | CocoaMQTT 2.4.2 / Starscream 4.0.8 / MqttCocoaAsyncSocket 1.0.8，与 `Package.resolved` 一致 |
+| 部署目标 / 身份 | 产物 `MinimumOSVersion=14.0`、Bundle ID `com.jinyuni.aishouhu`、1.9(10)，Team 为空未注入 |
+| Info.plist / entitlements | 必需键齐全、无多余权限键、entitlements 为空字典 |
+| 模拟器 UI | 隐私同意页、同意后才请求通知、拒绝后可见降级且不重复弹窗、三页签/空态/`--` 占位、法律文本可打开 |
 
-**未执行（缺条件，不能据此宣称通过）**：
+原始输出与截图：`evidence/ios_scaffold_recheck_20261202/`（汇总 `verification_report_20261202.md`）。
+
+**未执行（不得写成通过）**：
 
 | 项目 | 原因 |
 |---|---|
-| `xcodebuild -list` / 真机构建 / 签名 | 本机为 Windows，无 Xcode；Mac `mac@192.168.0.103` 可达但无可用 SSH 认证 |
-| `swift test`（Core 包） | 本机无 Swift 工具链，且无法登录 Mac；测试代码未经编译执行 |
-| 真机安装/启动/隐私与权限流程 | 需要 Mac 构建产物 + 已配对 iPhone；无签名身份与设备授权 |
+| 真机安装/启动/权限与后台行为 | iPhone 未连接；模拟器无蓝牙硬件，不能代替真机 |
+| 签名、Archive/IPA、`devicectl` 安装 | 本轮显式 `CODE_SIGNING_ALLOWED=NO`，仓库无 Team/证书/描述文件 |
+| iOS 14 运行时 | 仅装 iOS 18.6 模拟器运行时；14.0 只经构建设置与 `MinimumOSVersion` 证实 |
 
-因此本轮只声明“工程与核心包基线已写入仓库、结构经本地脚本校验”，不声明工程已构建、Core 测试已通过或
-真机流程可用。Mac 侧命令、预期结果与失败原因见 `artifacts/ios_implementation.md`。
+脚本 `scripts/ios/*.sh` 仍使用 `ssh -o BatchMode=yes`；无可用密钥/凭据时立即失败并说明原因。
 
 ## 8. 已知差异与限制（有意为之，不写成通过）
 

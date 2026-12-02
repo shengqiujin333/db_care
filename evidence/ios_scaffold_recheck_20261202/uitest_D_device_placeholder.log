@@ -1,0 +1,61 @@
+### script: uitest_run_D.sh
+device=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7 app=/tmp/aishouhu_dd_sim/Build/Products/Debug-iphonesimulator/AiShouHu.app test=testSeededDeviceCardShowsPlaceholderDashes
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== fresh install ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/95AD5821-8DF2-4DFB-B04C-9AEF7EF7DDA1
+seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/95AD5821-8DF2-4DFB-B04C-9AEF7EF7DDA1/Library/Preferences/com.jinyuni.aishouhu.plist
+=== seeded prefs (test fixture) ===
+{
+  "macid_name_map" => "{"A1B2C3D4":"测试传感器"}"
+  "privacy_policy_accepted" => 1
+}
+=== run testSeededDeviceCardShowsPlaceholderDashes ===
+
+CopySwiftLibs /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest (in target 'UITestHarness' from project 'UITestHarness')
+    cd /tmp/uitestharness
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/UITestHarness --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/Frameworks --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/PlugIns --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/SystemExtensions --scan-folder /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/uitest_dd/Build/Products/Debug-iphonesimulator/UITestHarness-Runner.app/PlugIns/UITestHarness.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/uitest_dd/Build/Intermediates.noindex/UITestHarness.build/Debug-iphonesimulator/UITestHarness.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-02 11:51:24.769864+0800 UITestHarness-Runner[17862:1674180] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-02 11:51:26.336.
+Test Suite 'UITestHarness.xctest' started at 2026-12-02 11:51:26.338.
+Test Suite 'ShellUITests' started at 2026-12-02 11:51:26.338.
+Test Case '-[UITestHarness.ShellUITests testSeededDeviceCardShowsPlaceholderDashes]' started.
+    t =     0.00s Start Test at 2026-12-02 11:51:26.340
+    t =     0.13s Set Up
+    t =     0.14s Open com.jinyuni.aishouhu
+    t =     0.15s     Launch com.jinyuni.aishouhu
+    t =     0.43s         Setting up automation session
+    t =     2.91s         Wait for com.jinyuni.aishouhu to idle
+    t =     5.26s Waiting 15.0s for "测试传感器" StaticText to exist
+    t =     6.27s     Checking `Expect predicate `existsNoRetry == 1` for object "测试传感器" StaticText`
+    t =     6.27s         Checking existence of `"测试传感器" StaticText`
+    t =     6.44s Get number of matches for: Elements matching predicate 'label == "--"'
+    t =     6.49s Checking existence of `"0℃" StaticText`
+    t =     6.55s Checking existence of `"0 %RH" StaticText`
+    t =     6.60s Checking existence of `"尚未收到读数 · 按条件上报，可能长时间无数据" StaticText`
+    t =     6.68s Checking existence of `"首页" Button`
+    t =     6.97s Added attachment named '10_device_card_placeholder'
+    t =     6.97s Tear Down
+Test Case '-[UITestHarness.ShellUITests testSeededDeviceCardShowsPlaceholderDashes]' passed (7.222 seconds).
+Test Suite 'ShellUITests' passed at 2026-12-02 11:51:33.562.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.222 (7.223) seconds
+Test Suite 'UITestHarness.xctest' passed at 2026-12-02 11:51:33.564.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.222 (7.226) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 11:51:33.566.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.222 (7.230) seconds
+2026-12-02 11:51:33.900 xcodebuild[17852:1673922] [MT] IDETestOperationsObserverDebug: 13.583 elapsed -- Testing started completed.
+2026-12-02 11:51:33.900 xcodebuild[17852:1673922] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 11:51:33.900 xcodebuild[17852:1673922] [MT] IDETestOperationsObserverDebug: 13.583 sec, +13.583 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/uitest_result_testSeededDeviceCardShowsPlaceholderDashes.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+
+[EXIT 0] [elapsed 24.8s]
