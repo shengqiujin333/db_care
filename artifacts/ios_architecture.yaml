@@ -1,41 +1,52 @@
 artifact: IOSArchitectureArtifact
-id: IA-001
-title: 爱守护 iOS 原生 App 方案设计
-version: "1.0"
+id: IA-002
+title: 爱守护 iOS 原生 App 方案设计（rev 2）
+version: "2.0"
 responsible_role: iOS工程
 status: DESIGN_READY
-design_date: "2026-11-29"
-design_basis_commit: 17ddc99abf779fc0883b6f515d8026843a77b514
+design_date: "2026-12-02"
+design_basis_commit: 69c88278bdebfbfa7d94d4765a7eedf627cf1ccc
+ios_tree_last_change: dd669bb2bd9db1d502fbf61eb92a70ce9833e280
+supersedes: IA-001
 repository: D:\mypro\beiwo2\AIP
 
 summary: >-
-  在同一产品仓库内新增原生 iOS App，与当前 Android 1.9（versionCode 10）已实现且仍正确的
+  在同一产品仓库内维护原生 iOS App，与当前 Android 1.9（versionCode 10）已实现且仍正确的
   功能目标对等：账号、设备/网关绑定、BLE 聚合快照读取、本地展示与存储、守护、下降/超限/紧急报警、
   取消报警、MQTT 批次转发、云上传待发箱、历史图表、早起报告。协议字节、AES/ECB、GATT 服务/特征、
   0xA1 绑定包、MQTT topic/载荷、HTTP 端点、SQLite v3 结构、告警阈值与文案、参数键与默认值均沿用当前
   Android 源码事实；iOS 平台差异（无法按 MAC 连接、无前台服务、后台定时与循环响铃/震动受限、
-  HTTP ATS）以显式适配与可验证降级表达，不假设平台能力已成立。本设计未构建、未签名、未安装、
-  未操作任何设备；DESIGN_READY 仅表示方案与任务可供实现，不代表 iOS 构建、真机功能或产品验收通过。
+  HTTP ATS）以显式适配与可验证降级表达，不假设平台能力已成立。
+  rev 2 依据当前实现与已评审的移动端测试设计复核 IA-001：工程脚手架已入库（IIMPL-001），
+  但 App target 在 2026-11-29 构建失败（IOS-SCAFFOLD-D01），修复已写入源码而未在 Mac 重建；
+  功能增量、I-FINAL/I-TEST 交付身份与受控测试夹具仍未交付。本次修订补齐读取终态的
+  READ_INVALID/READ_INCOMPLETE 判定顺序、iOS 无 MTU_TOO_SMALL 的事实、I-FINAL/I-TEST 构建隔离、
+  结构化读数夹具（必需）与帧级/上传桩入口（可选），并更新构建与设备条件。
+  本设计未构建、未签名、未安装、未操作任何设备；DESIGN_READY 仅表示方案与任务可供实现，
+  不代表 iOS 构建、真机功能或产品验收通过。
 
 scope:
   in_scope:
     - 原生 iOS App 源码、Xcode 工程/本地 Swift Package、资源与单元测试
     - 与当前 Android 对齐的协议、数据、状态、页面与异常路径
+    - IOS-SCAFFOLD-D01 修复后的工程重建、I-FINAL/I-TEST 交付身份与测试夹具编译隔离
     - 经授权 Mac（mac@192.168.0.103）同步源码、Xcode 构建/签名、安装到已连接 iPhone 的可执行任务
     - 真机可验证点、证据身份与未决条件
   out_of_scope:
     - 传感器固件、网关固件、既有服务器、数据库、Android App 的修改
+    - Android A-3 诊断或 A-4 受控入口的替代实现；iOS 只按本方契约独立实现
     - 调温、调光、功耗、硬件改动、网关刷写
-    - 用模拟器、旧 APK、旧证据替代 iOS 真机验收
+    - 用模拟器、旧 APK、旧证据或旧构建替代 iOS 真机验收
     - 产品整体验收结论
 
 non_claims:
-  - 当前仓库没有原生 iOS 工程；本设计不声称已有 iOS 实现或可复用旧 iOS 代码
+  - iOS 工程脚手架已入库（IIMPL-001），但功能增量未交付；不声称当前 iOS App 已具备完整功能
+  - 2026-11-29 App target 构建失败（IOS-SCAFFOLD-D01）；修复已写入源码，但本设计未重新构建，不声称 BUILD SUCCEEDED
   - 本设计未执行 SSH、Xcode 构建、签名、安装、真机运行或网络/服务调用
-  - 未验证 Mac SSH 认证、Xcode/SDK 版本、签名 Team/描述文件、iPhone 型号/OS/配对/开发者模式
+  - 未验证当前 Mac SSH 认证/可达性、签名 Team/描述文件、iPhone 型号/OS/配对/开发者模式
   - 未验证 iOS 上 FFE2 实际返回长度、后台 BLE 唤醒、锁屏通知/声音/震动、BGTask 实际触发
   - 未验证 MQTT TLS 与 CONNACK 业务认证、HTTP 上传受理/持久化
-  - 不把 Android 的历史通过项、模拟器结果或“安装成功”写成 iOS 功能通过
+  - 不把 Android 的历史通过项、11-29 的 Mac 构建历史、模拟器结果或“安装成功”写成 iOS 功能通过
 
 sources:
   project_goal: Runtime 注入的当前 Project Goal
@@ -51,8 +62,19 @@ sources:
     - artifacts/interface_contract.md
     - artifacts/android_architecture.md
     - artifacts/android_tasks.yaml
+    - artifacts/software_test_design_mobile.md
+    - artifacts/test_design_review_mobile.md
     - artifacts/test_environment_plan_mobile.md
     - artifacts/codegraph_mobile_index.md
+  current_ios_implementation:
+    - artifacts/ios_implementation.md
+    - artifacts/ios_scaffold_fix.md
+    - evidence/ios_scaffold_20261129/test_report.md
+    - ios/README.md
+    - ios/Config/Base.xcconfig
+    - ios/Config/Signing.example.xcconfig
+    - ios/Packages/AiShouHuCore/Package.swift
+    - ios/Packages/AiShouHuCore/Sources/AiShouHuCore/
   current_android_source:
     - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
     - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/BaseActivity.kt
@@ -93,21 +115,35 @@ sources:
 
 baseline:
   ios_root: >-
-    不存在。CodeGraph 有界发现与系统分析均未找到 .swift/.xcodeproj/.pbxproj；
-    本轮复核仍无 iOS 工程。iOS 资料目录只是 2026-07-16 的 Android v1.7 参考副本，
-    不是实现，也不能作为当前源码镜像。
+    ios/ 原生工程已存在（IIMPL-001）：Xcode 工程 + AiShouHuCore 包 + 隐私/权限/三页签壳 + 配置与脚本；
+    ios/ 树最后一次变更 dd669bb（2026-11-29）。IOS-SCAFFOLD-D01 的 Binding 投影修复已写入
+    LegalDocumentView.swift 当前工作区，但未在 Mac 重建。本地数据、BLE、MQTT/上传、报警/静音、
+    完整 UI、报告、I-FINAL/I-TEST 夹具与构建安装均未交付。
+  ios_build_facts: >-
+    2026-11-29 在 mac@192.168.0.103 实测：macOS 15.5、Xcode 16.4（16F6）、iPhoneOS SDK 18.5、
+    Swift 6.1.2；xcodebuild -list 通过；swift test 21/21 通过；CocoaMQTT 2.4.2 + Starscream 4.0.8 +
+    MqttCocoaAsyncSocket 1.0.8 的 SPM 解析与 Package.resolved 一致；Info.plist/entitlements 通过；
+    部署目标 14.0 被 SDK 18.5 接受。同次 App target 构建失败：LegalDocumentView.swift:84
+    “value of type 'Bool' has no member 'wrappedValue'”，退出码 65（IOS-SCAFFOLD-D01）。
+    该历史只证明当次工程/工具链事实，不证明修复后构建或运行。2026-12-01 环境记录 192.168.0.103:22
+    连接被拒，原因未判定；当前 Mac 可达性与认证仍需重新确认。
   android: >-
     当前 Android 产品源码子树 7caa53518f75d8ca8823e1909f37903090654c91，
     app/src/main 最后一次产品变更 a12d12b；本设计按工作区源码阅读，不修改 Android。
+    Android 本轮 A-1/A-2/A-3/A-4 的实现状态与 APK 身份只作行为参照，不自动成为 iOS 交付或证据。
   historical_ios_docs: >-
     iOS版功能需求文档 v1.0 引用 Android v1.7，含已过时的服务地址、BLE 通知/蓝牙地址映射假设、
     50 分钟图表、30 次登录锁定描述与后台保活建议。本设计以当前 Android 源码与 IC-002 为准，
     只保留仍成立的产品意图。
   mac: >-
-    用户已授权 mac@192.168.0.103。artifacts/test_environment_plan_mobile.md 记录
-    2026-11-29 网络可达但当时无可用 SSH 认证；Xcode/SDK/签名/iPhone 条件未确认。
-    该认证缺失是执行条件，不是本设计的接口未知，也不授权在设计中假设构建成功。
+    用户已授权 mac@192.168.0.103。11-29 曾用操作者提供的认证完成源码同步、xcodebuild -list 与宿主 swift test，
+    但同次 App target 构建失败（IOS-SCAFFOLD-D01）；11-29 另有默认认证不可用记录，12-01 记录 22 端口被拒。
+    上述均为历史窗口事实，当前需限时复核；不得在设计中假设 SSH、Xcode、签名或 iPhone 当前可用。
   iphone: 型号/OS/UDID/配对信任/开发者模式/Team/证书/描述文件/Bundle ID 均未确认。
+  test_design: >-
+    artifacts/software_test_design_mobile.md（TD-MOB-001 v1.5）把 iOS 交付拆为 I-FINAL 与 I-TEST，
+    要求 iOS 读取级受控输入 `TestFixture`（APP-CI-IOS，必需）、可选帧级 `IOS-H-FRAME` 与可选
+    `IOS-UPLOAD-BASE-URL`；本设计按此契约输出，不把可选设施升级为产品缺陷或退出必需项。
 
 design_rules:
   - 以当前 Android 已实现的用户可见行为与线上兼容面为对等基线，不以旧 iOS 需求文档中已变化的内容为准。
@@ -117,6 +153,37 @@ design_rules:
   - 纯逻辑与平台服务分离，核心判定可在 Mac 上用 Swift Package 测试，不依赖模拟器。
   - 不把模拟器、历史 APK、旧证据或安装成功当成功能验收。
   - 失败可见、可恢复、不伪造数据、不静默吞掉权限/通知/上传/链路错误。
+  - 交付身份与测试身份分离：I-FINAL 不得包含受控输入/帧注入/上传 base URL 覆盖；I-TEST 只用于受控输入用例，
+    不得作为交付对象或替代真实链路证据。
+  - 读取终态必须先按判定顺序唯一落一个终态；不得因 iOS 没有 MTU 协商而产生 MTU_TOO_SMALL，
+    也不得用 Android 的 MTU 结论解释 iOS 的实际返回长度。
+  - 本次只做设计与任务交接，不修改 ios/ 产品源码；D01 修复后的重建与功能增量由实现任务执行。
+
+review_of_previous_design:
+  reviewed_artifact: artifacts/ios_architecture.yaml（IA-001 v1.0，design_basis_commit 17ddc99）
+  review_scope:
+    - 当前仓库 HEAD 69c8827、ios/ 树 dd669bb；当前 ios/ 源码与 11-29 构建/测试证据
+    - artifacts/software_test_design_mobile.md（TD-MOB-001 v1.5）、test_environment_plan_mobile.md（2026-12-01）
+    - 当前 Android 源码契约（IC-002）、AA-007 A-1/A-2 行为与历史设备/服务证据
+    - 仅静态/工件复核；未构建、未签名、未安装、未操作设备或服务
+  verdict: >-
+    IA-001 的分层、对等矩阵、平台适配与验证分工仍适用，不需要人为更换导航或模块结构；
+    但基线事实、读取终态判定、交付身份与测试夹具契约已不足以覆盖当前需求，故以 IA-002 rev 2.0 修订并替换。
+  kept:
+    - 协议/数据/状态/UI 分层与 parity_matrix M01–M10
+    - 平台适配 P-iOS-01…P-iOS-11（identifier 连接、无 MTU 预判、后台尽力、ATS、CocoaMQTT 等）
+    - 统一静音、episode 去重、读数管线顺序、守护门控与报告语义
+    - 宿主/真机分工和不以模拟器替代真机的边界
+  revised:
+    - 基线从“无 iOS 工程”改为“脚手架已入库、D01 修复未重建、功能增量未交付”
+    - 读取终态拆分：读回调非对齐/长度不足 → READ_INCOMPLETE；短头/解密失败/直接解密非对齐 → READ_INVALID；
+      N=0 → GATEWAY_NO_DEVICE；全占位 → GATEWAY_NO_DATA；iOS 不产生 MTU_TOO_SMALL
+    - 新增 delivery_identity（I-FINAL/I-TEST）与 test_fixture 三入口契约（读取级必需、帧级/上传桩可选）
+    - 更新构建、签名、iPhone、Mac 可达性与测试证据身份条件
+  open_from_previous:
+    - 修复后 App target 构建、签名与真机安装仍未验证
+    - iOS 功能增量、I-FINAL/I-TEST 与测试夹具仍未交付
+    - Mac 认证/签名资产、iPhone 型号/OS/UDID 仍未确认
 
 legacy_doc_reconciliation:
   - old: "iOS 版功能需求文档 v1.0 / iOS 开发资料包（Android v1.7 副本）"
@@ -130,6 +197,45 @@ legacy_doc_reconciliation:
       - "旧：iOS 16 建议（Swift Charts/.timeSensitive）→新：iOS 14 兼容，不默默提高"
       - "旧：每设备守护/Widget/Watch→新：当前目标未要求，不实现"
       - "旧资料包内的密钥/口令/地址副本→新：只从当前 Android 源码取同值，不照抄旧副本，不写入文档/证据"
+
+delivery_identity:
+  I-FINAL:
+    purpose: 交付与验收对象；只包含产品功能，不含任何受控输入/注入/上传覆盖代码。
+    configuration: Release（Archive 用于分发）；若实现因签名或安装条件选择 Debug 交付候选，
+      必须在构建记录中单列范围决定，并证明 Release 配置同样能构建且不含夹具。
+    identity: Bundle ID 按实际签名身份固定；版本/构建号与 Android 1.9 对齐目标；记录 Team/证书/描述文件。
+  I-TEST:
+    purpose: 仅用于读取级/帧级/上传桩受控输入用例的测试构建；不是交付对象，不得替代真实链路证据。
+    configuration: Debug + 编译条件 `IOS_TEST_FIXTURE`；夹具默认关闭，需显式启动参数或隐藏入口启用。
+    identity: 与 I-FINAL 同一 Bundle ID（避免额外描述文件），但 MARKETING_VERSION 加 `-itest` 后缀、
+      CURRENT_PROJECT_VERSION 使用独立递增构建号；安装/回装前后必须记录实际 Bundle/版本/构建号与 UDID。
+    exclusion_check: I-FINAL 以 `strings`/符号扫描/编译条件检查确认不含 TestFixture、IOS-H-FRAME、
+      IOS-UPLOAD-BASE-URL 的符号或开关；I-TEST 的结论逐条标注“I-TEST only”。
+  optional_fixture_interfaces:
+    - IOS-H-FRAME（可选）：`layer=cipher` 将字节交给 BLE 读取回调（进入长度判定前）；`layer=plain` 交给解密后 codec 入口；
+      只证明守卫/解码/归因，不证明真实 BLE/AES；缺失时仅“真机帧集成”NOT EXECUTED，纯逻辑由宿主测试覆盖。
+    - IOS-UPLOAD-BASE-URL（可选）：仅 DEBUG 覆盖上传 base URL 指向本机桩；只证明客户端分类，不改既有服务。
+  required_fixture_interface: IOS-H-READING（IA-001 TestFixture 的读取级契约；APP-CI-IOS）
+
+fixture_contract:
+  name: TestFixture / IOS-H-READING
+  enable:
+    - 仅 DEBUG 且 `IOS_TEST_FIXTURE` 编译条件；默认关闭
+    - 必须显式启动参数（例如 `-IOSFixtureEnabled YES`）或仅 DEBUG 可见的隐藏入口；不提供生产开关
+    - 进程重启后复位为关闭；不写入 UserDefaults 作为长期开关
+  input:
+    fields: [devId, temperatureC, humidityPct, timeSeconds, source]
+    source_values: [ble, mqtt, fixture]
+    validation: devId 按 8 位大写 HEX 规范化；温度/湿度为有限数值；timeSeconds 为正 Unix 秒；非法输入拒绝并记录原因
+  entry_point: ReadingPipeline.process(...)（读数管线唯一入口；不得绕过判定/入库/告警/门控）
+  effects:
+    - 与真实读数相同的参数读取、历史基准、判定、alarm_events、守护门控入库、待发箱入队、卡片状态与副作用
+    - 不写真实 BLE 密文、不伪造 GATT 读取、不写“真实链路”诊断字段；证据必须写明“App 受控注入层”
+    - "`source=fixture` 仅用于证据分层；不得改变判定与用户可见行为"
+  release_exclusion:
+    - Release/Archive 不含 fixture 类型、启动参数解析、隐藏入口与任何注入符号
+    - 通过编译条件排除，并用 `strings`/符号检查在构建记录中给出结果
+  proof_boundary: 只证明 App 业务路径（读取级 L2a），不证明真实 BLE 解密路径或传感器/网关自然判定
 
 target_architecture:
   app_identity:
@@ -162,9 +268,11 @@ target_architecture:
     - ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/
     - ios/Config/Base.xcconfig
     - ios/Config/Signing.example.xcconfig
+    - ios/Config/Test.xcconfig（I-TEST：IOS_TEST_FIXTURE 条件 + 独立版本/构建号，仅测试用）
     - scripts/ios/sync_to_mac.sh
     - scripts/ios/run_core_tests_on_mac.sh
     - scripts/ios/build_install_on_mac.sh
+    - scripts/ios/build_test_fixture_on_mac.sh（可选；无该脚本时用 xcconfig/命令行内条件）
 
   layers:
     presentation:
@@ -200,7 +308,7 @@ target_architecture:
       - BackgroundScheduler: BGTaskScheduler + 前后台转换
       - CameraScanner: AVFoundation 二维码/条码
       - Diagnostics: os.Logger 结构化日志（不含凭据）
-      - TestFixture: 仅 DEBUG、默认关闭、发布构建排除的受控读数/报警输入
+      - TestFixture: 仅 DEBUG + IOS_TEST_FIXTURE；结构化读数入口（必需）、可选帧级入口与上传 base URL 覆盖；Release/Archive 排除
     core_package:
       path: ios/Packages/AiShouHuCore
       platform: [iOS 14, macOS 11]
@@ -227,7 +335,9 @@ interfaces:
     write_characteristic: "0000FFE3-0000-1000-8000-00805F9B34FB"
     frame:
       encryption: AES/ECB/NoPadding，16 字节密钥；密钥值从当前 Android 源码复制，不在设计/证据中回显
-      ciphertext_rule: 非空且长度为 16 的整数倍，否则 READ_INVALID（不补零、不裁字节）
+      ciphertext_rule: >-
+        读回调路径：非空且长度为 16 的整数倍；直接调用解密器路径：非空且 16 对齐。
+        不补零、不裁字节；失败整帧拒绝，不产生读数。
       header:
         size_bytes: 16
         fields:
@@ -243,13 +353,32 @@ interfaces:
           - {name: temperature_x10, offset: 6, length: 2, encoding: s16 big-endian，单位 0.1 ℃，保留负号}
           - {name: padding, offset: 8, length: 8, encoding: 既有自定义填充}
       expected_size: "16 * (1 + n)"
+      state_order:
+        note: >-
+          判定顺序即验收顺序，不得静默换序。任一步失败即终止并落该终态，不产生读数/入库/上传/报警。
+        steps:
+          - 读回调收到空密文 → READ_INVALID（空密文）
+          - 读回调密文非 16 对齐 → READ_INCOMPLETE（读回调非对齐；不得报 READ_INVALID）
+          - 直接调用解密器时密文非 16 对齐 → READ_INVALID（CIPHERTEXT_NOT_ALIGNED）
+          - 解密失败 → READ_INVALID（DECRYPT_FAILED）
+          - 明文不足 16 B 头 → READ_INVALID（FRAME_TOO_SHORT）
+          - N == 0 → GATEWAY_NO_DEVICE，不产生读数
+          - 明文长度 < 16*(1+N) → READ_INCOMPLETE（LENGTH_MISMATCH）
+          - 明文长度 > 16*(1+N) 且 16 对齐 → 只消费 N 个设备块，忽略尾块；若 N 个块全为占位则 GATEWAY_NO_DATA
+          - 所有设备块均为 8 B 全零占位 → GATEWAY_NO_DATA；跳过占位，不造读数
+          - 至少一个有效设备块 → DATA_OK；逐块处理，数量/ID/顺序/重复仍按归因规则处理
       decode_rules:
-        - n == 0 → GATEWAY_NO_DEVICE，不产生读数
-        - 明文 < 16 或 < 16*(1+n) → READ_INVALID / READ_INCOMPLETE
-        - 长度大于期望且 16 对齐 → 只消费 n 个设备块
-        - 物理量只除以 10 一次
         - 设备块 8 B 全零（ID 00000000 且 T=0 且 RH=0）为占位，跳过；合法 ID 的 0.0 合法
+        - 物理量只除以 10 一次；负温保留符号
+        - 未知但合法的 ID 本地展示/入库/判定，但不参与 MQTT 整批转发；不得归因到其他绑定 ID
+        - 重复 ID 按 IC-002 与读取语义逐块处理；整批转发因 ID 重复拒绝，不做列表下标错配
         - 不按 BLE 外设 MAC/名称推断 sensor_id；sensor_id 只来自设备块
+      terminal_state_reason:
+        contract: 终态码（READ_INCOMPLETE/READ_INVALID 等）是验收契约；reason 字符串（如 LENGTH_MISMATCH、
+          FRAME_TOO_SHORT、CIPHERTEXT_NOT_ALIGNED、DECRYPT_FAILED）若实现暴露则按上述取值，未暴露时不改变终态，
+          也不因 reason 缺失判通过。
+        ios_mtu: iOS 不提供 requestMtu；不存在 MTU_TOO_SMALL 终态，长度不足只记 READ_INCOMPLETE 并给出
+          actual/expected 字节数。
     bind_write:
       format: "[0xA1, count, sensor_id_1 (4B), ..., sensor_id_count (4B)]"
       max_count: 9
@@ -280,6 +409,12 @@ interfaces:
       - BINDING_CAPACITY_EXCEEDED
       - PERMISSION_DENIED
       - BLUETOOTH_OFF
+    link_state_notes:
+      - CONNECTING 只允许中间态；每轮必须落其余终态之一，不得长期残留。
+      - READ_INCOMPLETE：长度不足/非对齐（读回调路径）；不含 MTU 判定。
+      - READ_INVALID：空密文、解密失败、短头、直接调用解密器时密文非对齐；不产生读数。
+      - GATEWAY_NO_DEVICE：N=0；GATEWAY_NO_DATA：N>0 但全占位。
+      - iOS 不定义 MTU_TOO_SMALL；不得把 Android 的 MTU 结果写入 iOS 终态。
     bounds:
       max_devices: 9
       max_frame_bytes: 160
@@ -287,6 +422,7 @@ interfaces:
       ios_mtu_note: >-
         iOS 不提供 requestMtu。不预判读 MTU，只按实际 characteristic.value 长度判定；
         写长度用 peripheral.maximumWriteValueLength(for: .withResponse) 检查。
+        iOS 不存在 MTU_TOO_SMALL 终态。
     errors:
       - 权限拒绝/蓝牙关闭 → 可区分状态，不自动重复弹系统权限
       - 连接超时/失败 → CONNECT_FAILED，退避后重试，不伪造数据
@@ -462,8 +598,8 @@ states:
       后台/挂起时不保证按 finish 时间触发；回前台按 finish 补判并静音。
       若后台音频仍在播放，可能持续到系统挂起/回前台，属 iOS 平台限制，验收只记录实际观察。
   link:
-    - CONNECTING → DATA_OK | GATEWAY_NO_DATA | GATEWAY_NO_DEVICE | READ_INCOMPLETE | READ_INVALID | CONNECT_FAILED
-    - 每轮必须落终态，不允许长期 CONNECTING
+    - CONNECTING → DATA_OK | GATEWAY_NO_DATA | GATEWAY_NO_DEVICE | READ_INCOMPLETE | READ_INVALID | CONNECT_FAILED | GATEWAY_UNSET | BINDING_CAPACITY_EXCEEDED | PERMISSION_DENIED | BLUETOOTH_OFF
+    - 每轮必须落终态，不允许长期 CONNECTING；读取终态判定与 reason 边界见 interfaces.ble.frame.state_order
     - BLE 读取在守护停止后仍可按 180 s 继续（与当前 Android 一致）
   alarm:
     severity: [NORMAL, WARNING, ALARM]
@@ -746,13 +882,17 @@ behaviors:
     storage: "os.Logger + 可选文件日志；证据采集由测试角色从设备日志读取"
 
   test_fixture:
-    purpose: "在无法调温/调光/无法制造真实报警时，验证报警显示、取消、episode、上报前门控等 App 行为"
+    purpose: "在无法调温/调光/无法制造真实报警时，验证报警显示、取消、episode、守护恢复等 App 行为"
+    contract_ref: "见上文 fixture_contract（IOS-H-READING）与 delivery_identity"
     constraints:
-      - 仅 DEBUG 编译；默认关闭；必须显式启动参数/隐藏入口启用
-      - Release/Archive 构建不包含该代码路径（编译条件排除）
-      - 不写真实传感器数据到本地库时需明确标记层级别；不得冒充真实 RF/BLE 链路
-      - 不改变协议/阈值/文案/数据库结构
-      - 证据必须写明“App 受控注入层”，不得写成真实链路通过
+      - 仅 DEBUG + `IOS_TEST_FIXTURE` 编译条件；默认关闭；必须显式启动参数/隐藏入口启用
+      - Release/Archive 构建不包含该代码路径（编译条件排除 + strings/符号扫描）
+      - 结构化读数入口进入唯一 ReadingPipeline，不绕过判定/守护门控/入库/告警；不伪造真实 BLE 解密路径
+      - 不改变协议/阈值/文案/数据库结构；不写长期 UserDefaults 开关
+      - 证据必须写明“App 受控注入层（I-TEST）”，不得写成真实链路通过或 I-FINAL 结果
+    optional_entries:
+      - IOS-H-FRAME：仅用于帧级集成（可选，非退出必需）；`layer=cipher` 进读回调，`layer=plain` 进 codec 入口
+      - IOS-UPLOAD-BASE-URL：仅 DEBUG 覆盖上传 base URL 指向本机桩（可选）；不改既有服务
 
 parity_matrix:
   - id: M01
@@ -867,10 +1007,15 @@ verification_strategy:
   host:
     location: Mac 上 ios/Packages/AiShouHuCore
     command: "swift test（不依赖 iOS 模拟器）"
+    status_baseline: >-
+      2026-11-29 历史窗口实际通过 21/21（脚手架 Core 包）；D01 修复与后续增量未在该窗口后复核，
+      不得把 21/21 当成当前功能增量通过。
     must_cover:
-      - FrameCodec: 合法帧、N=0、短头、长度不足、尾块、非 16 对齐、负温、大端、/10 一次、占位、合法 0.0
+      - FrameCodec: 合法帧、N=0、短头、长度不足、尾块、读回调非对齐、直接解密非对齐、解密失败、负温、大端、/10 一次、占位、合法 0.0
+      - 终态矩阵: 短头→READ_INVALID；长度不足→READ_INCOMPLETE；读回调非对齐→READ_INCOMPLETE；直接解密非对齐/解密失败→READ_INVALID；N=0→GATEWAY_NO_DEVICE；全占位→GATEWAY_NO_DATA；无 MTU_TOO_SMALL
+      - F10 向量: N=2、期望 16*(1+2)=48 B、实际返回 32 B（16 对齐但不足）→ READ_INCOMPLETE/LENGTH_MISMATCH，不得为 MTU_TOO_SMALL 或 READ_INVALID；不拼接/不补零
       - IC-002 确定性向量: sensor_id 01020304、T -5.0 ℃、RH 60.0% → 设备块 01 02 03 04 02 58 FF CE
-      - GatewayReadGuard: 9/10 容量、长度对齐、期望长度
+      - GatewayReadGuard: 9/10 容量、长度对齐、期望长度、actual/expected 记录（不预判 MTU）
       - AlarmEvaluator: 严格 65.0/65.1、严格阈值边界、5/10/15 窗口、slack 边界、AND、优先级、无基准
       - AlarmEpisodeTracker: 同值/变值/类型变化/清除/guard off/floor 899999/900000/900001/过期/损坏/开关全关
       - ReadingAttribution/BleBatchForwarding: 数量/ID/顺序/重复/空/非法数值/全占位/负温/格式化
@@ -878,48 +1023,69 @@ verification_strategy:
       - GuardCountdown: 剩余秒、到期、非法字符串、跨日
       - UploadPolicy/Outbox: 2xx/401/403/其他 4xx/408/429/5xx/异常、退避、20 次、park/reset、幂等
       - ReportGenerator: 空设备/无样本/单设备/多设备/建议阈值/文案
+      - TestFixture 输入校验（纯逻辑部分）: devId 规范化、数值有限域、正时间、非法拒绝；不依赖 UIKit
   build:
-    requirement: "在 Mac 上用 xcodebuild 构建到真机；记录 Xcode/SDK/签署身份/Bundle ID/版本/构建号"
-    not_evidence: "模拟器构建/运行、静态源码检查、旧 APK 或旧截图"
+    requirement: "在 Mac 上用 xcodebuild 构建；先复核 IOS-SCAFFOLD-D01 修复后的 App target，再构建 I-FINAL 与 I-TEST"
+    steps:
+      - 记录 macOS/Xcode/SDK/Swift/xcode-select；确认 SSH 可达与认证、写入目录
+      - 同步 ios/ 与 scripts/ios/；校验关键文件 SHA-256，不在 Mac 建私有分支或第二份项目
+      - App target 构建（CODE_SIGNING_ALLOWED=NO 可先验证编译）→ 预期 BUILD SUCCEEDED；若仍有编译错误，记录原错误并交回实现
+      - 构建 I-FINAL（Release/Archive）；记录 scheme/configuration/SDK/退出码/日志、Team/证书/描述文件/Bundle ID/版本/构建号、codesign
+      - 构建 I-TEST（Debug + IOS_TEST_FIXTURE + Test.xcconfig 独立版本/构建号）；记录同一组身份与其与 I-FINAL 的差异
+      - 对 I-FINAL 做 strings/符号/编译条件扫描，确认不含 TestFixture、IOS-H-FRAME、IOS-UPLOAD-BASE-URL
+    not_evidence: "模拟器构建/运行、工程文件存在、静态源码检查、旧 APK/旧截图、11-29 历史构建"
+    known_failure_to_close: "IOS-SCAFFOLD-D01（LegalDocumentView.swift Binding 投影）已修复但未重建；本项未闭环前不得声称构建通过"
+  test_build:
+    enabled_scope: "读取级 TestFixture 为 APP-CI-IOS 必需；IOS-H-FRAME 为 APP-FRAME 可选；IOS-UPLOAD-BASE-URL 为 UPLOAD-STUB 可选"
+    evidence_layers:
+      - L2a: I-TEST 读取级注入，只证明 App 业务路径（判定/入库/UI/告警/门控），不证明真实 BLE/解密
+      - L2b: I-TEST 帧级注入（若交付），只证明读回调/解密后 codec/守卫/归因；不证明 BLE 传输/AES 真实链路
+      - L4: 本机 HTTP 桩（若交付），只证明客户端结果分类/退避/park/reset；不证明服务受理/持久化
+    not_delivery: "I-TEST 不是交付对象；使用后重装 I-FINAL 并回读身份"
   device:
     must_be_independently_executed_by_test_role: true
     matrix:
-      - 安装/启动/隐私同意/权限授予/拒绝/蓝牙关闭
+      - 安装 I-FINAL/启动/隐私同意/权限授予/拒绝/蓝牙关闭
+      - IOS-SCAFFOLD-D01 修复后首次启动与三页签可达（无立即崩溃）
       - 账号注册/登录/退出/重复登录/计数限制（真实服务可用时）
       - 网关发现（FFE0 过滤/扩大搜索）/保存/清除/重连/未配置
-      - BLE 读取：DATA_OK / GATEWAY_NO_DEVICE / GATEWAY_NO_DATA / READ_INCOMPLETE / READ_INVALID / CONNECT_FAILED 的可判定终态
+      - BLE 读取：DATA_OK / GATEWAY_NO_DEVICE / GATEWAY_NO_DATA / READ_INCOMPLETE / READ_INVALID / CONNECT_FAILED 的可判定终态；真实路径只验证可用终态
       - 设备 ID/名称校验、≤9、单项/批量删除、重启保留
       - 卡片显示、最近读取、sparkline、详情 24 h 图表、报警记录
       - 守护启动/停止/到期/重启恢复/停止后仍读取的既有语义
       - 正常不误报、下降/超限/紧急、静音（停止按钮/任意点击/通知动作/到期）、重复同值不复发、新值再触发
-      - 通知授权/拒绝、前台/后台/锁屏实际行为、声音/震动实际结果
+      - 通知授权/拒绝、前台/后台/锁屏实际行为、声音/震动实际结果；后台只记录实际观察
       - MQTT TLS/CONNACK/发布/订阅；上传 2xx/401/4xx/5xx/断网/重试/手动重试
       - 报告生成/缓存/通知/权限拒绝/无样本
       - 覆盖安装/重启/强退/低电量/后台回收（可观察范围）
+      - I-TEST 读取级注入（如已交付）：报警/取消/episode/守护恢复；证据标 I-TEST only
     conditions:
-      - iPhone 已连接/信任/开发者模式；可用 Team/证书/描述文件
+      - iPhone 已连接/信任/开发者模式；可用 Team/证书/描述文件；当前均未确认
+      - Mac 可达且认证成功；11-29 曾成功、12-01 被拒，当前未确认
       - 真实网关在线（或明确记录不可用）
-      - 真实传感器/网关数据可用；不能调温/调光/制造报警时使用 DEBUG 受控输入并标注层级
+      - 真实传感器/网关数据可用；不能调温/调光/制造报警时使用 I-TEST 受控输入并标注层级
       - 测试账号与写接口授权按当前项目权限
   evidence_identity:
-    - 源码提交、iOS 工程文件、核心包版本
+    - 源码提交、iOS 工程文件、核心包版本、ios/ 树提交
     - 构建日志、Xcode/SDK、签名 Team、Bundle ID、版本/构建号、codesign 输出
+    - I-FINAL/I-TEST 的配置/编译条件/版本/构建号与夹具排除扫描结果
     - 安装目标 UDID/型号/OS、安装时刻、安装后应用身份
-    - 真机日志/截图/录屏/数据库副本按用例命名
+    - 真机日志/截图/录屏/数据库副本按用例命名；I-TEST 结果逐条标注“I-TEST only”
     - 失败/未执行写实际原因，不写成通过
   not_in_scope:
     - 传感器真实升温/光强双态/功耗
     - 网关/服务端修改
-    - Android 修复
-    - 用模拟器替代真机
+    - Android 修复或 Android A-3/A-4 的实现替代
+    - 用模拟器/历史构建替代真机
 
 open_items:
   - id: O-iOS-01
-    item: Mac SSH 认证、主机身份与写入路径
-    evidence: "test_environment_plan_mobile.md 记录 2026-11-29 无可用认证；Project Goal 允许已有凭据或操作者提供"
+    item: Mac 可达性、SSH 认证、主机身份与写入路径
+    evidence: "11-29 曾用操作者提供认证完成同步/构建/宿主测试；11-29 记录无默认认证；12-01 记录 22 端口被拒；当前未复核"
     handling: "实现/构建任务开始前用当前授权限时确认；失败则记录实际错误，不假设构建可做"
   - id: O-iOS-02
     item: Xcode/SDK 与 iOS 14 最低版本
+    evidence: "11-29 实测 Xcode 16.4/SDK 18.5 接受 iOS 14.0；当前窗口未复核"
     handling: "在 Mac 记录 xcodebuild -version、SDK、xcode-select；若无法支持 14，提交具体产品决定，不默默提高"
   - id: O-iOS-03
     item: iPhone 型号/OS/UDID/配对/开发者模式
@@ -929,6 +1095,7 @@ open_items:
     handling: "使用现有 Mac 签名身份；不得为通过签名改服务/协议；无法签名时记录所缺条件"
   - id: O-iOS-05
     item: CocoaMQTT SPM 解析
+    evidence: "11-29 曾解析 2.4.2 + 传递依赖并与 Package.resolved 一致；当前未复核"
     handling: "固定版本并提交 Package.resolved；失败记录网络/依赖原因，替代方案单独评审"
   - id: O-iOS-06
     item: FFE2 实际返回长度与后台 BLE 行为
@@ -941,7 +1108,7 @@ open_items:
     handling: "TLS、CONNACK、HTTP 受理分别记录；历史认证缺口未关闭，不用 iOS 结论覆盖"
   - id: O-iOS-09
     item: 真实刺激与报警触发
-    handling: "当前不能调温/调光；用真实缓存值 + DEBUG 受控输入分层记录；>65 ℃ 真值无条件下不伪造"
+    handling: "当前不能调温/调光；用真实缓存值 + I-TEST 读取级输入分层记录；>65 ℃ 真值无条件下不伪造"
   - id: O-iOS-10
     item: Android P-09 倒计时 60 倍缺陷与跨端一致性
     handling: "iOS 不复刻；交 Android 修复或产品决定，不在本任务改 Android"
@@ -951,21 +1118,60 @@ open_items:
   - id: O-iOS-12
     item: 明文 HTTP/ATS 例外
     handling: "本构建允许任意加载仅限既有服务；记录风险；HTTPS 迁移属服务端工作"
+  - id: O-iOS-13
+    item: IOS-SCAFFOLD-D01 修复后的 App target 重建
+    evidence: "11-29 两次构建均失败于 LegalDocumentView.swift:84；修复已写入源码，未重建"
+    handling: "由 project-scaffold 任务重跑 Mac 构建并以 BUILD SUCCEEDED/失败原文记录；未闭环前不得声称脚手架可用"
+  - id: O-iOS-14
+    item: I-TEST 与 I-FINAL 的可区分身份
+    handling: "按 delivery_identity 记录配置/编译条件/版本/构建号/安装 UDID；I-FINAL 排除夹具并用 strings/符号扫描证明；测试后回装 I-FINAL"
+  - id: O-iOS-15
+    item: iOS 读取终态与 Android 的差异验收
+    handling: "按 state_order 与 TD-MOB-001 §7.3.1 执行；iOS 无 MTU_TOO_SMALL；reason 未暴露时以终态+描述为准，不改变终态"
 
 handoffs:
   - to: iOS 实现
-    content: "按本设计与 artifacts/ios_tasks.yaml 建立工程、实现协议/数据/状态/UI，产出构建与实现记录"
+    content: "按本设计与 artifacts/ios_tasks.yaml 完成 D01 修复后重建、功能增量、I-FINAL/I-TEST 与测试夹具，产出构建与实现记录"
   - to: 软件测试
-    content: "用本轮 iOS 构建与真机按 M10 矩阵独立验证，区分 App 受控输入层与真实链路"
+    content: "用本轮 I-FINAL/I-TEST 与真机按 M10/IA-002 验证；读取终态按 state_order，区分 I-TEST 受控输入与真实链路"
   - to: Android 工程
-    content: "P-09 倒计时恢复缺陷与 D1/D2/D3 的跨端行为一致性，仅在后续 Android 任务处理"
+    content: "P-09 倒计时恢复缺陷与 D1/D2/D3 的跨端行为一致性，仅在后续 Android 任务处理；不把 iOS 结论当作 Android 修复"
   - to: 产品/安全
     content: "后台告警强度、critical alert、注销固定口令、HTTP/ATS 风险需产品决定"
 
 self_check:
-  - 已按当前 Android 源码而非旧 iOS 文档确定协议与行为，旧文档差异逐项标注
+  - 已按当前 Android 源码与 IC-002 而非旧 iOS 文档确定协议与行为，旧文档差异逐项标注
+  - 已复核 IA-001 的架构与对等矩阵，保留仍适用部分并将本次修订逐项列出
   - 已明确 iOS 无法按 MAC 连接、无前台服务、后台/通知/循环响应的限制，不以假设代替证据
+  - 已补齐读取终态判定顺序、iOS 无 MTU_TOO_SMALL 的事实与 reason 边界
+  - 已定义 I-FINAL/I-TEST、结构化读数夹具（必需）与帧级/上传桩入口（可选）及排除证据
   - 每个功能模块有接口、状态、正常/异常路径和可独立验证的宿主/真机分工
   - 未修改产品源码、未构建、未签名、未安装、未操作设备或服务
-  - 未把历史 Android 通过项或模拟器能力写成 iOS 通过
+  - 未把历史 Android 通过项、11-29 历史构建或模拟器能力写成 iOS 通过
   - 构建/签名/iPhone/MQTT/真实刺激缺失均列为条件与交接，不据此宣称设计不可实施
+  - 仓库不存在 scripts/check_file_manifest.py；已逐条读回本次修改的 ios_architecture.yaml、ios_tasks.yaml 与 file_manifest.txt 条目，未发现缺失路径
+
+change_log:
+  - version: "2.0"
+    date: "2026-12-02"
+    basis_commit: 69c88278bdebfbfa7d94d4765a7eedf627cf1ccc
+    changes:
+      - 复核 IA-001 的分层/对等矩阵/平台适配，确认仍适用；以当前基线修订并保留原结构
+      - 基线更新为“iOS 脚手架已入库、D01 修复未重建、功能增量未交付”，保留 11-29 Mac 工具链与 21/21 宿主测试历史事实
+      - 新增 review_of_previous_design、delivery_identity、fixture_contract 与 ios_tree_last_change
+      - 明确读取终态判定顺序：读回调非对齐→READ_INCOMPLETE；短头/解密失败/直接解密非对齐→READ_INVALID；N=0→GATEWAY_NO_DEVICE；全占位→GATEWAY_NO_DATA；iOS 无 MTU_TOO_SMALL
+      - 新增 I-FINAL/I-TEST 身份、夹具编译条件与 I-FINAL 排除扫描要求
+      - 新增 IOS-H-FRAME（可选）与 IOS-UPLOAD-BASE-URL（可选）边界，读取级 TestFixture 为 APP-CI-IOS 必需
+      - 更新 verification_strategy、open_items、handoffs 与 self_check
+    not_changed:
+      - 协议字段/字节序/单位/GATT UUID/AES/0xA1/MQTT/HTTP/SQLite/阈值/文案/参数键
+      - 导航与模块划分；不新增每设备守护/Widget/Watch/50 分钟图表等旧文档扩展
+    evidence_status:
+      - 本次仅做源码/工件/历史证据复核与设计修订，未构建、未签名、未安装、未操作设备或服务
+      - 设计可继续；构建、签名、安装、真机功能与测试夹具交付均为后续任务，未完成前不得写成通过
+    compatibility_notes:
+      - artifacts/software_test_design_mobile.md（TD-MOB-001 v1.5）仍以 IA-001 名称引用本文件；IA-002 保留 IA-001 的全部行为契约，
+        仅补齐读取终态顺序、I-FINAL/I-TEST 身份、TestFixture 与可选帧级/上传桩入口，不改变既有判据语义。
+        后续测试设计修订时应按 IA-002 复核命名与新增条件，本设计不代改测试设计。
+      - artifacts/ios_tasks.yaml 的 9 项稳定身份与 IA-001 任务身份一致；project-scaffold/v1 本次是 D01 修复后的重建与闭环，
+        不是新建工程，也不重复已完成的结构基线。

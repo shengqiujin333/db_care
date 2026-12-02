@@ -1,47 +1,49 @@
 items:
   - objective: >-
-      建立原生 iOS 工程与可独立测试的核心包基线：在仓库 ios/ 下新增 Xcode 工程与本地
-      Swift Package AiShouHuCore（iOS 14 / macOS 11），配置 Bundle ID 占位、版本、部署目标、
-      Info.plist 权限说明、entitlements、后台模式（bluetooth-central、audio、fetch/processing）、
-      BGTaskScheduler 标识、ATS 例外、品牌色/图标与三页签壳（首页/设定/我的）、首次隐私同意页；
-      Core 包按协议/遥测/域/报表/上传策略分层且不依赖 UIKit/CoreBluetooth/CocoaMQTT，
-      允许在 Mac 上用 swift test 运行。工程生成方式使用 Mac 现有 Xcode，不安装未授权工具。
-      ATS 的 NSAllowsArbitraryLoads 仅用于既有明文服务，并在工程说明中标注风险。
+      完成并复验原生 iOS 工程基线：在已入库的 ios/ 工程与 AiShouHuCore 包上关闭
+      IOS-SCAFFOLD-D01（LegalDocumentView.swift 的 Binding 投影误用已在源码修复，但 2026-11-29
+      构建失败后从未在 Mac 重建），重新执行 App target 构建与 Core 宿主测试，确认
+      xcodebuild -list、iOS 14 部署目标、Info.plist/entitlements、SPM 固定依赖与三页签/隐私/权限壳
+      仍成立；保持 Bundle ID/版本/构建号/Team 经 xcconfig 注入，ATS 例外仅用于既有明文服务。
+      本项不实现 BLE/MQTT/报警/报告等功能增量，不改 Android/固件/网关/服务。
     input_refs:
       - artifacts/ios_architecture.yaml
-      - artifacts/system_analysis_mobile_current.md
+      - artifacts/ios_implementation.md
+      - artifacts/ios_scaffold_fix.md
+      - evidence/ios_scaffold_20261129/test_report.md
       - artifacts/test_environment_plan_mobile.md
       - artifacts/interface_contract.md
+      - ios/README.md
+      - ios/Config/Base.xcconfig
+      - ios/Config/Signing.example.xcconfig
+      - ios/Packages/AiShouHuCore/Package.swift
       - dengbei_care/iOS版功能需求文档.md
       - docs/01_产品说明与版本变更.md
-      - dengbei_care/app/src/main/AndroidManifest.xml
-      - dengbei_care/app/src/main/res/values/colors.xml
-      - dengbei_care/app/src/main/res/values/strings.xml
     acceptance:
-      - 仓库存在 ios/AiShouHu.xcodeproj、ios/AiShouHu/、ios/Packages/AiShouHuCore、ios/Config 与 scripts/ios；工程清单可由 xcodebuild -list 在 Mac 上读出 app scheme，源码树与设计一致。
-      - Core 包声明 iOS 14/macOS 11，swift test 在 Mac 上可运行且至少有占位断言；不依赖 iOS 模拟器；后续所有纯逻辑测试可在此包运行。
-      - 依赖：CocoaMQTT 固定版本经 SPM 引入，提交 Package.resolved 并记录实际版本/来源；除该依赖外无第三方；若解析失败记录错误并按设计评审替代，不静默换库。
-      - 部署目标为 14.0；若 Mac Xcode/SDK 或 iPhone OS 不支持 14，记录实际版本、错误与冲突并提交产品决定，不默默提高最低版本。
-      - Info.plist 含 NSBluetoothAlwaysUsageDescription、NSCameraUsageDescription、UIBackgroundModes（bluetooth-central、audio、fetch/processing）、BGTaskSchedulerPermittedIdentifiers、NSAppTransportSecurity（NSAllowsArbitraryLoads=true，仅既有服务）；不含位置/健康等未使用权限。
-      - 首次启动显示隐私政策/服务条款；不同意退出且不请求权限；同意后进入主界面并可请求通知/蓝牙权限；拒绝权限有可见降级提示。
-      - 三页签与主题色/字号/卡片圆角/深色模式基础适配符合设计；空态可导航到传感器列表；无占位 0℃/0%RH。
-      - Bundle ID/版本/构建号/开发 Team 通过 xcconfig 注入，不在源码散落；示例配置不含真实口令/证书；AES 密钥、MQTT 口令只在实现源码按 Android 同值保留，不进入文档/日志/证据。
-      - 未修改 Android/固件/网关/服务源码；file_manifest.txt 增加新路径；无法完成 Mac 构建时记录实际缺项，不以工程文件存在或模拟器运行宣称构建通过。
+      - 复核 ios/AiShouHu.xcodeproj、ios/AiShouHu/、ios/Packages/AiShouHuCore、ios/Config 与 scripts/ios 与设计一致；xcodebuild -list 在 Mac 上仍列出 app/core scheme。
+      - 在 Mac 上以原失败命令重跑 App target：xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu -configuration Debug -destination "generic/platform=iOS" -derivedDataPath /tmp/aishouhu_dd CODE_SIGNING_ALLOWED=NO build；预期 BUILD SUCCEEDED，记录完整命令、退出码与日志。若暴露新编译错误，继续修复并重跑，不得只改文档宣称通过。
+      - AiShouHuCore 在 Mac 上 swift test 通过并记录实际用例数（11-29 历史基线 21/21，只作对照，不替代本次结果）；Package.swift 平台仍为 iOS 14/macOS 11，除 CocoaMQTT 外无第三方依赖。
+      - CocoaMQTT 2.4.2 + Starscream 4.0.8 + MqttCocoaAsyncSocket 1.0.8 的 SPM 解析与 Package.resolved 一致；若解析变化，记录实际版本并按设计评审，不静默换库。
+      - Info.plist 含 NSBluetoothAlwaysUsageDescription、NSCameraUsageDescription、UIBackgroundModes（bluetooth-central、audio、fetch、processing）、BGTaskSchedulerPermittedIdentifiers、NSAppTransportSecurity（NSAllowsArbitraryLoads=true，仅既有服务）；不含位置/健康/麦克风/通讯录；entitlements 为空；部署目标 14.0。
+      - 首次启动隐私政策/服务条款、不同意退出、同意后才请求通知/蓝牙；拒绝权限可见降级且不反复弹窗；三页签/主题/空态导航可达；未收到数据不显示伪造 0℃/0%RH。
+      - 未修改 Android/固件/网关/服务源码；file_manifest.txt 与实际文件一致；未把工程文件存在、模拟器运行或 11-29 历史构建写成当前通过。
+      - 未在源码散落 Team/证书/口令；AES 密钥、MQTT 口令、CA 私钥不进入文档/日志/证据。
     metadata:
       scope: ios_implementation
       stable_item_id: dengbei14/ios/project-scaffold/v1
       depends_on: []
-      relates_to: IA-001 target_architecture / platform_adaptations / privacy
-      platform_conditions: Mac 上 Xcode 与命令行工具可用；iOS 14 部署目标与实际工程兼容
-      device_dependency: 无（工程与宿主测试）；xcodebuild 校验需 Mac
-      normal_targets: 工程可列出 scheme；Core 包 swift test 通过；权限/隐私流程可达
-      abnormal_targets: Mac 不可用/签名未配置/SDK 不支持 14 时记录具体错误，不宣称通过、不改系统
-      compatibility_hold: 不改 Android/固件/网关/服务；不引入除 CocoaMQTT 外的第三方依赖；不降低权限/证书/协议要求
+      relates_to: IA-002 baseline/design_rules/target_architecture；IOS-SCAFFOLD-D01
+      verification_refs: [IOS-BLD-01, IOS-HOST-01]
+      platform_conditions: Mac 可达且 SSH 认证可用；Xcode 16.4+/SDK 18.5 或兼容版本；iOS 14 部署目标
+      device_dependency: 无（工程与宿主测试）；构建只需 Mac，不需要 iPhone
+      normal_targets: 工程可列出 scheme；App target 编译成功；Core 包 swift test 通过；隐私/权限流程可达
+      abnormal_targets: Mac 不可达/认证失败/SDK 不兼容/SPM 解析失败/新编译错误时记录原始错误，不宣称通过、不改系统
+      compatibility_hold: 不改协议/权限/部署目标/依赖策略；不引入除 CocoaMQTT 外的第三方；不改 Android/固件/网关/服务
 
   - objective: >-
       实现 iOS 本地域与持久化，与当前 Android 行为对等：DeviceBook（8 位 HEX、中文≤3 或英数 1-8、
       name→id 排序、最多 9 台、删除清理每设备参数与卡片）、ParamsBook（全局键 + dev_<id>_<param>
-      覆盖 + 代码默认；首次默认 humdrop=0.1、delayalarm=10；设定页默认按钮输入 1/4/35/29/70/40/8/5）、
+      覆盖 + 代码默认；首次有效默认 humdrop=0.1、delayalarm=10；设定页默认按钮输入 1/4/35/29/70/40/8/5）、
       SQLite v3 三表（temperature、alarm_events、pending_uploads，含主键/索引）、查询接口、
       上传待发箱策略、守护倒计时计算与状态编码。iOS 新装直接建 v3，不迁移 Android 数据；
       不写占位数据、不伪造 0 值、不用数据龄推断在线/离线。
@@ -57,9 +59,9 @@ items:
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/home/HomeFragment.kt
     acceptance:
       - DeviceBook 实现与 Android 相同的校验与存储：合法 8 位 HEX 大写；名称规则；重复 ID 拒绝；name→id 排序；第 10 台拒绝并给出容量提示；删除同时清理该设备参数与卡片/sparkline（当前 Android 的 removeDevice 未接线，卡片会留到重启；iOS 明确立即移除，记录为差异）；重启后保留。
-      - ParamsBook 读取顺序为 dev_<id>_<param> → 全局 → 代码默认；首次运行写入设计列出的有效默认值；每设备首次添加不写入全局快照（当前 Android 定义了 initFromGlobalIfAbsent 但未接线，有效行为是 fallback）；删除设备清理 dev_<id>_*；键名与 Android 同名。
+      - ParamsBook 读取顺序为 dev_<id>_<param> → 全局 → 代码默认；首次运行写入设计列出的有效默认值；每设备首次添加不写入全局快照；删除设备清理 dev_<id>_*；键名与 Android 同名。
       - SQLite v3 三表结构、主键、索引与设计完全一致；temperature 同 (time,device_id) INSERT OR REPLACE 幂等；alarm_events 每次 WARNING/ALARM 落库；pending_uploads 以 (device_id,time) 幂等；不使用 Android 数据库文件。
-      - 查询实现覆盖：最新读数、45 分钟判定样本（含 15 分钟窗 + 30 分钟容差）、设备/全部报警、每日统计、最近 30 条 sparkline；无数据返回空，不返回伪造 0。
+      - 查询实现覆盖：最新读数、下降判定样本（[now-W-30min, now-W] 窗口）、设备/全部报警、每日统计、最近 30 条 sparkline；无数据返回空，不返回伪造 0。
       - 上传待发箱实现到期取批（attempts < 20）、失败递增 attempts/next_attempt_at、成功删除、park、手动 reset、pendingCount；数据库异常降级不崩溃。
       - 守护编码实现 measure_state（starting=停止/stopping=运行）、finish_guard_time 字符串、remaining=finish-now（不乘 60）、到期/非法字符串/跨日处理；与 Android 键名一致但修复其恢复放大约 60 倍的缺陷，并在实现记录中注明差异。
       - 新增 Swift XCTest：ID/名称边界、9 台容量、参数回退/默认/删除清理、DB CRUD/幂等/范围查询、outbox 幂等/退避/park/reset、倒计时到期/非法输入；swift test 全部通过。
@@ -69,7 +71,8 @@ items:
       stable_item_id: dengbei14/ios/local-data/v1
       depends_on:
         - dengbei14/ios/project-scaffold/v1
-      relates_to: IA-001 storage/preferences/params/guard_countdown/device_book
+      relates_to: IA-002 storage/preferences/params/guard_countdown/device_book
+      verification_refs: [IOS-DEV-01, IOS-PRM-01, IOS-GRD-03, IOS-HOST-01]
       platform_conditions: Mac 上 swift test；iOS 真机后续验证持久化
       device_dependency: 真机重启/覆盖安装验证由后续窗口执行；本任务先给出宿主测试
       normal_targets: 校验/容量/默认值/幂等/查询/倒计时全部按设计；重启后状态保留
@@ -79,14 +82,17 @@ items:
   - objective: >-
       实现 iOS BLE 网关链路：CoreBluetooth 以 FFE0 有界扫描（10 s，可扩大搜索）发现候选并按
       RSSI/FFE0/标识排序，保存 CBPeripheral.identifier（不按 MAC 连接）；连接后读取 FFE2，
-      校验密文 16 字节对齐，AES-128/ECB/NoPadding 解密，按 IC-002 解码 16 字节头（网关 ID 6B、
-      N@6、填充）与 16 字节设备块（ID4、RH u16be@4、T s16be@6，/10 一次）；N=0、短头、
-      长度不足、非对齐、解密失败整帧拒绝；8B 全零占位跳过、合法 ID 的 0.0 保留；容量≤9；
-      需要时向 FFE3 单包写 0xA1 绑定列表；前台每 180 s 读取并支持进入前台/保存网关/启动守护立即读取；
-      每轮落明确终态，日志含返回字节数/devCount，不输出密钥/密文。
+      按设计 state_order 判定终态，AES-128/ECB/NoPadding 解密，按 IC-002 解码 16 字节头
+      （网关 ID 6B、N@6、填充）与 16 字节设备块（ID4、RH u16be@4、T s16be@6，/10 一次）；
+      读回调非对齐/长度不足 → READ_INCOMPLETE，短头/解密失败/直接解密非对齐 → READ_INVALID，
+      N=0 → GATEWAY_NO_DEVICE，全占位 → GATEWAY_NO_DATA；8B 全零占位跳过、合法 ID 的 0.0 保留；
+      容量≤9；需要时向 FFE3 单包写 0xA1 绑定列表；前台每 180 s 读取并支持进入前台/保存网关/启动守护
+      立即读取；每轮落明确终态，日志含返回字节数/devCount，不输出密钥/密文。iOS 不 requestMtu，
+      不产生 MTU_TOO_SMALL。
     input_refs:
       - artifacts/ios_architecture.yaml
       - artifacts/interface_contract.md
+      - artifacts/software_test_design_mobile.md
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayFrameCodec.kt
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayReadGuard.kt
@@ -97,13 +103,14 @@ items:
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayIdentity.kt
     acceptance:
       - 发现流程：FFE0 过滤 10 s 上限；可切换不过滤；蓝牙关闭/权限拒绝/扫描失败分别给出可区分状态；停止/页面销毁/超时释放回调；不自动连接；候选展示名称/RSSI/标识后 4 位；保存后持久化 identifier；清除后不回退任何默认 MAC。
-      - 连接/读取：连接服务 FFE0、read FFE2；密文非空且 16 对齐；AES 密钥与 Android 同值（不写文档/日志）；解码字段偏移/大小端/负温/单位与设计一致；N=0、短头、长度<16*(1+N)、非对齐、解密失败均拒绝且不产生读数/入库/上传/UI 数据。
+      - 连接/读取：连接服务 FFE0、read FFE2；密文非空；AES 密钥与 Android 同值（不写文档/日志）；解码字段偏移/大小端/负温/单位与设计一致。
+      - 终态判定严格按 IA-002 state_order：读回调空/非对齐→READ_INVALID/READ_INCOMPLETE（非对齐为 READ_INCOMPLETE）；短头→READ_INVALID；解密失败→READ_INVALID；N=0→GATEWAY_NO_DEVICE；明文 <16*(1+N)→READ_INCOMPLETE；尾块只按 N 消费；全占位→GATEWAY_NO_DATA；至少一个有效块→DATA_OK。iOS 不出现 MTU_TOO_SMALL；reason 若暴露须为 LENGTH_MISMATCH/FRAME_TOO_SHORT/CIPHERTEXT_NOT_ALIGNED/DECRYPT_FAILED，未暴露不改变终态。
       - 占位与合法零值：8B 全零（ID 00000000 且 T=0 且 RH=0）跳过；合法绑定 ID 的 0.0℃/0.0%RH 正常处理；合法未知 ID 本地展示但 MQTT 转发按设计拒绝，不误归因。
-      - 完整性：实际返回字节必须 16 对齐且 ≥16*(1+N)；不足显示 READ_INCOMPLETE 并记录 actual/expected；iOS 不做 requestMtu；使用 peripheral.maximumWriteValueLength 检查写长度；不补零、不拼接跨次快照、不裁密文掩盖截断。
+      - 完整性：实际返回字节必须 16 对齐且 ≥16*(1+N)；不足显示 READ_INCOMPLETE 并记录 actual/expected；不补零、不拼接跨次快照、不裁密文掩盖截断；写长度用 peripheral.maximumWriteValueLength 检查。
       - 容量：绑定超过 9 台时拒绝绑定/读取并显示容量提示；0xA1 单包格式 [0xA1,count,ids...]，count≤9；优先 withResponse，仅在特征只支持 writeWithoutResponse 时降级，并按对应 maximumWriteValueLength 检查；每次完成 FFE2 读取回调后（成功/占位/拒绝）按当前绑定列表写一次，无绑定不写；写失败/超时不留假成功。
-      - 调度与生命周期：前台每 180 s 一轮；App 进入前台、保存/清除网关、启动守护立即触发；后台用 bluetooth-central/BGAppRefresh 尽力而不承诺固定节拍；停止守护后仍按现有语义继续读取与 MQTT 整批转发；每轮落 DATA_OK/GATEWAY_NO_DATA/GATEWAY_NO_DEVICE/READ_INCOMPLETE/READ_INVALID/CONNECT_FAILED 终态，不残留 CONNECTING。
+      - 调度与生命周期：前台每 180 s 一轮；App 进入前台、保存/清除网关、启动守护立即触发；后台用 bluetooth-central/BGAppRefresh 尽力而不承诺固定节拍；停止守护后仍按现有语义继续读取与 MQTT 整批转发；每轮落终态，不残留 CONNECTING。
       - 诊断日志每轮一行：终态、返回字节数、devCount、占位数、耗时、peripheral identifier 后 4 位；不含密文/密钥/完整账号。
-      - 宿主测试覆盖合法帧、N=0、短头、长度不足、尾块、非对齐、负温、大端、占位、合法 0.0、9/10 容量、0xA1 编码；真实网关真机读取记录 DATA_OK 或明确终态与原因。
+      - 宿主测试覆盖合法帧、N=0、短头、长度不足、尾块、读回调非对齐、直接解密非对齐、解密失败、负温、大端、占位、合法 0.0、9/10 容量、0xA1 编码、actual/expected；真实网关真机读取记录 DATA_OK 或明确终态与原因。
       - 若真机 FFE2 返回不足/无法读取，保留实际日志并交回实现评估；不得用 Android 真实读取记录替代 iOS。
     metadata:
       scope: ios_implementation
@@ -111,12 +118,13 @@ items:
       depends_on:
         - dengbei14/ios/project-scaffold/v1
         - dengbei14/ios/local-data/v1
-      relates_to: IA-001 ble/interfaces/read_cycle/link_states
+      relates_to: IA-002 ble/interfaces/state_order/link_states
+      verification_refs: [IOS-GW-01, IOS-RD-01, IOS-RD-F01..F18, IOS-DIFF-01]
       platform_conditions: iPhone 蓝牙权限与开发者安装；真实网关在线；Mac 构建
       device_dependency: iPhone + 网关；真实 FFE2 返回长度/后台行为需真机；不可用时记录 NOT EXECUTED
       normal_targets: 发现/保存/连接/完整读取/占位跳过/终态/180 s 前台节拍/0xA1 写入
-      abnormal_targets: 权限拒绝、蓝牙关闭、超时、断连、MTU/长度不足、解密失败、容量超限均可见且不伪造数据
-      compatibility_hold: 不改 FFE0/FFE2/FFE3、AES/ECB、字节序、0xA1 布局、160B/9 台上限；不引入通知流假设；不用 MAC 当 sensor_id
+      abnormal_targets: 权限拒绝、蓝牙关闭、超时、断连、长度不足、解密失败、容量超限均可见且不伪造数据
+      compatibility_hold: 不改 FFE0/FFE2/FFE3、AES/ECB、字节序、0xA1 布局、160B/9 台上限；不引入通知流假设；不用 MAC 当 sensor_id；不新增 MTU 终态
 
   - objective: >-
       实现 iOS MQTT 与云上传：CocoaMQTT（SPM 固定版本）连接 ssl://8.140.23.253:8883，
@@ -126,10 +134,12 @@ items:
       <epoch>:<temps>:<humis>；实现 BLE 批次数量/ID/顺序/重复/占位拒绝与离线仅保留最近 1 批；
       实现 HTTP /upload_data 待发箱上传、2xx/401/403/4xx/408/429/5xx/网络分类、退避 60→1800/20 次、
       全局暂停/手动重试、状态展示；不新增 token/Authorization、不关证书校验、不打印凭据。
+      可选实现 DEBUG-only 的 IOS-UPLOAD-BASE-URL 覆盖供本机桩使用，但不得修改既有服务。
     input_refs:
       - artifacts/ios_architecture.yaml
       - artifacts/interface_contract.md
       - artifacts/system_analysis_mobile_current.md
+      - artifacts/software_test_design_mobile.md
       - 服务器迁移记录.md
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/cloud/CloudConfig.kt
@@ -142,7 +152,7 @@ items:
       - dengbei_care/app/src/main/assets/jd-ca.crt
     acceptance:
       - 连接参数与 Android 一致：URI、8883、TLS1.2、CA、keepalive 20、QoS1、随机 clientId、用户名=mac_addr、密码=mac_addr+固定后缀；未配置平台编码时不发起无意义连接并显示未配置；连接状态（未配置/连接中/已联网/断网/认证失败）可见。
-      - 发布分支与订阅分支严格按设计二选一；mac_addr 以 1010 开头时不启动 BLE 轮询、仅订阅/上传（与当前 Android 一致）；topic 与载荷格式逐字一致；只发布完整批次；数量不一致、ID 未知、重复、顺序不符、全占位均拒绝发布且本地处理不受影响；离线只保留最近 1 批。
+      - 发布分支与订阅分支严格按设计二选一；mac_addr 以 1010 开头时不启动 BLE 轮询、仅订阅/上传；topic 与载荷格式逐字一致；只发布完整批次；数量不一致、ID 未知、重复、顺序不符、全占位均拒绝发布且本地处理不受影响；离线只保留最近 1 批。
       - 入站批次严格归因：三段、正 epoch、温度/湿度序列非空且有限、数量等于绑定数；失败整批拒绝；同 epoch 重复按设计跳过；成功后逐条交给同一读数管线，不按列表下标二次归因。
       - 守护状态/校准状态发布仅镜像现有 /<mac>/a/s0 行为，不新增控制主题、不声称网关执行守护命令；MQTT 认证不可用时不伪造成功。
       - /upload_data 载荷字段 phone/mac/readings[devId,time,temperature,humidity] 与设计一致；门控为守护运行中且 registerphone 非空；入队幂等；2xx 删除、401/403 与其他 4xx 保留并暂停、408/429/5xx/网络退避（60→1800，20 次）、手动重试恢复；失败不影响入库/报警/界面。
@@ -157,7 +167,8 @@ items:
         - dengbei14/ios/project-scaffold/v1
         - dengbei14/ios/local-data/v1
         - dengbei14/ios/ble-link/v1
-      relates_to: IA-001 mqtt/http/storage/upload
+      relates_to: IA-002 mqtt/http/storage/upload
+      verification_refs: [IOS-MQTT-01, IOS-UPL-01, IOS-BLD-01]
       platform_conditions: Mac SPM 可解析 CocoaMQTT；iPhone 网络可访问既有服务；MQTT 业务认证条件
       device_dependency: 真实 broker/HTTP/测试身份/上传授权；不可用时记录实际错误与 NOT EXECUTED
       normal_targets: TLS/连接/发布/订阅/归因/上传受理/退避/状态展示
@@ -177,6 +188,7 @@ items:
       - artifacts/ios_architecture.yaml
       - artifacts/android_architecture.md
       - artifacts/android_tasks.yaml
+      - artifacts/software_test_design_mobile.md
       - artifacts/system_analysis_mobile_current.md
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/telemetry/AlarmEvaluator.kt
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
@@ -190,13 +202,13 @@ items:
       - 普通报警副作用条件：守护运行中、至少一个振动/响铃开关为 1、episode fire；至少一项副作用成功启动/投递后才写 episodeAlarmed/lastSideEffectAt；全部失败则不消耗 episode、记录日志并在下一次同 key 读取重试；开关全 0 不消耗 episode。
       - 同设备同 key 首次后经 ≥900 s 与 ≥3 个读取周期不再震动/铃声/通知；值任意 ×10 变化/条件清除后重越限/显式启停守护可形成新 episode；进程重启同 key 不重复；>24 h 过期。
       - 紧急报警保持现状：每次判定都提醒，不受守护/开关/episode/floor 影响，不更新普通 lastSideEffectAt；alarm_events 每次落库；与 Android 设计 D-47 一致。
-      - 管线顺序严格按设计；下降基准查询在写入本次读数之前；BLE/MQTT 来源共用同一管线；并发/重入有串行保护，不双触发；入库/上传/UI/事件任一步失败不跳过其他必需步骤。
-      - 统一静音：停止按钮先静音再关守护；守护停止 intent/倒计时到期同样静音；App 内任意位置单击静音且不改变守护；通知动作静音；均 ≤2 s 停止前台音频与震动；重复调用幂等；失败只记录不阻断守护切换。
+      - 管线顺序严格按设计；下降基准查询在写入本次读数之前；BLE/MQTT/读取级夹具来源共用同一管线；并发/重入有串行保护，不双触发；入库/上传/UI/事件任一步失败不跳过其他必需步骤。
+      - 统一静音：停止按钮先静音再关守护；守护停止/倒计时到期同样静音；App 内任意位置单击静音且不改变守护；通知动作静音；均 ≤2 s 停止前台音频与震动；重复调用幂等；失败只记录不阻断守护切换。
       - 任意位置点击使用根容器级 simultaneous gesture，不吞卡片/按钮/页签点击；静音清除卡片报警消息，不删除 alarm_events；不撤回已投递通知。
       - 音频/震动/通知实现：前台循环音频（提交自制/无版权随包提示音；资源不可用时降级系统声音并记录）+ 约 1.5-2 s 定时系统震动；通知 category=alarm、标题/正文/device identifier 按设计，默认点击打开首页/卡片墙；通知权限拒绝仍显示卡片报警且不崩溃。
-      - 后台/锁屏行为按实际观察记录，不承诺无限循环/必达；不使用未授权 critical alert；直播/静音开关/勿扰影响写入证据。
+      - 后台/锁屏行为按实际观察记录，不承诺无限循环/必达；不使用未授权 critical alert；静音开关/勿扰影响写入证据。
       - 宿主测试覆盖判定全边界、episode 矩阵（同值/变值/类型/清除/guard off/899999/900000/900001/过期/损坏/开关全关/紧急排除）、管线顺序/并发、静音幂等；swift test 通过。
-      - 真机至少用真实缓存值或 DEBUG 受控输入验证：报警显示、停止按钮、任意点击、通知动作、倒计时到期、同值不复发、新值再触发；证据标明层级，不冒充真实 RF 链路或真实 >65℃。
+      - 真机至少用真实缓存值验证可观察项（报警显示、停止按钮、任意点击、通知动作、倒计时到期、同值不复发）；依赖受控输入的下降/紧急/新 episode 子项在 integration-fixture 交付 I-TEST 后由本项补充或由独立验证执行，证据标明层级，不冒充真实 RF 链路或真实 >65℃；未取得受控输入时如实记录 NOT EXECUTED，不据此宣称通过。
     metadata:
       scope: ios_implementation
       stable_item_id: dengbei14/ios/alarm-silence/v1
@@ -205,9 +217,10 @@ items:
         - dengbei14/ios/local-data/v1
         - dengbei14/ios/ble-link/v1
         - dengbei14/ios/mqtt-upload/v1
-      relates_to: IA-001 alarm_evaluator/alarm_episode_tracker/alarm_side_effects/silence；AA-007 A-1/A-2
+      relates_to: IA-002 alarm_evaluator/alarm_episode_tracker/alarm_side_effects/silence；AA-007 A-1/A-2
+      verification_refs: [IOS-ALM-01..03, IOS-REP-01..03, IOS-STP-01..03, IOS-GRD-01..03, IOS-NTF-01]
       platform_conditions: iPhone 通知权限/声音/震动/勿扰设置；前台与后台分别记录
-      device_dependency: iPhone 真机；真实越限值或 DEBUG 受控输入；不能调温时记录层级
+      device_dependency: iPhone 真机；真实越限值或 I-TEST 读取级输入；不能调温时记录层级
       normal_targets: 判定/文案/episode/取消/通知/事件/守护门控全部按设计；前台 ≤2 s 静音
       abnormal_targets: 播放器/震动/通知失败不崩溃；并发不双触发；后台限制如实记录；紧急不失去提醒
       compatibility_hold: 不改阈值/文案/告警类型/900 s floor/紧急语义/守护门控；不把普通去重套到紧急；不改 Android
@@ -261,7 +274,8 @@ items:
         - dengbei14/ios/ble-link/v1
         - dengbei14/ios/mqtt-upload/v1
         - dengbei14/ios/alarm-silence/v1
-      relates_to: IA-001 parity_matrix/reading_display/account/binding_and_gateway
+      relates_to: IA-002 parity_matrix/reading_display/account/binding_and_gateway
+      verification_refs: [IOS-ACC-01, IOS-DEV-01, IOS-GW-01, IOS-DSP-01, IOS-DTL-01, IOS-PRM-01, IOS-REG-01]
       platform_conditions: iPhone 真机 UI；相机权限；不同屏幕/深色模式
       device_dependency: iPhone；有/无网关数据分别记录；无数据时不得伪造
       normal_targets: 页面可达/导航/文案/状态/图表/表单/空态/深色模式符合设计
@@ -298,7 +312,8 @@ items:
       depends_on:
         - dengbei14/ios/project-scaffold/v1
         - dengbei14/ios/local-data/v1
-      relates_to: IA-001 report/background；Android DailyReportWorker/ReportScheduler
+      relates_to: IA-002 report/background；Android DailyReportWorker/ReportScheduler
+      verification_refs: [IOS-RPT-01, IOS-BG-01, IOS-NTF-01]
       platform_conditions: iPhone 通知权限；BGTaskScheduler 标识与系统调度；Xcode 工程后台能力
       device_dependency: iPhone 真机；后台触发受系统策略影响，只能记录实际观察
       normal_targets: 昨日统计/文案/建议/缓存/手动生成/通知/补做
@@ -306,27 +321,36 @@ items:
       compatibility_hold: 不改报告统计窗口/文案/建议阈值/缓存键；不新增旧文档的 15-30 分钟保活承诺；不改服务端
 
   - objective: >-
-      完成 iOS 端到端接线与受控测试夹具：把 BLE/MQTT/HTTP/DB/守护/报警/UI/报告串联，
+      完成 iOS 端到端接线与受控测试构建：把 BLE/MQTT/HTTP/DB/守护/报警/UI/报告串联，
       确保同一读数只进入一次管线、来源时间语义正确、静音与读数并发安全、页面状态与后台状态一致；
-      实现仅 DEBUG、默认关闭、Release 编译排除的受控读数/报警输入，用于无法调温/调光/无真实越限值时的
-      App 行为验证；生成 artifacts/ios_implementation.md 记录实现清单、Key 决策、宿主测试结果、
-      已知差异与未执行项；更新 file_manifest.txt。
+      按 IA-002 fixture_contract 实现 I-TEST 的读取级 TestFixture（仅 DEBUG + IOS_TEST_FIXTURE、
+      默认关闭、显式启用、注入 devId/T/H/time/source，进入唯一 ReadingPipeline），并配置
+      Config/Test.xcconfig 的独立版本/构建号；可选实现 IOS-H-FRAME（cipher/plain）与
+      IOS-UPLOAD-BASE-URL，但不得把可选入口当成必需或产品功能；证明 I-FINAL/Release 编译排除夹具。
+      生成 artifacts/ios_implementation.md 记录实现清单、Key 决策、宿主测试结果、I-TEST/I-FINAL
+      差异、已知差异与未执行项；更新 file_manifest.txt。
     input_refs:
       - artifacts/ios_architecture.yaml
       - artifacts/ios_tasks.yaml
       - artifacts/interface_contract.md
       - artifacts/android_implementation.md
+      - artifacts/software_test_design_mobile.md
       - artifacts/system_analysis_mobile_current.md
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/ui/home/HomeViewModel.kt
       - dengbei_care/app/src/main/java/com/jinyuni/dengbei_care/report/DailyReportWorker.kt
     acceptance:
-      - 端到端接线：BLE 读取成功/占位/拒绝、MQTT 入站、手动 DEBUG 输入均走同一读数管线；时间来源（BLE 接收秒/MQTT 载荷秒）正确；同一批次不重复处理；MQTT 同 epoch 去重与 BLE 每次读取语义按设计。
+      - 端到端接线：BLE 读取成功/占位/拒绝、MQTT 入站、读取级 TestFixture 均走同一 ReadingPipeline；时间来源（BLE 接收秒/MQTT 载荷秒/fixture 显式秒）正确；同一批次不重复处理；MQTT 同 epoch 去重与 BLE 每次读取语义按设计。
       - 状态一致性：守护启停/倒计时/到期/重启恢复、报警 active/silenced、链路终态、上传状态在切换页面/前后台/旋转后不丢失、不错误重放；静音与读数并发不产生“刚静音又响”。
-      - DEBUG 夹具：仅在 DEBUG 编译且显式开关启用；可注入指定 devId/温湿度/时间/来源，触发判定/报警/静音流程；默认关闭；Release/Archive 不含该代码；夹具数据不写入真实用户库时清楚标记，证据写明“App 受控注入层”。
+      - TestFixture（IOS-H-READING，必需）：仅 DEBUG + IOS_TEST_FIXTURE；默认关闭；显式启动参数/隐藏入口；输入 devId/T/H/time/source 校验；进入唯一管线；不伪造 BLE 解密/网关读取；不写长期 UserDefaults 开关；非法输入拒绝并记录原因。
+      - TestFixture 证据分层：I-TEST 结果标“I-TEST only/App 受控注入层（L2a）”；不得写成真实链路或 I-FINAL 结果；不证明真实 BLE/AES/传感器自然判定。
+      - I-TEST 身份：Config/Test.xcconfig 或等价配置提供 IOS_TEST_FIXTURE、MARKETING_VERSION 加 -itest、独立 CURRENT_PROJECT_VERSION；与 I-FINAL 同一 Bundle ID 时须记录实际身份差异与回装步骤；I-FINAL 不包含夹具。
+      - 可选 IOS-H-FRAME（若实现）：layer=cipher 进入 BLE 读取回调（长度判定前），layer=plain 进入解密后 codec；仅 DEBUG、Release 排除；只证明守卫/解码/归因；未实现时记录“真机帧集成 NOT EXECUTED”，不以宿主测试冒充。
+      - 可选 IOS-UPLOAD-BASE-URL（若实现）：仅 DEBUG 覆盖上传 base URL 指向本机桩；Release 排除；不改既有服务；只证明客户端结果分类。
       - 失败隔离：播放器/震动/通知/数据库/网络/MQTT 任一失败不阻断其他必需步骤；无崩溃/ANR；日志可定位且不含敏感信息。
+      - I-FINAL 排除检查：Release/Archive 构建与 strings/符号/编译条件扫描确认不含 TestFixture、IOS-H-FRAME、IOS-UPLOAD-BASE-URL；记录命令与结果。
       - 全量 swift test 通过；iOS 工程可构建（Mac 条件可用时）；实现记录列出每个任务完成项、命令与结果、未执行项及原因。
-      - 实现记录注明与 Android 的有意差异：iOS 无法按 MAC 连接、后台固定节拍不保证、后台循环响铃/震动不保证、倒计时恢复不复刻 60 倍缺陷；不把这些写成产品通过。
+      - 实现记录注明与 Android 的有意差异：iOS 无法按 MAC 连接、后台固定节拍不保证、后台循环响铃/震动不保证、倒计时恢复不复刻 60 倍缺陷、无 MTU_TOO_SMALL；不把这些写成产品通过。
       - 未修改 Android/固件/网关/服务；file_manifest.txt 与实际文件一致；不写入 Runtime ID/能力名/流程节点。
     metadata:
       scope: ios_implementation
@@ -339,43 +363,53 @@ items:
         - dengbei14/ios/alarm-silence/v1
         - dengbei14/ios/ui-parity/v1
         - dengbei14/ios/report-background/v1
-      relates_to: IA-001 test_fixture/diagnostics/behaviors
+      relates_to: IA-002 test_fixture/fixture_contract/delivery_identity/diagnostics/behaviors
+      verification_refs: [IOS-BLD-01, IOS-BLD-02, IOS-ALM-01..03, IOS-REP-01..03, IOS-GRD-01..03]
       platform_conditions: Mac 构建；iPhone 真机；真实或受控数据
-      device_dependency: 真实网关/服务不可用时用夹具覆盖 App 层，证据分层记录
+      device_dependency: 真实网关/服务不可用时用 I-TEST 覆盖 App 层，证据分层记录
       normal_targets: 单管线/状态一致/夹具可控/失败隔离/实现记录完整
       abnormal_targets: 数据源异常/并发静音/后台切回/权限变化不崩溃不重放；夹具不泄漏到 Release
       compatibility_hold: 不改协议/规则/文案/数据库；夹具只服务测试，不进入发布构建；不改 Android
 
   - objective: >-
       在授权 Mac（mac@192.168.0.103）上完成 iOS 源码同步、Xcode 构建、签名与 iPhone 安装，
-      并产出可核验的构建/安装身份记录：确认 SSH 认证、macOS/Xcode/SDK、写入路径、Team/证书/
-      描述文件/Bundle ID、已连接 iPhone 的型号/OS/UDID/配对/开发者模式；从仓库同步源码，
-      xcodebuild 构建，codesign 校验，xcrun devicectl 安装并启动；记录源码提交、工程身份、
-      Bundle ID、版本/构建号、签名、安装目标与时间；生成 artifacts/ios_build.md 和
-      artifacts/ios_implementation.md 的构建段；无法完成的步骤记录具体错误与所缺条件，不声称通过。
+      并产出可核验的构建/安装身份记录：先复核 D01 修复后的 App target 构建，再分别构建 I-FINAL
+      （Release/Archive，无夹具）与 I-TEST（Debug + IOS_TEST_FIXTURE，独立版本/构建号），
+      确认 SSH 认证、macOS/Xcode/SDK、写入路径、Team/证书/描述文件/Bundle ID、已连接 iPhone 的
+      型号/OS/UDID/配对/开发者模式；从仓库同步源码，xcodebuild 构建，codesign 校验，
+      xcrun devicectl 安装并启动；记录源码提交、工程身份、Bundle ID、版本/构建号、签名、
+      安装目标与时间；生成 artifacts/ios_build.md 和 artifacts/ios_implementation.md 的构建段；
+      无法完成的步骤记录具体错误与所缺条件，不声称通过。
     input_refs:
       - artifacts/ios_architecture.yaml
+      - artifacts/ios_tasks.yaml
       - artifacts/test_environment_plan_mobile.md
       - artifacts/system_analysis_mobile_current.md
       - artifacts/codegraph_mobile_index.md
       - artifacts/android_build.md
+      - artifacts/ios_scaffold_fix.md
     acceptance:
-      - 开始前记录 SSH 认证结果、主机身份、macOS 版本、xcodebuild -version、xcrun --sdk iphoneos --show-sdk-version、xcode-select -p、磁盘/路径；认证失败记录实际错误与所缺凭据，不继续伪造构建。
+      - 开始前记录 SSH 可达性/认证结果、主机身份、macOS 版本、xcodebuild -version、xcrun --sdk iphoneos --show-sdk-version、xcode-select -p、磁盘/路径；认证失败记录实际错误与所缺凭据，不继续伪造构建。
       - 同步：源码/工程/配置/资源从仓库传到 Mac（或双向同步）；记录同步方向、文件清单/校验；不在 Mac 创建私有分支或第二份项目；不把凭据/密钥写入仓库或日志。
-      - 构建：xcodebuild 对真机目标（非模拟器）成功；记录完整命令、scheme、configuration、SDK、退出码与日志；失败记录编译/签名/依赖错误，不以“工程存在”代替。
+      - D01 关闭：以修复后源码重跑 App target 构建（可先用 CODE_SIGNING_ALLOWED=NO）；记录命令、退出码、日志；必须出现 BUILD SUCCEEDED，FAILED 时保留原错误并交回实现。
+      - I-FINAL 构建：xcodebuild 对真机目标（非模拟器）成功；记录完整命令、scheme、configuration、SDK、退出码与日志；失败记录编译/签名/依赖错误，不以“工程存在”代替。
+      - I-TEST 构建：Debug + IOS_TEST_FIXTURE + Test.xcconfig 独立版本/构建号；记录与 I-FINAL 可区分的身份；仅用于受控输入用例，不作为交付。
       - 签名：记录 Team、证书、描述文件、Bundle ID、版本/构建号；codesign -dv/--verify 结果；签名错误为 0；无法签名时记录缺少的账号/证书/描述文件，不修改服务/协议或自行申请/安装未授权配置。
-      - 安装：xcrun devicectl list devices 显示目标 iPhone 已配对可用；安装成功；安装后核对 Bundle ID/版本/构建号与构建产物一致；应用可启动且无立即崩溃；记录 UDID/型号/OS/安装时刻。
-      - 产物：artifacts/ios_build.md 记录身份、命令、结果、限制；artifacts/ios_implementation.md 记录实现与未执行项；file_manifest.txt 更新；运行 check_file_manifest.py 或记录其不存在/失败。
+      - I-FINAL 排除：strings/符号/编译条件扫描确认不含 TestFixture、IOS-H-FRAME、IOS-UPLOAD-BASE-URL；记录扫描命令与结果；若实现选择 Debug 交付候选，须先记录范围决定并证明 Release 同样可构建且无夹具。
+      - 安装：xcrun devicectl list devices 显示目标 iPhone 已配对可用；分别安装 I-FINAL（必要时 I-TEST）；安装后核对 Bundle ID/版本/构建号与构建产物一致；应用可启动且无立即崩溃；记录 UDID/型号/OS/安装时刻；I-TEST 使用后回装 I-FINAL 并回读身份。
+      - 产物：artifacts/ios_build.md 记录身份、命令、结果、限制；artifacts/ios_implementation.md 记录实现与未执行项；file_manifest.txt 更新；运行 scripts/check_file_manifest.py 或记录其不存在/失败。
       - 最低 OS 冲突、iPhone 不可用、Mac 认证缺失、签名不匹配、依赖无法解析等任何缺项均写实际原因与下一步，不写成通过；模拟器/旧构建/旧安装不能替代。
       - 不修改 Mac 系统/网络/权限，不安装未授权工具，不操作网关/传感器/服务，不执行不可逆操作。
     metadata:
       scope: ios_implementation
       stable_item_id: dengbei14/ios/build-install/v1
       depends_on:
+        - dengbei14/ios/project-scaffold/v1
         - dengbei14/ios/integration-fixture/v1
-      relates_to: IA-001 verification_strategy/build / Project Goal iOS delivery
-      platform_conditions: mac@192.168.0.103 SSH 认证；Xcode/命令行工具/签名身份/描述文件；已连接并信任的 iPhone
+      relates_to: IA-002 delivery_identity/verification_strategy/build；Project Goal iOS 交付
+      verification_refs: [IOS-BLD-01, IOS-BLD-02, IOS-VER-01, IOS-HOST-01]
+      platform_conditions: mac@192.168.0.103 可达且 SSH 认证可用；Xcode/命令行工具/签名身份/描述文件；已连接并信任的 iPhone
       device_dependency: Mac 与 iPhone；真实安装；功能验证由独立测试执行
-      normal_targets: 认证/同步/构建/签名/安装/启动/身份记录完整
+      normal_targets: 认证/同步/D01 关闭/I-FINAL 构建/签名/I-TEST 构建/安装/启动/身份记录完整
       abnormal_targets: 认证失败/SDK 不兼容/依赖失败/签名失败/设备未连接均记录具体错误，不宣称通过
       compatibility_hold: 不改协议/源码以绕过签名；不降级证书校验；不改 Mac 网络/权限；不改 Android/网关/服务
