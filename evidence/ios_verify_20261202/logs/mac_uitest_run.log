@@ -1,0 +1,174 @@
+=== simulator identity ===
+    iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7) (Booted) 
+x86_64
+Xcode 16.4
+Build version 16F6
+ProductName:		macOS
+ProductVersion:		15.5
+BuildVersion:		24F74
+=== build app for simulator ===
+SIM_BUILD_EXIT=0
+
+** BUILD SUCCEEDED **
+
+=== run testA_FirstLaunchConsentThenShell ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+--- fresh install (clears app data) ---
+TEST_EXIT[testA_FirstLaunchConsentThenShell]=0
+    t =    20.50s     Check for interrupting elements affecting "去添加" Button
+    t =    20.56s     Synthesize event
+    t =    20.90s     Wait for com.jinyuni.aishouhu to idle
+    t =    21.39s Waiting 10.0s for "传感器列表" NavigationBar to exist
+    t =    22.43s     Checking `Expect predicate `existsNoRetry == 1` for object "传感器列表" NavigationBar`
+    t =    22.43s         Checking existence of `"传感器列表" NavigationBar`
+    t =    22.67s Added attachment named 'A6_empty_state_navigates_to_sensor_list'
+    t =    22.67s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testA_FirstLaunchConsentThenShell]' passed (22.930 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-02 13:08:26.356.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.930 (22.932) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-02 13:08:26.357.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.930 (22.934) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 13:08:26.358.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.930 (22.937) seconds
+2026-12-02 13:08:26.724 xcodebuild[20183:1721316] [MT] IDETestOperationsObserverDebug: 32.284 elapsed -- Testing started completed.
+2026-12-02 13:08:26.724 xcodebuild[20183:1721316] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-02 13:08:26.724 xcodebuild[20183:1721316] [MT] IDETestOperationsObserverDebug: 32.284 sec, +32.283 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/tester_result_testA_FirstLaunchConsentThenShell.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+=== run testC_DeclineExitsWithoutRequestingPermissions ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+--- fresh install (clears app data) ---
+TEST_EXIT[testC_DeclineExitsWithoutRequestingPermissions]=0
+    t =     6.08s     Check for interrupting elements affecting "不同意" Button
+    t =     6.12s     Synthesize event
+    t =     6.47s     Wait for com.jinyuni.aishouhu to idle
+    t =     6.67s Added attachment named 'C1_decline_notice'
+    t =     6.68s Get number of matches for: Descendants matching type Alert
+    t =     6.76s Wait for com.jinyuni.aishouhu to become Not Running
+    t =     7.55s Tear Down
+    t =     7.61s Checking for crash reports corresponding to unexpected termination of com.jinyuni.aishouhu
+Test Case '-[TesterUITests.TesterShellUITests testC_DeclineExitsWithoutRequestingPermissions]' passed (27.628 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-02 13:09:09.515.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.628 (27.630) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-02 13:09:09.517.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.628 (27.633) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 13:09:09.519.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.628 (27.637) seconds
+2026-12-02 13:09:09.833 xcodebuild[20237:1723309] [MT] IDETestOperationsObserverDebug: 34.244 elapsed -- Testing started completed.
+2026-12-02 13:09:09.834 xcodebuild[20237:1723309] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:09:09.834 xcodebuild[20237:1723309] [MT] IDETestOperationsObserverDebug: 34.244 sec, +34.244 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/tester_result_testC_DeclineExitsWithoutRequestingPermissions.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+=== run testB_DeniedNotificationDegradesAndDoesNotRepeat ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+--- fresh install (clears app data) ---
+TEST_EXIT[testB_DeniedNotificationDegradesAndDoesNotRepeat]=0
+    t =    25.51s     Checking existence of `Alert (First Match)`
+    t =    25.74s Collecting debug information to assist test failure triage
+    t =    25.74s     Requesting snapshot of accessibility hierarchy for app with pid 16563
+    t =    25.89s Waiting 10.0s for StaticText (First Match) to exist
+    t =    26.92s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    26.92s         Checking existence of `StaticText (First Match)`
+    t =    27.17s Added attachment named 'B2_relaunch_no_repeat_prompt'
+    t =    27.17s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testB_DeniedNotificationDegradesAndDoesNotRepeat]' passed (27.422 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-02 13:09:51.325.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.422 (27.423) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-02 13:09:51.327.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.422 (27.425) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 13:09:51.328.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.422 (27.428) seconds
+2026-12-02 13:09:51.663 xcodebuild[20268:1724598] [MT] IDETestOperationsObserverDebug: 34.902 elapsed -- Testing started completed.
+2026-12-02 13:09:51.663 xcodebuild[20268:1724598] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:09:51.663 xcodebuild[20268:1724598] [MT] IDETestOperationsObserverDebug: 34.902 sec, +34.902 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/tester_result_testB_DeniedNotificationDegradesAndDoesNotRepeat.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+=== run testD_SeededDeviceShowsPlaceholderDashes ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+--- fresh install (clears app data) ---
+seeded fixture: /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/EB2F473D-EF2C-4EE3-B9E8-0B93491C6CE8/Library/Preferences/com.jinyuni.aishouhu.plist
+{
+  "macid_name_map" => "{"A1B2C3D4":"测试传感器"}"
+  "privacy_policy_accepted" => 1
+}
+TEST_EXIT[testD_SeededDeviceShowsPlaceholderDashes]=0
+    t =     6.19s     Checking `Expect predicate `existsNoRetry == 1` for object "测试传感器" StaticText`
+    t =     6.19s         Checking existence of `"测试传感器" StaticText`
+    t =     6.33s Get number of matches for: Elements containing elements matching predicate 'label CONTAINS "--"'
+    t =     6.37s Checking existence of `"0℃" StaticText`
+    t =     6.41s Checking existence of `"0 %RH" StaticText`
+    t =     6.45s Checking existence of `StaticText (First Match)`
+    t =     6.78s Added attachment named 'D1_seeded_device_placeholder_dashes'
+    t =     6.78s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testD_SeededDeviceShowsPlaceholderDashes]' passed (7.038 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-02 13:10:15.484.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.038 (7.040) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-02 13:10:15.486.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.038 (7.042) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 13:10:15.487.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.038 (7.045) seconds
+2026-12-02 13:10:15.804 xcodebuild[20311:1725930] [MT] IDETestOperationsObserverDebug: 14.900 elapsed -- Testing started completed.
+2026-12-02 13:10:15.804 xcodebuild[20311:1725930] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:10:15.804 xcodebuild[20311:1725930] [MT] IDETestOperationsObserverDebug: 14.900 sec, +14.899 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/tester_result_testD_SeededDeviceShowsPlaceholderDashes.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+=== run testE_LegalDocumentsOpen ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+--- fresh install (clears app data) ---
+TEST_EXIT[testE_LegalDocumentsOpen]=0
+    t =    17.61s     Checking `Expect predicate `existsNoRetry == 1` for object "服务条款" NavigationBar`
+    t =    17.61s         Checking existence of `"服务条款" NavigationBar`
+    t =    17.65s Checking existence of `"无法打开服务条款" StaticText`
+    t =    17.68s Waiting 15.0s for WebView (First Match) to exist
+    t =    18.74s     Checking `Expect predicate `existsNoRetry == 1` for object WebView (First Match)`
+    t =    18.74s         Checking existence of `WebView (First Match)`
+    t =    19.04s Added attachment named 'E2_terms_rendered'
+    t =    19.05s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testE_LegalDocumentsOpen]' passed (19.318 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-02 13:10:48.212.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.318 (19.320) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-02 13:10:48.214.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.318 (19.323) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 13:10:48.216.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.318 (19.327) seconds
+2026-12-02 13:10:48.586 xcodebuild[20334:1726952] [MT] IDETestOperationsObserverDebug: 25.584 elapsed -- Testing started completed.
+2026-12-02 13:10:48.586 xcodebuild[20334:1726952] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:10:48.586 xcodebuild[20334:1726952] [MT] IDETestOperationsObserverDebug: 25.584 sec, +25.584 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/tester_result_testE_LegalDocumentsOpen.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+TOTAL_FAILED_TESTS=0

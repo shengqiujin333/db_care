@@ -2676,6 +2676,44 @@ evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug.log | active | 原�
 evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug_clean.log | active | 清空 DerivedData 后同一构建命令的完整日志：98 次 SwiftCompile、0 error、BUILD SUCCEEDED（排除缓存掩盖修复）
 evidence/ios_scaffold_recheck_20261202/xcodebuild_list.log | active | Mac `xcodebuild -list` 原始输出：Targets AiShouHu、Schemes AiShouHu/AiShouHuCore、SPM 实际解析版本（CocoaMQTT 2.4.2/Starscream 4.0.8/MqttCocoaAsyncSocket 1.0.8）
 evidence/ios_scaffold_recheck_20261202/xcresult_attachments_export.log | active | 从 xcresult 导出 UI 用例截图的原始输出与附件清单
+evidence/ios_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
+evidence/ios_verify_20261202/interim_verification_20261202.md | active | 等待凭据阶段历史中间记录；结论已被 test_report.md 取代
+evidence/ios_verify_20261202/logs/mac_built_app_info_plist.txt | active | 原始输出：构建产物 Info.plist
+evidence/ios_verify_20261202/logs/mac_show_build_settings.log | active | 原始日志：xcodebuild -showBuildSettings
+evidence/ios_verify_20261202/logs/mac_simulator_build.log | active | 原始日志：模拟器 Debug 构建（BUILD SUCCEEDED）
+evidence/ios_verify_20261202/logs/mac_spm_resolve.log | active | 原始日志：xcodebuild -resolvePackageDependencies 解析版本
+evidence/ios_verify_20261202/logs/mac_swift_test.log | active | 原始日志：AiShouHuCore swift test（21 tests / 0 failures）
+evidence/ios_verify_20261202/logs/mac_uitest_run.log | active | 原始日志：5 个独立 UI 用例执行汇总（TOTAL_FAILED_TESTS=0）
+evidence/ios_verify_20261202/logs/mac_uitest_testA_FirstLaunchConsentThenShell.log | active | 原始日志：单个模拟器 UI 用例执行记录
+evidence/ios_verify_20261202/logs/mac_uitest_testB_DeniedNotificationDegradesAndDoesNotRepeat.log | active | 原始日志：单个模拟器 UI 用例执行记录
+evidence/ios_verify_20261202/logs/mac_uitest_testC_DeclineExitsWithoutRequestingPermissions.log | active | 原始日志：单个模拟器 UI 用例执行记录
+evidence/ios_verify_20261202/logs/mac_uitest_testD_SeededDeviceShowsPlaceholderDashes.log | active | 原始日志：单个模拟器 UI 用例执行记录
+evidence/ios_verify_20261202/logs/mac_uitest_testE_LegalDocumentsOpen.log | active | 原始日志：单个模拟器 UI 用例执行记录
+evidence/ios_verify_20261202/logs/mac_xcodebuild_app_debug.log | active | 原始日志：原失败 xcodebuild 命令构建（BUILD SUCCEEDED）
+evidence/ios_verify_20261202/mac_source_sync_check.py | active | 测试脚本：本地与 Mac 源树逐文件 SHA-256 一致性比对（凭据仅从环境变量读取）
+evidence/ios_verify_20261202/screenshots/A1_consent_before_any_permission_prompt.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/A2_notification_prompt_answered_after_consent.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/A3_home_empty_state_no_fake_reading.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/A4_settings_tab.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/A5_profile_tab.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/A6_empty_state_navigates_to_sensor_list.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/B1_notification_denied_visible_degradation.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/B2_relaunch_no_repeat_prompt.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/C1_decline_notice.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/D1_seeded_device_placeholder_dashes.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/E1_privacy_policy_rendered.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/screenshots/E2_terms_rendered.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_verify_20261202/static_config_check.py | active | 软件测试独立静态校验脚本：Info.plist/entitlements/Package.swift/Package.resolved/Base.xcconfig/D01 修复/pbxproj/scheme/源码哈希/清单覆盖
+evidence/ios_verify_20261202/static_config_check_output.txt | active | 上述脚本 42 项检查原始输出（42/42 通过）
+evidence/ios_verify_20261202/static_structure_check_output.txt | active | 复用 2026-11-29 结构校验脚本的原始输出（49/49 通过）
+evidence/ios_verify_20261202/test_report.md | active | iOS 基线独立复验报告：Mac 构建/宿主测试/SPM/模拟器运行时逐项结论与证据索引
+evidence/ios_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/project.pbxproj | active | 测试侧独立 UI 测试工程（不进入产品构建）
+evidence/ios_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | 测试侧独立 UI 测试 scheme
+evidence/ios_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift | active | 测试侧独立 UI 用例源码：隐私/权限/三页签/空态/无伪造读数/法律文本
+evidence/ios_verify_20261202/uitest_harness_tester/run_tester_uitests.sh | active | 测试脚本：模拟器构建、逐用例全新安装并执行 UI 测试
+evidence/ios_verify_20261202/uitest_harness_tester/seed_prefs_tester.py | active | 测试夹具：为设备卡片用例写入 UserDefaults
+evidence/ios_verify_20261202/update_evidence_manifest.py | active | 测试脚本：把本次复验新增证据补登到 file_manifest.txt
+evidence/ios_verify_20261202/verify_manifest_consistency.py | active | 测试脚本：只读核对 file_manifest.txt 路径存在性、重复项与证据目录覆盖
 evidence/product_acceptance_20261111/ | active | 软件测试产品整体功能验收原始证据目录（PRODUCT-ACCEPTANCE-001）：COM43 实板周期、安卓真机 UI/冷启动/守护启停/页面缺陷复现、候选与设备身份复算
 evidence/product_acceptance_20261111/PRODUCT-ACCEPTANCE-001.md | active | 产品整体功能验收报告：当前完整候选（固件 FD-002r8 / 安卓 1.9 / 既有网关与平台 / 文档 rev 9）逐项结果；实测缺陷 D-01「查看今日报告」与 D-02「打开传感器列表」被底部导航拦截、D-03 网关按钮重叠、D-04 首页文案与“无 UI 路径”文档错误；未执行项含 FW-LIGHT-DEF2-ENABLE（人工 SKIP_CONFIRMED）、真实升温/光强双态、跨链路、平台写入、功耗；结论 TEST_FAIL（MEASURED_DEFECT）
 evidence/product_acceptance_20261111/SOFTWARE-TRIAGE-001.md | active | 产品验收失败软件归因：Android D-01/D-02/D-03/D-04a 实测复现（含原始坐标触摸）、源码机制与复验目标；D-04b 文档责任、R4 人工跳过与未执行项边界；结论 REPAIR_REQUIRED

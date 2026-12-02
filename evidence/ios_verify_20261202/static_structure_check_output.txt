@@ -1,0 +1,51 @@
+PASS required project tree exists :: missing=[]
+PASS Info.plist NSBluetoothAlwaysUsageDescription
+PASS Info.plist NSCameraUsageDescription
+PASS Info.plist UIBackgroundModes :: got=['audio', 'bluetooth-central', 'fetch', 'processing']
+PASS Info.plist BGTaskSchedulerPermittedIdentifiers :: ['$(PRODUCT_BUNDLE_IDENTIFIER).report.refresh', '$(PRODUCT_BUNDLE_IDENTIFIER).report.processing']
+PASS Info.plist ATS NSAllowsArbitraryLoads=true :: {'NSAllowsArbitraryLoads': True}
+PASS Info.plist has no unused location/health/mic permissions :: []
+PASS Info.plist portrait-only
+PASS entitlements is empty (no push/critical-alert/app-groups) :: {}
+PASS Core platform iOS 14
+PASS Core platform macOS 11
+PASS Core declares no external dependencies
+PASS Core has library + test target
+PASS Package.resolved pins CocoaMQTT 2.4.2
+PASS Package.resolved only expected 3 pins :: ['cocoamqtt', 'mqttcocoaasyncsocket', 'starscream']
+PASS CocoaMQTT source is emqx upstream
+PASS pbxproj CocoaMQTT exactVersion 2.4.2
+PASS pbxproj only one remote package reference
+PASS pbxproj local package = Packages/AiShouHuCore
+PASS pbxproj target/source configs use Base.xcconfig
+PASS pbxproj has no hard-coded deployment/bundle settings in buildSettings blocks
+PASS pbxproj object IDs unique :: n=80 unique=80
+PASS pbxproj every referenced ID is defined :: []
+PASS pbxproj braces balanced
+PASS scheme BuildableReference matches app target :: target=AB000000000000000000102D scheme={'AB000000000000000000102D'}
+PASS scheme buildable name is AiShouHu.app
+PASS pbxproj file references resolve on disk :: []
+PASS all app Swift files referenced in pbxproj :: []
+PASS app Swift source count :: count=16
+PASS xcconfig PRODUCT_BUNDLE_IDENTIFIER placeholder
+PASS xcconfig MARKETING_VERSION 1.9
+PASS xcconfig CURRENT_PROJECT_VERSION 10
+PASS xcconfig IPHONEOS_DEPLOYMENT_TARGET 14.0
+PASS xcconfig DEVELOPMENT_TEAM empty by default
+PASS xcconfig references Info.plist and entitlements
+PASS Signing.example contains no real 10-digit team
+PASS Signing.example marks placeholder
+PASS privacy: accept persists then starts permissions
+PASS privacy: decline does not request permissions
+PASS consent view has agree + decline + legal links
+PASS three tabs 首页/设定/我的
+PASS home empty state navigates to SensorListView
+PASS home shows -- not 0 ℃/0 %RH
+PASS theme: 12pt card radius + brand fonts
+PASS color sets include dark-mode variants :: colorsets_with_appearances=14
+PASS Core has no UIKit/CoreBluetooth/CocoaMQTT imports :: []
+PASS Core tests exist with assertions :: files=4 funcs=21 asserts=73
+PASS every ios/ file is listed in file_manifest.txt :: missing=0 []
+PASS every manifest ios/ path exists on disk :: []
+
+SUMMARY: 49 checks, 49 passed, 0 failed
