@@ -1,6 +1,85 @@
 # 双端手机 App 测试方案独立评审
 
-## 当前复审：TD-MOB-001 v1.5
+## 当前复审：TD-MOB-001 v1.6
+
+负责角色：系统架构
+复审日期：2026-12-02
+结论：**TEST_DESIGN_REWORK**
+
+本轮新增的 Android 空密文用例将 null 与非 null 的零长度数组混为同一入口，并指定了与当前源码不符的强制通过条件（R14）。这是原测试设计内可纠正的问题，不需要改变产品范围或资源。其他已关闭意见保留；本评审不修改测试方案或产品代码，不执行构建、设备、Mac、服务或功能测试，不把评审结论当成产品验证结论。
+
+### 同步与实际审阅依据
+
+接手 HEAD 为 `2710f6dd815fbee0978e2468b97bcc291993070b`，初始工作区干净。已读取共享文件清单、近期 Git 记录及前次 v1.5 评审；检查 v1.6 测试设计提交与 `0cac3d1` 的 iOS 设计变更，并核对期间 Android 实现/验证报告。沿用仓库内历史评审恢复上下文，没有假设存在可恢复的会话内存。
+
+| 实际审阅文件 | 重点/身份 |
+|---|---|
+| `artifacts/software_test_design_mobile.md` | v1.6；目标映射、A-4 前置/因果归因、联合编排、Android/iOS 用例、F19、差异隔离、缺条件与退出；SHA-256 `4a1fad2224195d02414698ba7b11cf0146c31c5ef2254a321a5c5dc6ad960c58` |
+| `artifacts/test_environment_plan_mobile.md` | R13 版本；当次身份、历史条件、设备/工具、准备顺序、恢复；SHA-256 `ca54c519dfd777ffcd53fb43867fb5fae46878c6b85d5893e375455bf6b26807` |
+| `artifacts/ios_architecture.yaml` | IA-002 rev 2；delivery_identity、fixture_contract、读取终态、平台边界；SHA-256 `19ac5648b829fb42249f203ab446604458ab90213667ee2c92cef83e1e4c38be` |
+| `artifacts/ios_tasks.yaml` | IA-002 九项任务，I-FINAL/I-TEST、必需读取夹具及可选设施；SHA-256 `2cc40f76fdc49f73b3a9a8d532711e3f4a30d5c82437d03db2900997defe340c` |
+| `evidence/android_controlled_reading_input_verify_20261202/test_report.md` | 当前源码 7d2943e 的三包摘要、真实安装回读、0/0 开关、服务复位未执行、测试数据保留；SHA-256 `c5d1ae58b30440a4886b557a744ed0cb69400370d87492a828e585346c35e173` |
+| `evidence/android_alarm_stop_verify_20261201/test_report.md` | A-1 真机停止/空白静音及两个未执行场景 |
+| `evidence/sw_alarm_episode_d2_a4_20261202/test_report.md` | A-2 同 key 跨 900 s、实际副作用与重启持久化；结论只对该次字节 |
+| `evidence/sw_alarm_diagnostics_a3fix_20261202/test_report.md` | A-3 诊断交付验证、稳定窗口与根因“未定” |
+| `evidence/test_env_plan_20261201/checks.txt`、`artifacts/codegraph_mobile_index.md` | 历史环境原始检查及既有子工程索引入口；不当作当前在线证明 |
+
+总根无 `.codegraph/`；索引交接指出 Android 子根已初始化。通过既有 CLI 先定位并读取当前源码，未新建/刷新索引：
+
+```text
+codegraph explore -p D:\mypro\beiwo2\AIP\dengbei_care --max-files 1 "app/src/main/java/com/jinyuni/dengbei_care/MqtttService.kt"
+codegraph explore -p D:\mypro\beiwo2\AIP\dengbei_care --max-files 1 "MqtttService.onCharacteristicRead"
+codegraph explore -p D:\mypro\beiwo2\AIP\dengbei_care --max-files 1 "app/src/main/java/com/jinyuni/dengbei_care/protocol/GatewayFrameCodec.kt"
+codegraph explore -p D:\mypro\beiwo2\AIP\dengbei_care --max-files 2 "MqtttService.decryptAndParseEcbFrame GatewayReadState.rejected"
+```
+
+以上均退出 0。宽查询有截取，后续精确查询实际返回了本意见所需行；没有把未展示的段落当作已读。`MqtttService.kt` 当前主源集最后变更为 `34868dc`，受审报告的产品提交为 `7d2943e`，其后设计/证据提交不改变这些分支。以下结论来自静态路径核对，未冒充运行实测。
+
+### 必测目标与逐项意见
+
+| 目标/审阅项 | 独立意见 |
+|---|---|
+| M01 账号 | ACC 区分本地表单与真实注册/登录；隔离身份、短信缺失按逐例外部条件处理，合成身份不证明真实账号通过。沿用已审覆盖。 |
+| M02 设备/网关 | DEV/GW、F15–F18 覆盖容量、绑定/清除、权限/蓝牙、失败恢复；实际网关须正常发现确认，不能沿用历史地址推断在线。 |
+| M03 接收/异常拒绝 | 正常帧、占位、零/负温、长度、重复 ID 与归因均分层；新增 F19 的 Android 预期有误，见 R14。iOS F19 的 READ_INVALID 与 IA-002 一致。 |
+| M04 展示/历史 | DSP/DTL 继续要求同读数日志、UI、库对应；受控读数不冒充真实 BLE，缓存同值新观测不证明新 RF。 |
+| M05 守护 | GRD 保留 x→停止→关闭期读入 y≠x→floor→启动→消费 y；0/0 开关时只给判定层证据，不能关闭用户可见副作用验收。 |
+| M06 报警/取消/去重 | ALM/REP/STP 覆盖普通、下降、紧急、静音、停止与同 key；v1.6 要求开启有效报警开关并补副作用证据，未将 A-4 的 0/0 下 FIRE 当成铃震实测通过。已有 A-1/A-2 结论只适用于其原包。 |
+| M07 参数 | PRM 保留全局/设备优先级、保存/恢复/删除清理、默认值及边界；执行时按实际有效设备参数确认开关，观测应与所启用的声音/震动通道一致。 |
+| M08 报告/通知/诊断 | RPT/NTF 与 A-3 S/D 保留；诊断交付通过不等于 D4/D6 根因已解决。后台按平台实况记录，不承诺固定唤醒。 |
+| M09 MQTT/上传 | UPL/MQTT 保留真实服务与隔离桩分类的区别；A-4 跳过上传不证明生产上传，真实回归仍单列；受理与持久化分开，管理仍只读。 |
+| M10 双端真机/版本 | 当前 A-FINAL/debug/release/A-TEST 摘要与最新 A-4 报告一致；当次仍重新冻结身份，完整矩阵未执行；iOS 脚手架、I-FINAL/I-TEST 与夹具未交付事实清楚，不借 Android 或历史 Mac 结果补足。 |
+| 同一次跨专业事件 | §5 保留触发前不同 C_old、可区分 P_new、uid4、发送结果与触发后读取；迟到样本归原 trial；网关接收只作缓存转换间接证据；双端独立会话，分段错过转换不能拼 PASS。 |
+| 环境、替代与缺条件 | FINAL/TEST/HOST/UNREACH、同源差异隔离、F-IMPL/F-DEF/P-EXT 及 READY/SKIP/REASSESS 规则保留。旧环境计划的“未交付”是 12-01 时点，执行按 v1.6 当次清单刷新，不用其旧摘要作安装门槛。当前调用没有新增人工跳过；不从历史未执行推导新增豁免。 |
+
+R1–R13/N1 的关闭结论继续适用于未改变的规则。v1.6 对普通开关、dev_id 规范化、类型错误原因、服务实例重建不可直接触发及恢复义务的披露，与所审原始报告相符；这些历史局限不自动成为本次新跳过授权。环境计划可在后续维护时更新事实摘要与 IA-002 版本引用，此为非阻断维护建议，其“当次身份优先、条件重验”操作门已存在。
+
+### R14（中，必须修订）：零长度数组与 null 被合并，F19 预期将误判当前实现
+
+位置：§6.2.1 `SW-RD-F19`、§8.1 空密文跨端差异、§13.6 F19 同步声明；影响 §9.2 B 强制宿主分支退出与 §9.2.1 归属。
+
+方案输入写 `characteristic.value` “为空（0 B）”，唯一预期为 `READ_INCOMPLETE / LENGTH_NOT_ALIGNED` 且不解密。但当前源码实际区分：
+
+| 输入（GATT_SUCCESS） | 当前路径与唯一终态 |
+|---|---|
+| `value = null` | `MqtttService.kt:909–920`：size 记 0，`value == null` 成立，调用 `GatewayReadState.unaligned(0)`，终态 READ_INCOMPLETE，日志 reason=LENGTH_NOT_ALIGNED |
+| `value = ByteArray(0)`（非 null） | 同文件 `:914`：`0 % 16 == 0`，不进入 unaligned；`:923` 调用 `decryptAndParseEcbFrame`；`:502–506` 的 `isEmpty()` 返回 CIPHERTEXT_NOT_ALIGNED（在 AES 前拒绝）；`:927` 调 `GatewayReadState.rejected`，该文件 `:52–53` 映射 READ_INVALID |
+
+可复核反例：宿主回调夹具传非 null `ByteArray(0)` 并沿上述真实分支执行，会得到 READ_INVALID；按当前 F19 必然失败。若夹具只调用 `unaligned(0)` 让断言通过，则绕过了真实回调条件，产生假覆盖。此问题不依赖手机、网关、Mac 或新权限即可从当前源码确定；本评审没有执行回调或声称实测缺陷。iOS 按 IA-002 对 0 B 的 READ_INVALID 不需要因本意见改变。
+
+修订要求：将 Android null 返回值与非 null 0 B 数组拆为明确子情形，写清各自入口、数据表示、实际调用顺序、原因/终态及无读数等副作用断言。0 B 应按当前路径预期 READ_INVALID/CIPHERTEXT_NOT_ALIGNED，null 应按 READ_INCOMPLETE/LENGTH_NOT_ALIGNED；宿主验证须覆盖回调入口选择，不能单测终态映射后声称覆盖入口。同步 §8.1、§13.6、退出/差异隔离所引用的 F19 范围，保留 TEST/HOST 与真实外部未执行边界。不要为迁就错误用例改产品代码，也不要求新增真实网关空值制造能力。
+
+关闭条件：同一宿主验证分别输入 null、ByteArray(0)、17 B 非对齐值，可按当前控制流得到唯一预期，正确实现不会因零长度情形被误判；两端仅对实际有依据的差异作披露。
+
+### 交接与本轮验证边界
+
+返回 **TEST_DESIGN_REWORK**，由软件测试角色修订原方案后按原流程复审 R14 及影响面。无需重建已成立的用例矩阵，不批准范围缩减、资源变更或新的跳过，不替 Runtime 安排节点，也不代执行后续实现/测试。
+
+本轮只更新本评审和清单描述，历史原文保留。共享清单 3458 条路径逐行核对缺失 0，本次修改条目已实际回读； `git diff --check` 的最终检查结果见本段交付前记录；`scripts/check_file_manifest.py` 不存在，使用只读逐行路径核对，不声称运行了缺失脚本。仅证明本地文档一致性，不证明提交、推送、归档或任何功能通过。
+
+---
+
+## 历史复审：TD-MOB-001 v1.5
 
 负责角色：系统架构
 
