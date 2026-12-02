@@ -1,14 +1,16 @@
-# 软件测试设计（TD-MOB-001 v1.6 / Android 与 iOS 双端功能、报警与真机链路）
+# 软件测试设计（TD-MOB-001 v1.7 / Android 与 iOS 双端功能、报警与真机链路）
+
+**v1.7 修订（2026-12-02）**：按 `artifacts/test_design_review_mobile.md` 的 `TEST_DESIGN_REWORK`（R14）修订 Android 读回调空密文用例——把 `value = null` 与 `value = ByteArray(0)`（非 null）拆为 `SW-RD-F19a`/`SW-RD-F19b`，按当前 `MqtttService.onCharacteristicRead` 控制流分别给出入口、调用顺序、唯一终态（null → `READ_INCOMPLETE`/`LENGTH_NOT_ALIGNED`；非 null 0 B → `CIPHERTEXT_NOT_ALIGNED`/`READ_INVALID`）与无读数等副作用断言；要求宿主验证从回调入口分别构造两种表示，不得只断言终态映射，也不得直接调用 `unaligned(0)` 制造假覆盖；同步 §8.1、§8.2、§9.2、§9.2.1、§13.6/§13.7 的 F19 范围。v1.6 的上游事实同步及 v1.5 的 R11/R12/R13/N1、v1.4 的 A-4 契约、v1.3 的 R10、v1.2 的 R6–R9、v1.1 的 R1–R5 关闭结论全部保留；**不重建用例矩阵、不新增产品功能门槛、不改产品业务规则**。本文件只做设计：设计时未安装、启动、操作手机，未构建/签名/烧录，未打开串口、逻辑分析仪、网关或服务写接口；仅做仓库/源码/工件只读核对与既有环境/验证证据的引用。`DESIGN_READY` 只表示本设计可被执行，**不表示任何 App 功能、报警、链路、真机安装或产品验收已执行/通过**。
 
 状态：软件测试设计产物（`software_tester.software_test_design`，输出端口 `test_design`）。**v1.6 修订（2026-12-02）**：只同步当前上游事实与已批准契约，不重建用例矩阵、不新增产品功能门槛、不改产品业务规则——① Android A-1/A-2/A-3/A-4 已由实现交付并由独立验证能力实际复跑（§2.1、§4.3.2、§6.1、§11）；② iOS 架构以 **IA-002 rev 2.0** 取代 IA-001（I-FINAL/I-TEST 身份、必需 `IOS-H-READING`、可选帧级/上传桩、读取终态顺序新增空密文分支、iOS 无 `MTU_TOO_SMALL`；§7、§7.3.1）；③ 按实际验证证据补充执行前置（普通报警开关 0/0 的语义、`dev_id` 大小写规范化、`t_x10` 类型错误原因串、A-TEST 服务实例重建复位未直接触发、测试数据保留待授权）；④ A-FINAL/A-TEST 身份改记当前产品源码提交 `7d2943e` 的实际构建摘要（§2.1）。v1.5 的 R11/R12/R13/N1、v1.4 的 A-4 契约对齐、v1.3 的 R10 及 v1.2 的 R6–R9、v1.1 的 R1–R5 关闭结论全部保留；变更记录见 §13.6。本文件**只做设计**：设计时未安装、启动、操作手机，未构建/签名/烧录，未打开串口、逻辑分析仪、网关或服务写接口；仅做仓库/源码/工件只读核对与既有环境/验证证据的引用。`DESIGN_READY` 只表示本设计可被执行，**不表示任何 App 功能、报警、链路、真机安装或产品验收已执行/通过**。
 
 **v1.5 修订（2026-12-01）**：按 `artifacts/test_design_review_mobile.md` 的 `TEST_DESIGN_REWORK`（R11/R12/R13/N1）修订——R11 拆分 `SW-CI-01` 的合法/非法/重复并发输入判据（同秒重放合法，只有递减才拒绝；`seq` 仅作关联，不作去重键）；R12 将 `SW-CI-02` 的通过条件限定为**注入事件自身的因果副作用**，并给出与生产自然流量（轮询/待发重试/外部 RF）的有界区分与污染 trial 处理；R13 明确 AB-003/AB-004 仅为历史对照，环境安装/回装门槛改按当次交付的 A-FINAL/A-TEST 身份（详见环境计划）；N1 统一 iOS 当前事实与层级字典（新增 `L2a` App 读取级，与 AA-007 的“L1”给出对照）。v1.4 的 A-4 契约对齐、v1.3 的 R10 及 v1.2 的 R6–R9、v1.1 的 R1–R5 关闭结论全部保留；v1.5 **不重建用例矩阵、不新增产品功能门槛、不改产品业务规则**，变更记录见 §13.5；v1.0–v1.4 保留在 Git 历史。本文件**只做设计**：设计时未安装、启动、操作手机，未构建/签名/烧录，未打开串口、逻辑分析仪、网关或服务写接口；仅做仓库/源码/工件只读核对与既有环境记录的引用。`DESIGN_READY` 只表示本设计可被执行，**不表示任何 App 功能、报警、链路、真机安装或产品验收已执行/通过**。
 
 - 负责角色：软件测试
-- 设计日期：2026-11-29（Asia/Shanghai）；修订日期：2026-11-29（v1.3）、2026-12-01（v1.4、v1.5）、2026-12-02（v1.6）
+- 设计日期：2026-11-29（Asia/Shanghai）；修订日期：2026-11-29（v1.3）、2026-12-01（v1.4、v1.5）、2026-12-02（v1.6、v1.7）
 - 被测对象：本轮仓库源码构建的 **Android App** 与 **原生 iOS App**；传感器、网关、既有服务只作为测试链路/外部条件。
-- 主要依据：当前 Project Goal；`artifacts/test_design_review_mobile.md`（v1.5 复审 `TEST_DESIGN_APPROVED`，R1–R13 关闭结论保留）；`artifacts/system_analysis_mobile_current.md`（M01–M10）；`artifacts/android_architecture.md`（AA-007 rev 7.0，A-1/A-2/A-3/A-4，D1–D6、D-53–D-58）；`artifacts/android_tasks.yaml`（`alarm-stop-cancel/v1`、`alarm-episode-dedup/v1`、`alarm-diagnostics/v1`、`controlled-reading-input/v1`）；`artifacts/ios_architecture.yaml`（**IA-002 rev 2.0，取代 IA-001**；`delivery_identity`、`fixture_contract`、`state_order`）；`artifacts/ios_tasks.yaml`（IA-002 的 9 项实现任务）；`artifacts/ios_implementation.md`（IIMPL-001 脚手架）；`artifacts/ios_scaffold_fix.md`（IOS-SCAFFOLD-D01）；`artifacts/interface_contract.md`（IC-002，尤其 §7「每次有效读取形成一次观测」）；`artifacts/test_environment_plan_mobile.md`（2026-12-01，R13 修订）；`evidence/test_env_plan_20261201/checks.txt`；已交付实现与独立验证证据：`evidence/android_alarm_stop_verify_20261201/test_report.md`（A-1）、`evidence/sw_alarm_episode_d2_a4_20261202/test_report.md`（A-2/A-4）、`evidence/sw_alarm_diagnostics_a3fix_20261202/test_report.md`（A-3）、`evidence/android_controlled_reading_input_verify_20261202/test_report.md`（A-4/A-FINAL 排除）；`artifacts/codegraph_mobile_index.md`；`dengbei_care/iOS版功能需求文档.md`（历史产品意图，按 IA-002 与当前 Android 源码校准）；当前 Android 源码与 `ios/` 源码；`docs/04_安卓App安装与使用.md`、`docs/06_维护排障与已知限制.md`。
-- 设计时只读事实（v1.6 复核）：仓库 `main` HEAD `0cac3d1`；相对 v1.5 基线 `35bd253` 的产品源码已推进——Android A-1（`e7206c5`）、A-2/A-4 首轮（`bd85c96`）、A-3 修复（`34868dc`）、A-4 收尾（`7d2943e`）均已提交，当前产品源码提交为 **`7d2943e8dce7b0e950afa0a229be08f0bc333202`**（其后 `69c8827` 仅测试证据、`0cac3d1` 仅 iOS 设计文档）；iOS 设计已由 `0cac3d1` 更新为 **IA-002 rev 2.0 + `ios_tasks.yaml` 9 项任务**，`ios/` 源码树最后变更仍为 `dd669bb`（脚手架，功能增量未实现）。当前产品源码 `7d2943e` 的独立构建与安装身份（证据见 `android_controlled_reading_input_verify_20261202/`）：A-FINAL(debug) `cd8c1d4946efd2160042ded88cfb56fdb351a0d80cac1c64cd961060221c7213`（10,399,836 B）、A-FINAL(release) `d016e14ea211e947d93e9bb8bbf524559300b622e0bf74e75ce2131214ec5f2d`（8,399,702 B）、A-TEST(atest) `8f94aa71da90094afdee4f7eb346117d395214ca9987f160316e1896af2d49bf`（10,410,775 B，`versionName=1.9-atest`）；各 A-1/A-2/A-3 验证轮次的实际字节（`3220d5cc…`、`ca25b325…`、`e2cd78ea…`、`9820de5d…`、`d14c773c…`）只对其各自源码提交/工作项范围有效，**不自动等于本轮最终交付**；Android 打包非确定性，执行必须以当次构建与设备回读的实际字节为准。设备当时安装/回读为 A-FINAL(debug) `cd8c1d49…7213`，A-TEST 使用后已重装 A-FINAL；AB-003 `80232c50…de4b` 与 AB-004 `43906509…b689` **仅作历史对照**。独立验证结论的范围与限制：A-1 `TEST_PASS`（真实 >65 ℃ 紧急刺激、进程重启后空缓存取消震动两项真机未执行）；A-2/A-4 `TEST_PASS`（App 读取级 `L1/L2a`，真实 BLE 缓存读数仅作端点证据）；A-3 `TEST_PASS`（诊断可复核、业务行为未变，D4/D6 根因仍“未定”）；A-4 设施 `TEST_PASS`（“仅服务实例重建”复位分支因平台限制 `NOT EXECUTED`，`dev_id` 小写被规范化接受，`t_x10` 类型错误实际原因串为 `t_out_of_range`，测试数据按授权保留未清理）。`ios/` 工程仍为脚手架，IOS-SCAFFOLD-D01 修复未在 Mac 重建；I-FINAL/I-TEST、功能增量与 `IOS-H-READING` 夹具未交付；Mac `192.168.0.103:22` 在 12-01 记录连接被拒（原因未判定）；iPhone/签名条件未确认；传感器板上电/UART1/镜像、网关供电/433/BLE、服务业务与物理刺激均未核验。CodeGraph 三个既有根（android/sensor/gateway）为 complete，iOS 无根。以上为静态源码/设计/既有证据事实，不证明本轮设备行为。
+- 主要依据：当前 Project Goal；`artifacts/test_design_review_mobile.md`（v1.6 复审 `TEST_DESIGN_REWORK` R14，v1.7 已修订；v1.5 复审 `TEST_DESIGN_APPROVED`，R1–R13 关闭结论保留）；`artifacts/system_analysis_mobile_current.md`（M01–M10）；`artifacts/android_architecture.md`（AA-007 rev 7.0，A-1/A-2/A-3/A-4，D1–D6、D-53–D-58）；`artifacts/android_tasks.yaml`（`alarm-stop-cancel/v1`、`alarm-episode-dedup/v1`、`alarm-diagnostics/v1`、`controlled-reading-input/v1`）；`artifacts/ios_architecture.yaml`（**IA-002 rev 2.0，取代 IA-001**；`delivery_identity`、`fixture_contract`、`state_order`）；`artifacts/ios_tasks.yaml`（IA-002 的 9 项实现任务）；`artifacts/ios_implementation.md`（IIMPL-001 脚手架）；`artifacts/ios_scaffold_fix.md`（IOS-SCAFFOLD-D01）；`artifacts/interface_contract.md`（IC-002，尤其 §7「每次有效读取形成一次观测」）；`artifacts/test_environment_plan_mobile.md`（2026-12-01，R13 修订）；`evidence/test_env_plan_20261201/checks.txt`；已交付实现与独立验证证据：`evidence/android_alarm_stop_verify_20261201/test_report.md`（A-1）、`evidence/sw_alarm_episode_d2_a4_20261202/test_report.md`（A-2/A-4）、`evidence/sw_alarm_diagnostics_a3fix_20261202/test_report.md`（A-3）、`evidence/android_controlled_reading_input_verify_20261202/test_report.md`（A-4/A-FINAL 排除）；`artifacts/codegraph_mobile_index.md`；`dengbei_care/iOS版功能需求文档.md`（历史产品意图，按 IA-002 与当前 Android 源码校准）；当前 Android 源码与 `ios/` 源码；`docs/04_安卓App安装与使用.md`、`docs/06_维护排障与已知限制.md`。
+- 设计时只读事实（v1.7 复核）：仓库 `main` HEAD `95b42a4`（其前 `2710f6d` 为本设计 v1.6、`0cac3d1` 为 iOS 设计文档、`69c8827` 为测试证据，均不含产品源码变更）；相对 v1.5 基线 `35bd253` 的产品源码已推进——Android A-1（`e7206c5`）、A-2/A-4 首轮（`bd85c96`）、A-3 修复（`34868dc`）、A-4 收尾（`7d2943e`）均已提交，当前产品源码提交为 **`7d2943e8dce7b0e950afa0a229be08f0bc333202`**；iOS 设计已由 `0cac3d1` 更新为 **IA-002 rev 2.0 + `ios_tasks.yaml` 9 项任务**，`ios/` 源码树最后变更仍为 `dd669bb`（脚手架，功能增量未实现）。v1.7 就 R14 复核了 `MqtttService.kt` 的读回调与 `decryptAndParseEcbFrame` 当前源码：`onCharacteristicRead` 中 `value == null || size % 16 != 0` 走 `GatewayReadState.unaligned(size)`；非 null 的 `ByteArray(0)` 因 `0 % 16 == 0` 进入 `decryptAndParseEcbFrame`，其 `value.isEmpty()` 在 AES 前返回 `CIPHERTEXT_NOT_ALIGNED`，再经 `GatewayReadState.rejected` 映射 `READ_INVALID`；`GatewayReadState.kt` 的 `CIPHERTEXT_NOT_ALIGNED` 行确为 `READ_INVALID`。以上为静态源码核对，不冒充运行实测。当前产品源码 `7d2943e` 的独立构建与安装身份（证据见 `android_controlled_reading_input_verify_20261202/`）：A-FINAL(debug) `cd8c1d4946efd2160042ded88cfb56fdb351a0d80cac1c64cd961060221c7213`（10,399,836 B）、A-FINAL(release) `d016e14ea211e947d93e9bb8bbf524559300b622e0bf74e75ce2131214ec5f2d`（8,399,702 B）、A-TEST(atest) `8f94aa71da90094afdee4f7eb346117d395214ca9987f160316e1896af2d49bf`（10,410,775 B，`versionName=1.9-atest`）；各 A-1/A-2/A-3 验证轮次的实际字节（`3220d5cc…`、`ca25b325…`、`e2cd78ea…`、`9820de5d…`、`d14c773c…`）只对其各自源码提交/工作项范围有效，**不自动等于本轮最终交付**；Android 打包非确定性，执行必须以当次构建与设备回读的实际字节为准。设备当时安装/回读为 A-FINAL(debug) `cd8c1d49…7213`，A-TEST 使用后已重装 A-FINAL；AB-003 `80232c50…de4b` 与 AB-004 `43906509…b689` **仅作历史对照**。独立验证结论的范围与限制：A-1 `TEST_PASS`（真实 >65 ℃ 紧急刺激、进程重启后空缓存取消震动两项真机未执行）；A-2/A-4 `TEST_PASS`（App 读取级 `L1/L2a`，真实 BLE 缓存读数仅作端点证据）；A-3 `TEST_PASS`（诊断可复核、业务行为未变，D4/D6 根因仍“未定”）；A-4 设施 `TEST_PASS`（“仅服务实例重建”复位分支因平台限制 `NOT EXECUTED`，`dev_id` 小写被规范化接受，`t_x10` 类型错误实际原因串为 `t_out_of_range`，测试数据按授权保留未清理）。`ios/` 工程仍为脚手架，IOS-SCAFFOLD-D01 修复未在 Mac 重建；I-FINAL/I-TEST、功能增量与 `IOS-H-READING` 夹具未交付；Mac `192.168.0.103:22` 在 12-01 记录连接被拒（原因未判定）；iPhone/签名条件未确认；传感器板上电/UART1/镜像、网关供电/433/BLE、服务业务与物理刺激均未核验。CodeGraph 三个既有根（android/sensor/gateway）为 complete，iOS 无根。以上为静态源码/设计/既有证据事实，不证明本轮设备行为。
 
 **结论先行**：
 
@@ -500,12 +502,14 @@ GXHT40 温湿度 + 光照分压
 
 **当前源码的判定顺序（以 `MqtttService.onCharacteristicRead` / `decryptAndParseEcbFrame` / `GatewayFrameCodec` / `GatewayReadGuard` 为准）**：
 
-1. 读回调：`value` 为空或 `size % 16 != 0` → `GatewayReadState.unaligned(size)` = `READ_INCOMPLETE`（reason `LENGTH_NOT_ALIGNED`），不解密；
+1. 读回调：`value == null` 或 `size % 16 != 0` → `GatewayReadState.unaligned(size)` = `READ_INCOMPLETE`（reason `LENGTH_NOT_ALIGNED`），不解密；**非 null 的 `ByteArray(0)` 不满足此条件（`0 % 16 == 0`），进入第 2 步**；
 2. `decryptAndParseEcbFrame`：空或非 16 对齐 → `CIPHERTEXT_NOT_ALIGNED` → `READ_INVALID`（防御路径；正常读回调不会走到）；AES 抛异常 → `DECRYPT_FAILED` → `READ_INVALID`；
 3. `decodeAggregatedFrame`（解密后明文）：<16 B → `FRAME_TOO_SHORT` → `READ_INVALID`；N=0 → `NO_DEVICE` → `GATEWAY_NO_DEVICE`；<`16*(1+N)` → `LENGTH_MISMATCH` → `READ_INCOMPLETE`；>期望且对齐 → 成功，按 N 消费；
 4. `GatewayReadGuard.lengthVerdict(size, N)`：非对齐或 <期望 → `READ_INCOMPLETE`。
 
 > **同一“非 16 对齐”在不同入口结论不同**：①/④ 为 `READ_INCOMPLETE`，②（直接调用解密器）为 `READ_INVALID`。必须按实际入口记录，不得混用。若构造在真实接线中被前一层先拒绝，记录实际终态与层，不得为凑期望绕过生产顺序。
+>
+> **空密文按数据表示分开（R14，v1.7）**：`value = null` 与 `value = ByteArray(0)` 在当前读回调中走不同分支，不得合并为“空（0 B）”。`null` 命中 `value == null` → `unaligned(0)` → `READ_INCOMPLETE/LENGTH_NOT_ALIGNED`；非 null 的 `ByteArray(0)` 因 `0 % 16 == 0` 不进入 `unaligned`，进入 `decryptAndParseEcbFrame` 并在 AES 前被 `isEmpty()` 拒绝为 `CIPHERTEXT_NOT_ALIGNED` → `READ_INVALID`。**宿主验证必须从回调入口选择构造**：分别以 `null`、`ByteArray(0)`、17 B 非对齐值驱动同一 `onCharacteristicRead` 等价分支（真实 `Service`、等价纯函数包装或 Robolectric），断言各自入口、调用顺序与唯一终态；**不得**只单测 `GatewayReadState` 终态映射后声称覆盖入口，也**不得**对 `ByteArray(0)` 直接调用 `unaligned(0)` 让断言通过（那会绕过真实回调条件、产生假覆盖）。若 `MqtttService` 在宿主不可实例化且无可测包装、Robolectric 也不可用，F19a/F19b 记 `NOT_EXECUTED`（测试可测性缺口，属 `F-IMPL`），不得用真机近似或伪造覆盖。
 >
 > **`DECRYPT_FAILED` 不能由任意密文构造**：AES/ECB/NoPadding 对任意 16 B 对齐密文都会“成功”解密（无认证），结果再由 codec 判短头/N/长度。因此该终态只能由宿主测试直接调用解密器并传入非法长度 key 触发（F05）；不得把任意密文注入的随机明文结果误写成 `DECRYPT_FAILED`。
 >
@@ -543,7 +547,8 @@ GXHT40 温湿度 + 光照分压
 | `SW-RD-F16` `CONNECT_FAILED` | 真实 BLE | 网关断电或保存错误地址 | `CONNECT_FAILED`；退避/重试；不残留 `CONNECTING`；不伪造数据 | `link_state=`、日志；≤240 s | 真实 BLE | `FINAL` |
 | `SW-RD-F17` `GATEWAY_UNSET` | 真实 UI 清除网关地址 | 清除后触发读取 | `GATEWAY_UNSET`；不连接；提示配置；不回退默认 | UI/prefs/log；30 s | 真实 UI | `FINAL` |
 | `SW-RD-F18` 权限/蓝牙关闭 | 真实 API 29 | 拒绝权限或关闭蓝牙 | 可区分状态与提示；不自动重复弹窗；不扫描/连接 | UI/dumpsys/log；30 s | 真实 BLE | `FINAL` |
-| `SW-RD-F19` 读回调空密文 | `A-TEST cipher` 或宿主读取回调守卫 | `characteristic.value` 为空（0 B） | `READ_INCOMPLETE`（读回调 `value` 为空或非 16 对齐 = `LENGTH_NOT_ALIGNED`）；不解密、不产生读数/入库/上传/报警 | `link_state=` 原文；30 s | A-TEST/宿主；真实网关不返回空值 | `TEST`+`HOST`；`UNREACH`（真实外部） |
+| `SW-RD-F19a` 读回调空密文（null） | `A-TEST cipher` 或宿主读取回调守卫 | `characteristic.value = null`（GATT_SUCCESS） | 读回调 `size=0`、`value == null` 成立 → `GatewayReadState.unaligned(0)` → `READ_INCOMPLETE`，reason `LENGTH_NOT_ALIGNED`；**不解密**、不产生读数/入库/上传/报警 | `link_state=` 原文、`valueSize=0`、无解密/读数日志；30 s | A-TEST/宿主；真实网关不返回 null | `TEST`+`HOST`；`UNREACH`（真实外部） |
+| `SW-RD-F19b` 读回调空密文（非 null 0 B） | `A-TEST cipher` 或宿主读取回调守卫 | `characteristic.value = ByteArray(0)`（非 null，GATT_SUCCESS） | `size=0` 但 `value != null` 且 `0 % 16 == 0` → **不进入** `unaligned`，调用 `decryptAndParseEcbFrame`；其 `value.isEmpty()` 在 AES 前返回 `CIPHERTEXT_NOT_ALIGNED`，经 `GatewayReadState.rejected` → `READ_INVALID`；不解密、不产生读数/入库/上传/报警 | `link_state=READ_INVALID` 原文、rejected reason `CIPHERTEXT_NOT_ALIGNED`、无 AES/读数日志；30 s | A-TEST/宿主；真实网关不返回 0 B | `TEST`+`HOST`；`UNREACH`（真实外部） |
 
 > **F14 的唯一判据依据（R9）**：`BleBatchForwarding.plan` **先查数量**（`readings.size != bound.size → COUNT_MISMATCH`），再查重复（`ids.toSet().size != ids.size → DUPLICATE_ID`）。因此必须绑定 **2 台**不同设备、注入 2 个均为 X 的块，才能唯一得到 `DUPLICATE_ID`；只绑 1 台会先得 `COUNT_MISMATCH`，不属于本项。`processBleSamples` 对每个有效块逐条调用 `processTemperatureHumidityData`（因此 2 次本地消费）；本地表 `temperature`/`pending_uploads` 主键含 `(time, device_id)` 且使用替换语义，因此同秒同 ID 最终各 1 行。执行时若实际与上述任一不符，记录期望/实际并判该子项 `F-DEF`，不接受“按当前实现记录”作为通过。若设备未设置有效 `mac_addr`（`shouldPublishBle=false`），转发拒绝观察记 `NOT EXECUTED`，但宿主 `BleBatchForwarding.plan` 断言（2 绑定 + 重复块 → `DUPLICATE_ID`）仍必须执行。
 >
@@ -661,16 +666,16 @@ GXHT40 温湿度 + 光照分压
 
 | ID | 目标/来源 | 前置/刺激 | 判据 | 证据 | 分类 |
 |---|---|---|---|---|---|
-| `IOS-RD-01` | PG-2/M03：接收/终态/非法帧 | iOS 构建；真实网关 + I-TEST 帧/读取注入（见 §7.3.1） | 逐项见 §7.3.1；终态映射必须与 IA-002/Android 同一语义：读回调空密文 → `READ_INVALID`；读回调非对齐/长度不足 → `READ_INCOMPLETE`；短头/解密失败/直接调用解密器非对齐 → `READ_INVALID`；N=0 → `GATEWAY_NO_DEVICE`；全占位 → `GATEWAY_NO_DATA`；iOS 不 requestMtu，按实际 `characteristic.value` 长度判定；0xA1 单包写 FFE3 用 `maximumWriteValueLength` 检查 | iOS 日志/UI/DB/原始帧 | 强制核心终态；缺 I-TEST 帧接口时对应子项 NOT EXECUTED |
+| `IOS-RD-01` | PG-2/M03：接收/终态/非法帧 | iOS 构建；真实网关 + I-TEST 帧/读取注入（见 §7.3.1） | 逐项见 §7.3.1；终态映射按 IA-002（iOS 读回调空密文 0 B → `READ_INVALID`；读回调非对齐/长度不足 → `READ_INCOMPLETE`；短头/解密失败/直接调用解密器非对齐 → `READ_INVALID`；N=0 → `GATEWAY_NO_DEVICE`；全占位 → `GATEWAY_NO_DATA`）；**Android 空密文按数据表示另分 `F19a`/`F19b`（§6.2.1），不套用本行单一结论**；iOS 不 requestMtu，按实际 `characteristic.value` 长度判定；0xA1 单包写 FFE3 用 `maximumWriteValueLength` 检查 | iOS 日志/UI/DB/原始帧 | 强制核心终态；缺 I-TEST 帧接口时对应子项 NOT EXECUTED |
 | `IOS-DSP-01` | PG-2/M03/M04：显示 | 真实缓存或 INJ-F `NORM` | 卡片名称/四态（未收到/正常/警告/紧急，无“离线”）、最新温度一位小数/湿度整数、sparkline 最多 30 点、最近读取相对时间 + “按条件上报”提示、报警文案；详情最新读数 `--`/`>35.0` 红色 + “· 高温”/`=35.0` 不强调；规则原文；不显示光照/原因 | 截图/录屏/日志/DB | 强制 |
 | `IOS-NF-01` | PG-2/M06：正常不误报（App 侧） | **INJ-F** `NORM 30.0/55.0` 或真实缓存 + 参数边界；干净基线；守护启动 | 判定 `NONE`；无通知/声音/震动；`alarm_events` 无新行；卡片“正常”；前台正常值不误报。**不证明自然资格** | 日志/UI/DB/通知 | 条件（INJ-F/参数边界） |
 | `IOS-NF-02` | PG-2/M06：真实环境读数 | 真实缓存/读数；默认参数 | 记录 T/H 与判定；低于默认下界而报警归为环境/参数不匹配，不判误报 | 日志/UI/DB | 观察 |
 
-#### 7.3.1 `IOS-RD-01` 子矩阵（与 `SW-RD-F01..F19` 同构）
+#### 7.3.1 `IOS-RD-01` 子矩阵（与 `SW-RD-F01..F14`、`F19a/F19b` 同构）
 
 - 入口：`真实 BLE` = I-FINAL 连真实网关；`I-TEST cipher/plain` = §4.3.3 `IOS-H-FRAME`；`宿主` = Mac `swift test`/XCTest（测试员自建，使用 AiShouHuCore 纯逻辑/公开入口）。**结构化 `IOS-H-READING` 只用于读取级，不得冒充帧级/解密测试。**
 - IA-002 承诺结构化 `IOS-H-READING`（`devId/temperatureC/humidityPct/timeSeconds/source`）为必需；`IOS-H-FRAME` 尚未实现、为可选。帧级注入是否提供只影响“真机帧集成”证据（按 §4.4 `APP-FRAME` 为可选补充）；F02–F14/F19 的纯逻辑分支由宿主测试覆盖；F05/F09/F10 始终由宿主测试覆盖。**不得用 Android 宿主断言替代 iOS 结论。**
-- 终态映射按 IA-002 `state_order` 与 §6.2.1 的判定顺序执行：**读回调空密文 → `READ_INVALID`；读回调非对齐 → `READ_INCOMPLETE`；直接调用解密器非对齐 / 解密失败 / 短头 → `READ_INVALID`；长度不足 → `READ_INCOMPLETE`；N=0 → `GATEWAY_NO_DEVICE`；全占位 → `GATEWAY_NO_DATA`**；实现若不同，记录差异并按与 Android 对等性判断，不得静默接受歧义。
+- 终态映射按 IA-002 `state_order` 与 §6.2.1 的判定顺序执行：**iOS 读回调空密文（0 B）→ `READ_INVALID`；读回调非对齐 → `READ_INCOMPLETE`；直接调用解密器非对齐 / 解密失败 / 短头 → `READ_INVALID`；长度不足 → `READ_INCOMPLETE`；N=0 → `GATEWAY_NO_DEVICE`；全占位 → `GATEWAY_NO_DATA`**；实现若不同，记录差异并按与 Android 对等性判断，不得静默接受歧义。**注意（R14）**：Android 读回调空密文按数据表示分为 `null`（`READ_INCOMPLETE`）与非 null `ByteArray(0)`（`READ_INVALID`），iOS 的单一 0 B 结论**不得**套到 Android，Android 的两种表示也不得合并（§6.2.1 F19a/F19b）。
 - **iOS MTU 规则（R9）**：IA-002 明确 iOS 不 requestMtu、不预判读 MTU，只按实际 `characteristic.value` 长度判定；**iOS 不存在 `MTU_TOO_SMALL` 终态**，长度不足只记 `READ_INCOMPLETE` 并给出实际返回字节数与 reason。`MTU_TOO_SMALL` 只保留在 Android `SW-RD-F10`。
 - **reason 字段边界**：IA-002 只承诺终态码（`READ_INCOMPLETE`/`READ_INVALID` 等）；reason 字符串（`LENGTH_MISMATCH`/`FRAME_TOO_SHORT`/`CIPHERTEXT_NOT_ALIGNED`/`DECRYPT_FAILED`）若实现暴露则按上述取值，未暴露时以终态 + 实际描述为准，不得因此改变终态，也不得凭 reason 缺失判通过。
 - 退出地位沿用 §6.2.1 的代码：`FINAL`/`TEST`/`HOST`/`UNREACH`。
@@ -741,7 +746,7 @@ GXHT40 温湿度 + 光照分压
 
 | 主题 | 边界/期望 |
 |---|---|
-| BLE 帧码 | 明文 <16 B ⇒ `FRAME_TOO_SHORT`→`READ_INVALID`；N=0 ⇒ `NO_DEVICE`→`GATEWAY_NO_DEVICE`；明文 <`16*(1+N)` ⇒ `LENGTH_MISMATCH`→`READ_INCOMPLETE`；密文非 16 对齐：直接调用解密器 ⇒ `CIPHERTEXT_NOT_ALIGNED`→`READ_INVALID`，经读回调 ⇒ `READ_INCOMPLETE`（不得混用）；读回调空密文：Android ⇒ `READ_INCOMPLETE`、iOS（IA-002）⇒ `READ_INVALID`；解密异常 ⇒ `DECRYPT_FAILED`→`READ_INVALID`；长度大于期望且对齐 ⇒ 只消费 N 个块；负温 `-5.0`、合法 `0.0`、全零占位、未知 ID、重复 ID 按 §6.2.1 |
+| BLE 帧码 | 明文 <16 B ⇒ `FRAME_TOO_SHORT`→`READ_INVALID`；N=0 ⇒ `NO_DEVICE`→`GATEWAY_NO_DEVICE`；明文 <`16*(1+N)` ⇒ `LENGTH_MISMATCH`→`READ_INCOMPLETE`；密文非 16 对齐：直接调用解密器 ⇒ `CIPHERTEXT_NOT_ALIGNED`→`READ_INVALID`，经读回调 ⇒ `READ_INCOMPLETE`（不得混用）；读回调空密文按数据表示区分：**Android `value=null` ⇒ `READ_INCOMPLETE`/`LENGTH_NOT_ALIGNED`（`unaligned(0)`）；Android 非 null `ByteArray(0)` ⇒ `0%16==0` 进入解密器、AES 前 `isEmpty()` 拒绝 `CIPHERTEXT_NOT_ALIGNED` ⇒ `READ_INVALID`；iOS（IA-002）0 B ⇒ `READ_INVALID`**（不得把 iOS 结论套到 Android，也不得把 Android 两种表示合并）；解密异常 ⇒ `DECRYPT_FAILED`→`READ_INVALID`；长度大于期望且对齐 ⇒ 只消费 N 个块；负温 `-5.0`、合法 `0.0`、全零占位、未知 ID、重复 ID 按 §6.2.1 |
 | 读取守卫 | 9/10 容量；**Android** MTU < `16*(1+N)+3` 拒绝（`READ_INCOMPLETE`/`MTU_TOO_SMALL`）；**iOS 不预判 MTU**，只按实际返回长度：16 对齐但 < `16*(1+N)` ⇒ `READ_INCOMPLETE`/`LENGTH_MISMATCH`，**不出现 `MTU_TOO_SMALL`**；两端均不补零/不拼接/不裁密文 |
 | 归因 | 至少三段、正 epoch、温湿序列非空且有限、数量等于绑定数、ID 无重复、顺序一致；失败整批拒绝；同 epoch 重复跳过 |
 | 判定 | 65.0 不紧急/65.1 紧急；温度/湿度恰好等于阈值不触发；下降 `>` 且温湿 AND；5/10/15 窗口取 `[now-W-1800, now-W]` 最新；无基准不成立；超限覆盖下降；两开关都关为“未设置报警”；NORMAL 不写 `alarm_events` |
@@ -756,6 +761,7 @@ GXHT40 温湿度 + 光照分压
 |---|---|---|---|
 | BLE 连接身份 | `gateway_ble_addr` MAC | `CBPeripheral.identifier` | 不互相推导；各自记录；见 `IOS-DIFF-01` |
 | MTU | `requestMtu(240)` 后判定；有 `MTU_TOO_SMALL` | 不 requestMtu、不预判 MTU，只按实际返回长度；无 `MTU_TOO_SMALL` | 分别验证；不得把 Android MTU 结论或宿主 `mtuVerdict` 断言套到 iOS |
+| 读回调空密文 | `null` ⇒ `READ_INCOMPLETE`/`LENGTH_NOT_ALIGNED`；非 null `ByteArray(0)` ⇒ `CIPHERTEXT_NOT_ALIGNED`/`READ_INVALID` | 0 B（IA-002）⇒ `READ_INVALID` | 各自按实际入口与数据表示记录；Android 两种表示必须分开，不得互相套用，也不得用 iOS 单一结论覆盖 Android |
 | 缓存复读/观测 | 每次有效读取形成观测（IC-002 §7），同值复读产生新行 | 同语义 | 不以“无新 RF”推断“App 无观测”，也不以 App 行数证明 RF 发送（§5.2、`SW-NF-03`） |
 | 后台轮询 | 前台服务 + 180 s | bluetooth-central/BGAppRefresh 尽力 | iOS 只记录实际；不承诺固定节拍 |
 | 报警响铃/震动 | 系统铃声循环 + 无限震动 | 前台循环音频 + 定时震动；后台受系统限制 | 前台 ≤2 s 静音；后台只记录 |
@@ -812,7 +818,7 @@ GXHT40 温湿度 + 光照分压
 
 **A. A-FINAL 身份/构建与真实链路必测（`FINAL` 行 + 构建级）**：`SW-VER-01/02/03`、`SW-BLD-01`、`SW-HOST-01`（使用 A-TEST 时另加 `SW-BLD-02`、`SW-CI-01`）；`SW-RD-F01`、`SW-RD-F15`（UI 部分）、`F16`、`F17`、`F18`；`SW-DSP-01`（缓存有效时）、`SW-DSP-02`（NORMAL 输入）；`SW-NF-04` 为观察（记录 App 在干净基线不误报，不单独阻塞）；`SW-MOB-ACC-01`（本地校验）、`SW-MOB-DEV-01`、`SW-MOB-GW-01`、`SW-MOB-PRM-01`、`SW-MOB-DTL-01`、`SW-MOB-RPT-01`、`SW-MOB-NTF-01`、`SW-MOB-PERM-01`、`SW-MOB-RSTR-01`、`SW-REG-01`、`SW-REG-03`。（外部/凭据条件按 §9.5；缺失不直接判失败。）
 
-**B. 分支逻辑退出（`TEST`/`HOST` 行）**：`SW-RD-F02`–`F14`、`F19` 按 §6.2.1 的“唯一期望终态”取得**宿主测试**证据（测试员自建 JVM 单测，使用纯逻辑/公开入口，不修改产品源码）；提供 A-TEST 时另记真机注入结果。A-FINAL 上**不要求**复现真实网关不产生的输入；按 §9.2.1 差异隔离归属到同一源码逻辑，并明确披露 FINAL 未运行这些外部输入。`F05/F09/F10` 为宿主必测；`F10` 真实低 MTU 路径 `NOT_EXECUTED`；`F15` 的宿主容量门控属于本类。
+**B. 分支逻辑退出（`TEST`/`HOST` 行）**：`SW-RD-F02`–`F14`、`F19a`/`F19b` 按 §6.2.1 的“唯一期望终态”取得**宿主测试**证据（测试员自建 JVM 单测，使用纯逻辑/公开入口，不修改产品源码）；提供 A-TEST 时另记真机注入结果。**F19a/F19b 必须从读回调入口分别构造 `null` 与 `ByteArray(0)`，并各自断言入口分支、调用顺序与终态；只断言 `GatewayReadState` 映射或对 0 B 直接调用 `unaligned(0)` 不算覆盖**（§6.2.1 注）。A-FINAL 上**不要求**复现真实网关不产生的输入；按 §9.2.1 差异隔离归属到同一源码逻辑，并明确披露 FINAL 未运行这些外部输入。`F05/F09/F10` 为宿主必测；`F10` 真实低 MTU 路径 `NOT_EXECUTED`；`F15` 的宿主容量门控属于本类。
 
 **C. 受控输入驱动的用户可见行为（必需）**：`SW-ALM-01`（THRESHOLD 可用真实缓存 + 参数边界；DROP/EMERGENCY 需受控输入）、`SW-ALM-05`（宿主必测 + 真机记录）、`SW-REP-01`（B 判据）、`SW-STP-01`、`SW-STP-02`、`SW-GRD-01-B`、`SW-GRD-02`、`SW-MOB-UPL-01`/`SW-MOB-MQTT-01`（授权/凭据具备时）、`SW-MOB-DIAG-01-S`（A-3 静态/交付完整性）、`SW-MOB-DIAG-01-D`（A-3 真机，稳定窗口按 `EXT-09`）、`SW-CI-02`（A-4 真机启用/注入/恢复）、`SW-RET-01`。
 
@@ -834,7 +840,7 @@ GXHT40 温湿度 + 光照分压
 4. **FINAL 真实路径通过**：FINAL 上 `FINAL` 行（至少 F01、F16、F17、F18 与实际可用的显示/报警路径）有真实证据。
 5. **分支终态一致**：TEST/HOST 按 §6.2.1/§7.3.1 的唯一期望终态通过。
 
-满足时结论表述**唯一**为：“交付包真实链路与可达终态通过；`SW-RD-F02..F14` / `IOS-RD-F02..F14` 为同源测试包/宿主分支结论；交付包上对应外部输入不可达、未运行；不跨字节声称交付包已实测这些分支。”任一条件不满足 ⇒ 分支结论不得归属 FINAL，相关项在 FINAL 记 `NOT_EXECUTED` 并披露，不计 PASS。
+满足时结论表述**唯一**为：“交付包真实链路与可达终态通过；`SW-RD-F02..F14`、`F19a/F19b` / `IOS-RD-F02..F14`、`F19` 为同源测试包/宿主分支结论；交付包上对应外部输入不可达、未运行；不跨字节声称交付包已实测这些分支。”任一条件不满足 ⇒ 分支结论不得归属 FINAL，相关项在 FINAL 记 `NOT_EXECUTED` 并披露，不计 PASS。**F19a/F19b 的空密文分支属外部不可达**：不得要求 A-FINAL 制造 `null`/0 B 读回调；其结论只按同源宿主（或 A-TEST 注入）取得，且两种数据表示不得互相替代。
 
 - **`APP-CI` 驱动的报警/守护结论同样受本规则约束**：`SW-ALM-02/03` 的 DROP/EMERGENCY、`SW-GRD-01-B`/`SW-GRD-02`（及 iOS 对应项）在 A-TEST/I-TEST 上通过后，只能写“测试包上 App 判定/副作用通过”；A-FINAL/I-FINAL 上只复测真实可达的 THRESHOLD/显示/停止路径（真实缓存 + 参数边界），不得把注入产生的 DROP/EMERGENCY 写成交付包真机通过。若无法在 FINAL 上复测任何等价的用户可见路径，报告必须同时列出“FINAL 未覆盖的注入驱动行为”。
 - **不得以差异隔离替代真实链路**：差异隔离只把“同一源码逻辑”的分支结果归属到交付包，不证明 FINAL 的 BLE/解密/网关/传感器链路；真实链路仍由 F01/F16/F17/F18 与 §5 联合用例单独证明。
@@ -1026,6 +1032,7 @@ verdict=<pass/fail/not_executed/blocked(P-EXT) + 逐项依据 + 类别 F-DEF/F-I
 - [x] **R13**：§2.1 注与头部结论 2 明确 AB-003/AB-004 仅历史对照，正式安装/回装按当次 A-FINAL/A-TEST 身份；`test_environment_plan_mobile.md` 的 P3/§6.1 同步改为当次交付身份、四项交付与 `ATEST_ENABLE`/服务重建复位/绑定/服务状态/测试后回装，不要求新包匹配旧摘要 `43906509…`。
 - [x] **N1**：§4.1 拆分 `L2a`（App 读取级）/`L2b`（App 帧级）并给出与 AA-007 “L1”及环境计划 L0–L9 的字典对照；§7 引言改为 `ios/` 脚手架已存在、修复未重建、功能增量未交付；全文 A-TEST 证据标签统一为 `L2a`，证据同时写 reading/cipher/plain、包身份与证明范围。
 - [x] **v1.6 上游同步**：§2.1/§2.2/§6.1/§11 记录 Android A-1–A-4 已交付并独立验证、当前产品源码 `7d2943e` 的 A-FINAL/A-TEST 实际字节与各验证限制；§4.3.2 记录 A-4 已验证事实、`dev_id` 大小写、类型错误原因串、服务实例重建复位 `NOT EXECUTED`、测试数据保留；§6.3/§6.4/§6.6 增加普通报警开关 0/0 的执行前置；§7/§7.3.1/§9.3 对齐 IA-002（I-FINAL/I-TEST、`IOS-H-READING`、`IOS_TEST_FIXTURE`、`-itest`、空密文 `READ_INVALID`）、新增 `SW-RD-F19`/`IOS-RD-F19`；未新增产品功能门槛，未把独立验证 PASS 写成完整功能矩阵通过。
+- [x] **R14**：§6.2.1 将 Android 读回调空密文拆为 `F19a`（`value=null` → `READ_INCOMPLETE`/`LENGTH_NOT_ALIGNED`，`unaligned(0)`，不解密）与 `F19b`（非 null `ByteArray(0)` → `CIPHERTEXT_NOT_ALIGNED`/`READ_INVALID`，AES 前 `isEmpty()` 拒绝），给出各自入口/调用顺序/终态/无副作用断言；宿主验证必须从回调入口分别构造 `null`、`ByteArray(0)`、17 B 非对齐值，不得只断言终态映射或直接 `unaligned(0)`；§7.3.1/§8.1/§8.2/§9.2/§9.2.1/§13.6 同步 F19 范围与两端差异披露；保留 `TEST`+`HOST`、真实外部 `UNREACH`，不要求 A-FINAL 制造空值，不改产品代码。
 - [x] 跨专业联合用例写明目标来源、版本、刺激入口、各端观察点、关联标识/载荷/时间窗、通过判据、责任边界；接收端先就绪；串行分段采集可执行且不阻塞后序。
 - [x] 退出准则只汇总当前有效范围内的强制用例；平台回读、API 31+、9 台、双手机、iOS 后台保证、调温/调光/功耗等未擅自追加；已披露已知行为不扩成新门槛；已批准 `SKIP` 不重新加回。
 - [x] 未安排调温/调光/功耗；未修改产品源码/网关/服务；未创建下游流程节点或第二份任务清单。
@@ -1033,7 +1040,7 @@ verdict=<pass/fail/not_executed/blocked(P-EXT) + 逐项依据 + 类别 F-DEF/F-I
 
 ---
 
-## 13. 评审意见关闭记录（R1–R10 保留；v1.4 设施契约对齐；v1.5 R11–R13/N1 修订；v1.6 上游事实同步）
+## 13. 评审意见关闭记录（R1–R10 保留；v1.4 设施契约对齐；v1.5 R11–R13/N1 修订；v1.6 上游事实同步；v1.7 R14 修订）
 
 ### 13.1 v1.1 已关闭项（R1–R5，保留）
 
@@ -1103,7 +1110,19 @@ verdict=<pass/fail/not_executed/blocked(P-EXT) + 逐项依据 + 类别 F-DEF/F-I
 | A-4 执行契约按实测补充：`dev_id` 大小写均接受并规范化；`t_x10` 类型错误实际为 `t_out_of_range`；`ATEST_ENABLE` 进程死亡复位已实测、仅服务实例重建复位不可达；测试数据保留待授权 | §4.3.2、§6.1 `SW-CI-01`/`SW-CI-02`、§9.2、§9.6、§9.7、§11 O-MOB-19 | 同上 A-4 验证报告 §3/§4/§7 | 静态设计核对；不新增产品去重/拒绝规则 |
 | 普通报警副作用开关 0/0 语义：`FIRE fired=false suppressed=switches_off`、不消耗 episode；执行前记录/必要时置 1 并恢复；紧急不受开关限制 | §1.2、头部结论 6、§3.1 准备、§6.3 注、§6.4 `SW-REP-01`、§6.6 使用约定、§9.2、§9.3、§9.6 | `evidence/android_controlled_reading_input_verify_20261202/test_report.md` §7.4；IA-002 `alarm_side_effects` | 设计前置同步；不新增功能门槛 |
 | iOS 以 IA-002 rev 2.0 取代 IA-001：I-FINAL/I-TEST 身份（`IOS_TEST_FIXTURE`、`-itest`）、必需 `IOS-H-READING`、可选 `IOS-H-FRAME`/`IOS-UPLOAD-BASE-URL`、读取终态顺序（空密文 `READ_INVALID`）、无 `MTU_TOO_SMALL`、9 项实现任务未交付 | §3.2、§4.3.3、§4.4 `APP-CI-IOS`、§7/§7.1/§7.3.1/§7.4、§9.3、§11 O-MOB-02/15、§12 | `artifacts/ios_architecture.yaml`（IA-002）、`artifacts/ios_tasks.yaml`（9 项） | 静态设计核对；iOS 未构建/安装/执行 |
-| 新增 `SW-RD-F19`（Android 读回调空密文 → `READ_INCOMPLETE`）与 `IOS-RD-F19`（iOS 读回调空密文 → `READ_INVALID`），均为 TEST/HOST 分支、`UNREACH`（真实外部） | §6.2.1、§7.3.1、§9.2 B、§9.3 B | 当前 Android `MqtttService.onCharacteristicRead` 判定顺序；IA-002 `state_order` | 设计分支补充；不新增产品功能门槛 |
+| 新增 `SW-RD-F19`（Android 读回调空密文 → `READ_INCOMPLETE`）与 `IOS-RD-F19`（iOS 读回调空密文 → `READ_INVALID`），均为 TEST/HOST 分支、`UNREACH`（真实外部） | §6.2.1、§7.3.1、§9.2 B、§9.3 B | 当前 Android `MqtttService.onCharacteristicRead` 判定顺序；IA-002 `state_order` | 设计分支补充；不新增产品功能门槛。**该 Android 单一预期已由 v1.7 R14 取代**：v1.6 把 `null` 与非 null 0 B 合并为“空（0 B）”，与当前控制流不符；v1.7 拆为 `F19a`/`F19b`（见 §13.7），历史记录保留，执行以 v1.7 为准 |
 
 - v1.6 未修改任何产品源码、网关/服务/固件、其他角色工件；未构建、安装、注入、烧录、连接设备/Mac 或执行任何用例；未产生新的 PASS/FAIL、缺陷修复或设备在线声明。
 - 修订后应按原流程重新独立评审；评审重点为 v1.6 的事实同步、A-4/A-3 验证范围表述、普通报警开关前置与 IA-002 一致性，不要求重做已关闭用例设计。
+
+### 13.7 v1.7 修订记录（2026-12-02，R14 关闭索引）
+
+> v1.7 回应 `artifacts/test_design_review_mobile.md` 的 `TEST_DESIGN_REWORK`（R14）。只修正 Android 读回调空密文用例的入口/数据表示/终态与宿主覆盖要求，并同步引用范围；不重建用例矩阵、不新增产品功能门槛、不改产品业务规则；R1–R13/N1 及 v1.4–v1.6 结论保留。
+
+| 意见 | 关闭位置 | 关闭依据 |
+|---|---|---|
+| R14：Android 空密文把 `null` 与非 null 0 B 合并，F19 预期与当前源码不符 | §6.2.1 `SW-RD-F19a`/`F19b` 与“空密文按数据表示分开”注、§7.3.1 iOS 说明、§8.1 BLE 帧码行、§8.2 跨端一致性新增“读回调空密文”行、§9.2 B、§9.2.1 唯一结论与 F19 归属、§13.6 历史行标注、§12 自检 | 当前 `MqtttService.onCharacteristicRead`：`value == null` 命中 `unaligned(0)` → `READ_INCOMPLETE`/`LENGTH_NOT_ALIGNED`；非 null `ByteArray(0)` 因 `0 % 16 == 0` 进入 `decryptAndParseEcbFrame`，`isEmpty()` 在 AES 前返回 `CIPHERTEXT_NOT_ALIGNED`，经 `GatewayReadState.rejected` 映射 `READ_INVALID`（`GatewayReadState.kt` `CIPHERTEXT_NOT_ALIGNED` 行）；iOS 按 IA-002 对 0 B 仍为 `READ_INVALID` |
+
+- **修订内容**：① 将 `SW-RD-F19` 拆为 `F19a`（`value=null` → `READ_INCOMPLETE/LENGTH_NOT_ALIGNED`，不解密）与 `F19b`（非 null `ByteArray(0)` → `CIPHERTEXT_NOT_ALIGNED`/`READ_INVALID`，AES 前拒绝），分别给出入口、调用顺序、终态与无读数/入库/上传/报警断言；② 明确宿主验证必须从回调入口分别构造 `null`、`ByteArray(0)`、17 B 非对齐值，断言各自分支，不得只断言 `GatewayReadState` 映射或对 0 B 直接调用 `unaligned(0)`；③ 同步 §8.1/§8.2/§9.2/§9.2.1 的 F19 范围与差异披露；④ 明确 F19a/F19b 属 `TEST`+`HOST`、真实外部 `UNREACH`，不要求 A-FINAL 制造空值，也不新增真实网关空值能力；⑤ §13.6 的 v1.6 F19 单一预期标注为已被本版取代，历史保留。
+- **验证范围**：本次只做静态源码核对与设计修订；未执行回调/宿主测试，未连接设备/Mac，未产生新的 PASS/FAIL 或产品缺陷判定。`MqtttService.kt` 主源集最后变更仍为 `34868dc`，当前产品源码提交仍为 `7d2943e`；`2710f6d`/`95b42a4` 仅测试设计与评审文档。
+- 修订后应按原流程重新独立评审；评审重点为 R14 关闭及 §6.2.1/§8.1/§8.2/§9.2/§9.2.1 的一致性，不要求重做已关闭用例设计。
