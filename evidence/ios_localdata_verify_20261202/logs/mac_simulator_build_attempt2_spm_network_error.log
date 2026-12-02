@@ -1,0 +1,28 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/aishouhu_localdata_dd_sim CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+Fetching from https://github.com/daltoniam/Starscream.git (cached)
+skipping cache due to an error: Couldn’t fetch updates from remote repositories:
+    fatal: unable to access 'https://github.com/daltoniam/Starscream.git/': Error in the HTTP2 framing layer
+Fetching from https://github.com/emqx/CocoaMQTT.git (cached)
+skipping cache due to an error: Couldn’t fetch updates from remote repositories:
+    fatal: unable to access 'https://github.com/emqx/CocoaMQTT.git/': Error in the HTTP2 framing layer
+
+Fetching from https://github.com/leeway1208/MqttCocoaAsyncSocket (cached)
+skipping cache due to an error: Couldn’t fetch updates from remote repositories:
+    fatal: unable to access 'https://github.com/leeway1208/MqttCocoaAsyncSocket/': Error in the HTTP2 framing layer
+
+Fetching from https://github.com/emqx/CocoaMQTT.git (cached)
+skipping cache due to an error: Couldn’t fetch updates from remote repositories:
+    fatal: unable to access 'https://github.com/emqx/CocoaMQTT.git/': Error in the HTTP2 framing layer
+2026-12-02 16:16:03.308 xcodebuild[25234:1825467] Writing error result bundle to /var/folders/vc/rf2z3rj969x3h8w1dn4x02fr0000gn/T/ResultBundle_2026-02-12_16-16-0003.xcresult
+xcodebuild: error: Could not resolve package dependencies:
+  Failed to clone repository https://github.com/emqx/CocoaMQTT.git:
+    Cloning into bare repository '/tmp/aishouhu_localdata_dd_sim/SourcePackages/repositories/CocoaMQTT-27c0d29d'...
+    fatal: unable to access 'https://github.com/emqx/CocoaMQTT.git/': Error in the HTTP2 framing layer
+

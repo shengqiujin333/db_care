@@ -1,0 +1,32 @@
+Building for debugging...
+[0/8] /private/tmp/aishouhu_localdata_verify_20261202/evidence/ios_localdata_verify_20261202/independent_tests/.build/x86_64-apple-macosx/debug/IOSLocalDataIndependentChecksPackageTests.derived/runner.swift
+[1/8] Write sources
+[5/8] Write swift-version--58304C5D6DBC2206.txt
+[7/25] Emitting module IndependentChecks
+[8/25] Compiling IndependentChecks IndependentChecks.swift
+[9/25] Compiling AiShouHuCore BleObservation.swift
+[10/25] Compiling AiShouHuCore UploadOutbox.swift
+[11/25] Compiling AiShouHuCore GatewayFrameLayout.swift
+[12/25] Compiling AiShouHuCore GatewayIdentity.swift
+[13/25] Compiling AiShouHuCore CoreBaseline.swift
+[14/25] Compiling AiShouHuCore AlarmDomain.swift
+[15/25] Compiling AiShouHuCore GatewayProtocol.swift
+[16/25] Compiling AiShouHuCore ReportModels.swift
+[17/25] Compiling AiShouHuCore DeviceBook.swift
+[18/25] Compiling AiShouHuCore GuardCountdown.swift
+[19/25] Emitting module AiShouHuCore
+[20/25] Compiling AiShouHuCore KeyValueStore.swift
+[21/25] Compiling AiShouHuCore ParamsBook.swift
+[22/25] Compiling AiShouHuCore SQLiteStore.swift
+[23/25] Compiling AiShouHuCore SQLiteUploadOutboxStore.swift
+[24/26] Compiling AiShouHuCore UploadPolicyTypes.swift
+[25/28] Emitting module IndependentChecksTests
+[26/28] Compiling IndependentChecksTests IndependentLocalDataTests.swift
+/private/tmp/aishouhu_localdata_verify_20261202/evidence/ios_localdata_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentLocalDataTests.swift:183:24: error: static member 'deviceKey' cannot be used on instance of type 'ParamsBook'
+181 |         XCTAssertEqual(book.resolvedValue(deviceId: "01020304", parameter: .temperatureDrop), "2",
+182 |                        "空白每设备值必须回退到全局/代码默认，不能当作 0")
+183 |         XCTAssertEqual(book.deviceKey(deviceId: "A1B2C3D4", parameter: "humdrop"), "dev_A1B2C3D4_humdrop")
+    |                        `- error: static member 'deviceKey' cannot be used on instance of type 'ParamsBook'
+184 |     }
+185 | 
+error: fatalError

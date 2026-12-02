@@ -1,0 +1,197 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/lv_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testDeletedDeviceCardRemovesImmediately" -resultBundlePath /tmp/lv_focus_testDeletedDeviceCardRemovesImmediately.xcresult
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/lv_focus_testDeletedDeviceCardRemovesImmediately.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 3da4290c47cdb059e679fa20d68d0779
+Build description path: /tmp/lv_uitest_dd/Build/Intermediates.noindex/XCBuildData/3da4290c47cdb059e679fa20d68d0779.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /tmp/lv_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+    cd /tmp/aishouhu_localdata_verify_20261202/evidence/ios_localdata_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /tmp/lv_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+
+ProcessInfoPlistFile /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_localdata_verify_20261202/evidence/ios_localdata_verify_20261202/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CopySwiftLibs /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_localdata_verify_20261202/evidence/ios_localdata_verify_20261202/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-02 16:28:02.360804+0800 TesterUITests-Runner[25923:1846405] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-02 16:28:03.808.
+Test Suite 'TesterUITests.xctest' started at 2026-12-02 16:28:03.810.
+Test Suite 'TesterShellUITests' started at 2026-12-02 16:28:03.811.
+Test Case '-[TesterUITests.TesterShellUITests testDeletedDeviceCardRemovesImmediately]' started.
+    t =     0.00s Start Test at 2026-12-02 16:28:03.813
+    t =     0.13s Set Up
+    t =     0.15s Open com.jinyuni.aishouhu
+    t =     0.15s     Launch com.jinyuni.aishouhu
+    t =     0.15s         Terminate com.jinyuni.aishouhu:25878
+    t =     1.49s         Setting up automation session
+    t =     3.74s         Wait for com.jinyuni.aishouhu to idle
+    t =     5.99s Waiting 20.0s for "爱守护" NavigationBar to exist
+    t =     7.01s     Checking `Expect predicate `existsNoRetry == 1` for object "爱守护" NavigationBar`
+    t =     7.01s         Checking existence of `"爱守护" NavigationBar`
+    t =     7.17s Waiting 10.0s for "test" StaticText to exist
+    t =     8.18s     Checking `Expect predicate `existsNoRetry == 1` for object "test" StaticText`
+    t =     8.18s         Checking existence of `"test" StaticText`
+    t =     8.23s Tap "我的" Button
+    t =     8.23s     Wait for com.jinyuni.aishouhu to idle
+    t =     8.24s     Find the "我的" Button
+    t =     8.29s     Check for interrupting elements affecting "我的" Button
+    t =     8.34s     Synthesize event
+    t =     8.68s     Wait for com.jinyuni.aishouhu to idle
+    t =     8.82s Waiting 10.0s for "我的" NavigationBar to exist
+    t =     9.85s     Checking `Expect predicate `existsNoRetry == 1` for object "我的" NavigationBar`
+    t =     9.85s         Checking existence of `"我的" NavigationBar`
+    t =    10.03s Checking existence of `"传感器列表" Button`
+    t =    10.15s Find the "传感器列表" Button
+    t =    10.29s Tap "传感器列表" Button
+    t =    10.29s     Wait for com.jinyuni.aishouhu to idle
+    t =    10.30s     Find the "传感器列表" Button
+    t =    10.44s     Check for interrupting elements affecting "传感器列表" Button
+    t =    10.55s     Synthesize event
+    t =    10.88s     Wait for com.jinyuni.aishouhu to idle
+    t =    10.93s Waiting 10.0s for "传感器列表" NavigationBar to exist
+    t =    11.94s     Checking `Expect predicate `existsNoRetry == 1` for object "传感器列表" NavigationBar`
+    t =    11.94s         Checking existence of `"传感器列表" NavigationBar`
+    t =    12.07s Waiting 10.0s for "test" StaticText to exist
+    t =    13.10s     Checking `Expect predicate `existsNoRetry == 1` for object "test" StaticText`
+    t =    13.10s         Checking existence of `"test" StaticText`
+    t =    13.30s Swipe left "test" StaticText
+    t =    13.30s     Wait for com.jinyuni.aishouhu to idle
+    t =    13.31s     Find the "test" StaticText
+    t =    13.50s     Check for interrupting elements affecting "test" StaticText
+    t =    13.58s     Synthesize event
+    t =    14.06s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.07s Waiting 5.0s for "删除" Button to exist
+    t =    15.10s     Checking `Expect predicate `existsNoRetry == 1` for object "删除" Button`
+    t =    15.10s         Checking existence of `"删除" Button`
+    t =    15.16s         Capturing element debug description
+    t =    16.10s     Checking `Expect predicate `existsNoRetry == 1` for object "删除" Button`
+    t =    16.10s         Checking existence of `"删除" Button`
+    t =    16.16s         Capturing element debug description
+    t =    17.10s     Checking `Expect predicate `existsNoRetry == 1` for object "删除" Button`
+    t =    17.10s         Checking existence of `"删除" Button`
+    t =    17.16s         Capturing element debug description
+    t =    18.07s     Checking `Expect predicate `existsNoRetry == 1` for object "删除" Button`
+    t =    18.07s         Checking existence of `"删除" Button`
+    t =    18.14s         Capturing element debug description
+    t =    19.07s     Checking `Expect predicate `existsNoRetry == 1` for object "删除" Button`
+    t =    19.07s         Checking existence of `"删除" Button`
+    t =    19.14s         Capturing element debug description
+    t =    19.14s     Checking existence of `"删除" Button`
+    t =    19.19s Collecting debug information to assist test failure triage
+    t =    19.20s     Requesting snapshot of accessibility hierarchy for app with pid 25928
+    t =    19.34s Waiting 5.0s for "Delete" Button to exist
+    t =    20.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Delete" Button`
+    t =    20.35s         Checking existence of `"Delete" Button`
+    t =    20.41s         Capturing element debug description
+    t =    21.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Delete" Button`
+    t =    21.34s         Checking existence of `"Delete" Button`
+    t =    21.43s         Capturing element debug description
+    t =    22.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Delete" Button`
+    t =    22.34s         Checking existence of `"Delete" Button`
+    t =    22.40s         Capturing element debug description
+    t =    23.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Delete" Button`
+    t =    23.41s         Checking existence of `"Delete" Button`
+    t =    23.48s         Capturing element debug description
+    t =    24.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Delete" Button`
+    t =    24.34s         Checking existence of `"Delete" Button`
+    t =    24.40s         Capturing element debug description
+    t =    24.41s     Checking existence of `"Delete" Button`
+    t =    24.47s Collecting debug information to assist test failure triage
+    t =    24.47s     Requesting snapshot of accessibility hierarchy for app with pid 25928
+    t =    24.59s Tap Button (First Match)
+    t =    24.59s     Wait for com.jinyuni.aishouhu to idle
+    t =    24.60s     Find the Button (First Match)
+    t =    24.72s     Check for interrupting elements affecting "添加" Button
+    t =    24.80s     Synthesize event
+    t =    25.17s     Wait for com.jinyuni.aishouhu to idle
+    t =    25.33s Waiting 10.0s for "还没有传感器" StaticText to exist
+    t =    26.35s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    26.35s         Checking existence of `"还没有传感器" StaticText`
+    t =    26.42s         Capturing element debug description
+    t =    27.35s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    27.35s         Checking existence of `"还没有传感器" StaticText`
+    t =    27.44s         Capturing element debug description
+    t =    28.36s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    28.36s         Checking existence of `"还没有传感器" StaticText`
+    t =    28.45s         Capturing element debug description
+    t =    29.38s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    29.38s         Checking existence of `"还没有传感器" StaticText`
+    t =    29.48s         Capturing element debug description
+    t =    30.38s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    30.38s         Checking existence of `"还没有传感器" StaticText`
+    t =    30.46s         Capturing element debug description
+    t =    31.38s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    31.38s         Checking existence of `"还没有传感器" StaticText`
+    t =    31.46s         Capturing element debug description
+    t =    32.38s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    32.38s         Checking existence of `"还没有传感器" StaticText`
+    t =    32.45s         Capturing element debug description
+    t =    33.38s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    33.39s         Checking existence of `"还没有传感器" StaticText`
+    t =    33.45s         Capturing element debug description
+    t =    34.38s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    34.38s         Checking existence of `"还没有传感器" StaticText`
+    t =    34.45s         Capturing element debug description
+    t =    35.33s     Checking `Expect predicate `existsNoRetry == 1` for object "还没有传感器" StaticText`
+    t =    35.34s         Checking existence of `"还没有传感器" StaticText`
+    t =    35.39s         Capturing element debug description
+    t =    35.40s     Checking existence of `"还没有传感器" StaticText`
+    t =    35.46s Collecting debug information to assist test failure triage
+    t =    35.47s     Requesting snapshot of accessibility hierarchy for app with pid 25928
+/tmp/aishouhu_localdata_verify_20261202/evidence/ios_localdata_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift:211: error: -[TesterUITests.TesterShellUITests testDeletedDeviceCardRemovesImmediately] : XCTAssertTrue failed
+    t =    36.02s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testDeletedDeviceCardRemovesImmediately]' failed (36.285 seconds).
+Test Suite 'TesterShellUITests' failed at 2026-12-02 16:28:40.098.
+	 Executed 1 test, with 1 failure (0 unexpected) in 36.285 (36.287) seconds
+Test Suite 'TesterUITests.xctest' failed at 2026-12-02 16:28:40.099.
+	 Executed 1 test, with 1 failure (0 unexpected) in 36.285 (36.289) seconds
+Test Suite 'Selected tests' failed at 2026-12-02 16:28:40.101.
+	 Executed 1 test, with 1 failure (0 unexpected) in 36.285 (36.292) seconds
+2026-12-02 16:29:11.706 xcodebuild[25915:1846116] [MT] IDETestOperationsObserverDebug: 73.659 elapsed -- Testing started completed.
+2026-12-02 16:29:11.706 xcodebuild[25915:1846116] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 16:29:11.706 xcodebuild[25915:1846116] [MT] IDETestOperationsObserverDebug: 73.659 sec, +73.659 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/lv_focus_testDeletedDeviceCardRemovesImmediately.xcresult
+
+Failing tests:
+	TesterShellUITests.testDeletedDeviceCardRemovesImmediately()
+
+** TEST FAILED **
+
+Testing started

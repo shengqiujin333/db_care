@@ -2631,6 +2631,42 @@ evidence/ios_local_data_20261202/run_mac_build_and_tests.py | active | Mac 执�
 evidence/ios_local_data_20261202/swift_test_linux_5.10.log | active | Linux Swift 5.10.1 容器 swift test 完整日志：Executed 77 tests, with 0 failures；运行前 25 个 Swift 文件 SHA-256 与仓库一致
 evidence/ios_local_data_20261202/syntax_check_output.txt | active | tree-sitter-swift 语法结构检查原始输出：22 个文件全部 OK，failures=0
 evidence/ios_local_data_20261202/verification_note.md | active | 验证状态记录：Mac 实测命令/结果（77/0 含 clean 重跑、构建与干净重建、产物身份）、首跑发现并修复的 macOS DateFormatter 宽容解析缺陷、未执行的真机/模拟器/签名项、复现方式与边界
+evidence/ios_localdata_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
+evidence/ios_localdata_verify_20261202/independent_tests/Package.swift | active | 独立验证包：仅通过路径依赖引用交付的 AiShouHuCore，不进入 App 构建
+evidence/ios_localdata_verify_20261202/independent_tests/Sources/IndependentChecks/IndependentChecks.swift | active | 独立验证用例：设备簿/参数/SQLite/待发箱/守护的公开 API 断言
+evidence/ios_localdata_verify_20261202/independent_tests/Tests/IndependentChecksTests/IndependentLocalDataTests.swift | active | 独立验证用例：设备簿/参数/SQLite/待发箱/守护的公开 API 断言
+evidence/ios_localdata_verify_20261202/logs/delete_hierarchy_after_swipe.txt | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/guard_hierarchy_after_stop_tap.txt | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/independent_tests_attempt1_compile_error.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/independent_tests_attempt2_assertion_error.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/independent_tests_final_pass.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/mac_core_swift_test.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/mac_simulator_build.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/mac_simulator_build_attempt2_spm_network_error.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/mac_xcodebuild_app_debug.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/mac_xcodebuild_list.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/uitest_focus_delete_attempt1_swipe_lookup.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/uitest_focus_delete_final_pass.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/uitest_focus_guard_toggle.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/uitest_main_attempt1_nav_blocked_by_keyboard.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/logs/uitest_main_guard_not_refreshed.log | active | 原始日志：iOS local-data 复验过程（构建/宿主测试/独立测试/模拟器 UI）
+evidence/ios_localdata_verify_20261202/mac_source_sync_check.py | active | 测试脚本：本地与 Mac 源树逐文件 SHA-256 一致性比对（凭据仅从环境变量读取）
+evidence/ios_localdata_verify_20261202/screenshots/D2_card_removed_after_delete.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_localdata_verify_20261202/screenshots/G1_guard_running_after_launch.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_localdata_verify_20261202/screenshots/G2_guard_stop_not_reflected.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_localdata_verify_20261202/screenshots/L1_settings_first_run_defaults.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_localdata_verify_20261202/screenshots/L2_device_added_uppercased_id.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_localdata_verify_20261202/screenshots/L2b_home_card_after_add.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_localdata_verify_20261202/screenshots/L3_guard_tap_state.png | active | 运行时截图：iOS 模拟器界面实测
+evidence/ios_localdata_verify_20261202/test_report.md | active | iOS local-data 独立复验报告：设备簿/参数/SQLite/待发箱/守护与 App 构建、模拟器行为逐项结论
+evidence/ios_localdata_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/project.pbxproj | active | 测试侧独立 UI 测试工程（不进入产品构建）
+evidence/ios_localdata_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | 测试侧独立 UI 测试 scheme
+evidence/ios_localdata_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift | active | 测试侧 UI 用例：首装默认值、添加设备、守护持久化、删除卡片与守护刷新诊断
+evidence/ios_localdata_verify_20261202/uitest_harness_tester/run_focused_uitests.sh | active | 测试脚本：模拟器安装与 UI 用例执行（离线复用已解析 SPM 检出）
+evidence/ios_localdata_verify_20261202/uitest_harness_tester/run_tester_uitests.sh | active | 测试脚本：模拟器安装与 UI 用例执行（离线复用已解析 SPM 检出）
+evidence/ios_localdata_verify_20261202/uitest_harness_tester/seed_prefs_tester.py | active | iOS local-data 独立复验证据
+evidence/ios_localdata_verify_20261202/update_evidence_manifest.py | active | 测试脚本：证据文件登记与 file_manifest.txt 只读一致性核对
+evidence/ios_localdata_verify_20261202/verify_manifest_consistency.py | active | 测试脚本：证据文件登记与 file_manifest.txt 只读一致性核对
 evidence/ios_scaffold_20261129/ | active | iOS 工程脚手架软件验证原始证据目录（dengbei14/ios/project-scaffold/v1）：宿主静态核对、Mac 主机 SSH 同步与 xcodebuild/swift test 原始输出、编译失败证据
 evidence/ios_scaffold_20261129/build_settings.txt | active | Mac xcodebuild -showBuildSettings 有效值（Bundle ID/版本/构建号/部署目标/SDK）与 Package.resolved 内容及解析后摘要
 evidence/ios_scaffold_20261129/mac_ssh_run.py | active | 限时 SSH 执行工具（mac@192.168.0.103），口令仅从环境变量读取，不写入文件或证据
