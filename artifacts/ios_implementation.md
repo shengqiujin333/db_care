@@ -429,3 +429,36 @@ App 干净重建仍 `BUILD SUCCEEDED`。首跑完整日志已被重跑覆盖，�
 旧日志 `mac/xcodebuild_clean_deriveddata.log` 已删除。
 
 交接：同一软件测试用例与同一任务项复验；真机项仍需 iPhone + 网关 + 签名条件。
+
+## 21. 真机条件就绪后的实现侧自检（2026-12-02 21:30–22:00）
+
+操作者回复“已准备好”后，先实际复核条件：iPhone 13 (iPhone14,5 / iOS 17.6.1) 已配对（`devicectl` State
+`connected`）、开发者模式可用、1 个有效 Apple Development 身份、Xcode Personal Team `M72X5MLWSN`；
+网关电源由操作者开启，蓝牙可达性未独立确认。
+
+| 检查 | 结果 |
+|---|---|
+| 签名构建（Debug / generic iOS / DEVELOPMENT_TEAM / -allowProvisioningUpdates） | `** BUILD SUCCEEDED **`；自动生成并嵌入开发描述文件 |
+| `codesign --verify --deep --strict` | `valid on disk`、`satisfies its Designated Requirement` |
+| entitlements | `application-identifier=M72X5MLWSN.com.jinyuni.aishouhu`、`get-task-allow=true`（仅 Debug） |
+| `devicectl install` / `process launch` | 均退出 0；App 列表中可见、进程运行中 |
+| 真机 UI（软件测试者原用例，只读复用） | **TEST SUCCEEDED**；真实蓝牙扫描启动，页面显示“正在搜索附近网关（按 FFE0 过滤，最多 10 秒）…”；截图 344481 B → 350720 B |
+
+**过程问题**：SSH 会话首次签名报 `errSecInternalComponent`（登录钥匙串未解锁）。处理：`security unlock-keychain`
+后给 codesign 显式传 `--keychain`（`OTHER_CODE_SIGN_FLAGS`），构建/签名/安装通过；未改钥匙串内容，
+口令与 Team 不写入仓库/证据。真机跑测试者用例时需临时覆盖测试工程的 `CODE_SIGNING_ALLOWED=YES`
+（其工程默认 `NO`，仅用于无法签名的模拟器）；该覆盖不进入产品构建。
+
+**仍未执行（交测试者/操作者，不能用本自检代替）**：真实网关候选与保存/清除、真实 FFE2 `DATA_OK` 与
+actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/锁屏行为、真实负温/多设备/未知 ID 展示。
+本自检只证明“可签名、可安装启动、真实蓝牙扫描可启动且状态可见”。
+
+证据：`evidence/ios_ble_device_20261202/`（`verification_note_device.md`、`signed_build.log`、
+`signed_app_check.log`、`device_install.log`、`device_launch.log`、`device_uitest_scan_state.log`、`screenshots/`）。
+
+## 22. 当前交接
+
+- 实现：无新增代码变更（D1/D2 修复版本即为当前版本，见第 20 节）；本轮只补签名/安装/真机启动与真实扫描自检证据。
+- 交软件测试：同一任务项 `IOS-RD-01-REAL-DEVICE`。设备/Team 已就绪，建议在 App 内按正常流程完成
+  “扫描 → 保存网关 → 等待读取”，记录每轮一行诊断与最终终态（`DATA_OK` 或明确失败原因），再验证 0xA1 与 180 s。
+- 构建身份：Debug、开发证书签名（个人 Team），**非**分发/IPA；正式发布签名与包检查不在本项。

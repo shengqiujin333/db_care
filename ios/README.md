@@ -181,10 +181,12 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 | Mac `swift test`（含 `swift package clean` 重跑） | `Executed 126 tests, with 0 failures`（77 既有 + 49 本次） |
 | App 构建与删除 DerivedData 的干净重建 | 两次均 `** BUILD SUCCEEDED **`；干净重建 114 次 `SwiftCompile`、0 error |
 | 产物符号（只读） | `BleGatewayClient` 390、`GatewayCoordinator` 430、`GatewayReadEvaluator` 73、`AES128ECB` 131；FFE0/FFE2 常量均在 |
-| 真机扫描/连接/读取/0xA1 写入 | **NOT EXECUTED**：iPhone 未连接、未签名；网关供电/配对未验证 |
+| 真机扫描/连接/读取/0xA1 写入 | **NOT EXECUTED**（真机条件已就绪；实现侧已用开发 Team 签名、安装并启动，真实蓝牙扫描自检通过，网关读取仍待测试者执行） |
 | 后台/锁屏读取 | **NOT EXECUTED**；本增量未注册 BGTask，后台不承诺节拍 |
 
 原始输出：`evidence/ios_local_data_20261202/`（`verification_note_ble_link.md`、`checks.txt`、`mac/`）。
+真机条件就绪后的实现侧自检（签名/安装/启动/真实蓝牙扫描）见 `evidence/ios_ble_device_20261202/`，
+**不代表**真实网关读取与 0xA1 写入已验收。
 实现边界：解码后的整批读数经 `GatewayCoordinator.onReadings` 交付，入库/报警/上报由后续读数管线增量接入；
 本增量不写库、不发送 MQTT/HTTP。
 
