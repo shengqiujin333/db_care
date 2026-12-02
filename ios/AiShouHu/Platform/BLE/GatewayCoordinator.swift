@@ -45,6 +45,8 @@ final class GatewayCoordinator: ObservableObject {
     @Published private(set) var lastBindWrite: GatewayBindWriteResult = .notAttempted(reason: "尚未读取")
     @Published private(set) var lastReadAt: Date?
     @Published private(set) var capacityNotice: String?
+    /// 解码后的本地展示读数（内存，不含报警/入库/上报）。
+    @Published private(set) var readingsByDevice: [String: GatewayReadingDisplay] = [:]
 
     /// 解码后的整批读数（占位已跳过）。后续增量在这里接读数管线。
     var onReadings: ((GatewayDecodedSnapshot, Date) -> Void)?
@@ -55,6 +57,7 @@ final class GatewayCoordinator: ObservableObject {
     /// 必须等到用户同意隐私政策后（`activate()`/扫描/读取）才创建。
     private var client: BleGatewayClient?
     private var scheduler = GatewayReadScheduler()
+    private var displayStore = GatewayReadingDisplayStore()
     private var timer: Timer?
     private var isForeground = false
 
@@ -174,6 +177,22 @@ final class GatewayCoordinator: ObservableObject {
         trigger(.guardStarted)
     }
 
+    /// 设备被删除后清理其本地展示读数（卡片立即消失）。
+    func discardReadings(deviceId: String) {
+        displayStore.discard(sensorId: deviceId)
+        readingsByDevice = displayStore.allReadings()
+    }
+
+    /// 已绑定设备的最新展示读数（按绑定顺序）。
+    func readings(for sensorIds: [String]) -> [GatewayReadingDisplay] {
+        return displayStore.readings(for: sensorIds)
+    }
+
+    /// 未绑定但网关上报过的合法 ID：本地展示，不参与整批转发。
+    func unknownReadings(boundSensorIds: [String]) -> [GatewayReadingDisplay] {
+        return displayStore.unknownReadings(boundSensorIds: boundSensorIds)
+    }
+
     func refreshCapacityNotice() {
         let count = boundDeviceIds().count
         capacityNotice = count > GatewayCapacity.maxBoundDevices ? GatewayBindList.capacityMessage : nil
@@ -240,6 +259,11 @@ extension GatewayCoordinator: BleGatewayClientDelegate {
         lastDiagnostics = diagnostics
         lastReadAt = receivedAt
         if let snapshot = outcome.snapshot {
+            displayStore.ingest(
+                snapshot: snapshot,
+                receivedAtUnixSeconds: Int64(receivedAt.timeIntervalSince1970)
+            )
+            readingsByDevice = displayStore.allReadings()
             onReadings?(snapshot, receivedAt)
         }
     }

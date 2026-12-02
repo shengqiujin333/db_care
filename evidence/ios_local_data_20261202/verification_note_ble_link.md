@@ -75,4 +75,43 @@ package dependencies`）——重跑成功；这些是实现侧问题，不是�
 MAC_SSH_PASSWORD=... python evidence/ios_local_data_20261202/run_mac_build_and_tests.py
 ```
 
-预期：`Executed 126 tests, with 0 failures`；两次 `** BUILD SUCCEEDED **`；产物含 BLE 符号与 FFE0/FFE2 常量。
+预期：`Executed 133 tests, with 0 failures`；两次 `** BUILD SUCCEEDED **`；产物含 BLE 符号与 FFE0/FFE2 常量。
+
+## 6. 复验缺陷修复（2026-12-02，软件测试 `evidence/ios_ble_verify_20261202/test_report.md` D1/D2）
+
+### D1：视图未观察 `GatewayCoordinator`（扫描/链路状态不刷新）
+
+- 根因：`AppState` 把 `localData`/`gateway` 作为普通 `let` 持有，视图通过 `@EnvironmentObject appState`
+  读取它们的 `@Published` 属性，但 `AppState` 未转发嵌套对象的 `objectWillChange`。
+- 修复：`AppState.init` 订阅 `localData.objectWillChange` 与 `gateway.objectWillChange`，转发到
+  `AppState.objectWillChange`；字段初始化顺序已调整（避免 self 未初始化即捕获）。同一修复同时覆盖
+  `LocalDataStore`（前次报告提到的范围外观察缺口）。
+- 验证：在 iPhone 16 Pro / iOS 18.6 模拟器上复跑软件测试者既有用例
+  `TesterUITests/TesterShellUITests/testGatewayScanUnavailableStateIsVisible`（只读使用其测试工程，未改测试代码），
+  **`TEST SUCCEEDED`**；点击“开始扫描”后界面离开“尚未开始扫描”，显示“蓝牙未开启：请打开系统蓝牙后重试”
+  （模拟器无蓝牙硬件的降级分支）。截图 `mac_uitest/attachments/B1_gateway_settings_before_scan.png`（331630 B）与
+  `B2_scan_state_reflected.png`（336949 B）字节数不同，证明发生了重绘。
+  原始日志：`mac_uitest/uitest_scan_state.log`、`simulator_build.log`、`simulator_install.log`。
+
+### D2：合法未知 ID 无本地展示（读数无消费者）
+
+- 修复：新增 Core `GatewayReadingDisplayStore`（内存展示缓存，占位已由解码层跳过、合法未知 ID 保留、
+  同设备后到覆盖、不按值去重、可按绑定顺序取用、可分离未知 ID、删除设备时清理）；
+  `GatewayCoordinator` 在每轮 `DATA_OK` 后写入并发布 `readingsByDevice`；`HomeView` 卡片按
+  “温度一位小数 / 湿度整数 / 最近接收 HH:mm:ss”展示，未收到仍显示 `--`；未绑定但上报过的 ID 单独展示为
+  “未绑定设备（仅本地展示）”，注明不参与整批转发、不归因；详情页同步显示最新读数。
+- 边界：展示缓存是内存态，**本增量仍不写 SQLite、不报警、不上报**（读数管线由后续增量接入）；
+  真机上的未知 ID 显示需要真实网关数据，当前 **NOT EXECUTED**（无 iPhone/网关）。
+- 宿主验证：`GatewayReadingDisplayStoreTests` 7 项（覆盖写、0.0 保留、未知 ID 分离、绑定顺序、
+  删除、空快照、文本格式），Mac `swift test` **133 tests, 0 failures**。
+
+### 复验后的构建/测试状态
+
+- Mac `swift test`：133/0（含 `swift package clean` 重跑）。
+- App Debug 构建与 `clean build`（保留已解析 SPM 检出，`-disableAutomaticPackageResolution`）：
+  两次 `** BUILD SUCCEEDED **`，115 次 `SwiftCompile`、0 error。
+- 产物符号：`BleGatewayClient` 398、`GatewayCoordinator` 478（含展示缓存）、`GatewayReadEvaluator` 73、
+  `AES128ECB` 131；FFE0/FFE2 常量仍在。
+- 此前以“删除整个 DerivedData 后重建”作为干净重建，本次因远端 SPM 拉取偶发失败改为
+  `xcodebuild clean build`（保留已解析依赖检出），仍清除全部构建产物；旧日志
+  `mac/xcodebuild_clean_deriveddata.log` 已删除，避免与当前方法混淆。

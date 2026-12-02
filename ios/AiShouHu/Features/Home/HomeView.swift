@@ -34,11 +34,18 @@ struct HomeView: View {
                     emptyState
                 } else {
                     ForEach(devices) { device in
-                        NavigationLink(destination: DeviceDetailPlaceholderView(device: device)) {
-                            DeviceCardView(name: device.name, sensorId: device.sensorId)
+                        NavigationLink(destination: DeviceDetailPlaceholderView(device: device, reading: readings[device.sensorId])) {
+                            DeviceCardView(
+                                name: device.name,
+                                sensorId: device.sensorId,
+                                reading: readings[device.sensorId]
+                            )
                         }
                         .buttonStyle(PlainButtonStyle())
                     }
+                }
+                if !unknownReadings.isEmpty {
+                    unknownReadingsSection
                 }
             }
             .padding(.horizontal, BrandMetrics.spacingMD)
@@ -247,12 +254,52 @@ struct HomeView: View {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
         UIApplication.shared.open(url, options: [:], completionHandler: nil)
     }
+
+    private var readings: [String: GatewayReadingDisplay] {
+        return appState.gateway.readingsByDevice
+    }
+
+    private var unknownReadings: [GatewayReadingDisplay] {
+        return appState.gateway.unknownReadings(boundSensorIds: devices.map { $0.sensorId })
+    }
+
+    /// 网关上报但未绑定的合法 ID：只做本地展示，不归因、不参与整批转发。
+    private var unknownReadingsSection: some View {
+        VStack(alignment: .leading, spacing: BrandMetrics.spacingSM) {
+            Text("未绑定设备（仅本地展示）")
+                .font(BrandFont.title)
+                .foregroundColor(BrandPalette.onSurface)
+            Text("网关上报的合法 ID 不在绑定列表中：本地显示，但不参与整批转发，也不会归因到其他设备。")
+                .font(BrandFont.caption)
+                .foregroundColor(BrandPalette.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(unknownReadings) { reading in
+                DeviceCardView(name: reading.sensorId, sensorId: reading.sensorId, reading: reading)
+            }
+        }
+    }
 }
 
-/// 设备卡片。基线阶段没有读数，因此温度/湿度显示 `--`，chip 为“未收到”。
+/// 接收时刻（本地时区 HH:mm:ss）。只描述“最近接收”，不据此推断在线/离线。
+private func receivedAtText(_ unixSeconds: Int64) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "HH:mm:ss"
+    return formatter.string(from: Date(timeIntervalSince1970: TimeInterval(unixSeconds)))
+}
+
+/// 设备卡片：有读数时显示温度（一位小数）/湿度（整数）与最近接收时间；
+/// 未收到时显示 `--`，不显示 0 值，也不推断“离线”。
 struct DeviceCardView: View {
     let name: String
     let sensorId: String
+    var reading: GatewayReadingDisplay?
+
+    init(name: String, sensorId: String, reading: GatewayReadingDisplay? = nil) {
+        self.name = name
+        self.sensorId = sensorId
+        self.reading = reading
+    }
 
     var body: some View {
         BrandCard {
@@ -262,18 +309,36 @@ struct DeviceCardView: View {
                         .font(BrandFont.title)
                         .foregroundColor(BrandPalette.onSurface)
                     Spacer()
-                    SeverityChip(severity: .normal, hasReading: false)
+                    SeverityChip(severity: .normal, hasReading: reading != nil)
                 }
                 HStack(alignment: .bottom, spacing: BrandMetrics.spacingLG) {
-                    metric(value: "--", unit: "℃")
-                    metric(value: "--", unit: "%RH")
+                    metric(value: temperatureText, unit: "℃")
+                    metric(value: humidityText, unit: "%RH")
                     Spacer()
                 }
-                Text("尚未收到读数 · 按条件上报，可能长时间无数据")
+                Text(captionText)
                     .font(BrandFont.caption)
                     .foregroundColor(BrandPalette.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private var temperatureText: String {
+        guard let reading = reading else { return "--" }
+        return reading.temperatureText
+    }
+
+    private var humidityText: String {
+        guard let reading = reading else { return "--" }
+        return reading.humidityText
+    }
+
+    private var captionText: String {
+        guard let reading = reading else {
+            return "尚未收到读数 · 按条件上报，可能长时间无数据"
+        }
+        return "最近接收 " + receivedAtText(reading.receivedAtUnixSeconds) + " · 按条件上报，可能长时间无数据"
     }
 
     private func metric(value: String, unit: String) -> some View {
@@ -291,6 +356,12 @@ struct DeviceCardView: View {
 /// 详情页在基线阶段只保证可达与明确的空态，不绘制伪造图表数据。
 struct DeviceDetailPlaceholderView: View {
     let device: DeviceEntry
+    var reading: GatewayReadingDisplay?
+
+    init(device: DeviceEntry, reading: GatewayReadingDisplay? = nil) {
+        self.device = device
+        self.reading = reading
+    }
 
     var body: some View {
         ScrollView {
@@ -300,12 +371,21 @@ struct DeviceDetailPlaceholderView: View {
                         Text("最新读数")
                             .font(BrandFont.title)
                             .foregroundColor(BrandPalette.onSurface)
-                        Text("最新读数：--")
+                        if let reading = reading {
+                            Text(reading.temperatureText + " ℃ · " + reading.humidityText + " %RH")
                             .font(BrandFont.headline)
                             .foregroundColor(BrandPalette.onSurface)
-                        Text("尚未收到该设备的读数。")
-                            .font(BrandFont.caption)
-                            .foregroundColor(BrandPalette.onSurfaceVariant)
+                            Text("最近接收 " + receivedAtText(reading.receivedAtUnixSeconds))
+                                .font(BrandFont.caption)
+                                .foregroundColor(BrandPalette.onSurfaceVariant)
+                        } else {
+                            Text("最新读数：--")
+                                .font(BrandFont.headline)
+                                .foregroundColor(BrandPalette.onSurface)
+                            Text("尚未收到该设备的读数。")
+                                .font(BrandFont.caption)
+                                .foregroundColor(BrandPalette.onSurfaceVariant)
+                        }
                     }
                 }
                 BrandCard {

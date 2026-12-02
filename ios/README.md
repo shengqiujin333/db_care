@@ -54,6 +54,7 @@ scripts/ios/                            # sync_to_mac.sh、run_core_tests_on_mac
 | 绑定写入 | 每次 FFE2 读取回调后按绑定列表写一次 `[0xA1,count,ids…]`（≤9 台）；withResponse 优先，仅 writeWithoutResponse 时降级；按 `maximumWriteValueLength` 检查；无响应写只记“已发送” |
 | 调度 | 前台 180 s；进入前台/保存/启动守护/手动立即读取；停止守护不停止读取；后台不承诺节拍（本增量未注册 BGTask） |
 | 诊断 | 每轮一行：终态/返回字节数/期望字节数/devCount/占位数/reason/耗时/标识后 4 位；不含密钥/密文 |
+| 本地展示 | 解码后的有效读数（含未绑定 ID）以内存态展示在首页卡片/详情（温度一位小数、湿度整数、最近接收时间）；未收到仍 `--`，不推测在线/离线；尚不写库/不报警 |
 
 ## 2. 身份与配置注入
 

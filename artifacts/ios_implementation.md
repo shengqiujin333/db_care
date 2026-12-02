@@ -371,6 +371,9 @@ App 干净重建仍 `BUILD SUCCEEDED`。首跑完整日志已被重跑覆盖，�
 **过程失败（已修复）**：`GatewayBindList.Failure` 未 conform `Error`、测试中 `Array(repeating:)` 被推断为 `[Int]`；
 一次干净构建因远端 SPM 拉取失败（重跑成功）。均为实现/环境问题，不是产品缺陷。
 
+> 注：本节是任务项 3 首次交付时的证据（126 个测试、删除 DerivedData 的干净重建）。
+> 复验后修复了 D1/D2，当前版本为 **133 个测试** 与 `clean build` 方法，见第 20 节。
+
 **未执行**：真实网关真机读取（`IOS-RD-F01`）、真实扫描/保存/清除（`IOS-GW-01`）、`F16/F18`、0xA1 真机确认、
 后台/锁屏节拍、模拟器 UI 操作。原因：iPhone 未连接、未签名、网关供电/配对未验证；模拟器无蓝牙硬件。
 
@@ -380,6 +383,49 @@ App 干净重建仍 `BUILD SUCCEEDED`。首跑完整日志已被重跑覆盖，�
   `LENGTH_MISMATCH`，不出现 `MTU_TOO_SMALL`）；`IOS-RD-F15` 的容量拒绝已由设备簿 + 绑定列表覆盖。
 - 真机需要：绑定真实网关后在网关设置页扫描/保存，观察每轮一行日志（终态/字节数/devCount/占位数/耗时/标识后 4 位）
   与 0xA1 写入结果；断连、蓝牙关闭、权限拒绝分别验证；真实 FFE2 返回长度须如实记录。
-- 读数仍不进库/不展示（`onReadings` 目前无消费者），`IOS-RD-F01` 的“入库/显示”应在读数管线增量后复验。
+- 读数已实现**内存态本地展示**（卡片/详情/未绑定 ID 分区），但不写库/不报警/不上报；
+  `IOS-RD-F01` 的“入库/显示”中，显示已在修复后可用（待真机数据验证），入库仍属读数管线增量。
 - 复现：`MAC_SSH_PASSWORD=... python evidence/ios_local_data_20261202/run_mac_build_and_tests.py`；
   证据：`evidence/ios_local_data_20261202/verification_note_ble_link.md`、`mac/`。
+
+## 20. 复验缺陷修复（2026-12-02，软件测试 D1/D2）
+
+被验版本：任务项 3 首次交付。复验报告：`evidence/ios_ble_verify_20261202/test_report.md`
+（`TEST_FAIL` / `MEASURED_DEFECT`）。本轮只修这两个缺陷，不扩展范围。
+
+### 20.1 D1 视图未观察嵌套状态（阻断项）
+
+- 根因：`AppState` 以普通 `let` 持有 `localData`/`gateway`，视图用 `@EnvironmentObject appState` 读取
+  其 `@Published`，但未转发嵌套 `objectWillChange` → 扫描状态更新后界面不重绘（模拟器实测同一字节数截图）。
+- 修复（`App/AppState.swift`）：订阅 `localData.objectWillChange` 与 `gateway.objectWillChange` 并转发到
+  `AppState.objectWillChange`；将订阅移到 `isPrivacyAccepted/privacyConsent` 赋值之后（避免 self 未初始化）。
+  该修复同时覆盖前次 local-data 页面观察缺口。
+- 验证：模拟器复跑软件测试者用例 `testGatewayScanUnavailableStateIsVisible`（只读使用其测试工程）→
+  **TEST SUCCEEDED**；界面由“尚未开始扫描”变为“蓝牙未开启：请打开系统蓝牙后重试”。截图字节数
+  331630 → 336949（发生了重绘）。日志：`evidence/ios_local_data_20261202/mac_uitest/`。
+
+### 20.2 D2 合法未知 ID 无本地展示
+
+- 修复：Core 新增 `GatewayReadingDisplayStore`（内存展示，占位已跳过、未知 ID 保留、同设备覆盖、
+  不按值去重、可按绑定顺序取用、可分离未知 ID、删除设备时清理）；`GatewayCoordinator` 每轮成功后
+  发布 `readingsByDevice`；`HomeView` 卡片/详情显示温度（一位小数）、湿度（整数）与最近接收时间，
+  未收到仍 `--`；未绑定 ID 单独展示并标注“仅本地展示、不参与整批转发、不归因”；
+  `LocalDataStore.onDeviceRemoved` → 清理该设备展示读数。
+- 未改变范围：仍不写 SQLite、不报警、不上传；真机未知 ID 显示 **NOT EXECUTED**（需要真实网关）。
+- 宿主验证：`GatewayReadingDisplayStoreTests` 7 项；Mac `swift test` **133/0**。
+
+### 20.3 复验后的证据（当前版本）
+
+| 检查 | 结果 |
+|---|---|
+| Mac `swift test`（含 `swift package clean`） | 两次均 `Executed 133 tests, with 0 failures` |
+| App Debug 构建 + `clean build`（保留已解析 SPM 检出） | 两次 `** BUILD SUCCEEDED **`；115 次 `SwiftCompile`、0 error |
+| 模拟器 UI（软件测试者原用例） | `TEST SUCCEEDED`（20.95 s）；截图与日志已存证 |
+| 产物符号 | `BleGatewayClient` 398、`GatewayCoordinator` 478、`GatewayReadEvaluator` 73、`AES128ECB` 131；FFE0/FFE2 仍在 |
+| 未执行 | 真实网关扫描/读取/0xA1、真机 180 s、后台/锁屏、真机未知 ID 展示 |
+
+干净重建方法说明：此前为“删除整个 DerivedData”，本次因远端 SPM 拉取偶发失败改为
+`xcodebuild … clean build -disableAutomaticPackageResolution`（清除全部构建产物、复用已解析依赖检出）；
+旧日志 `mac/xcodebuild_clean_deriveddata.log` 已删除。
+
+交接：同一软件测试用例与同一任务项复验；真机项仍需 iPhone + 网关 + 签名条件。

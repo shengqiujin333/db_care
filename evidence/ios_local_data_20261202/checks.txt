@@ -1,15 +1,16 @@
 == 环境 ==
-date: 2026-12-02T09:55:52Z
+date: 2026-12-02T11:33:58Z
 Mac: macOS 15.5 / Xcode 16.4 / iPhoneOS SDK 18.5 / Swift 6.1.2
+模拟器: iPhone 16 Pro / iOS 18.6 (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7)
 
 == 1) Mac 源码一致性 ==
-(56 个 Swift/Package.swift + project.pbxproj 与工作区 0 差异；mac/remote_source_hashes.log)
+(Swift/Package.swift/project.pbxproj 与工作区 0 差异；mac/remote_source_hashes.log)
 
 == 2) Mac swift test ==
 AES128ECBTests: 5 tests, 0 failures
-AiShouHuCorePackageTests.xctest: 126 tests, 0 failures
+AiShouHuCorePackageTests.xctest: 133 tests, 0 failures
 AlarmDomainTests: 3 tests, 0 failures
-All tests: 126 tests, 0 failures
+All tests: 133 tests, 0 failures
 BleObservationTests: 3 tests, 0 failures
 DeviceBookTests: 15 tests, 0 failures
 GatewayBatchForwardingTests: 11 tests, 0 failures
@@ -18,22 +19,31 @@ GatewayDiscoveryTests: 9 tests, 0 failures
 GatewayFrameLayoutTests: 7 tests, 0 failures
 GatewayIdentityTests: 4 tests, 0 failures
 GatewayReadEvaluatorTests: 18 tests, 0 failures
+GatewayReadingDisplayStoreTests: 7 tests, 0 failures
 GuardCountdownTests: 10 tests, 0 failures
 ParamsBookTests: 9 tests, 0 failures
 SQLiteStoreTests: 14 tests, 0 failures
 ScaffoldTests: 3 tests, 0 failures
 UploadOutboxTests: 8 tests, 0 failures
-last: 126 tests, 0 failures
-suite_count: 17 sum_tests: 377
-clean rerun: Executed 126 tests, with 0 failures (0 unexpected) in 0.562 (0.575) seconds
+last: 133 tests, 0 failures
+suite_count: 18 sum_tests: 398
+clean rerun: Executed 133 tests, with 0 failures (0 unexpected) in 0.401 (0.416) seconds
 
 == 3) Mac App 构建 ==
-xcodebuild_app_debug: ** BUILD SUCCEEDED ** | SwiftCompile= 57 | errors= 0
-xcodebuild_app_debug_clean: ** BUILD SUCCEEDED ** | SwiftCompile= 114 | errors= 0
+xcodebuild_app_debug: ** BUILD SUCCEEDED ** | SwiftCompile= 115 | errors= 0
+xcodebuild_app_debug_clean: ** BUILD SUCCEEDED ** | SwiftCompile= 115 | errors= 0
 
-== 4) 产物符号（BLE） ==
+== 4) 模拟器 UI（软件测试者原用例，只读） ==
+['** TEST SUCCEEDED **']
+["Test Case '-[TesterUITests.TesterShellUITests testGatewayScanUnavailableStateIsVisible]' passed (20.954 seconds)."]
+total 660
+-rw-r--r-- 1 kason 197121 331630 Dec  2 19:29 B1_gateway_settings_before_scan.png
+-rw-r--r-- 1 kason 197121 336949 Dec  2 19:29 B2_scan_state_reflected.png
+-rw-r--r-- 1 kason 197121   1138 Dec  2 19:29 manifest.json
+
+== 5) 产物符号（BLE/展示） ==
 $ APP='/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app'; test -d "$APP" && echo 'product present'; plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|UIDeviceFamily' ; echo '--- codesign ---'; codesign -dv "$APP" 2>&1 | head -5; echo '--- new code symbols ---'; for BIN in "$APP/AiShouHu" "$APP/AiShouHu.debug.dylib"; do   [ -f "$BIN" ] || continue; echo "binary: $BIN";   echo -n 'LocalDataStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c LocalDataStore;   echo -n 'BleGatewayClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c BleGatewayClient;   echo -n 'GatewayCoordinator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayCoordinator;   echo -n 'GatewayReadEvaluator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayReadEvaluator;   echo -n 'AES128ECB symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AES128ECB;   echo -n 'FFE0 literal: '; strings -a "$BIN" | grep -ci '0000FFE0';   echo -n 'FFE2 literal: '; strings -a "$BIN" | grep -ci '0000FFE2';   echo -n 'SQLiteStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c SQLiteStore;   echo -n 'DeviceBook symbols: '; nm -a "$BIN" 2>/dev/null | grep -c DeviceBook;   echo -n 'macid_name_map literal: '; strings -a "$BIN" | grep -c '^macid_name_map$';   echo -n 'db file literal: '; strings -a "$BIN" | grep -c '^bwtemperature_database1.sqlite$'; done
-exit=0 elapsed=7.1s
+exit=0 elapsed=7.4s
 --- stdout ---
 product present
   "CFBundleIdentifier" => "com.jinyuni.aishouhu"
@@ -57,9 +67,9 @@ DeviceBook symbols: 0
 macid_name_map literal: 0
 db file literal: 0
 binary: /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib
-LocalDataStore symbols: 230
+LocalDataStore symbols: 252
 BleGatewayClient symbols: 398
-GatewayCoordinator symbols: 430
+GatewayCoordinator symbols: 478
 GatewayReadEvaluator symbols: 73
 AES128ECB symbols: 131
 FFE0 literal: 1
@@ -69,19 +79,19 @@ DeviceBook symbols: 146
 macid_name_map literal: 1
 db file literal: 1
 
-== 5) Swift 语法结构检查（本机） ==
+== 6) Swift 语法结构检查（本机） ==
 
-TOTAL swift files=35 tests=105 failures=0
+TOTAL swift files=37 tests=112 failures=0
 
-== 6) 工程/清单机械检查（本机） ==
+== 7) 工程/清单机械检查（本机） ==
 
 failures=0
 
-== 7) 清单行格式 ==
-lines=3641 format_bad=0 missing_total=0
+== 8) 清单行格式 ==
+lines=3678 format_bad=0 missing_total=0
 RESULT PASS
 
-== 8) 未执行项 ==
+== 9) 未执行项 ==
 真实网关真机读取/扫描/0xA1 写入: NOT EXECUTED (iPhone 未连接、未签名、网关未验证)
+真机未知 ID 展示: NOT EXECUTED (需要真实网关数据)
 后台/锁屏读取节拍: NOT EXECUTED (本增量未注册 BGTask)
-模拟器 UI 扫描/保存/清除: NOT EXECUTED (模拟器无蓝牙硬件)

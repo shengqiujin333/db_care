@@ -21,6 +21,9 @@ final class LocalDataStore: ObservableObject {
     let paramsBook: ParamsBook
     let registry: DeviceRegistry
 
+    /// 本地域发生变化（设备删除等）的外部通知。
+    var onDeviceRemoved: ((String) -> Void)?
+
     private(set) var database: SQLiteStore?
     private(set) var outbox: UploadOutbox?
 
@@ -37,10 +40,11 @@ final class LocalDataStore: ObservableObject {
         _ = paramsBook.applyFirstRunDefaultsIfNeeded()
         self.devices = deviceBook.all()
 
-        registry.onDeviceRemoved = { [weak self] _ in
+        registry.onDeviceRemoved = { [weak self] entry in
             guard let self = self else { return }
             // 卡片墙与 sparkline 都从 devices 派生：刷新后立即移除，无需等重启。
             self.devices = self.registry.devices()
+            self.onDeviceRemoved?(entry.sensorId)
         }
 
         openDatabase()

@@ -200,7 +200,8 @@ def main() -> int:
             client,
             "cd '" + REMOTE + "/ios' && xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu "
             "-configuration Debug -destination 'generic/platform=iOS' "
-            "-derivedDataPath " + DERIVED + " CODE_SIGNING_ALLOWED=NO build 2>&1",
+            "-derivedDataPath " + DERIVED + " -disableAutomaticPackageResolution "
+            "CODE_SIGNING_ALLOWED=NO build 2>&1",
             "xcodebuild_app_debug",
             3600,
         )
@@ -208,13 +209,13 @@ def main() -> int:
         print("build markers:", tail[-6:])
         failures += 0 if status == 0 else 1
 
-        # 干净重建：删除 DerivedData，证明不是缓存掩盖
-        run(client, "rm -rf '" + DERIVED + "'", "xcodebuild_clean_deriveddata", 120)
+        # 干净重建：删除构建产物但保留已解析的 SPM 检出（避免网络重拉依赖）。
         status, body, err = run(
             client,
             "cd '" + REMOTE + "/ios' && xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu "
             "-configuration Debug -destination 'generic/platform=iOS' "
-            "-derivedDataPath " + DERIVED + " CODE_SIGNING_ALLOWED=NO build 2>&1",
+            "-derivedDataPath " + DERIVED + " -disableAutomaticPackageResolution "
+            "CODE_SIGNING_ALLOWED=NO clean build 2>&1",
             "xcodebuild_app_debug_clean",
             3600,
         )

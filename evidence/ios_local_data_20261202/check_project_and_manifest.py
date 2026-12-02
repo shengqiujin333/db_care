@@ -45,6 +45,7 @@ MANIFEST_PATHS = [
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayCandidate.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayBindList.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadScheduler.swift",
+    "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadingDisplayStore.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/GatewayBatchForwarding.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/KeyValueStore.swift",
     "ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/DeviceBook.swift",
@@ -64,6 +65,7 @@ MANIFEST_PATHS = [
     "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayBindListTests.swift",
     "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayDiscoveryTests.swift",
     "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayBatchForwardingTests.swift",
+    "ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/GatewayReadingDisplayStoreTests.swift",
 ]
 
 
