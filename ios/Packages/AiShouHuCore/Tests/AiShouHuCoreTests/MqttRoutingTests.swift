@@ -47,6 +47,20 @@ final class MqttRoutingTests: XCTestCase {
         XCTAssertNotEqual(generated, MqttRouting.makeClientId())
     }
 
+    func testGuardActionMatchesAndroidInitialAndToggleValues() {
+        XCTAssertEqual(MqttRouting.initialGuardAction, "0")
+        XCTAssertEqual(MqttRouting.guardAction(running: true), "1.0")
+        XCTAssertEqual(MqttRouting.guardAction(running: false), "0.0")
+        XCTAssertEqual(
+            MqttRouting.statusPayload(guardAction: MqttRouting.initialGuardAction, epochSeconds: 7),
+            "0,7,3.1,3.1,3.1,3.1,3.1,3.1,1,1"
+        )
+        XCTAssertEqual(
+            MqttRouting.statusPayload(guardAction: MqttRouting.guardAction(running: false), epochSeconds: 7),
+            "0.0,7,3.1,3.1,3.1,3.1,3.1,3.1,1,1"
+        )
+    }
+
     func testStatusPayloadMirrorsAndroidShape() {
         XCTAssertEqual(
             MqttRouting.statusPayload(guardAction: "1.0", epochSeconds: 1_700_000_000),

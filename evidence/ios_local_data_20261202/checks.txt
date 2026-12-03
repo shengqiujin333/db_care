@@ -1,50 +1,41 @@
 == 环境 ==
-date: 2026-12-02T18:42:21Z
+date: 2026-12-03T14:10:16Z
 Mac: macOS 15.5 / Xcode 16.4 / iPhoneOS SDK 18.5 / Swift 6.1.2
-真机: iPhone 13 / iOS 17.6.1（开发 Team 签名）；模拟器: iPhone 16 Pro / iOS 18.6
 
 == 1) Mac 宿主测试 ==
 UploadStatusTests: 3 tests, 0 failures
-last: 174 tests, 0 failures
-suite_count: 24 sum_tests: 521
-clean rerun: Executed 174 tests, with 0 failures (0 unexpected) in 0.536 (0.554) seconds
+last: 175 tests, 0 failures
+suite_count: 24 sum_tests: 524
+clean rerun: Executed 175 tests, with 0 failures (0 unexpected) in 0.593 (0.614) seconds
 
-== 2) App 构建 ==
+== 2) App 构建（Debug + clean build） ==
 xcodebuild_app_debug: ** BUILD SUCCEEDED ** | SwiftCompile= 67 | errors= 0
 xcodebuild_app_debug_clean: ** BUILD SUCCEEDED ** | SwiftCompile= 124 | errors= 0
 
-== 3) 产物（MQTT/上传/CA） ==
-$ APP='/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app'; test -d "$APP" && echo 'product present'; plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|UIDeviceFamily' ; echo '--- codesign ---'; codesign -dv "$APP" 2>&1 | head -5; echo '--- new code symbols ---'; for BIN in "$APP/AiShouHu" "$APP/AiShouHu.debug.dylib"; do   [ -f "$BIN" ] || continue; echo "binary: $BIN";   echo -n 'LocalDataStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c LocalDataStore;   echo -n 'BleGatewayClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c BleGatewayClient;   echo -n 'GatewayCoordinator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayCoordinator;   echo -n 'GatewayReadEvaluator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayReadEvaluator;   echo -n 'AES128ECB symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AES128ECB;   echo -n 'FFE0 literal: '; strings -a "$BIN" | grep -ci '0000FFE0';   echo -n 'FFE2 literal: '; strings -a "$BIN" | grep -ci '0000FFE2';   echo -n 'MqttCloudClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c MqttCloudClient;   echo -n 'UploadService symbols: '; nm -a "$BIN" 2>/dev/null | grep -c UploadService;   echo -n 'ReadingPipeline symbols: '; nm -a "$BIN" 2>/dev/null | grep -c ReadingPipeline;   echo -n 'server host literal: '; strings -a "$BIN" | grep -c '8.140.23.253';   echo -n 'SQLiteStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c SQLiteStore;   echo -n 'DeviceBook symbols: '; nm -a "$BIN" 2>/dev/null | grep -c DeviceBook;   echo -n 'macid_name_map literal: '; strings -a "$BIN" | grep -c '^macid_name_map$';   echo -n 'db file literal: '; strings -a "$BIN" | grep -c '^bwtemperature_database1.sqlite$';   echo '--- bundled CA ---'; ls -l "$APP/jd-ca.crt" 2>&1 | head -2;   echo -n 'ca bytes: '; wc -c < "$APP/jd-ca.crt" 2>/dev/null; done
-MqttCloudClient symbols: 0
-UploadService symbols: 0
-ReadingPipeline symbols: 0
-server host literal: 0
-ca bytes:     1512
-MqttCloudClient symbols: 338
-UploadService symbols: 156
-ReadingPipeline symbols: 240
-server host literal: 3
-ca bytes:     1512
+== 3) F1/F2 复验修复 ==
+F1: 状态帧 guardaction 初值 0；1.0/0.0 由启停/到期通知（LocalDataStore -> AppState -> MQTT）
+F2: CocoaMQTT publish 返回 Int（0/1..65535/-1），改为 guard messageId >= 0；源码摘录 cocoamqtt_publish_contract.txt
 
-== 4) MQTT 自检（占位编码，非业务成功） ==
-"-- device_mqtt_status_negative"
+== 4) 上传/门控回归（软件测试者用例复跑） ==
+"-- recheck_upload_200"
    ['** TEST SUCCEEDED **']
-   DEVSUMMARY states_seen=断网
-   DEVSUMMARY terminal=断网
-"-- simulator_mqtt_status_negative"
+   DEVSUMMARY accepted_label=HTTP 受理
+   DEVSUMMARY caution=2xx 仅表示 HTTP 受理
+   DEVSUMMARY gate=守护中
+"-- recheck_guard_expiry"
    ['** TEST SUCCEEDED **']
-   DEVSUMMARY states_seen=认证失败
-   DEVSUMMARY terminal=认证失败
+   DEVSUMMARY expired_to=未启动
+   DEVSUMMARY gate=守护未启动
+   DEVSUMMARY accepted_before_expiry=true
 
 == 5) 本机静态 ==
 
-TOTAL swift files=55 tests=153 failures=1
+TOTAL swift files=55 tests=154 failures=0
 
 failures=0
-lines=3920 format_bad=0 missing_total=0
+lines=4013 format_bad=0 missing_total=0
 RESULT PASS
 
-== 6) 未执行/未验证 ==
-真实平台编码 MQTT 连接/发布/订阅: NOT EXECUTED（无凭据）
-真实 /upload_data 2xx/401: NOT EXECUTED（registerphone 无入口，未授权写生产测试数据）
-真机 TLS/CONNACK: NOT EXECUTED（手机到 8883 EHOSTUNREACH；模拟器已完成 TLS+CONNACK 分类）
+== 6) 人工批准的延期项（NOT EXECUTED，未写成通过） ==
+IOS-MQTT-01 真实平台联测（真实 TLS/CONNACK、/a/r0 发布/离线补发、1010 入站与 /a/s0 状态帧）: NOT EXECUTED (APPROVED_DEFERRED)
+IOS-UPL-01 真实 /upload_data 响应与持久化: NOT EXECUTED (APPROVED_DEFERRED)

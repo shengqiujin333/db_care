@@ -1,6 +1,7 @@
 # Project File Manifest
 # path | status | purpose
 .gitignore | active | 忽略规则：构建产物（含 *.bin/*.hex/*.elf/*.exe、/build*.log、**/MDK/build*.log）、IDE 用户态、.codegraph、缓存
+= | active | 由 ios_engineer 新增或修改的项目相关文件
 CH592EVT/EVT/20240119105503_8338.zip | coarse | 沁恒官方归档样例
 CH592EVT/EVT/EXAM/ | coarse | 沁恒官方其它示例（间接参考，不逐文件展开）
 CH592EVT/EVT/EXAM/BLE/HAL/ | coarse | CH592 HAL 驱动（网关编译依赖）
@@ -2839,7 +2840,7 @@ evidence/ios_local_data_20261202/ | active | iOS 实现证据目录（本地域 
 evidence/ios_local_data_20261202/check_manifest_lines.py | active | 只读核对脚本：file_manifest.txt 行格式（path|status|purpose）与路径存在性（history 状态视为合法）
 evidence/ios_local_data_20261202/check_project_and_manifest.py | active | 只读核对脚本：pbxproj 括号/对象 ID/新增源文件登记、manifest 路径存在性、Info.plist/entitlements/xcconfig 关键键
 evidence/ios_local_data_20261202/check_swift_syntax.py | active | 只读核对脚本：tree-sitter-swift 解析本次全部 Swift 文件（语法层，不替代 swift build/test）
-evidence/ios_local_data_20261202/checks.txt | active | 汇总原始输出：Mac 源码一致性、Mac swift test 174/0（含 clean 重跑）与各套件用例、App 构建与 clean build、BLE/MQTT/上传产物符号与 CA 资源、模拟器/真机自检、语法/工程/清单检查、未执行项
+evidence/ios_local_data_20261202/checks.txt | active | 汇总原始输出：Mac 源码一致性、Mac swift test 175/0（含 clean 重跑）与各套件用例、App 构建与 clean build、BLE/MQTT/上传产物符号与 CA 资源、模拟器/真机自检、语法/工程/清单检查、未执行项
 evidence/ios_local_data_20261202/mac/ | active | Mac 实测原始日志目录（macOS 15.5 / Xcode 16.4 / SDK 18.5 / Swift 6.1.2）：源码摘要、环境、swift test、xcodebuild list/build/clean build、产物身份与符号；凭据不写入
 evidence/ios_local_data_20261202/mac/built_app_inspection.log | active | 只读产物核对：Bundle ID/版本 1.9(10)/MinimumOSVersion 14.0、未签名状态、Debug dylib 中 LocalDataStore/SQLiteStore/DeviceBook/BleGatewayClient/GatewayCoordinator 符号与偏好键/FFE0/FFE2 字面量
 evidence/ios_local_data_20261202/mac/mac_environment.log | active | Mac 环境：macOS 15.5 (24F74)、Xcode 16.4 (16F6)、iPhoneOS SDK 18.5、Swift 6.1.2
@@ -2868,7 +2869,7 @@ evidence/ios_local_data_20261202/run_core_tests_in_linux_container.sh | active |
 evidence/ios_local_data_20261202/run_mac_build_and_tests.py | active | Mac 执行脚本：SFTP 上传、逐文件 SHA-256 比对、swift test（含 clean）、xcodebuild -list/build/clean build、产物符号只读核对；凭据仅从环境变量读取
 evidence/ios_local_data_20261202/summarize_swift_test.py | active | 从 Mac swift test 日志汇总各测试套件用例数与总用例数（只读）
 evidence/ios_local_data_20261202/swift_test_linux_5.10.log | active | Linux Swift 5.10.1 容器 swift test 完整日志：Executed 77 tests, with 0 failures；运行前 25 个 Swift 文件 SHA-256 与仓库一致
-evidence/ios_local_data_20261202/syntax_check_output.txt | active | tree-sitter-swift 语法结构检查原始输出：55 个文件全部 OK（153 个测试方法），failures=0
+evidence/ios_local_data_20261202/syntax_check_output.txt | active | tree-sitter-swift 语法结构检查原始输出：55 个文件全部 OK（154 个测试方法），failures=0
 evidence/ios_local_data_20261202/verification_note.md | active | 本地域验证记录：Mac 实测命令/结果（77/0 含 clean 重跑、构建与干净重建、产物身份）、首跑发现并修复的 macOS DateFormatter 宽容解析缺陷、未执行的真机/模拟器/签名项、复现方式与边界
 evidence/ios_local_data_20261202/verification_note_ble_link.md | active | BLE 链路验证记录：133/0 宿主测试、App 构建与 clean build、产物 BLE 符号、验收覆盖表、D1/D2 复验修复与模拟器 UI 结果、未执行的真机/后台项与已知差异
 evidence/ios_localdata_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
@@ -2913,6 +2914,7 @@ evidence/ios_mqtt_upload_20261202/attachments/App_UI_hierarchy_for_com.jinyuni.t
 evidence/ios_mqtt_upload_20261202/attachments/final_hierarchy_mqtt_status.txt | active | 真机 MQTT 状态层级：TLS 失败→修正后为断网，detail 为 NSPOSIXErrorDomain 65
 evidence/ios_mqtt_upload_20261202/attachments/simulator_M1_mqtt_status.png | active | 模拟器 MQTT 状态截图（认证失败）
 evidence/ios_mqtt_upload_20261202/attachments/simulator_hierarchy_mqtt_status.txt | active | 模拟器 MQTT 状态层级：认证失败（CONNACK 分类）
+evidence/ios_mqtt_upload_20261202/cocoamqtt_publish_contract.txt | active | CocoaMQTT 2.4.2 publish 签名与返回值契约源码摘录（QoS0=0、QoS1/2=1..65535、队列满=-1），用于 F2 复核
 evidence/ios_mqtt_upload_20261202/harness/ | active | 测试工程副本（源自软件测试者工程，未改原证据）；追加实现侧 MQTT TLS/CONNACK 自检用例，仅用于自检，不进入产品 IPA
 evidence/ios_mqtt_upload_20261202/harness/TesterUITests.xcodeproj/project.pbxproj | active | 测试工程副本工程文件（仅自检）
 evidence/ios_mqtt_upload_20261202/harness/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | 测试工程副本共享 scheme（仅自检）
@@ -2925,10 +2927,12 @@ evidence/ios_mqtt_upload_20261202/harness/run_device_scan_bind.sh | active | 测
 evidence/ios_mqtt_upload_20261202/harness/run_device_verify.sh | active | 测试者原脚本副本（仅供自检复用，未修改）
 evidence/ios_mqtt_upload_20261202/logs/ | active | MQTT 状态自检日志目录（实现侧自检，非独立验收）
 evidence/ios_mqtt_upload_20261202/logs/device_mqtt_status_negative.log | active | 真机 MQTT 占位编码自检：TEST SUCCEEDED；手机到 8883 EHOSTUNREACH → 断网（非 TLS 失败）；恢复未配置
+evidence/ios_mqtt_upload_20261202/logs/recheck_guard_expiry.log | active | 修复后复跑软件测试者守护到期与门控：TEST SUCCEEDED、到期前受理、到期后未启动/守护未启动
+evidence/ios_mqtt_upload_20261202/logs/recheck_upload_200.log | active | 修复后复跑软件测试者上传桩 200：TEST SUCCEEDED、HTTP 受理、待发 0、无 Authorization
 evidence/ios_mqtt_upload_20261202/logs/simulator_mqtt_status_negative.log | active | 模拟器 MQTT 占位编码自检：TEST SUCCEEDED；TLS 握手成功（随包 CA），CONNACK 拒绝 → 认证失败
 evidence/ios_mqtt_upload_20261202/probe_ca_parse3.py | active | 诊断脚本：证明 CRLF PEM 在 Swift 中按换行符拆分只得到 1 行（根因证据）
 evidence/ios_mqtt_upload_20261202/rewrite_mqtt_uitest.py | active | 生成/重写测试工程副本中的 MQTT 自检用例（可复现）
-evidence/ios_mqtt_upload_20261202/verification_note.md | active | 实现与验证记录：Core/App 改动、174/0 宿主测试、构建、TLS/CONNACK 实测（模拟器认证失败/真机断网）、上传门控与未执行项、复现与安全边界
+evidence/ios_mqtt_upload_20261202/verification_note.md | active | 实现与验证记录：Core/App 改动、175/0 宿主测试、构建、TLS/CONNACK 实测、上传门控、F1/F2 复验修复与回归、人工批准的延期项（NOT EXECUTED）、复现与安全边界
 evidence/ios_mqtt_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
 evidence/ios_mqtt_verify_20261202/independent_tests/Package.swift | active | 独立验证包：仅通过路径依赖引用交付的 AiShouHuCore，不进入 App 构建
 evidence/ios_mqtt_verify_20261202/independent_tests/Sources/IndependentChecks/IndependentChecks.swift | active | 独立云链路检查库：MQTT 路由/归因/上传分类与退避的测试支撑
@@ -3969,7 +3973,7 @@ ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/BleObservation.swift | 
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/GatewayBatchForwarding.swift | active | 整批转发计划：数量/ID/重复/顺序/全占位拒绝矩阵与 `<epoch>:<temps>:<humis>` 载荷格式
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadOutbox.swift | active | 上传待发箱策略：幂等入队、到期取批（attempts<20）、失败递增 attempts/next_attempt_at、成功删除、park、手动 reset、pendingCount
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadPolicyTypes.swift | active | 上传结果分类类型与策略常量（50 行/60→1800 s 指数退避/20 次/字段名/退避函数）
-ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ | active | XCTest：基线/帧布局/ID/报警常量/上传策略 + 本地域 + BLE（AES/终态/绑定/扫描/转发/展示）+ MQTT/上传（分支/归因/载荷/状态/编排/CA）共 153 个用例；Mac `swift test` 174/0
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ | active | XCTest：基线/帧布局/ID/报警常量/上传策略 + 本地域 + BLE（AES/终态/绑定/扫描/转发/展示）+ MQTT/上传（分支/归因/载荷/状态/编排/CA）共 154 个用例；Mac `swift test` 175/0
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/AES128ECBTests.swift | active | AES 测试：FIPS-197 附录 C.1/B 向量、多块 ECB、非法密钥长度、空/非对齐输入
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/BundledCATests.swift | active | CA 解析用例：CRLF/LF 真实随包 CA 各 1 张、非法输入返回空（不用假信任锚）
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/DeviceBookTests.swift | active | 设备簿用例：ID/名称边界、重复、9 台容量、name→id 排序、持久化、损坏 JSON、删除清理参数与卡片回调、不写全局快照

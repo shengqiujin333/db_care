@@ -205,7 +205,7 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 
 | 项目 | 结果 |
 |---|---|
-| Mac `swift test`（含 `swift package clean`） | `Executed 174 tests, with 0 failures` |
+| Mac `swift test`（含 `swift package clean`） | `Executed 175 tests, with 0 failures` |
 | App Debug 构建与 `clean build` | 两次 `** BUILD SUCCEEDED **`（0 error） |
 | 产物 | MQTT/上传/管线符号、服务器地址字面量、`jd-ca.crt`（1512 B）均存在 |
 | MQTT TLS/CONNACK（模拟器 + 占位编码） | TLS 握手成功（随包 CA），CONNACK 拒绝 → 认证失败；用例 `TEST SUCCEEDED` |

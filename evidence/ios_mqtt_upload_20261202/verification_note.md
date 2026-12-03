@@ -96,3 +96,44 @@ MAC_SSH_PASSWORD=... HARNESS_DIR=$PWD/evidence/ios_mqtt_upload_20261202/harness 
 - 未在日志/证据/文档输出 MQTT 口令、AES 密钥、CA 私钥或完整手机号；日志只含 topic/字节数/状态与错误域/码。
 - 未关闭/放宽证书校验；CA 缺失或解析失败时拒绝连接（界面“TLS 失败”），不降级系统信任。
 - 未改 Android/固件/网关/服务源码；未向生产服务写入测试数据。
+
+## 8. 独立复验缺陷修复（2026-12-03，F1 / F2）
+
+被验版本：`7a7d7f9`；复验报告：`evidence/ios_mqtt_verify_20261202/test_report.md`（TEST_FAIL/MEASURED_DEFECT）。
+人工已确认 `IOS-MQTT-01` 与 `IOS-UPL-01` 的真实平台联测本轮跳过（APPROVED_DEFERRED，NOT EXECUTED）；
+本节只修源级可证实的 F1，并核对 F2。
+
+### F1 /a/s0 状态帧 guardaction（已修复）
+
+- 初值：`MqttRouting.initialGuardAction = "0"`（对齐 Android `publish_start_data="0"`）；
+  `MqttCloudClient.guardAction` 用它初始化，不再以空串开头。
+- 动作值：新增 `MqttRouting.guardAction(running:)` → `"1.0"`/`"0.0"`；`AppState.guardStateChanged`
+  使用该函数。
+- 到期/停止：`LocalDataStore` 新增 `onGuardStateChanged`，在启动成功、停止、倒计时到期（仅当本进程此前为运行中）
+  与非法结束时间（同上）时通知；`AppState` 接线到 MQTT 守护动作与上传门控；`HomeView` 不再重复通知。
+  冷启动恢复为运行中时保持 `"0"`（与 Android 进程内初值一致），到期才变 `"0.0"`。
+- 宿主用例：`MqttRoutingTests.testGuardActionMatchesAndroidInitialAndToggleValues`（初值 0、1.0/0.0 与载荷首字段）。
+
+### F2 publish 返回值判断（复核为无效反馈，非缺陷）
+
+`CocoaMQTT` 2.4.2 源码注释与签名（`cocoamqtt_publish_contract.txt`）：
+`publish(_:withString:qos:retained:) -> Int`，QoS0 返回 0、QoS1/2 返回 1...65535、队列满返回 -1。
+原实现 `messageId < 0` 有效；为消除歧义改为 `guard messageId >= 0` 并附源码注释，行为不变。
+
+### 修复后回归
+
+| 检查 | 结果 |
+|---|---|
+| Mac `swift test`（含 clean） | **175 tests, 0 failures** |
+| App Debug 构建 + `clean build` | 两次 `BUILD SUCCEEDED` |
+| 模拟器 MQTT 占位编码自检（复跑） | TEST SUCCEEDED；TLS 完成、CONNACK 认证失败 |
+| 软件测试者上传桩 200（复跑） | TEST SUCCEEDED；`HTTP 受理`、待发 0、桩 1 次 POST、无 Authorization |
+| 软件测试者守护到期门控（复跑） | TEST SUCCEEDED；到期前受理、到期后 `未启动/守护未启动` |
+
+日志：`logs/recheck_upload_200.log`、`logs/recheck_guard_expiry.log`。
+
+### 仍未执行（含人工批准的延期，保持 NOT EXECUTED）
+
+- `IOS-MQTT-01` 真实平台联测：真实 TLS/CONNACK（accept）、`/a/r0` 发布/离线补发、1010 入站归因与
+  `/a/s0` 状态帧真实下发——**NOT EXECUTED（APPROVED_DEFERRED）**；状态帧字节级复核待条件具备。
+- `IOS-UPL-01` 真实 `/upload_data` 响应与持久化——**NOT EXECUTED（APPROVED_DEFERRED）**。

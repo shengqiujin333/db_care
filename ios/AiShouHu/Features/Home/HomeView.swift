@@ -135,11 +135,9 @@ struct HomeView: View {
     private func toggleGuard() {
         if appState.localData.guardStatus.isRunning {
             appState.localData.stopGuard(now: now)
-            appState.guardStateChanged(running: false)
             guardNotice = nil
         } else if appState.localData.startGuard(now: now) {
             guardNotice = nil
-            appState.guardStateChanged(running: true)
             // 启动守护立即读一轮（不等 180 s 节拍）。
             appState.gateway.noteGuardStarted()
         } else {

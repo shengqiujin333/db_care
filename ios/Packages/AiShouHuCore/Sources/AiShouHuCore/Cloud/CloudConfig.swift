@@ -97,6 +97,14 @@ public enum MqttRouting {
         return (username: code, password: code + mqttPasswordSuffix)
     }
 
+    /// Android MqtttService.publish_start_data 的初值（进程内尚未发生守护动作时）。
+    public static let initialGuardAction = "0"
+
+    /// 守护动作字段：启动 1.0、停止/到期 0.0（与 Android guardaction 一致）。
+    public static func guardAction(running: Bool) -> String {
+        return running ? "1.0" : "0.0"
+    }
+
     /// 状态/校准主题载荷：镜像 Android 既有可观察行为，不新增控制主题。
     /// `<guardaction>,<epoch_seconds>,3.1,3.1,3.1,3.1,3.1,3.1,1,1`
     public static func statusPayload(guardAction: String, epochSeconds: Int64) -> String {

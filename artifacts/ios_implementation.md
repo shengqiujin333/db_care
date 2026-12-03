@@ -554,3 +554,19 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
   的测试身份；2xx 仅写“HTTP 受理”）。宿主覆盖：分类/退避/20 次/park/reset/门控/批量/幂等。
 - 证据：`evidence/ios_mqtt_upload_20261202/`（`verification_note.md`、`logs/`、`attachments/`、`harness/`）。
 - 构建：Debug、开发 Team 签名，非分发 IPA；未改 Android/固件/网关/服务。
+
+## 28. 独立复验修复（F1 / F2，2026-12-03）
+
+复验报告：`evidence/ios_mqtt_verify_20261202/test_report.md`（TEST_FAIL / MEASURED_DEFECT）。
+
+- **F1 已修复**：`MqttRouting.initialGuardAction="0"`（对齐 Android `publish_start_data` 初值）；
+  新增 `MqttRouting.guardAction(running:)`（1.0/0.0）；`LocalDataStore.onGuardStateChanged` 在启动、停止、
+  到期、非法结束时间（后两者仅当此前运行中）通知；`AppState` 接线到 MQTT 与上传门控；`HomeView` 去掉重复通知。
+  冷启动恢复运行中仍保持 "0"，到期变为 "0.0"。新增宿主用例覆盖初值与载荷首字段。
+- **F2 复核为无效反馈**：CocoaMQTT 2.4.2 `publish(...) -> Int`（QoS0=0、QoS1/2=1..65535、队列满=-1，源码注释见
+  `evidence/ios_mqtt_upload_20261202/cocoamqtt_publish_contract.txt`）；原判断有效，改为 `guard messageId >= 0`
+  消除歧义，行为不变。
+- **回归**：Mac `swift test` **175/0**（含 clean）；Debug 构建与 `clean build` 成功；模拟器 MQTT 自检通过；
+  软件测试者上传桩 200 与守护到期门控用例复跑均 `TEST SUCCEEDED`。
+- **延期（人工批准，NOT EXECUTED）**：`IOS-MQTT-01` 真实平台联测（真实 TLS/CONNACK、发布/订阅、1010 入站与
+  `/a/s0` 状态帧）与 `IOS-UPL-01` 真实上传；真实状态帧字节级复核待条件具备，不写成通过。

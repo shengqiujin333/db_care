@@ -1,3 +1,4 @@
+import AiShouHuCore
 import Combine
 import Foundation
 
@@ -110,6 +111,11 @@ final class AppState: ObservableObject {
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
 
+        // 守护状态变化（手动启停、到期、非法结束时间）：同步 MQTT 守护动作与上传门控。
+        localData.onGuardStateChanged = { [weak self] running in
+            self?.guardStateChanged(running: running)
+        }
+
         permissionCoordinator.onChange = { [weak self] snapshot in
             self?.permissions = snapshot
         }
@@ -170,9 +176,9 @@ final class AppState: ObservableObject {
         upload.trigger()
     }
 
-    /// 守护状态变化：镜像 Android 的 `<guardaction>` 与上传门控。
+    /// 守护状态变化：镜像 Android 的 guardaction 与上传门控。
     func guardStateChanged(running: Bool) {
-        mqtt.noteGuardAction(running ? "1.0" : "0.0")
+        mqtt.noteGuardAction(MqttRouting.guardAction(running: running))
         if running {
             upload.trigger()
         }

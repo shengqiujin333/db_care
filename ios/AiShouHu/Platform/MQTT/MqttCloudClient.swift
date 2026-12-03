@@ -25,7 +25,7 @@ final class MqttCloudClient: NSObject, ObservableObject {
     private var boundSensorIds: () -> [String] = { [] }
     private var lastInboundEpoch: Int64?
     private var pendingBatchPayload: String?
-    private var guardAction = ""
+    private var guardAction = MqttRouting.initialGuardAction
     private var isActive = false
     private var didConnectOnce = false
 
@@ -179,8 +179,9 @@ final class MqttCloudClient: NSObject, ObservableObject {
     @discardableResult
     private func publish(_ payload: String, topic: String) -> Bool {
         guard let client = client, client.connState == .connected else { return false }
+        // CocoaMQTT 2.4.2：QoS0 返回 0，QoS1/2 返回 1...65535，队列满返回 -1（源码注释）。
         let messageId = client.publish(topic, withString: payload, qos: .qos1, retained: false)
-        if messageId < 0 {
+        guard messageId >= 0 else {
             AppLog.mqtt.error("publish rejected locally topic=\(topic)")
             return false
         }

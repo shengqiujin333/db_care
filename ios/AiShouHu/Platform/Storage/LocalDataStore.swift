@@ -21,6 +21,10 @@ final class LocalDataStore: ObservableObject {
     let paramsBook: ParamsBook
     let registry: DeviceRegistry
 
+    /// 守护状态变化通知（true=运行中，false=已停止）。
+    /// 用于同步 MQTT 的 guardaction 与上传门控；到期由本地倒计时判定后同样通知。
+    var onGuardStateChanged: ((Bool) -> Void)?
+
     /// 本地域发生变化（设备删除等）的外部通知。
     var onDeviceRemoved: ((String) -> Void)?
 
@@ -89,6 +93,7 @@ final class LocalDataStore: ObservableObject {
     /// - 非法/缺失结束时间：按已停止处理并落库，保留实际原因到日志；
     /// - 跨日结束时间由完整日期解析，不受时分回绕影响。
     func refreshGuardStatus(now: Date = Date()) {
+        let wasRunning = guardStatus.isRunning
         let status = GuardCountdown.status(
             storedMeasureState: keyValue.string(forKey: GuardCountdown.measureStateKey),
             storedFinishTime: keyValue.string(forKey: GuardCountdown.finishTimeKey),
@@ -99,10 +104,17 @@ final class LocalDataStore: ObservableObject {
             applyStop(at: now)
             guardStatus = .stopped
             AppLog.storage.info("guard expired overdue=\(overdue)")
+            if wasRunning {
+                // 与 Android 一致：到期走停止动作，状态帧 guardaction 变为 0.0。
+                onGuardStateChanged?(false)
+            }
         case .invalidFinishTime:
             applyStop(at: now)
             guardStatus = .stopped
             AppLog.storage.info("guard finish time invalid; treated as stopped")
+            if wasRunning {
+                onGuardStateChanged?(false)
+            }
         case .running, .stopped:
             guardStatus = status
         }
@@ -127,14 +139,19 @@ final class LocalDataStore: ObservableObject {
             storedFinishTime: transition.finishTime,
             now: now
         )
+        onGuardStateChanged?(true)
         AppLog.storage.info("guard started")
         return true
     }
 
     /// 停止守护：`measure_state=starting` + `finish_guard_time=now`。
     func stopGuard(now: Date = Date()) {
+        let wasRunning = guardStatus.isRunning
         applyStop(at: now)
         guardStatus = .stopped
+        if wasRunning {
+            onGuardStateChanged?(false)
+        }
         AppLog.storage.info("guard stopped")
     }
 

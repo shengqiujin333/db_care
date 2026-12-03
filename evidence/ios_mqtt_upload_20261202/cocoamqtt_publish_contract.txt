@@ -1,0 +1,24 @@
+    }
+
+    /// Publish a message to broker
+    ///
+    /// - Parameters:
+    ///    - topic: Topic Name. It can not contain '#', '+' wildcards
+    ///    - string: Payload string
+    ///    - qos: Qos. Default is Qos1
+    ///    - retained: Retained flag. Mark this message is a retained message. default is false
+    /// - Returns:
+    ///     - 0 will be returned, if the message's qos is qos0
+    ///     - 1-65535 will be returned, if the messages's qos is qos1/qos2
+    ///     - -1 will be returned, if the messages queue is full
+    @discardableResult
+    public func publish(_ topic: String, withString string: String, qos: CocoaMQTTQoS = .qos1, retained: Bool = false) -> Int {
+        let message = CocoaMQTTMessage(topic: topic, string: string, qos: qos, retained: retained)
+        return publish(message)
+    }
+
+    /// Publish a message to broker
+    ///
+    /// - Parameters:
+    ///   - message: Message
+    @discardableResult
