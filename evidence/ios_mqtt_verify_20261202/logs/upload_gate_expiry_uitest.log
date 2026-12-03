@@ -1,0 +1,292 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/mqtt_sim_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testGuardExpiryClosesUploadGate" -resultBundlePath /tmp/upload_stub_result_gateexpiry.xcresult
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/upload_stub_result_gateexpiry.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 22095bcf372f58c153f7d22201abf0c1
+Build description path: /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/XCBuildData/22095bcf372f58c153f7d22201abf0c1.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+
+ProcessInfoPlistFile /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CopySwiftLibs /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-03 21:25:27.171107+0800 TesterUITests-Runner[87071:2940820] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-03 21:25:28.481.
+Test Suite 'TesterUITests.xctest' started at 2026-12-03 21:25:28.483.
+Test Suite 'TesterShellUITests' started at 2026-12-03 21:25:28.484.
+Test Case '-[TesterUITests.TesterShellUITests testGuardExpiryClosesUploadGate]' started.
+    t =     0.00s Start Test at 2026-12-03 21:25:28.486
+    t =     0.13s Set Up
+    t =     0.15s Open com.jinyuni.aishouhu
+    t =     0.15s     Launch com.jinyuni.aishouhu
+    t =     0.45s         Setting up automation session
+    t =     3.03s         Wait for com.jinyuni.aishouhu to idle
+    t =     5.56s Waiting 30.0s for "首页" Button to exist
+    t =     6.59s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =     6.59s         Checking existence of `"首页" Button`
+    t =     6.75s Checking existence of `StaticText (First Match)`
+    t =     6.85s Waiting 150.0s for "未启动" StaticText to exist
+    t =     7.88s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =     7.88s         Checking existence of `"未启动" StaticText`
+    t =     7.93s         Capturing element debug description
+    t =     8.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =     8.86s         Checking existence of `"未启动" StaticText`
+    t =     8.90s         Capturing element debug description
+    t =     9.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =     9.93s         Checking existence of `"未启动" StaticText`
+    t =     9.96s         Capturing element debug description
+    t =    10.88s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    10.88s         Checking existence of `"未启动" StaticText`
+    t =    10.91s         Capturing element debug description
+    t =    11.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    11.93s         Checking existence of `"未启动" StaticText`
+    t =    11.96s         Capturing element debug description
+    t =    12.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    12.89s         Checking existence of `"未启动" StaticText`
+    t =    12.92s         Capturing element debug description
+    t =    13.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    13.86s         Checking existence of `"未启动" StaticText`
+    t =    13.89s         Capturing element debug description
+    t =    14.91s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    14.91s         Checking existence of `"未启动" StaticText`
+    t =    14.95s         Capturing element debug description
+    t =    15.88s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    15.88s         Checking existence of `"未启动" StaticText`
+    t =    15.94s         Capturing element debug description
+    t =    16.87s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    16.87s         Checking existence of `"未启动" StaticText`
+    t =    16.90s         Capturing element debug description
+    t =    17.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    17.93s         Checking existence of `"未启动" StaticText`
+    t =    17.96s         Capturing element debug description
+    t =    18.90s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    18.90s         Checking existence of `"未启动" StaticText`
+    t =    18.93s         Capturing element debug description
+    t =    19.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    19.86s         Checking existence of `"未启动" StaticText`
+    t =    19.89s         Capturing element debug description
+    t =    20.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    20.93s         Checking existence of `"未启动" StaticText`
+    t =    20.97s         Capturing element debug description
+    t =    21.90s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    21.90s         Checking existence of `"未启动" StaticText`
+    t =    21.93s         Capturing element debug description
+    t =    22.87s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    22.87s         Checking existence of `"未启动" StaticText`
+    t =    22.90s         Capturing element debug description
+    t =    23.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    23.93s         Checking existence of `"未启动" StaticText`
+    t =    23.96s         Capturing element debug description
+    t =    24.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    24.89s         Checking existence of `"未启动" StaticText`
+    t =    24.93s         Capturing element debug description
+    t =    25.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    25.86s         Checking existence of `"未启动" StaticText`
+    t =    25.90s         Capturing element debug description
+    t =    26.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    26.93s         Checking existence of `"未启动" StaticText`
+    t =    26.96s         Capturing element debug description
+    t =    27.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    27.89s         Checking existence of `"未启动" StaticText`
+    t =    27.92s         Capturing element debug description
+    t =    28.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    28.86s         Checking existence of `"未启动" StaticText`
+    t =    28.89s         Capturing element debug description
+    t =    29.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    29.93s         Checking existence of `"未启动" StaticText`
+    t =    29.96s         Capturing element debug description
+    t =    30.88s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    30.88s         Checking existence of `"未启动" StaticText`
+    t =    30.91s         Capturing element debug description
+    t =    31.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    31.86s         Checking existence of `"未启动" StaticText`
+    t =    31.89s         Capturing element debug description
+    t =    32.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    32.93s         Checking existence of `"未启动" StaticText`
+    t =    32.96s         Capturing element debug description
+    t =    33.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    33.89s         Checking existence of `"未启动" StaticText`
+    t =    33.92s         Capturing element debug description
+    t =    34.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    34.86s         Checking existence of `"未启动" StaticText`
+    t =    34.89s         Capturing element debug description
+    t =    35.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    35.93s         Checking existence of `"未启动" StaticText`
+    t =    35.96s         Capturing element debug description
+    t =    36.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    36.89s         Checking existence of `"未启动" StaticText`
+    t =    36.93s         Capturing element debug description
+    t =    37.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    37.86s         Checking existence of `"未启动" StaticText`
+    t =    37.89s         Capturing element debug description
+    t =    38.92s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    38.92s         Checking existence of `"未启动" StaticText`
+    t =    38.95s         Capturing element debug description
+    t =    39.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    39.89s         Checking existence of `"未启动" StaticText`
+    t =    39.93s         Capturing element debug description
+    t =    40.87s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    40.87s         Checking existence of `"未启动" StaticText`
+    t =    40.90s         Capturing element debug description
+    t =    41.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    41.93s         Checking existence of `"未启动" StaticText`
+    t =    41.97s         Capturing element debug description
+    t =    42.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    42.89s         Checking existence of `"未启动" StaticText`
+    t =    42.92s         Capturing element debug description
+    t =    43.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    43.86s         Checking existence of `"未启动" StaticText`
+    t =    43.89s         Capturing element debug description
+    t =    44.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    44.93s         Checking existence of `"未启动" StaticText`
+    t =    44.98s         Capturing element debug description
+    t =    45.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    45.89s         Checking existence of `"未启动" StaticText`
+    t =    45.97s         Capturing element debug description
+    t =    46.88s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    46.88s         Checking existence of `"未启动" StaticText`
+    t =    46.92s         Capturing element debug description
+    t =    47.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    47.93s         Checking existence of `"未启动" StaticText`
+    t =    47.96s         Capturing element debug description
+    t =    48.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    48.89s         Checking existence of `"未启动" StaticText`
+    t =    48.92s         Capturing element debug description
+    t =    49.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    49.87s         Checking existence of `"未启动" StaticText`
+    t =    49.90s         Capturing element debug description
+    t =    50.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    50.93s         Checking existence of `"未启动" StaticText`
+    t =    50.96s         Capturing element debug description
+    t =    51.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    51.89s         Checking existence of `"未启动" StaticText`
+    t =    51.92s         Capturing element debug description
+    t =    52.86s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    52.86s         Checking existence of `"未启动" StaticText`
+    t =    52.89s         Capturing element debug description
+    t =    53.93s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    53.94s         Checking existence of `"未启动" StaticText`
+    t =    53.97s         Capturing element debug description
+    t =    54.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    54.89s         Checking existence of `"未启动" StaticText`
+    t =    54.92s         Capturing element debug description
+    t =    55.94s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    55.94s         Checking existence of `"未启动" StaticText`
+    t =    55.98s         Capturing element debug description
+    t =    56.91s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    56.92s         Checking existence of `"未启动" StaticText`
+    t =    56.95s         Capturing element debug description
+    t =    57.87s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    57.87s         Checking existence of `"未启动" StaticText`
+    t =    57.91s         Capturing element debug description
+    t =    58.94s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    58.94s         Checking existence of `"未启动" StaticText`
+    t =    58.97s         Capturing element debug description
+    t =    59.89s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    59.89s         Checking existence of `"未启动" StaticText`
+    t =    59.92s         Capturing element debug description
+    t =    60.94s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    60.94s         Checking existence of `"未启动" StaticText`
+    t =    60.98s         Capturing element debug description
+    t =    61.91s     Checking `Expect predicate `existsNoRetry == 1` for object "未启动" StaticText`
+    t =    61.92s         Checking existence of `"未启动" StaticText`
+    t =    62.12s Added attachment named 'UG3_guard_expired_home'
+    t =    62.12s Requesting snapshot of accessibility hierarchy for app with pid 87076
+    t =    62.50s Requesting snapshot of accessibility hierarchy for app with pid 87076
+    t =    62.61s Added attachment named 'hierarchy_guard_expired_home'
+    t =    62.62s Tap "首页" Button
+    t =    62.62s     Wait for com.jinyuni.aishouhu to idle
+    t =    62.63s     Find the "首页" Button
+    t =    62.71s     Check for interrupting elements affecting "首页" Button
+    t =    62.79s     Synthesize event
+    t =    63.16s     Wait for com.jinyuni.aishouhu to idle
+    t =    63.17s Waiting 10.0s for "爱守护" NavigationBar to exist
+    t =    64.20s     Checking `Expect predicate `existsNoRetry == 1` for object "爱守护" NavigationBar`
+    t =    64.20s         Checking existence of `"爱守护" NavigationBar`
+    t =    64.23s Checking existence of `"网关与上传设置" Button`
+    t =    64.27s Find the "网关与上传设置" Button
+    t =    64.33s Tap "网关与上传设置" Button
+    t =    64.33s     Wait for com.jinyuni.aishouhu to idle
+    t =    64.34s     Find the "网关与上传设置" Button
+    t =    64.41s     Check for interrupting elements affecting "网关与上传设置" Button
+    t =    64.48s     Synthesize event
+    t =    64.81s     Wait for com.jinyuni.aishouhu to idle
+    t =    65.08s Waiting 10.0s for "网关与上传设置" NavigationBar to exist
+    t =    66.13s     Checking `Expect predicate `existsNoRetry == 1` for object "网关与上传设置" NavigationBar`
+    t =    66.13s         Checking existence of `"网关与上传设置" NavigationBar`
+    t =    66.31s Checking existence of `"云上传" StaticText`
+    t =    66.42s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    66.42s     Wait for com.jinyuni.aishouhu to idle
+    t =    66.44s     Find the Application 'com.jinyuni.aishouhu'
+    t =    66.53s     Check for interrupting elements affecting "爱守护" Application
+    t =    66.64s     Synthesize event
+    t =    67.10s     Wait for com.jinyuni.aishouhu to idle
+    t =    68.14s Checking existence of `"云上传" StaticText`
+    t =    68.28s Waiting 20.0s for "守护未启动" StaticText to exist
+    t =    69.32s     Checking `Expect predicate `existsNoRetry == 1` for object "守护未启动" StaticText`
+    t =    69.32s         Checking existence of `"守护未启动" StaticText`
+    t =    69.45s Checking existence of `"HTTP 受理" StaticText`
+    t =    69.75s Added attachment named 'UG3_guard_expired_upload_gate'
+    t =    69.76s Requesting snapshot of accessibility hierarchy for app with pid 87076
+    t =    71.18s Requesting snapshot of accessibility hierarchy for app with pid 87076
+    t =    71.41s Added attachment named 'hierarchy_guard_expired_upload_gate'
+    t =    71.42s Added attachment named 'summary_values'
+DEVSUMMARY expired_to=未启动
+DEVSUMMARY gate=守护未启动
+DEVSUMMARY accepted_before_expiry=true
+    t =    71.42s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testGuardExpiryClosesUploadGate]' passed (71.682 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-03 21:26:40.167.
+	 Executed 1 test, with 0 failures (0 unexpected) in 71.682 (71.684) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-03 21:26:40.169.
+	 Executed 1 test, with 0 failures (0 unexpected) in 71.682 (71.686) seconds
+Test Suite 'Selected tests' passed at 2026-12-03 21:26:40.170.
+	 Executed 1 test, with 0 failures (0 unexpected) in 71.682 (71.689) seconds
+2026-12-03 21:26:40.543 xcodebuild[87060:2940508] [MT] IDETestOperationsObserverDebug: 79.143 elapsed -- Testing started completed.
+2026-12-03 21:26:40.543 xcodebuild[87060:2940508] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-03 21:26:40.543 xcodebuild[87060:2940508] [MT] IDETestOperationsObserverDebug: 79.143 sec, +79.143 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/upload_stub_result_gateexpiry.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

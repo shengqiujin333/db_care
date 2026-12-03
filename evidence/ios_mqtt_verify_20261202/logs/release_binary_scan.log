@@ -1,0 +1,63 @@
+Release product scan for test-only switches and fixture symbols
+==============================================================
+Context: item dengbei14/ios/mqtt-upload/v1, implementation commit 7a7d7f9.
+Source identity: Mac build tree == local repo tree (114 files, 0 mismatch;
+see source_identity_match.log). Xcode 16.4 (16F6).
+
+Build: xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu \
+  -configuration Release -destination 'generic/platform=iOS' \
+  -derivedDataPath /tmp/aishouhu_localdata_dd \
+  -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO build
+Result: RELEASE_BUILD_EXIT=0  (** BUILD SUCCEEDED **)
+Binary: .../Release-iphoneos/AiShouHu.app/AiShouHu (arm64, 3530128 bytes)
+
+Scan (bytes occurrence count in app binary and recursively in .app bundle):
+== Release-iphoneos binary exists True
+ binary IOS-UPLOAD-BASE-URL 0
+ binary IOS_TEST_FIXTURE 0
+ binary IOS-H-READING 0
+ binary IOS-H-FRAME 0
+ binary 127.0.0.1:18080 0
+ bundle totals {'IOS-UPLOAD-BASE-URL': 0, 'IOS_TEST_FIXTURE': 0, 'IOS-H-READING': 0, 'IOS-H-FRAME': 0, '127.0.0.1:18080': 0}
+== Debug-iphoneos binary exists True
+ binary IOS-UPLOAD-BASE-URL 0
+ binary IOS_TEST_FIXTURE 0
+ binary IOS-H-READING 0
+ binary IOS-H-FRAME 0
+ binary 127.0.0.1:18080 0
+ bundle totals {'IOS-UPLOAD-BASE-URL': 1, 'IOS_TEST_FIXTURE': 0, 'IOS-H-READING': 0, 'IOS-H-FRAME': 0, '127.0.0.1:18080': 0}
+ hitfile AiShouHu.debug.dylib ['IOS-UPLOAD-BASE-URL']
+SCAN_DONE
+
+Interpretation:
+- The DEBUG-only `IOS-UPLOAD-BASE-URL` branch (UploadService.defaultBaseURL,
+  #if DEBUG) is compiled into the Debug product (AiShouHu.debug.dylib) and is
+  absent from the Release product binary and bundle.
+- No IOS_TEST_FIXTURE / IOS-H-READING / IOS-H-FRAME fixture strings exist in
+  the current iOS product sources or products.
+- The local stub host 127.0.0.1:18080 does not occur in either product; it is
+  supplied only as the XCUITest launch environment.
+
+Release bundle content (top level):
+AiShouHu
+AppIcon60x60@2x.png
+Assets.car
+CocoaMQTT_CocoaMQTT.bundle
+Info.plist
+PkgInfo
+jd-ca.crt
+privacy_policy.html
+terms_of_service.html
+
+Bundled CA in Release app:
+5c17cf740ffdf416c2f31f90172ad3565966cd62c0952920b9b2ac974aefe1e4  jd-ca.crt (1512 bytes)
+Same SHA-256 as Android app/src/main/assets/jd-ca.crt and
+ios/AiShouHu/Resources/jd-ca.crt.
+
+Info.plist ATS (Release app):
+NSAllowsArbitraryLoads present: True
+NSExceptionDomains present: False
+Matches approved design artifacts/ios_architecture.yaml `ats.requirement`
+(plain HTTP + IP cannot be expressed with NSExceptionDomains; documented
+residual risk, no plaintext use for other domains).

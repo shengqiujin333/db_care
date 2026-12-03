@@ -1,0 +1,352 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/mqtt_sim_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testMqttTlsAndConnAckPlaceholder" -resultBundlePath /tmp/mqtt_sim_result.xcresult
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/mqtt_sim_result.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 4635861eea833a20c38831b7226ba5cc
+Build description path: /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/XCBuildData/4635861eea833a20c38831b7226ba5cc.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+
+SwiftDriver TesterUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios14.0-simulator -g -module-cache-path /tmp/mqtt_sim_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/mqtt_sim_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache -output-file-map /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/mqtt_sim_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources-normal/x86_64 -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources/x86_64 -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftCompile normal x86_64 /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    
+
+SwiftCompile normal x86_64 Compiling\ TesterShellUITests.swift /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+SwiftCompile normal x86_64 /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation TesterUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios14.0-simulator -g -module-cache-path /tmp/mqtt_sim_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/mqtt_sim_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache -output-file-map /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/mqtt_sim_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources-normal/x86_64 -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources/x86_64 -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation\ Requirements TesterUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios14.0-simulator -g -module-cache-path /tmp/mqtt_sim_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/mqtt_sim_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache -output-file-map /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/mqtt_sim_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources-normal/x86_64 -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources/x86_64 -Xcc -I/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests.swiftmodule/x86_64-apple-ios-simulator.abi.json /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.abi.json (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.abi.json /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.swiftsourceinfo (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.swiftsourceinfo /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+Ld /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests normal (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios14.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.swiftmodule -framework XCTest -lXCTestSwiftSupport -o /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests
+
+ExtractAppIntentsMetadata (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name TesterUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier com.jinyuni.testeruitests --output /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest --target-triple x86_64-apple-ios14.0-simulator --binary-file /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --dependency-file /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_dependency_info.dat --stringsdata-file /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftFileList --metadata-file-list /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-03 03:29:55.827 appintentsmetadataprocessor[57342:2317859] Starting appintentsmetadataprocessor export
+2026-12-03 03:29:55.832 appintentsmetadataprocessor[57342:2317859] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+ProcessInfoPlistFile /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CopySwiftLibs /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-03 03:30:02.214446+0800 TesterUITests-Runner[57347:2318058] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-03 03:30:03.576.
+Test Suite 'TesterUITests.xctest' started at 2026-12-03 03:30:03.578.
+Test Suite 'TesterShellUITests' started at 2026-12-03 03:30:03.578.
+Test Case '-[TesterUITests.TesterShellUITests testMqttTlsAndConnAckPlaceholder]' started.
+    t =     0.00s Start Test at 2026-12-03 03:30:03.580
+    t =     0.14s Set Up
+    t =     0.16s Open com.jinyuni.aishouhu
+    t =     0.16s     Launch com.jinyuni.aishouhu
+    t =     0.45s         Setting up automation session
+    t =     3.31s         Wait for com.jinyuni.aishouhu to idle
+    t =     5.44s Waiting 30.0s for "同意并继续" Button to exist
+    t =     6.48s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     6.48s         Checking existence of `"同意并继续" Button`
+    t =     6.58s Tap "同意并继续" Button
+    t =     6.58s     Wait for com.jinyuni.aishouhu to idle
+    t =     6.59s     Find the "同意并继续" Button
+    t =     6.62s     Check for interrupting elements affecting "同意并继续" Button
+    t =     6.67s     Synthesize event
+    t =     7.05s     Wait for com.jinyuni.aishouhu to idle
+    t =     7.56s Checking existence of `Alert (First Match)`
+    t =     7.97s Checking existence of `"允许" Button`
+    t =     8.15s Tap "允许" Button
+    t =     8.15s     Wait for com.apple.springboard to idle
+    t =     8.17s     Find the "允许" Button
+    t =     8.30s     Check for interrupting elements affecting "允许" Button
+    t =     8.43s     Synthesize event
+    t =     8.81s     Wait for com.apple.springboard to idle
+    t =     9.65s Checking existence of `Alert (First Match)`
+    t =    10.18s Checking existence of `Alert (First Match)`
+    t =    10.70s Checking existence of `Alert (First Match)`
+    t =    11.27s Checking existence of `Alert (First Match)`
+    t =    11.53s Waiting 30.0s for "首页" Button to exist
+    t =    12.56s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =    12.56s         Checking existence of `"首页" Button`
+    t =    12.66s Tap "首页" Button
+    t =    12.66s     Wait for com.jinyuni.aishouhu to idle
+    t =    12.67s     Find the "首页" Button
+    t =    12.71s     Check for interrupting elements affecting "house.fill" Button
+    t =    12.77s     Synthesize event
+    t =    13.10s     Wait for com.jinyuni.aishouhu to idle
+    t =    13.11s Waiting 10.0s for "爱守护" NavigationBar to exist
+    t =    14.14s     Checking `Expect predicate `existsNoRetry == 1` for object "爱守护" NavigationBar`
+    t =    14.14s         Checking existence of `"爱守护" NavigationBar`
+    t =    14.19s Checking existence of `"网关与上传设置" Button`
+    t =    14.22s Find the "网关与上传设置" Button
+    t =    14.31s Tap "网关与上传设置" Button
+    t =    14.31s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.32s     Find the "网关与上传设置" Button
+    t =    14.36s     Check for interrupting elements affecting "网关与上传设置" Button
+    t =    14.42s     Synthesize event
+    t =    14.75s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.98s Waiting 10.0s for "网关与上传设置" NavigationBar to exist
+    t =    16.02s     Checking `Expect predicate `existsNoRetry == 1` for object "网关与上传设置" NavigationBar`
+    t =    16.02s         Checking existence of `"网关与上传设置" NavigationBar`
+    t =    16.29s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    16.29s     Wait for com.jinyuni.aishouhu to idle
+    t =    16.32s     Find the Application 'com.jinyuni.aishouhu'
+    t =    16.43s     Check for interrupting elements affecting "爱守护" Application
+    t =    16.55s     Synthesize event
+    t =    17.02s     Wait for com.jinyuni.aishouhu to idle
+    t =    18.16s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    18.16s     Wait for com.jinyuni.aishouhu to idle
+    t =    18.18s     Find the Application 'com.jinyuni.aishouhu'
+    t =    18.36s     Check for interrupting elements affecting "爱守护" Application
+    t =    18.52s     Synthesize event
+    t =    19.11s     Wait for com.jinyuni.aishouhu to idle
+    t =    19.98s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    19.98s     Wait for com.jinyuni.aishouhu to idle
+    t =    19.99s     Find the Application 'com.jinyuni.aishouhu'
+    t =    20.14s     Check for interrupting elements affecting "爱守护" Application
+    t =    20.30s     Synthesize event
+    t =    20.78s     Wait for com.jinyuni.aishouhu to idle
+    t =    21.69s Checking existence of `"未配置" StaticText`
+    t =    22.06s Added attachment named 'M1_mqtt_initial'
+    t =    22.06s Requesting snapshot of accessibility hierarchy for app with pid 57351
+    t =    23.40s Requesting snapshot of accessibility hierarchy for app with pid 57351
+    t =    23.58s Added attachment named 'hierarchy_mqtt_initial'
+    t =    23.59s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    23.59s     Wait for com.jinyuni.aishouhu to idle
+    t =    23.60s     Find the Application 'com.jinyuni.aishouhu'
+    t =    23.68s     Check for interrupting elements affecting "爱守护" Application
+    t =    23.80s     Synthesize event
+    t =    24.28s     Wait for com.jinyuni.aishouhu to idle
+    t =    25.41s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    25.41s     Wait for com.jinyuni.aishouhu to idle
+    t =    25.43s     Find the Application 'com.jinyuni.aishouhu'
+    t =    25.54s     Check for interrupting elements affecting "爱守护" Application
+    t =    25.66s     Synthesize event
+    t =    26.13s     Wait for com.jinyuni.aishouhu to idle
+    t =    26.96s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    26.96s     Wait for com.jinyuni.aishouhu to idle
+    t =    26.98s     Find the Application 'com.jinyuni.aishouhu'
+    t =    27.10s     Check for interrupting elements affecting "爱守护" Application
+    t =    27.27s     Synthesize event
+    t =    27.74s     Wait for com.jinyuni.aishouhu to idle
+    t =    28.66s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    28.66s     Wait for com.jinyuni.aishouhu to idle
+    t =    28.68s     Find the Application 'com.jinyuni.aishouhu'
+    t =    28.78s     Check for interrupting elements affecting "爱守护" Application
+    t =    28.90s     Synthesize event
+    t =    29.35s     Wait for com.jinyuni.aishouhu to idle
+    t =    30.28s Waiting 10.0s for "网关编码（12 位）" TextField to exist
+    t =    31.31s     Checking `Expect predicate `existsNoRetry == 1` for object "网关编码（12 位）" TextField`
+    t =    31.31s         Checking existence of `"网关编码（12 位）" TextField`
+    t =    31.45s Tap "网关编码（12 位）" TextField
+    t =    31.46s     Wait for com.jinyuni.aishouhu to idle
+    t =    31.47s     Find the "网关编码（12 位）" TextField
+    t =    31.59s     Check for interrupting elements affecting "网关编码（12 位）" TextField
+    t =    31.72s     Synthesize event
+    t =    32.10s     Wait for com.jinyuni.aishouhu to idle
+    t =    33.09s Type '000000000001' into "网关编码（12 位）" TextField
+    t =    33.09s     Wait for com.jinyuni.aishouhu to idle
+    t =    33.46s     Find the "网关编码（12 位）" TextField
+    t =    33.87s     Check for interrupting elements affecting "网关编码（12 位）" TextField
+    t =    34.06s     Synthesize event
+    t =    34.48s     Wait for com.jinyuni.aishouhu to idle
+    t =    34.50s Checking existence of `"网关身份" Button`
+    t =    34.76s Checking existence of `"网关身份" StaticText`
+    t =    34.95s Find the "网关身份" StaticText
+    t =    35.26s Tap "网关身份" StaticText
+    t =    35.26s     Wait for com.jinyuni.aishouhu to idle
+    t =    35.27s     Find the "网关身份" StaticText
+    t =    35.45s     Check for interrupting elements affecting "网关身份" StaticText
+    t =    35.62s     Synthesize event
+    t =    35.99s     Wait for com.jinyuni.aishouhu to idle
+    t =    36.54s Checking existence of `"保存网关编码" Button`
+    t =    36.84s Find the "保存网关编码" Button
+    t =    37.03s Tap "保存网关编码" Button
+    t =    37.03s     Wait for com.jinyuni.aishouhu to idle
+    t =    37.04s     Find the "保存网关编码" Button
+    t =    37.16s     Check for interrupting elements affecting "保存网关编码" Button
+    t =    37.35s     Synthesize event
+    t =    37.71s     Wait for com.jinyuni.aishouhu to idle
+    t =    38.93s Checking existence of `StaticText (First Match)`
+    t =    39.29s Find the StaticText (First Match)
+    t =    39.65s Get number of matches for: Descendants matching type Keyboard
+    t =    39.76s Checking existence of `"MQTT" StaticText`
+    t =    39.87s Checking existence of `"已联网" StaticText`
+    t =    39.98s Checking existence of `"断网" StaticText`
+    t =    40.09s Checking existence of `"认证失败" StaticText`
+    t =    40.22s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    40.22s     Wait for com.jinyuni.aishouhu to idle
+    t =    40.27s     Find the Application 'com.jinyuni.aishouhu'
+    t =    40.38s     Check for interrupting elements affecting "爱守护" Application
+    t =    40.49s     Synthesize event
+    t =    40.95s     Wait for com.jinyuni.aishouhu to idle
+    t =    42.83s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    42.83s     Wait for com.jinyuni.aishouhu to idle
+    t =    42.84s     Find the Application 'com.jinyuni.aishouhu'
+    t =    42.95s     Check for interrupting elements affecting "爱守护" Application
+    t =    43.13s     Synthesize event
+    t =    43.59s     Wait for com.jinyuni.aishouhu to idle
+    t =    44.65s Added attachment named 'M2_mqtt_terminal'
+    t =    44.66s Requesting snapshot of accessibility hierarchy for app with pid 57351
+    t =    46.15s Requesting snapshot of accessibility hierarchy for app with pid 57351
+    t =    46.42s Added attachment named 'hierarchy_mqtt_terminal'
+    t =    46.42s Checking existence of `StaticText (First Match)`
+    t =    46.79s Find the StaticText (First Match)
+    t =    47.27s Checking existence of `StaticText (First Match)`
+    t =    47.77s Checking existence of `StaticText (First Match)`
+    t =    48.23s Checking existence of `StaticText (First Match)`
+    t =    48.63s Find the StaticText (First Match)
+    t =    49.06s Checking existence of `"connack" StaticText`
+    t =    49.20s Checking existence of `"tls" StaticText`
+    t =    49.35s Checking existence of `"socket" StaticText`
+    t =    49.47s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    49.47s     Wait for com.jinyuni.aishouhu to idle
+    t =    49.48s     Find the Application 'com.jinyuni.aishouhu'
+    t =    49.58s     Check for interrupting elements affecting "爱守护" Application
+    t =    49.69s     Synthesize event
+    t =    50.16s     Wait for com.jinyuni.aishouhu to idle
+    t =    52.07s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    52.07s     Wait for com.jinyuni.aishouhu to idle
+    t =    52.08s     Find the Application 'com.jinyuni.aishouhu'
+    t =    52.26s     Check for interrupting elements affecting "爱守护" Application
+    t =    52.39s     Synthesize event
+    t =    52.85s     Wait for com.jinyuni.aishouhu to idle
+    t =    53.69s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    53.69s     Wait for com.jinyuni.aishouhu to idle
+    t =    53.70s     Find the Application 'com.jinyuni.aishouhu'
+    t =    53.81s     Check for interrupting elements affecting "爱守护" Application
+    t =    53.94s     Synthesize event
+    t =    54.40s     Wait for com.jinyuni.aishouhu to idle
+    t =    55.34s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    55.34s     Wait for com.jinyuni.aishouhu to idle
+    t =    55.35s     Find the Application 'com.jinyuni.aishouhu'
+    t =    55.47s     Check for interrupting elements affecting "爱守护" Application
+    t =    55.59s     Synthesize event
+    t =    56.06s     Wait for com.jinyuni.aishouhu to idle
+    t =    56.93s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    56.93s     Wait for com.jinyuni.aishouhu to idle
+    t =    56.94s     Find the Application 'com.jinyuni.aishouhu'
+    t =    57.06s     Check for interrupting elements affecting "爱守护" Application
+    t =    57.20s     Synthesize event
+    t =    57.71s     Wait for com.jinyuni.aishouhu to idle
+    t =    58.70s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    58.70s     Wait for com.jinyuni.aishouhu to idle
+    t =    58.71s     Find the Application 'com.jinyuni.aishouhu'
+    t =    58.82s     Check for interrupting elements affecting "爱守护" Application
+    t =    58.99s     Synthesize event
+    t =    59.45s     Wait for com.jinyuni.aishouhu to idle
+    t =    60.34s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    60.34s     Wait for com.jinyuni.aishouhu to idle
+    t =    60.35s     Find the Application 'com.jinyuni.aishouhu'
+    t =    60.46s     Check for interrupting elements affecting "爱守护" Application
+    t =    60.64s     Synthesize event
+    t =    61.12s     Wait for com.jinyuni.aishouhu to idle
+    t =    61.98s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    61.98s     Wait for com.jinyuni.aishouhu to idle
+    t =    61.99s     Find the Application 'com.jinyuni.aishouhu'
+    t =    62.13s     Check for interrupting elements affecting "爱守护" Application
+    t =    62.28s     Synthesize event
+    t =    62.79s     Wait for com.jinyuni.aishouhu to idle
+    t =    63.67s Checking existence of `"清除网关编码" Button`
+    t =    63.83s Find the "清除网关编码" Button
+    t =    63.99s Tap "清除网关编码" Button
+    t =    63.99s     Wait for com.jinyuni.aishouhu to idle
+    t =    64.00s     Find the "清除网关编码" Button
+    t =    64.16s     Check for interrupting elements affecting "清除网关编码" Button
+    t =    64.40s     Synthesize event
+    t =    64.86s     Wait for com.jinyuni.aishouhu to idle
+    t =    65.93s Checking existence of `"未配置" StaticText`
+    t =    66.28s Added attachment named 'M3_mqtt_after_clear'
+    t =    66.29s Requesting snapshot of accessibility hierarchy for app with pid 57351
+    t =    67.83s Requesting snapshot of accessibility hierarchy for app with pid 57351
+    t =    68.03s Added attachment named 'hierarchy_mqtt_after_clear'
+    t =    68.03s Added attachment named 'summary_values'
+DEVSUMMARY initial_mqtt=未配置
+DEVSUMMARY saved_message=已保存网关编码
+DEVSUMMARY terminal_mqtt=认证失败
+DEVSUMMARY detail=MQTT 认证失败（CONNACK notAuthorized）
+DEVSUMMARY detail_tls=nil
+DEVSUMMARY detail_disconnect=nil
+DEVSUMMARY connack_row=MQTT 认证失败（CONNACK notAuthorized）
+DEVSUMMARY stage_connack=connack
+DEVSUMMARY stage_tls=nil
+DEVSUMMARY stage_socket=nil
+DEVSUMMARY after_clear_mqtt=未配置
+    t =    68.04s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testMqttTlsAndConnAckPlaceholder]' passed (68.298 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-03 03:31:11.878.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.298 (68.299) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-03 03:31:11.879.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.298 (68.302) seconds
+Test Suite 'Selected tests' passed at 2026-12-03 03:31:11.881.
+	 Executed 1 test, with 0 failures (0 unexpected) in 68.298 (68.305) seconds
+2026-12-03 03:31:12.254 xcodebuild[57330:2317695] [MT] IDETestOperationsObserverDebug: 76.300 elapsed -- Testing started completed.
+2026-12-03 03:31:12.254 xcodebuild[57330:2317695] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-03 03:31:12.254 xcodebuild[57330:2317695] [MT] IDETestOperationsObserverDebug: 76.300 sec, +76.300 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mqtt_sim_result.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

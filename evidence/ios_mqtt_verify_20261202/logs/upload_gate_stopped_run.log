@@ -1,0 +1,25 @@
+=== fresh install ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== seed app state directly (mode=stopped, no pre-launch) ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/4249B5D1-ACAF-40E8-B1BE-1CBC34B2F4DC
+prefs_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/4249B5D1-ACAF-40E8-B1BE-1CBC34B2F4DC/Library/Preferences/com.jinyuni.aishouhu.plist mode stopped
+finish_guard_time 2000-01-01 00:00:00 measure_state starting phone_set True
+db_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/4249B5D1-ACAF-40E8-B1BE-1CBC34B2F4DC/Library/Application Support/AiShouHu/bwtemperature_database1.sqlite user_version 3 pending_rows 1
+=== start local stub mode=200 ===
+stub_pid=86927
+=== run testUploadGateClosedWhenGuardStopped (tag=gatestop) ===
+UPLOAD_UITEST_EXIT=0
+Test Case '-[TesterUITests.TesterShellUITests testUploadGateClosedWhenGuardStopped]' started.
+DEVSUMMARY gate=守护未启动
+DEVSUMMARY pending=1
+DEVSUMMARY accepted=false
+Test Case '-[TesterUITests.TesterShellUITests testUploadGateClosedWhenGuardStopped]' passed (19.855 seconds).
+** TEST SUCCEEDED **
+/private/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh: line 47: 86927 Terminated: 15          python3 "$HARNESS/upload_stub.py" --mode "$MODE" --port 18080 > /tmp/upload_stub_server.log 2>&1  (wd: ~)
+=== stub requests ===
+NO_STUB_REQUESTS
+=== outbox after test ===
+1
+01020304|1700000000|0|0

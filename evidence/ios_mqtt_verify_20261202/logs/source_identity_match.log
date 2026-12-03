@@ -1,0 +1,21 @@
+Source identity of the Mac build tree vs local repository
+=========================================================
+Item: dengbei14/ios/mqtt-upload/v1
+Local repo: D:\mypro\beiwo2\AIP, branch main, HEAD 7a7d7f9
+  "[role:ios_engineer] Update project work"
+Local working tree: only untracked evidence/ios_mqtt_verify_20261202/
+  (git status --short) - no modified product sources.
+Mac tree: /private/tmp/aishouhu_mqtt_verify_20261202/ios (+ scripts/ios)
+
+Method: Python SHA-256 walk over ios/ and scripts/ios/, excluding
+.build/.swiftpm/DerivedData/.git, on both sides, compared per relative path.
+
+Result:
+local_files 114 remote_files 114
+only_local 0 []
+only_remote 0 []
+mismatch 0 []
+MATCH
+
+All subsequent Mac `swift test`, app builds, Release build and XCUITest runs
+used this identical 114-file source tree.

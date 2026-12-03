@@ -1,0 +1,24 @@
+=== fresh install ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== seed app state directly (no pre-launch) ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/AA3B9A3A-DEF3-41C8-A3E9-723AE19997DE
+prefs_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/AA3B9A3A-DEF3-41C8-A3E9-723AE19997DE/Library/Preferences/com.jinyuni.aishouhu.plist
+finish_guard_time 2026-12-04 05:00:01
+db_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/AA3B9A3A-DEF3-41C8-A3E9-723AE19997DE/Library/Application Support/AiShouHu/bwtemperature_database1.sqlite user_version 3 pending_rows 1
+=== start local stub mode=401 ===
+stub_pid=85950
+=== run testUploadStubAuthRejected401 ===
+UPLOAD_UITEST_EXIT=0
+Test Case '-[TesterUITests.TesterShellUITests testUploadStubAuthRejected401]' started.
+DEVSUMMARY rejected_label=已被拒绝（认证/权限）
+DEVSUMMARY retry_button=true
+Test Case '-[TesterUITests.TesterShellUITests testUploadStubAuthRejected401]' passed (16.455 seconds).
+** TEST SUCCEEDED **
+/private/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh: line 45: 85950 Terminated: 15          python3 "$HARNESS/upload_stub.py" --mode "$MODE" --port 18080 > /tmp/upload_stub_server.log 2>&1  (wd: ~)
+=== stub requests ===
+{"method": "POST", "path": "/upload_data", "headers": {"Host": "127.0.0.1:18080", "Content-Type": "application/json", "Connection": "keep-alive", "Accept": "*/*", "User-Agent": "AiShouHu/10 CFNetwork/3826.600.41 Darwin/24.5.0", "Content-Length": "131", "Accept-Language": "zh-CN,zh-Hans;q=0.9", "Accept-Encoding": "gzip, deflate"}, "body": "{\"mac\":\"\",\"phone\":\"00000000000\",\"readings\":[{\"devId\":\"01020304\",\"humidity\":50,\"temperature\":23.100000000000001,\"time\":1700000000}]}"}
+=== outbox after test ===
+1
+01020304|1700000000|20|0

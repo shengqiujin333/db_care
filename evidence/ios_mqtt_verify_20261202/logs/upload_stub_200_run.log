@@ -1,0 +1,24 @@
+=== fresh install ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== seed app state directly (no pre-launch) ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/C0DAA967-DB25-4741-8A21-3AFA010734F7
+prefs_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/C0DAA967-DB25-4741-8A21-3AFA010734F7/Library/Preferences/com.jinyuni.aishouhu.plist
+finish_guard_time 2026-12-03 11:38:26
+db_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/C0DAA967-DB25-4741-8A21-3AFA010734F7/Library/Application Support/AiShouHu/bwtemperature_database1.sqlite user_version 3 pending_rows 1
+=== start local stub mode=200 ===
+stub_pid=57733
+=== run testUploadStubAccepted200 ===
+UPLOAD_UITEST_EXIT=0
+Test Case '-[TesterUITests.TesterShellUITests testUploadStubAccepted200]' started.
+DEVSUMMARY accepted_label=HTTP 受理
+DEVSUMMARY caution=2xx 仅表示 HTTP 受理
+DEVSUMMARY gate=守护中
+Test Case '-[TesterUITests.TesterShellUITests testUploadStubAccepted200]' passed (16.125 seconds).
+** TEST SUCCEEDED **
+/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh: line 45: 57733 Terminated: 15          python3 "$HARNESS/upload_stub.py" --mode "$MODE" --port 18080 > /tmp/upload_stub_server.log 2>&1  (wd: ~)
+=== stub requests ===
+{"method": "POST", "path": "/upload_data", "headers": {"Host": "127.0.0.1:18080", "Content-Type": "application/json", "Connection": "keep-alive", "Accept": "*/*", "User-Agent": "AiShouHu/10 CFNetwork/3826.600.41 Darwin/24.5.0", "Content-Length": "131", "Accept-Language": "zh-CN,zh-Hans;q=0.9", "Accept-Encoding": "gzip, deflate"}, "body": "{\"mac\":\"\",\"phone\":\"00000000000\",\"readings\":[{\"devId\":\"01020304\",\"humidity\":50,\"temperature\":23.100000000000001,\"time\":1700000000}]}"}
+=== outbox after test ===
+0

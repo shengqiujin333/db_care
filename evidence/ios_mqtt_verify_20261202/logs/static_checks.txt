@@ -1,0 +1,56 @@
+=== 1. MQTT connection constants ===
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:12:/// - keepalive 20、QoS1、cleanSession、每次启动随机 clientId、自动重连；
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:132:            port: CloudConfig.mqttPort
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:136:        mqtt.keepAlive = CloudConfig.keepAliveSeconds
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:137:        mqtt.cleanSession = true
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:158:            detail: "TLS 连接 \(CloudConfig.serverHost):\(CloudConfig.mqttPort)…",
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:182:        let messageId = client.publish(topic, withString: payload, qos: .qos1, retained: false)
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:284:                client?.subscribe(topics.receivePrimary, qos: .qos1)
+ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift:306:        AppLog.mqtt.info("published topic=\(message.topic) qos=\(message.qos.rawValue) bytes=\(message.payload.count)")
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/CloudConfig.swift:9:    public static let mqttPort: UInt16 = 8883
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/CloudConfig.swift:18:    /// 与 Android `MqttConnectOptions.keepAliveInterval` 一致。
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/CloudConfig.swift:19:    public static let keepAliveSeconds: UInt16 = 20
+
+=== 2. TLS pinning ===
+ios/AiShouHu/Platform/MQTT\MqttCloudClient.swift:111:        guard let caData = MqttCloudClient.loadBundledCA() else {
+ios/AiShouHu/Platform/MQTT\MqttCloudClient.swift:119:        let certificates = BundledCA.parse(caData)
+ios/AiShouHu/Platform/MQTT\MqttCloudClient.swift:138:        mqtt.enableSSL = true
+ios/AiShouHu/Platform/MQTT\MqttCloudClient.swift:142:        mqtt.tlsServerName = CloudConfig.serverHost
+ios/AiShouHu/Platform/MQTT\MqttCloudClient.swift:143:        mqtt.trustedServerCertificates = certificates
+ios/AiShouHu/Platform/MQTT\MqttCloudClient.swift:145:        mqtt.usesSystemTrustStore = false
+ios/AiShouHu/Platform/MQTT\MqttCloudClient.swift:245:    private static func loadBundledCA() -> Data? {
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud\BundledCA.swift:6:public enum BundledCA {
+
+=== 3. Auth headers in iOS sources ===
+ios/Packages/AiShouHuCore/Sources\AiShouHuCore\Cloud\UploadPayload.swift:52:    /// 数值保持 ℃/%RH，不二次缩放；不追加 token/Authorization。
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:16:    var bluetoothAuthorization: CBManagerAuthorization = .notDetermined
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:25:        return bluetoothAuthorization == .denied || bluetoothAuthorization == .restricted
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:34:enum NotificationAuthorization {
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:38:            if settings.authorizationStatus == .notDetermined {
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:39:                center.requestAuthorization(options: [.alert, .sound, .badge]) { _, error in
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:42:                            "notification authorization error: \(error.localizedDescription, privacy: .public)"
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:45:                    AppLog.permissions.info("notification authorization completed")
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:49:                let mapped = map(settings.authorizationStatus)
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:57:            let mapped = map(settings.authorizationStatus)
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:62:    private static func map(_ status: UNAuthorizationStatus) -> PermissionSnapshot.NotificationStatus {
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:96:        NotificationAuthorization.requestIfNeeded { [weak self] status in
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:107:        NotificationAuthorization.currentStatus { [weak self] status in
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:113:        snapshot.bluetoothAuthorization = CBCentralManager.authorization
+ios/AiShouHu\Platform\Permissions\PermissionCoordinator.swift:143:        snapshot.bluetoothAuthorization = CBCentralManager.authorization
+ios/AiShouHu\Platform\Cloud\UploadService.swift:5:/// 不追加 Authorization/token/签名头；只按 HTTP 状态分类，不解析未证实的响应体。
+ios/Packages/AiShouHuCore/Sources\AiShouHuCore\Upload\UploadPolicyTypes.swift:23:    /// HTTP 只使用既有字段，不追加 Authorization/token/签名头。
+(end)
+
+=== 4. Certificate validation disabling ===
+(end)
+
+=== 5. Credential words in evidence ===
+evidence/ios_mqtt_verify_20261202\independent_tests\Tests\IndependentChecksTests\CloudIndependentTests.swift:158:        XCTAssertTrue(credentials.password.hasPrefix("A1B2C3D4E5F6"))
+evidence/ios_mqtt_verify_20261202\independent_tests\Tests\IndependentChecksTests\CloudIndependentTests.swift:159:        XCTAssertGreaterThan(credentials.password.count, credentials.username.count)
+evidence/ios_mqtt_verify_20261202\logs\mac_core_swift_test_174_pass.log:182:Test Case '-[AiShouHuCoreTests.GatewayDiscoveryTests testDisplayNameAndSuffix]' started.
+evidence/ios_mqtt_verify_20261202\logs\mac_core_swift_test_174_pass.log:183:Test Case '-[AiShouHuCoreTests.GatewayDiscoveryTests testDisplayNameAndSuffix]' passed (0.000 seconds).
+evidence/ios_mqtt_verify_20261202\logs\mac_core_swift_test_174_pass.log:229:Test Case '-[AiShouHuCoreTests.GatewayReadEvaluatorTests testDiagnosticsLineContainsStateBytesCountsAndIdentifierSuffix]' started.
+evidence/ios_mqtt_verify_20261202\logs\mac_core_swift_test_174_pass.log:230:Test Case '-[AiShouHuCoreTests.GatewayReadEvaluatorTests testDiagnosticsLineContainsStateBytesCountsAndIdentifierSuffix]' passed (0.000 seconds).
+evidence/ios_mqtt_verify_20261202\logs\mac_core_swift_test_174_pass.log:314:Test Case '-[AiShouHuCoreTests.MqttRoutingTests testCredentialsUsePlatformCodeAndFixedSuffix]' started.
+evidence/ios_mqtt_verify_20261202\logs\mac_core_swift_test_174_pass.log:315:Test Case '-[AiShouHuCoreTests.MqttRoutingTests testCredentialsUsePlatformCodeAndFixedSuffix]' passed (0.000 seconds).
+(end)

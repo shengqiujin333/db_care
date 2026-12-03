@@ -2929,6 +2929,96 @@ evidence/ios_mqtt_upload_20261202/logs/simulator_mqtt_status_negative.log | acti
 evidence/ios_mqtt_upload_20261202/probe_ca_parse3.py | active | 诊断脚本：证明 CRLF PEM 在 Swift 中按换行符拆分只得到 1 行（根因证据）
 evidence/ios_mqtt_upload_20261202/rewrite_mqtt_uitest.py | active | 生成/重写测试工程副本中的 MQTT 自检用例（可复现）
 evidence/ios_mqtt_upload_20261202/verification_note.md | active | 实现与验证记录：Core/App 改动、174/0 宿主测试、构建、TLS/CONNACK 实测（模拟器认证失败/真机断网）、上传门控与未执行项、复现与安全边界
+evidence/ios_mqtt_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
+evidence/ios_mqtt_verify_20261202/independent_tests/Package.swift | active | 独立验证包：仅通过路径依赖引用交付的 AiShouHuCore，不进入 App 构建
+evidence/ios_mqtt_verify_20261202/independent_tests/Sources/IndependentChecks/IndependentChecks.swift | active | 独立云链路检查库：MQTT 路由/归因/上传分类与退避的测试支撑
+evidence/ios_mqtt_verify_20261202/independent_tests/Tests/IndependentChecksTests/CloudIndependentTests.swift | active | 独立云链路用例 21 项：分支/topic/clientId/凭据/归因/载荷/分类/退避/门控/状态/CA/转发拒绝矩阵
+evidence/ios_mqtt_verify_20261202/logs/device_codesign.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_hierarchy_mqtt_after_clear.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_hierarchy_mqtt_initial.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_hierarchy_mqtt_terminal.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_install.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_mqtt_run_summary.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_mqtt_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_signed_build.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/device_uninstall.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/independent_cloud_tests_21_pass.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/mac_core_swift_test_174_pass.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/mac_release_build.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/mac_simulator_build.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/mac_xcodebuild_app_debug.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/mac_xcodebuild_list_offline.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/release_app_check.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/release_binary_scan.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/sim_hierarchy_mqtt_after_clear.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/sim_hierarchy_mqtt_initial.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/sim_hierarchy_mqtt_terminal.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/sim_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/sim_upload_401_outbox_and_prefs.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/simulator_mqtt_run_summary.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/simulator_mqtt_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/source_identity_match.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/static_checks.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_200_hierarchy_upload_accepted.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_200_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_401_hierarchy_upload_auth_rejected.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_401_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_code1010_hierarchy_subscription_only_home.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_code1010_hierarchy_subscription_only_mqtt.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_code1010_run.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_code1010_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_code1010_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_expiry_hierarchy_guard_expired_home.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_expiry_hierarchy_guard_expired_upload_gate.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_expiry_request.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_expiry_run.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_expiry_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_expiry_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_no_phone_hierarchy_gate_closed_no_phone.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_no_phone_run.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_no_phone_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_no_phone_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_stopped_hierarchy_gate_closed_guard_stopped.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_stopped_run.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_stopped_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_gate_stopped_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_retry401_hierarchy_upload_after_manual_retry.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_retry401_summary_values.txt | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_200_request.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_200_run.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_200_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_401_request.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_401_run.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_401_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_retry401_request.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_retry401_run.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/logs/upload_stub_retry401_uitest.log | active | 原始日志/输出：iOS MQTT 与云上传独立验证过程
+evidence/ios_mqtt_verify_20261202/screenshots/device_M1_mqtt_initial.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/device_M2_mqtt_terminal.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/device_M3_mqtt_after_clear.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/sim_M1_mqtt_initial.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/sim_M2_mqtt_terminal.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/sim_M3_mqtt_after_clear.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_200_U200_upload_accepted.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_401_U401_upload_auth_rejected.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_code1010_U1010_subscription_only_home.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_code1010_U1010_subscription_only_mqtt.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_gate_expiry_UG3_guard_expired_home.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_gate_expiry_UG3_guard_expired_upload_gate.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_gate_no_phone_UG2_gate_closed_no_phone.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_gate_stopped_UG1_gate_closed_guard_stopped.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/screenshots/upload_retry401_U401_after_manual_retry.png | active | 运行时截图：iOS 模拟器/真机 MQTT 与上传状态实测
+evidence/ios_mqtt_verify_20261202/test_report.md | active | iOS MQTT/云上传独立验证报告：宿主与静态结果、模拟器 TLS/CONNACK、真机网络、上传桩 200/401/重试、外部条件未执行项与静态复核发现
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/project.pbxproj | active | 测试侧独立 UI 测试工程（不进入产品构建）
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | 测试侧独立 UI 测试 scheme
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests/TesterShellUITests.swift | active | 测试侧 UI 用例：MQTT 占位 TLS/CONNACK 状态与上传桩 200/401/手动重试
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_mqtt_device.sh | active | 测试脚本：真机签名构建/安装/运行 MQTT 状态用例
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_mqtt_sim.sh | active | 测试脚本：模拟器构建/安装/运行 MQTT 状态用例
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh | active | 测试脚本：新鲜安装、种子状态、本地桩与上传 UI 用例并输出请求/待发箱
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/seed_upload_state.py | active | 测试夹具：直接写入模拟器容器的合成偏好与 v3 待发箱（合成测试手机号）
+evidence/ios_mqtt_verify_20261202/uitest_harness_tester/upload_stub.py | active | 测试夹具：本地假 /upload_data 服务（200/401，仅记录请求，不写生产）
+evidence/ios_mqtt_verify_20261202/verify_manifest_consistency.py | active | 测试脚本：证据目录与 file_manifest.txt 只读一致性核对
 evidence/ios_scaffold_20261129/ | active | iOS 工程脚手架软件验证原始证据目录（dengbei14/ios/project-scaffold/v1）：宿主静态核对、Mac 主机 SSH 同步与 xcodebuild/swift test 原始输出、编译失败证据
 evidence/ios_scaffold_20261129/build_settings.txt | active | Mac xcodebuild -showBuildSettings 有效值（Bundle ID/版本/构建号/部署目标/SDK）与 Package.resolved 内容及解析后摘要
 evidence/ios_scaffold_20261129/mac_ssh_run.py | active | 限时 SSH 执行工具（mac@192.168.0.103），口令仅从环境变量读取，不写入文件或证据
