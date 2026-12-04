@@ -1,14 +1,22 @@
 # iOS MQTT 与云上传 独立验证报告（dengbei14/ios/mqtt-upload/v1）
 
-- 结论：**TEST_FAIL**。
-- failure_cause：`MEASURED_DEFECT`（源级证实；真实订阅链路受人工延期限制，未在运行中观察下发帧）。
-- 人工确认延期：**IOS-MQTT-01（含其中 IOS-UPL-01 真实上传）经操作者确认本轮跳过，记为“未执行”**
-  （`deferral_allowed=true`，交付状态 `APPROVED_DEFERRED`）；其余 App 自身功能、宿主、模拟器、
-  真机网络与本地桩范围已执行。
-- 被验实现：Git `7a7d7f9`（`[role:ios_engineer] Update project work`），
-  `artifacts/ios_implementation.md` 任务项 4。
+- 结论：**TEST_PASS（修复复验 + 环境重建复测；范围见下）**。
+- 轮次：第 1 轮 `7a7d7f9` → **TEST_FAIL / MEASURED_DEFECT（F1，`/a/s0` 守护动作未镜像 Android）**；
+  第 2 轮 `6325f3c`（实现修复 F1）→ 原失败项复验通过，其余 App 自身行为回归通过；
+  第 3 轮（同一 `6325f3c`，Mac `/private/tmp` 重置后重建工作区）→ 宿主、构建、Release 扫描、
+  模拟器 MQTT 与全部 App 级 UI 用例复测通过。
+- 第 3 轮地址核对：操作者提示 Mac SSH 为 `192.168.0.103`，但该地址是 Windows 运行机自身的 Wi-Fi 地址
+  （`ipconfig`）且 22 端口拒绝；`192.168.0.100` 认证为 `MacdeMacBook-Pro.local`（macOS 15.5 / Xcode 16.4，
+  `en0=192.168.0.100`）。因此使用经身份核对的 Mac `.100`，详见 `logs/mac_environment_retest3.log`。
+- 人工确认延期（仍为 NOT EXECUTED，不写成 PASS）：**IOS-MQTT-01 真实平台联测（真实 TLS/CONNACK、
+  发布/订阅、1010 入站与 `/a/s0` 状态帧）及其中 IOS-UPL-01 真实上传**；操作者已确认本轮跳过，
+  `deferral_allowed=true`，交付状态 `APPROVED_DEFERRED`。
+- 本 PASS 只证明当前版本在已执行范围内（宿主、独立用例、模拟器 App 行为、本地 HTTP 桩、真机网络探测、
+  Release 产物扫描）通过；真实平台联测与真实上传未执行，不能由本 PASS 覆盖。
+- 被验实现：Git `6325f3c`（`[role:ios_engineer] Update project work`，F1 修复），
+  `artifacts/ios_implementation.md` 任务项 4 与第 28 节。
 - 验证角色：software_tester / software_verification（独立测试包、独立 UI 桩用例、只读静态核对）。
-- 验证日期：2026-12-03（Mac 本地时间 03:10–21:35）。
+- 验证日期：2026-12-03（第 1 轮 03:10–21:35；第 2 轮 22:23–23:05）、2026-12-04（第 3 轮 21:17–22:10 Mac 本地时间）。
 - 证据目录：`evidence/ios_mqtt_verify_20261202/`。
 
 ---
@@ -17,12 +25,12 @@
 
 | 项 | 值 |
 |---|---|
-| 源提交 | `7a7d7f9`；工作区 `git status` 仅有未跟踪的本证据目录，产品源码无改动 |
-| 源一致性 | 本地与 Mac 构建树逐文件 SHA-256：**114/114 一致，0 缺失、0 多出、0 差异**（`logs/source_identity_match.log`） |
+| 源提交 | 第 1 轮 `7a7d7f9`；第 2 轮 `6325f3c`。两轮工作区均只新增本证据目录/清单，产品源码未被测试侧改动 |
+| 源一致性 | 第 1 轮 **114/114**（`logs/source_identity_match.log`）；第 2 轮 **114/114**（`logs/source_identity_match_reg2.log`） |
 | Mac | `mac@192.168.0.100`（操作者既有授权；口令未写入仓库/日志） |
 | macOS / Xcode | macOS 15.5 (24F74) / Xcode 16.4 (16F6)，iPhoneOS SDK 18.5 |
 | 模拟器 | iPhone 16 Pro，iOS 18.6，`99E3934E-56AC-4B55-B468-EAD0E9ED2DA7` |
-| 真机 | iPhone 13，`9933C55E-D770-55AD-8866-A02EFA325B3F`（devicectl），Xcode destination `00008110-001179523E53801E`，Team 既有签名身份可用 |
+| 真机 | iPhone 13，`9933C55E-D770-55AD-8866-A02EFA325B3F`（devicectl），Xcode destination `00008110-001179523E53801E`；第 1 轮签名构建/安装成功，第 2 轮非交互会话无法解锁钥匙串（见 §2A） |
 | 被测服务 | 既有 EMQX `8.140.23.253:8883`（TLS）与 HTTP `8.140.23.253:5000`；Mac/模拟器网络可达，真机网络不可达（见 §4） |
 | 上传桩 | 测试侧本地 `127.0.0.1:18080` 假 `/upload_data`，**不是生产服务，不产生任何生产写入** |
 
@@ -49,6 +57,84 @@
 门控关闭、2xx 删除与语义、可重试退避、401 park+阻塞+手动重试、其他 4xx 阻塞、单批 50、忙时串行、
 状态键/文案、真实 CA 的 CRLF/DER/垃圾输入、BLE 批次转发拒绝矩阵。
 
+## 2A. 第 2 轮（`6325f3c`）修复复验与回归
+
+源一致性：Mac 构建树与本仓库 `6325f3c` 的 `ios/` + `scripts/ios/` 逐文件 SHA-256 **114/114 一致**
+（`logs/source_identity_match_reg2.log`）。
+
+| # | 检查 | 结果 | 证据 |
+|---|---|---|---|
+| R1 | 产品宿主测试（`swift package clean` 后 `swift test`） | **175 tests, 0 failures** | `logs/mac_core_swift_test_175_pass.log` |
+| R2 | 独立验证包（含新增 F1 断言） | **21 tests, 0 failures** | `logs/independent_cloud_tests_21_pass_reg2.log` |
+| R3 | Debug 模拟器 / Debug 真机架构 / Release 构建 | 三者 **BUILD SUCCEEDED** | `logs/mac_simulator_build_6325f3c.log`、`logs/mac_debug_build_6325f3c.log`、`logs/mac_release_build_6325f3c.log` |
+| R4 | Release 产物测试开关排除 | 整包与二进制 `IOS-UPLOAD-BASE-URL`/fixture/本地桩地址均为 **0**；Debug 仅 DEBUG 分支 1 处 | `logs/release_binary_scan_reg2.log` |
+| R5 | F1 初值/动作常量（独立于实现自测） | `initialGuardAction="0"`；`guardAction(true)="1.0"`；`guardAction(false)="0.0"`；状态载荷首字段 `0,`/`0.0,` | `logs/independent_cloud_tests_21_pass_reg2.log` |
+| R6 | App 级手动启动→上传→停止→门控关闭 | `启动` 后发生 1 次 `HTTP 受理`；`停止` 后门控 `守护未启动`；待发箱 0 | `logs/upload_reg2_manual_guard_*.log`、`screenshots/upload_reg2_manual_guard_UG4_*.png` |
+| R7 | App 级守护到期→门控关闭 | 到期前 1 次受理、待发 0；前台到期后 `未启动` 与 `守护未启动` | `logs/upload_reg2_gate_expiry_*.log`、`screenshots/upload_reg2_gate_expiry_UG3_*.png` |
+| R8 | 上传回归：2xx / 401 / 手动重试 | 2xx 删除待发并显示 `HTTP 受理`；401 park（attempts=20, next=0）并可重试；重试产生第 2 次 POST 并再次 park | `logs/upload_reg2_200_*.log`、`logs/upload_reg2_401_pass_*.log`、`logs/upload_reg2_retry_*.log` |
+| R9 | 门控回归：守护停止 / 缺手机号 | 两者均 0 次请求、待发 1、`attempts=0`；停止时门控 `守护未启动` | `logs/upload_reg2_gate_stopped_*.log`、`logs/upload_reg2_gate_no_phone_*.log` |
+| R10 | 1010 分支回归 | 首页显示 `仅 MQTT 订阅，不启动 BLE 轮询`；MQTT 终态 `认证失败`（合成身份）；桩 0 请求 | `logs/upload_reg2_code1010_*.log` |
+| R11 | 模拟器 TLS/CONNACK 回归（真实 broker，占位身份） | 未配置 → **认证失败**（`CONNACK notAuthorized`，阶段 `connack`，证明 TLS 完成）→ 清除后未配置 | `logs/simulator_mqtt_run_reg2.log`、`logs/sim_reg2_*.txt`、`screenshots/sim_reg2_M1..M3_*.png` |
+
+**F1 修复核对（源码 + 独立用例 + App 级行为）**：
+
+- 初值：`MqttCloudClient.swift:28` 改为 `MqttRouting.initialGuardAction`；`CloudConfig.swift` 新增
+  `initialGuardAction="0"` 与 `guardAction(running:)`（1.0/0.0）。
+- 到期/停止：`LocalDataStore.refreshGuardStatus()` 在 `wasRunning` 时调用 `onGuardStateChanged?(false)`；
+  `startGuard`/`stopGuard` 在更新 `guardStatus` 后回调；`AppState` 接线到
+  `guardStateChanged` → `mqtt.noteGuardAction(...)` 与上传触发；`HomeView` 删除重复的直接调用。
+- App 级行为：R6 证明启动回调会打开门控并触发一次上传、停止回调不再上传；R7 证明到期走同一停止路径
+  并使门控显示 `守护未启动`。真实 `/a/s0` 帧字节仍属人工延期项，未在订阅链路上观察。
+
+**F2 更正（撤回）**：CocoaMQTT 2.4.2 的 `publish(...)` 返回 **`Int`**，文档与实现明确 `-1` 表示队列满/
+非法 topic（`logs/cocoamqtt_publish_signature.log`）。第 1 轮“`messageId < 0` 对 UInt16 恒假”的判断错误；
+原检查有效，`6325f3c` 的 `guard messageId >= 0` 行为等价。F2 不是产品缺陷，已从失败项撤回。
+
+**测试侧修复（第 2 轮）**：首次 401 回归因本地桩重复绑定 18080 的 TIME_WAIT 失败（`STUB` 未监听 →
+App 得到网络类错误，`attempts=1`），属测试夹具问题；已给夹具加 `allow_reuse_address=True` 并在启动后
+轮询端口就绪，原 401 用例复跑通过（失败的第一次尝试日志保留为
+`logs/upload_reg2_401_attempt1_run.log`）。
+
+**本轮未重做**：`6325f3c` 的签名真机构建/安装未重做——当前非交互 SSH 会话无法解锁登录钥匙串
+（`security: User interaction is not allowed`）；已用**未签名真机架构 Debug 构建成功**证明编译/链接，
+且变更不涉及签名配置或 Info.plist。真实设备联测属已批准延期项，本报告不把它写成通过。
+
+**仓库卫生观察（非功能缺陷，交实现清理）**：`6325f3c` 在仓库根新增了 0 字节文件 `=`（`git show --stat`
+可见，`file_manifest.txt` 第 4 行以通用描述登记）。该文件内容为空，不被工程/构建/测试引用，建议实现删除并
+同步移除清单行；测试侧未删除他人提交的文件。
+
+## 2B. 第 3 轮（同一 `6325f3c`，Mac 环境重建）复测
+
+Mac `/private/tmp` 被系统重置，原工作区与 DerivedData 不存在。本轮从仓库工作树重新部署到
+`192.168.0.100`（身份核对见 `logs/mac_environment_retest3.log`），重新解析 SPM 缓存依赖并重建：
+
+- 地址核对：`192.168.0.103` 是 Windows 运行机的 Wi-Fi 地址（`ipconfig`），22 端口拒绝；
+  `192.168.0.100` 认证为 `MacdeMacBook-Pro.local`（macOS 15.5 / Xcode 16.4，`en0=192.168.0.100`）。
+- 源一致性：**114/114 SHA-256 MATCH**（`logs/source_identity_match_retest3.log`）。
+- SPM：GitHub 更新报 HTTP2 错误，使用 `GIT_CONFIG_* http.version=HTTP/1.1` +
+  `-onlyUsePackageVersionsFromResolvedFile` 从本机缓存解析；CocoaMQTT 2.4.2 / Starscream 4.0.8 /
+  MqttCocoaAsyncSocket 1.0.8（`logs/mac_spm_resolve_retest3.log`）。
+- 真机：iPhone 13 在 devicectl 中为 `unavailable`；登录钥匙串非交互不可解锁。未执行新的真机安装/运行；
+  已批准的真实平台联测仍为 NOT EXECUTED。
+
+| # | 检查 | 结果 | 证据 |
+|---|---|---|---|
+| T1 | 产品宿主测试（clean 后） | **175 tests, 0 failures** | `logs/mac_core_swift_test_175_retest3.log` |
+| T2 | 独立验证包 | **21 tests, 0 failures** | `logs/independent_cloud_tests_21_pass_retest3.log` |
+| T3 | 模拟器 / Debug 真机架构 / Release 构建 | 三者 **BUILD SUCCEEDED** | `logs/mac_simulator_build_retest3.log`、`logs/mac_debug_build_retest3.log`、`logs/mac_release_build_retest3.log` |
+| T4 | Release 产物测试开关排除 | Release 整包/二进制全部 **0**；Debug 仅 DEBUG 分支 1 处 | `logs/release_binary_scan_retest3.log` |
+| T5 | 模拟器 TLS/CONNACK（真实 broker，占位身份） | 未配置 → **认证失败**（`CONNACK notAuthorized`，阶段 `connack`）→ 清除后未配置 | `logs/simulator_mqtt_run_retest3.log`、`logs/sim_r3_*`、`screenshots/sim_r3_M1..M3_*.png` |
+| T6 | 上传 2xx | `HTTP 受理`；1 次 POST；待发 0 | `logs/upload_r3_200_*`、`screenshots/upload_r3_200_U200_*.png` |
+| T7 | 上传 401 park | `已被拒绝（认证/权限）`、HTTP 401、待发 1、`attempts=20`、`next=0` | `logs/upload_r3_401_*`、`screenshots/upload_r3_401_U401_*.png` |
+| T8 | 手动重试 | 第 2 次 POST；再次 park；待发 1、`attempts=20` | `logs/upload_r3_retry_*`、`screenshots/upload_r3_retry_*.png` |
+| T9 | 门控：守护停止 / 缺手机号 | 均 0 次请求、待发 1、`attempts=0`；停止时 `守护未启动` | `logs/upload_r3_stop_*`、`logs/upload_r3_nophone_*` |
+| T10 | 守护到期→门控关闭 | 到期前 1 次受理、待发 0；到期后 `未启动`、`守护未启动` | `logs/upload_r3_expiry_*`、`screenshots/upload_r3_expiry_*.png` |
+| T11 | 1010 分支 | `仅 MQTT 订阅，不启动 BLE 轮询`；MQTT `认证失败`；桩 0 请求 | `logs/upload_r3_1010_*`、`screenshots/upload_r3_1010_*.png` |
+| T12 | 手动启动→上传→停止→门控关闭 | 启动后 1 次受理；停止后 `守护未启动`；待发 0 | `logs/upload_r3_manual_*`、`screenshots/upload_r3_manual_*.png` |
+
+复测结论：同一 `6325f3c` 在重建的 Mac 环境中结果与第 2 轮一致，未发现新失败；F1 修复保持有效，
+F2 维持撤回。第 3 轮不改变已批准延期的 NOT EXECUTED 结论。
+
 ## 3. 真实入口（模拟器）MQTT TLS/CONNACK 结果
 
 用例：`testMqttTlsAndConnAckPlaceholder`（占位 12 位编码 `000000000001`，不声明业务身份）。
@@ -63,6 +149,7 @@
 
 结论：在 Mac 网络路径上，**TLS 握手已完成**（使用了随包 CA；否则阶段应为 `tls` 或 `socket`），
 broker 在 CONNACK 以 `notAuthorized` 拒绝占位身份。该结果只证明 TLS/CA 与状态展示，**不证明业务认证、发布或订阅通过**。
+第 2 轮 `6325f3c` 同项复跑结果相同（R11，`logs/simulator_mqtt_run_reg2.log`、`logs/sim_reg2_*`）。
 证据：`logs/simulator_mqtt_run_summary.log`、`logs/sim_summary_values.txt`、`logs/sim_hierarchy_mqtt_*.txt`、
 `screenshots/sim_M1..M3_*.png`。
 
@@ -121,9 +208,12 @@ broker 在 CONNACK 以 `notAuthorized` 拒绝占位身份。该结果只证明 T
 非延期范围的 App 自身行为已继续验证：上传门控（守护停止、缺手机号）、守护到期与门控联动、1010 不启动
 BLE 轮询、2xx/401/手动重试桩、宿主与独立用例、Release 产物扫描等，见 §2 与 §5。
 
-## 7. 失败项（交实现）：`/a/s0` 状态帧守护动作未完全镜像 Android（F1）
+## 7. 第 1 轮失败项与修复复验：`/a/s0` 状态帧守护动作（F1）
 
-**当前版本**：`7a7d7f9`。**测试项**：`IOS-MQTT-01` 中的 App 自身状态帧逻辑。
+第 1 轮（`7a7d7f9`）结论：TEST_FAIL / MEASURED_DEFECT。第 2 轮（`6325f3c`）已修复并通过源级、
+独立用例与 App 级行为复验（§2A、R5–R7）；本节保留原始失败证据。
+
+**当前版本（第 1 轮失败版本）**：`7a7d7f9`。**测试项**：`IOS-MQTT-01` 中的 App 自身状态帧逻辑。
 **证据性质**：源级证实；真实 1010 订阅链路的下发帧属人工延期项，尚未在运行中观察。
 
 **复现（源级）**：
@@ -150,11 +240,11 @@ BLE 轮询、2xx/401/手动重试桩、宿主与独立用例、Release 产物扫
 （显式调用 `noteGuardAction("0.0")`，或在 `publishStatus` 处按当前守护状态派生），不改变主题、字段顺序、
 时间单位或其余常量。修复后先做源级复核；待 `IOS-MQTT-01` 延期条件具备时，必须在真实 1010 订阅链路复验状态帧字节。
 
-### F2. `publish` 的局部成功判断为无效比较（低风险，非本次失败主因）
+### F2. 已撤回：`publish` 返回类型核对
 
-`MqttCloudClient.swift:182-186` 对 `client.publish(...)` 的返回值做 `messageId < 0` 判断；CocoaMQTT 2.x 的
-`publish` 返回 `UInt16`，该比较恒为假。离线保留逻辑实际依赖 `connState` 前置判断（`:181`），因此不影响
-“离线仅保留最近 1 批”的当前实现；但该检查不能承担“本地拒绝”的语义，建议实现复核（例如按返回 0/异常约定判断）。
+CocoaMQTT 2.4.2 的 `publish(...)` 返回 **`Int`**：`0`=QoS0、`1..65535`=QoS1/2、`-1`=队列满或非法 topic
+（源码签名与文档见 `logs/cocoamqtt_publish_signature.log`）。第 1 轮“对 UInt16 恒假”的判断**错误**；
+原 `messageId < 0` 检查有效，`6325f3c` 改为 `guard messageId >= 0` 行为等价。F2 不是产品缺陷，已撤回。
 
 ## 8. 测试侧修复与复跑记录（仅测试工具/夹具，未改产品源码）
 
@@ -169,27 +259,40 @@ BLE 轮询、2xx/401/手动重试桩、宿主与独立用例、Release 产物扫
 
 ## 9. 范围与安全
 
-- 被验提交只涉及 iOS 实现与其自检证据；本轮未修改任何产品源码、权限或既有服务。
+- 被验提交只涉及 iOS 实现与其自检证据；两轮均未修改任何产品源码、权限或既有服务。
+- 第 2 轮只修复测试夹具（本地桩端口复用与就绪检查），未改产品代码或断言预期。
 - 未新增 Authorization/token/签名头；未关闭或放宽证书校验；ATS 仅为既有服务且与批准架构一致。
 - 证据/日志未包含 MQTT 口令、固定后缀、CA 私钥、AES 密钥或真实用户手机号；上传桩手机号为合成全零测试值；
   1010 测试使用合成编码 `1010AABBCCDD` 与合成网关标识，不代表真实网关。
 - 未直连既有服务数据库；未向既有服务写入任何测试数据。
 - 测试用 `IOS-UPLOAD-BASE-URL` 仅在 DEBUG 产物中存在，Release 产物扫描为 0 次。
 - `IOS-MQTT-01`（含其中 `IOS-UPL-01` 真实上传）经操作者确认本轮跳过（`APPROVED_DEFERRED`），
-  在 §6 与交付中明确列为“未执行”，未写成通过；该延期不覆盖本报告的 F1 修复项与其余 App 自身行为。
+  在 §6 与交付中明确列为“未执行”，未写成通过；该延期不覆盖本报告已复验的 F1 修复项与其余 App 自身行为。
+- `6325f3c` 未重做签名真机安装：非交互 SSH 会话无法解锁登录钥匙串；已用未签名真机架构构建证明编译/链接，
+  且变更不涉及签名/Info.plist。该限制不改变已批准的真实平台延期结论。
+- 第 3 轮操作者提示的 Mac 地址 `192.168.0.103` 经核对是 Windows 运行机自身（`ipconfig`，22 端口拒绝）；
+  实际使用经身份认证的 Mac `192.168.0.100`。只读环境核查见 `logs/mac_environment_retest3.log`。
+- 第 3 轮只更新测试脚本中的 DerivedData 路径并重新部署工作区，未改产品源码、断言或验收判据。
+- `file_manifest.txt` 一致性（只读核对）：**4139 条，0 缺失、0 重复、0 未登记**；
+  当前证据目录 217 个文件全部登记（`evidence/ios_mqtt_verify_20261202/verify_manifest_consistency.py`）。
 
 ## 10. 复现命令
 
 ```
 # Mac 源树（与本地 114 文件 SHA-256 一致）
-cd ios/Packages/AiShouHuCore && swift test
+cd ios/Packages/AiShouHuCore && swift package clean && swift test
 cd evidence/ios_mqtt_verify_20261202/independent_tests && swift test
 
+# 第 3 轮新 DerivedData：先用本机缓存解析固定版本，再离线构建
+cd ios
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 \
+  xcodebuild -resolvePackageDependencies -project AiShouHu.xcodeproj -scheme AiShouHu \
+  -derivedDataPath /tmp/aishouhu_retest3_dd -onlyUsePackageVersionsFromResolvedFile
 xcodebuild -project ios/AiShouHu.xcodeproj -scheme AiShouHu -configuration Debug \
-  -destination 'generic/platform=iOS' -derivedDataPath /tmp/aishouhu_localdata_dd \
+  -destination 'generic/platform=iOS' -derivedDataPath /tmp/aishouhu_retest3_dd \
   -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO build
 xcodebuild -project ios/AiShouHu.xcodeproj -scheme AiShouHu -configuration Release \
-  -destination 'generic/platform=iOS' -derivedDataPath /tmp/aishouhu_localdata_dd \
+  -destination 'generic/platform=iOS' -derivedDataPath /tmp/aishouhu_retest3_dd \
   -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 # 二进制扫描：IOS-UPLOAD-BASE-URL / IOS_TEST_FIXTURE / IOS-H-READING / IOS-H-FRAME
 
@@ -202,6 +305,7 @@ SEED_MODE=stopped TAG=gatestop bash evidence/ios_mqtt_verify_20261202/uitest_har
 SEED_MODE=no-phone TAG=gatenophone bash evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh 200 testUploadGateClosedWithoutRegisterPhone
 SEED_MODE=short-guard TAG=gateexpiry bash evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh 200 testGuardExpiryClosesUploadGate
 SEED_MODE=1010 TAG=code1010 bash evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh 200 testSubscriptionOnlyCodeSkipsBlePolling
+SEED_MODE=stopped TAG=manualguard bash evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh 200 testManualGuardStartTriggersUploadAndStopClosesGate
 ```
 
 ## 11. 证据索引
@@ -250,6 +354,40 @@ screenshots/upload_gate_expiry_UG3_guard_expired_home.png
 screenshots/upload_gate_expiry_UG3_guard_expired_upload_gate.png
 screenshots/upload_code1010_U1010_subscription_only_home.png
 screenshots/upload_code1010_U1010_subscription_only_mqtt.png
+# 第 2 轮修复复验（6325f3c）
+logs/mac_core_swift_test_175_pass.log              # 175/0（clean 后）
+logs/independent_cloud_tests_21_pass_reg2.log      # 21/0（含 F1 初值/动作断言）
+logs/mac_simulator_build_6325f3c.log / mac_debug_build_6325f3c.log / mac_release_build_6325f3c.log
+logs/release_binary_scan_reg2.log / source_identity_match_reg2.log
+logs/cocoamqtt_publish_signature.log               # F2 撤回依据： publish() -> Int
+logs/upload_reg2_200_*.log                         # 2xx 回归
+logs/upload_reg2_401_attempt1_*.log                # 夹具端口竞争首次失败（留存）
+logs/upload_reg2_401_pass_*.log                    # 夹具修复后 401 复跑通过
+logs/upload_reg2_retry_*.log                       # 手动重试回归
+logs/upload_reg2_gate_stopped_*.log / upload_reg2_gate_no_phone_*.log
+logs/upload_reg2_gate_expiry_*.log                 # 到期→门控关闭
+logs/upload_reg2_code1010_*.log                    # 1010 回归
+logs/upload_reg2_manual_guard_*.log                # 手动启动→上传→停止→门控关闭
+logs/simulator_mqtt_run_reg2.log / simulator_mqtt_uitest_reg2.log
+logs/sim_reg2_summary_values.txt / sim_reg2_hierarchy_mqtt_initial|terminal|after_clear.txt
+screenshots/upload_reg2_*.png
+screenshots/sim_reg2_M1..M3_*.png
+# 第 3 轮环境重建复测（同一 6325f3c）
+logs/mac_environment_retest3.log                  # .103 为 Windows 主机；Mac 实测 .100 并核对身份
+logs/source_identity_match_retest3.log            # 114/114 MATCH
+logs/mac_spm_resolve_retest3.log                  # HTTP/1.1 + resolved 固定版本，缓存解析
+logs/mac_core_swift_test_175_retest3.log          # 175/0
+logs/independent_cloud_tests_21_pass_retest3.log  # 21/0
+logs/mac_simulator_build_retest3.log / mac_debug_build_retest3.log / mac_release_build_retest3.log
+logs/release_binary_scan_retest3.log
+logs/simulator_mqtt_run_retest3.log / simulator_mqtt_uitest_retest3.log
+logs/sim_r3_summary_values.txt / sim_r3_hierarchy_mqtt_initial|terminal|after_clear.txt
+screenshots/sim_r3_M1..M3_*.png
+logs/upload_r3_200_*.log / upload_r3_401_*.log / upload_r3_retry_*.log
+logs/upload_r3_stop_*.log / upload_r3_nophone_*.log / upload_r3_expiry_*.log
+logs/upload_r3_1010_*.log / upload_r3_manual_*.log
+logs/upload_r3_*.txt
+screenshots/upload_r3_*.png
 uitest_harness_tester/                            # 独立 UI 测试工程与运行脚本
 independent_tests/                                # 独立 SPM 测试包（21 项）
 ```

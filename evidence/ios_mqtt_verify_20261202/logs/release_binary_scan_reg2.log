@@ -1,0 +1,30 @@
+Release product scan for test-only switches and fixture symbols (repair round 2)
+===============================================================================
+Context: item dengbei14/ios/mqtt-upload/v1, implementation commit 6325f3c.
+Source identity: Mac build tree == local repo tree (114 files, MATCH; see
+source_identity_match_reg2.log). Xcode 16.4 (16F6).
+
+Builds:
+  Debug simulator: BUILD SUCCEEDED (mac_simulator_build_6325f3c.log)
+  Debug generic iOS (unsigned): BUILD SUCCEEDED (mac_debug_build_6325f3c.log)
+  Release generic iOS (unsigned): BUILD SUCCEEDED (mac_release_build_6325f3c.log)
+
+Scan (bytes occurrence count):
+== Release-iphoneos binary exists True
+ binary IOS-UPLOAD-BASE-URL 0
+ binary IOS_TEST_FIXTURE 0
+ binary IOS-H-READING 0
+ binary IOS-H-FRAME 0
+ binary 127.0.0.1:18080 0
+ bundle totals {'IOS-UPLOAD-BASE-URL': 0, 'IOS_TEST_FIXTURE': 0, 'IOS-H-READING': 0, 'IOS-H-FRAME': 0, '127.0.0.1:18080': 0}
+== Debug-iphoneos binary exists True
+ bundle totals {'IOS-UPLOAD-BASE-URL': 1, 'IOS_TEST_FIXTURE': 0, 'IOS-H-READING': 0, 'IOS-H-FRAME': 0, '127.0.0.1:18080': 0}
+SCAN_DONE
+
+Interpretation:
+- DEBUG-only IOS-UPLOAD-BASE-URL remains absent from the Release product and
+  present once in the Debug product (DEBUG branch), matching the approved
+  build-exclusion expectation.
+- No fixture symbols or local stub host appear in either product.
+- The Release build is unsigned and is used only for product-content scanning;
+  it is not a distribution IPA.

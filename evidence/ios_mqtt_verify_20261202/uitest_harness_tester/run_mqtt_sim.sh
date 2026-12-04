@@ -4,7 +4,7 @@ set -u
 DEV=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7
 SRC=/tmp/aishouhu_mqtt_verify_20261202/ios
 HARNESS=/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
-DD=/tmp/aishouhu_localdata_dd
+DD=/tmp/aishouhu_retest3_dd
 APP=$DD/Build/Products/Debug-iphonesimulator/AiShouHu.app
 TEST=TesterUITests/TesterShellUITests/testMqttTlsAndConnAckPlaceholder
 

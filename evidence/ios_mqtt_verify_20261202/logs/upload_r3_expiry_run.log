@@ -1,0 +1,24 @@
+=== fresh install ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== seed app state directly (mode=short-guard, no pre-launch) ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/089E49D3-41A3-41A9-A5A6-E718E954B04F
+prefs_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/089E49D3-41A3-41A9-A5A6-E718E954B04F/Library/Preferences/com.jinyuni.aishouhu.plist mode short-guard
+finish_guard_time 2026-12-04 21:46:50 measure_state stopping phone_set True
+db_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/089E49D3-41A3-41A9-A5A6-E718E954B04F/Library/Application Support/AiShouHu/bwtemperature_database1.sqlite user_version 3 pending_rows 1
+=== start local stub mode=200 ===
+stub_pid=2710 ready=1
+=== run testGuardExpiryClosesUploadGate (tag=r3_expiry) ===
+UPLOAD_UITEST_EXIT=0
+Test Case '-[TesterUITests.TesterShellUITests testGuardExpiryClosesUploadGate]' started.
+DEVSUMMARY expired_to=未启动
+DEVSUMMARY gate=守护未启动
+DEVSUMMARY accepted_before_expiry=true
+Test Case '-[TesterUITests.TesterShellUITests testGuardExpiryClosesUploadGate]' passed (71.234 seconds).
+** TEST SUCCEEDED **
+/private/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh: line 60:  2710 Terminated: 15          python3 "$HARNESS/upload_stub.py" --mode "$MODE" --port 18080 > /tmp/upload_stub_server.log 2>&1  (wd: ~)
+=== stub requests ===
+{"method": "POST", "path": "/upload_data", "headers": {"Host": "127.0.0.1:18080", "Content-Type": "application/json", "Connection": "keep-alive", "Accept": "*/*", "User-Agent": "AiShouHu/10 CFNetwork/3826.600.41 Darwin/24.5.0", "Content-Length": "131", "Accept-Language": "zh-CN,zh-Hans;q=0.9", "Accept-Encoding": "gzip, deflate"}, "body": "{\"mac\":\"\",\"phone\":\"00000000000\",\"readings\":[{\"devId\":\"01020304\",\"humidity\":50,\"temperature\":23.100000000000001,\"time\":1700000000}]}"}
+=== outbox after test ===
+0

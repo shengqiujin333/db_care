@@ -9,7 +9,7 @@ TAG=${TAG:-$MODE}
 DEV=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7
 ROOT=/tmp/aishouhu_mqtt_verify_20261202
 HARNESS=$ROOT/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
-APP=/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphonesimulator/AiShouHu.app
+APP=/tmp/aishouhu_retest3_dd/Build/Products/Debug-iphonesimulator/AiShouHu.app
 BUNDLE=com.jinyuni.aishouhu
 
 echo "=== fresh install ==="
@@ -27,8 +27,21 @@ echo "=== start local stub mode=$MODE ==="
 rm -f /tmp/upload_stub_requests.log
 python3 "$HARNESS/upload_stub.py" --mode "$MODE" --port 18080 > /tmp/upload_stub_server.log 2>&1 &
 STUB_PID=$!
-sleep 1
-echo "stub_pid=$STUB_PID"
+STUB_READY=0
+for ((i=0; i<25; i++)); do
+  if python3 -c "import socket; s=socket.socket(); s.settimeout(0.2); s.connect(('127.0.0.1', 18080)); s.close()" 2>/dev/null; then
+    STUB_READY=1
+    break
+  fi
+  sleep 0.2
+done
+if [ "$STUB_READY" != "1" ]; then
+  echo "STUB_NOT_READY"
+  cat /tmp/upload_stub_server.log
+  kill "$STUB_PID" 2>/dev/null || true
+  exit 5
+fi
+echo "stub_pid=$STUB_PID ready=$STUB_READY"
 
 echo "=== run $TEST (tag=$TAG) ==="
 rm -rf "/tmp/upload_stub_result_$TAG.xcresult"

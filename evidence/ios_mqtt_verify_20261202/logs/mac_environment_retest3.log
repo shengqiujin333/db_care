@@ -1,0 +1,41 @@
+Mac environment and access check for retest round 3
+===================================================
+Item: dengbei14/ios/mqtt-upload/v1 (source commit 6325f3c)
+
+Operator note said the Mac SSH address is 192.168.0.103. Bounded checks:
+- TCP 192.168.0.103:22 -> ConnectionRefusedError (WinError 10061).
+- Windows runner `ipconfig` shows its Wi-Fi IPv4 address is 192.168.0.103, i.e. the
+  operator-supplied address is the Windows host itself, not the Mac.
+- TCP 192.168.0.100:22 -> open; SSH authentication succeeded.
+- Authenticated host identity at 192.168.0.100:
+    hostname: MacdeMacBook-Pro.local
+    ipconfig getifaddr en0: 192.168.0.100
+    macOS 15.5; Xcode 16.4 (16F6)
+This is the same Mac used in rounds 1-2; the project workspace was rebuilt there.
+
+Workspace state after the Mac's /private/tmp reset:
+- /private/tmp/aishouhu_mqtt_verify_20261202 was absent and was re-provisioned from
+  the repository working tree: ios/, scripts/ios/, independent_tests/,
+  uitest_harness_tester/, plus empty logs/ and screenshots/.
+- Source identity: 114/114 files SHA-256 MATCH (see source_identity_match_retest3.log).
+- SPM cache (~/Library/Caches/org.swift.swiftpm) contained CocoaMQTT, Starscream and
+  MqttCocoaAsyncSocket. GitHub updates failed with HTTP2 framing errors, so package
+  resolution was done as:
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 \
+    xcodebuild -resolvePackageDependencies ... -onlyUsePackageVersionsFromResolvedFile
+  It succeeded from the cache and checked out CocoaMQTT 2.4.2, Starscream 4.0.8,
+  MqttCocoaAsyncSocket 1.0.8. Subsequent builds used
+  -disableAutomaticPackageResolution with the resolved DerivedData.
+
+Device / signing:
+- iPhone 13 (9933C55E-D770-55AD-8866-A02EFA325B3F) is listed by devicectl as
+  "unavailable" in this round, so no new real-device install/run was possible.
+- Login keychain remains non-interactive for this SSH session
+  (`security: SecKeychainCopySettings ... User interaction is not allowed`), so a
+  signed device build was not attempted this round.
+- The operator-approved IOS-MQTT-01 / IOS-UPL-01 real-platform joint test remains
+  NOT EXECUTED (not retested, per the approved skip).
+
+Simulator:
+- iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7), iOS 18.6, available and booted
+  for the UI runs.

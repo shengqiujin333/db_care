@@ -1,0 +1,28 @@
+CocoaMQTT 2.4.2 publish() return contract (F2 re-check)
+========================================================
+Source: /tmp/aishouhu_localdata_dd/SourcePackages/checkouts/CocoaMQTT/Source/CocoaMQTT.swift
+Pinned package: CocoaMQTT 2.4.2 (Package.resolved), Starscream 4.0.8,
+MqttCocoaAsyncSocket 1.0.8.
+
+Signature (CocoaMQTT.swift:697):
+  @discardableResult
+  public func publish(_ topic: String, withString string: String,
+                      qos: CocoaMQTTQoS = .qos1, retained: Bool = false) -> Int
+
+Documented return (CocoaMQTT.swift, doc comment immediately above):
+  - 0 will be returned, if the message's qos is qos0
+  - 1-65535 will be returned, if the messages's qos is qos1/qos2
+  - -1 will be returned, if the messages queue is full
+
+Implementation also returns -1 for an invalid topic/QoS:
+  guard hasValidMQTTTopicName(message.topic), message.qos <= .qos2 else {
+      printError("Invalid MQTT PUBLISH topic or QoS.")
+      return -1
+  }
+
+Finding: the round-1 F2 note ("messageId < 0 is a dead comparison on UInt16")
+was INCORRECT. `publish` returns Int in CocoaMQTT 2.4.2, so the original
+`if messageId < 0` check was valid; the round-2 change to
+`guard messageId >= 0 else` is behaviorally equivalent and not required.
+F2 is withdrawn (not a product defect). No change to the item's failure
+determination: F1 was the round-1 failure.

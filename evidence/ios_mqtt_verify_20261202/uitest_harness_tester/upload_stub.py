@@ -34,13 +34,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return
 
 
+class StubServer(socketserver.TCPServer):
+    # Consecutive test runs reuse port 18080; avoid TIME_WAIT bind failures.
+    allow_reuse_address = True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", type=int, default=200)
     parser.add_argument("--port", type=int, default=18080)
     args = parser.parse_args()
     Handler.mode = args.mode
-    with socketserver.TCPServer(("127.0.0.1", args.port), Handler) as httpd:
+    with StubServer(("127.0.0.1", args.port), Handler) as httpd:
+        print("stub listening mode=%d port=%d" % (args.mode, args.port), flush=True)
         httpd.serve_forever()
 
 

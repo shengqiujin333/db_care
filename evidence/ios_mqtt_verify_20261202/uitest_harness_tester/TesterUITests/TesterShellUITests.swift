@@ -330,4 +330,37 @@ final class TesterShellUITests: XCTestCase {
             "mqtt_terminal=\(terminal)",
         ])
     }
+
+    /// Manual guard start/stop drives the guard-state callback: starting opens the upload
+    /// gate and immediately triggers the pending row; stopping closes the gate again.
+    /// Seed mode `stopped` with a registered phone and one due pending row.
+    func testManualGuardStartTriggersUploadAndStopClosesGate() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchWithUploadStub(app)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "种子状态未进入主界面")
+        XCTAssertTrue(app.staticTexts["未启动"].waitForExistence(timeout: 20), "初始守护未停止")
+        let start = app.buttons["启动"]
+        XCTAssertTrue(start.exists, "缺少启动按钮")
+        start.tap()
+        XCTAssertTrue(hasLabelBeginning(app, with: "守护中"), "启动后未显示守护中")
+        Thread.sleep(forTimeInterval: 3) // allow the guard-start upload trigger to run
+        openGatewaySettings(app)
+        scrollToUploadSection(app)
+        XCTAssertTrue(app.staticTexts["HTTP 受理"].waitForExistence(timeout: 20), "启动守护后未发生上传受理")
+        XCTAssertTrue(app.staticTexts["守护中"].exists, "启动后门控不是守护中")
+        app.tabBars.buttons["首页"].tap()
+        let stop = app.buttons["停止"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 10), "缺少停止按钮")
+        stop.tap()
+        XCTAssertTrue(app.staticTexts["未启动"].waitForExistence(timeout: 10), "停止后未显示未启动")
+        openGatewaySettings(app)
+        scrollToUploadSection(app)
+        XCTAssertTrue(app.staticTexts["守护未启动"].waitForExistence(timeout: 20), "停止后门控未显示守护未启动")
+        shot("UG4_manual_stop_gate_closed")
+        attachHierarchy(app, "hierarchy_manual_stop_gate_closed")
+        attachSummary([
+            "started_and_uploaded=true",
+            "stopped_gate=守护未启动",
+        ])
+    }
 }

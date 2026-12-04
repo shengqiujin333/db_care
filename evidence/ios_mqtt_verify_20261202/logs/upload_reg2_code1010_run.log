@@ -1,0 +1,25 @@
+=== fresh install ===
+Monitoring boot status for iPhone 16 Pro (99E3934E-56AC-4B55-B468-EAD0E9ED2DA7).
+Device already booted, nothing to do.
+
+=== seed app state directly (mode=1010, no pre-launch) ===
+container=/Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/7A0302A2-C592-4744-8FB4-5CC860965487
+prefs_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/7A0302A2-C592-4744-8FB4-5CC860965487/Library/Preferences/com.jinyuni.aishouhu.plist mode 1010
+finish_guard_time 2000-01-01 00:00:00 measure_state starting phone_set True
+db_seeded /Users/mac/Library/Developer/CoreSimulator/Devices/99E3934E-56AC-4B55-B468-EAD0E9ED2DA7/data/Containers/Data/Application/7A0302A2-C592-4744-8FB4-5CC860965487/Library/Application Support/AiShouHu/bwtemperature_database1.sqlite user_version 3 pending_rows 1
+=== start local stub mode=200 ===
+stub_pid=92019 ready=1
+=== run testSubscriptionOnlyCodeSkipsBlePolling (tag=reg1010) ===
+UPLOAD_UITEST_EXIT=0
+Test Case '-[TesterUITests.TesterShellUITests testSubscriptionOnlyCodeSkipsBlePolling]' started.
+DEVSUMMARY ble_polling_skip=true
+DEVSUMMARY skip_label=平台编码以 1010 开头：仅 MQTT 订阅，不启动 BLE 轮询
+DEVSUMMARY mqtt_terminal=认证失败
+Test Case '-[TesterUITests.TesterShellUITests testSubscriptionOnlyCodeSkipsBlePolling]' passed (18.359 seconds).
+** TEST SUCCEEDED **
+/private/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh: line 60: 92019 Terminated: 15          python3 "$HARNESS/upload_stub.py" --mode "$MODE" --port 18080 > /tmp/upload_stub_server.log 2>&1  (wd: ~)
+=== stub requests ===
+NO_STUB_REQUESTS
+=== outbox after test ===
+1
+01020304|1700000000|0|0

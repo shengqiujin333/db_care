@@ -1,0 +1,307 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/mqtt_sim_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testMqttTlsAndConnAckPlaceholder" -resultBundlePath /tmp/mqtt_sim_result.xcresult
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/mqtt_sim_result.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 1c1043116709a2a1d3ac4bce627e83d3
+Build description path: /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/XCBuildData/1c1043116709a2a1d3ac4bce627e83d3.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+
+ProcessInfoPlistFile /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CopySwiftLibs /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-03 22:44:06.994621+0800 TesterUITests-Runner[92403:3024984] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-03 22:44:08.458.
+Test Suite 'TesterUITests.xctest' started at 2026-12-03 22:44:08.459.
+Test Suite 'TesterShellUITests' started at 2026-12-03 22:44:08.460.
+Test Case '-[TesterUITests.TesterShellUITests testMqttTlsAndConnAckPlaceholder]' started.
+    t =     0.00s Start Test at 2026-12-03 22:44:08.462
+    t =     0.15s Set Up
+    t =     0.17s Open com.jinyuni.aishouhu
+    t =     0.17s     Launch com.jinyuni.aishouhu
+    t =     0.58s         Setting up automation session
+    t =     2.91s         Wait for com.jinyuni.aishouhu to idle
+    t =     5.06s Waiting 30.0s for "同意并继续" Button to exist
+    t =     6.08s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     6.08s         Checking existence of `"同意并继续" Button`
+    t =     6.19s Tap "同意并继续" Button
+    t =     6.19s     Wait for com.jinyuni.aishouhu to idle
+    t =     6.20s     Find the "同意并继续" Button
+    t =     6.24s     Check for interrupting elements affecting "同意并继续" Button
+    t =     6.29s     Synthesize event
+    t =     6.65s     Wait for com.jinyuni.aishouhu to idle
+    t =     7.03s Checking existence of `Alert (First Match)`
+    t =     7.37s Checking existence of `"允许" Button`
+    t =     7.70s Tap "允许" Button
+    t =     7.70s     Wait for com.apple.springboard to idle
+    t =     7.72s     Find the "允许" Button
+    t =     7.85s     Check for interrupting elements affecting "允许" Button
+    t =     7.97s     Synthesize event
+    t =     8.33s     Wait for com.apple.springboard to idle
+    t =     9.17s Checking existence of `Alert (First Match)`
+    t =     9.79s Checking existence of `Alert (First Match)`
+    t =    10.40s Checking existence of `Alert (First Match)`
+    t =    10.92s Checking existence of `Alert (First Match)`
+    t =    11.19s Waiting 30.0s for "首页" Button to exist
+    t =    12.19s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =    12.19s         Checking existence of `"首页" Button`
+    t =    12.26s Tap "首页" Button
+    t =    12.26s     Wait for com.jinyuni.aishouhu to idle
+    t =    12.27s     Find the "首页" Button
+    t =    12.32s     Check for interrupting elements affecting "house.fill" Button
+    t =    12.37s     Synthesize event
+    t =    12.70s     Wait for com.jinyuni.aishouhu to idle
+    t =    12.71s Waiting 10.0s for "爱守护" NavigationBar to exist
+    t =    13.74s     Checking `Expect predicate `existsNoRetry == 1` for object "爱守护" NavigationBar`
+    t =    13.74s         Checking existence of `"爱守护" NavigationBar`
+    t =    13.78s Checking existence of `"网关与上传设置" Button`
+    t =    13.82s Find the "网关与上传设置" Button
+    t =    13.90s Tap "网关与上传设置" Button
+    t =    13.90s     Wait for com.jinyuni.aishouhu to idle
+    t =    13.91s     Find the "网关与上传设置" Button
+    t =    13.96s     Check for interrupting elements affecting "网关与上传设置" Button
+    t =    14.01s     Synthesize event
+    t =    14.37s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.61s Waiting 10.0s for "网关与上传设置" NavigationBar to exist
+    t =    15.64s     Checking `Expect predicate `existsNoRetry == 1` for object "网关与上传设置" NavigationBar`
+    t =    15.64s         Checking existence of `"网关与上传设置" NavigationBar`
+    t =    15.86s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    15.86s     Wait for com.jinyuni.aishouhu to idle
+    t =    15.91s     Find the Application 'com.jinyuni.aishouhu'
+    t =    16.04s     Check for interrupting elements affecting "爱守护" Application
+    t =    16.15s     Synthesize event
+    t =    16.61s     Wait for com.jinyuni.aishouhu to idle
+    t =    17.73s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    17.73s     Wait for com.jinyuni.aishouhu to idle
+    t =    17.74s     Find the Application 'com.jinyuni.aishouhu'
+    t =    17.88s     Check for interrupting elements affecting "爱守护" Application
+    t =    17.99s     Synthesize event
+    t =    18.46s     Wait for com.jinyuni.aishouhu to idle
+    t =    19.31s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    19.31s     Wait for com.jinyuni.aishouhu to idle
+    t =    19.32s     Find the Application 'com.jinyuni.aishouhu'
+    t =    19.44s     Check for interrupting elements affecting "爱守护" Application
+    t =    19.54s     Synthesize event
+    t =    20.01s     Wait for com.jinyuni.aishouhu to idle
+    t =    20.91s Checking existence of `"未配置" StaticText`
+    t =    21.26s Added attachment named 'M1_mqtt_initial'
+    t =    21.26s Requesting snapshot of accessibility hierarchy for app with pid 92409
+    t =    22.66s Requesting snapshot of accessibility hierarchy for app with pid 92409
+    t =    22.87s Added attachment named 'hierarchy_mqtt_initial'
+    t =    22.87s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    22.87s     Wait for com.jinyuni.aishouhu to idle
+    t =    22.88s     Find the Application 'com.jinyuni.aishouhu'
+    t =    23.00s     Check for interrupting elements affecting "爱守护" Application
+    t =    23.10s     Synthesize event
+    t =    23.57s     Wait for com.jinyuni.aishouhu to idle
+    t =    24.68s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    24.68s     Wait for com.jinyuni.aishouhu to idle
+    t =    24.69s     Find the Application 'com.jinyuni.aishouhu'
+    t =    24.85s     Check for interrupting elements affecting "爱守护" Application
+    t =    24.96s     Synthesize event
+    t =    25.43s     Wait for com.jinyuni.aishouhu to idle
+    t =    26.28s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    26.28s     Wait for com.jinyuni.aishouhu to idle
+    t =    26.29s     Find the Application 'com.jinyuni.aishouhu'
+    t =    26.43s     Check for interrupting elements affecting "爱守护" Application
+    t =    26.55s     Synthesize event
+    t =    27.04s     Wait for com.jinyuni.aishouhu to idle
+    t =    27.93s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    27.93s     Wait for com.jinyuni.aishouhu to idle
+    t =    27.94s     Find the Application 'com.jinyuni.aishouhu'
+    t =    28.05s     Check for interrupting elements affecting "爱守护" Application
+    t =    28.18s     Synthesize event
+    t =    28.69s     Wait for com.jinyuni.aishouhu to idle
+    t =    29.54s Waiting 10.0s for "网关编码（12 位）" TextField to exist
+    t =    30.58s     Checking `Expect predicate `existsNoRetry == 1` for object "网关编码（12 位）" TextField`
+    t =    30.58s         Checking existence of `"网关编码（12 位）" TextField`
+    t =    30.71s Tap "网关编码（12 位）" TextField
+    t =    30.71s     Wait for com.jinyuni.aishouhu to idle
+    t =    30.72s     Find the "网关编码（12 位）" TextField
+    t =    30.89s     Check for interrupting elements affecting "网关编码（12 位）" TextField
+    t =    31.02s     Synthesize event
+    t =    31.36s     Wait for com.jinyuni.aishouhu to idle
+    t =    32.44s Type '000000000001' into "网关编码（12 位）" TextField
+    t =    32.44s     Wait for com.jinyuni.aishouhu to idle
+    t =    32.77s     Find the "网关编码（12 位）" TextField
+    t =    33.24s     Check for interrupting elements affecting "网关编码（12 位）" TextField
+    t =    33.43s     Synthesize event
+    t =    33.85s     Wait for com.jinyuni.aishouhu to idle
+    t =    33.95s Checking existence of `"网关身份" Button`
+    t =    34.16s Checking existence of `"网关身份" StaticText`
+    t =    34.33s Find the "网关身份" StaticText
+    t =    34.55s Tap "网关身份" StaticText
+    t =    34.55s     Wait for com.jinyuni.aishouhu to idle
+    t =    34.56s     Find the "网关身份" StaticText
+    t =    34.80s     Check for interrupting elements affecting "网关身份" StaticText
+    t =    34.96s     Synthesize event
+    t =    35.33s     Wait for com.jinyuni.aishouhu to idle
+    t =    35.87s Checking existence of `"保存网关编码" Button`
+    t =    36.14s Find the "保存网关编码" Button
+    t =    36.34s Tap "保存网关编码" Button
+    t =    36.34s     Wait for com.jinyuni.aishouhu to idle
+    t =    36.35s     Find the "保存网关编码" Button
+    t =    36.47s     Check for interrupting elements affecting "保存网关编码" Button
+    t =    36.60s     Synthesize event
+    t =    36.94s     Wait for com.jinyuni.aishouhu to idle
+    t =    38.14s Checking existence of `StaticText (First Match)`
+    t =    38.45s Find the StaticText (First Match)
+    t =    38.80s Get number of matches for: Descendants matching type Keyboard
+    t =    38.93s Checking existence of `"MQTT" StaticText`
+    t =    39.07s Checking existence of `"已联网" StaticText`
+    t =    39.22s Checking existence of `"断网" StaticText`
+    t =    39.32s Checking existence of `"认证失败" StaticText`
+    t =    39.44s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    39.44s     Wait for com.jinyuni.aishouhu to idle
+    t =    39.45s     Find the Application 'com.jinyuni.aishouhu'
+    t =    39.54s     Check for interrupting elements affecting "爱守护" Application
+    t =    39.67s     Synthesize event
+    t =    40.17s     Wait for com.jinyuni.aishouhu to idle
+    t =    42.61s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    42.61s     Wait for com.jinyuni.aishouhu to idle
+    t =    42.62s     Find the Application 'com.jinyuni.aishouhu'
+    t =    42.80s     Check for interrupting elements affecting "爱守护" Application
+    t =    42.96s     Synthesize event
+    t =    43.47s     Wait for com.jinyuni.aishouhu to idle
+    t =    44.52s Added attachment named 'M2_mqtt_terminal'
+    t =    44.52s Requesting snapshot of accessibility hierarchy for app with pid 92409
+    t =    46.04s Requesting snapshot of accessibility hierarchy for app with pid 92409
+    t =    46.28s Added attachment named 'hierarchy_mqtt_terminal'
+    t =    46.29s Checking existence of `StaticText (First Match)`
+    t =    46.59s Find the StaticText (First Match)
+    t =    46.93s Checking existence of `StaticText (First Match)`
+    t =    47.36s Checking existence of `StaticText (First Match)`
+    t =    47.84s Checking existence of `StaticText (First Match)`
+    t =    48.27s Find the StaticText (First Match)
+    t =    48.67s Checking existence of `"connack" StaticText`
+    t =    48.80s Checking existence of `"tls" StaticText`
+    t =    48.91s Checking existence of `"socket" StaticText`
+    t =    49.05s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    49.05s     Wait for com.jinyuni.aishouhu to idle
+    t =    49.06s     Find the Application 'com.jinyuni.aishouhu'
+    t =    49.17s     Check for interrupting elements affecting "爱守护" Application
+    t =    49.28s     Synthesize event
+    t =    49.75s     Wait for com.jinyuni.aishouhu to idle
+    t =    51.50s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    51.50s     Wait for com.jinyuni.aishouhu to idle
+    t =    51.52s     Find the Application 'com.jinyuni.aishouhu'
+    t =    51.68s     Check for interrupting elements affecting "爱守护" Application
+    t =    51.84s     Synthesize event
+    t =    52.35s     Wait for com.jinyuni.aishouhu to idle
+    t =    53.30s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    53.31s     Wait for com.jinyuni.aishouhu to idle
+    t =    53.32s     Find the Application 'com.jinyuni.aishouhu'
+    t =    53.42s     Check for interrupting elements affecting "爱守护" Application
+    t =    53.56s     Synthesize event
+    t =    54.03s     Wait for com.jinyuni.aishouhu to idle
+    t =    54.96s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    54.96s     Wait for com.jinyuni.aishouhu to idle
+    t =    54.97s     Find the Application 'com.jinyuni.aishouhu'
+    t =    55.06s     Check for interrupting elements affecting "爱守护" Application
+    t =    55.20s     Synthesize event
+    t =    55.68s     Wait for com.jinyuni.aishouhu to idle
+    t =    56.56s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    56.56s     Wait for com.jinyuni.aishouhu to idle
+    t =    56.57s     Find the Application 'com.jinyuni.aishouhu'
+    t =    56.66s     Check for interrupting elements affecting "爱守护" Application
+    t =    56.82s     Synthesize event
+    t =    57.32s     Wait for com.jinyuni.aishouhu to idle
+    t =    58.34s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    58.34s     Wait for com.jinyuni.aishouhu to idle
+    t =    58.35s     Find the Application 'com.jinyuni.aishouhu'
+    t =    58.46s     Check for interrupting elements affecting "爱守护" Application
+    t =    58.66s     Synthesize event
+    t =    59.15s     Wait for com.jinyuni.aishouhu to idle
+    t =    60.01s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    60.01s     Wait for com.jinyuni.aishouhu to idle
+    t =    60.03s     Find the Application 'com.jinyuni.aishouhu'
+    t =    60.15s     Check for interrupting elements affecting "爱守护" Application
+    t =    60.27s     Synthesize event
+    t =    60.75s     Wait for com.jinyuni.aishouhu to idle
+    t =    61.61s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    61.61s     Wait for com.jinyuni.aishouhu to idle
+    t =    61.62s     Find the Application 'com.jinyuni.aishouhu'
+    t =    61.72s     Check for interrupting elements affecting "爱守护" Application
+    t =    61.91s     Synthesize event
+    t =    62.39s     Wait for com.jinyuni.aishouhu to idle
+    t =    63.35s Checking existence of `"清除网关编码" Button`
+    t =    63.50s Find the "清除网关编码" Button
+    t =    63.68s Tap "清除网关编码" Button
+    t =    63.68s     Wait for com.jinyuni.aishouhu to idle
+    t =    63.69s     Find the "清除网关编码" Button
+    t =    63.90s     Check for interrupting elements affecting "清除网关编码" Button
+    t =    64.10s     Synthesize event
+    t =    64.46s     Wait for com.jinyuni.aishouhu to idle
+    t =    65.63s Checking existence of `"未配置" StaticText`
+    t =    65.97s Added attachment named 'M3_mqtt_after_clear'
+    t =    65.97s Requesting snapshot of accessibility hierarchy for app with pid 92409
+    t =    67.41s Requesting snapshot of accessibility hierarchy for app with pid 92409
+    t =    67.62s Added attachment named 'hierarchy_mqtt_after_clear'
+    t =    67.62s Added attachment named 'summary_values'
+DEVSUMMARY initial_mqtt=未配置
+DEVSUMMARY saved_message=已保存网关编码
+DEVSUMMARY terminal_mqtt=认证失败
+DEVSUMMARY detail=MQTT 认证失败（CONNACK notAuthorized）
+DEVSUMMARY detail_tls=nil
+DEVSUMMARY detail_disconnect=nil
+DEVSUMMARY connack_row=MQTT 认证失败（CONNACK notAuthorized）
+DEVSUMMARY stage_connack=connack
+DEVSUMMARY stage_tls=nil
+DEVSUMMARY stage_socket=nil
+DEVSUMMARY after_clear_mqtt=未配置
+    t =    67.63s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testMqttTlsAndConnAckPlaceholder]' passed (67.879 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-03 22:45:16.340.
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.879 (67.880) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-03 22:45:16.342.
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.879 (67.882) seconds
+Test Suite 'Selected tests' passed at 2026-12-03 22:45:16.343.
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.879 (67.885) seconds
+2026-12-03 22:45:16.703 xcodebuild[92392:3024710] [MT] IDETestOperationsObserverDebug: 74.265 elapsed -- Testing started completed.
+2026-12-03 22:45:16.703 xcodebuild[92392:3024710] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-03 22:45:16.703 xcodebuild[92392:3024710] [MT] IDETestOperationsObserverDebug: 74.265 sec, +74.265 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mqtt_sim_result.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

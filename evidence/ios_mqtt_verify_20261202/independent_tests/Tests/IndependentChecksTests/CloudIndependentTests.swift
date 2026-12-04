@@ -165,6 +165,25 @@ final class CloudIndependentTests: XCTestCase {
             MqttRouting.statusPayload(guardAction: "1.0", epochSeconds: 1_700_000_000_000),
             "1.0,1700000000000,3.1,3.1,3.1,3.1,3.1,3.1,1,1"
         )
+        // F1 regression (independent of the implementation's own test):
+        // Android publish_start_data initial value is "0"; expiry/stop is "0.0".
+        XCTAssertEqual(MqttRouting.initialGuardAction, "0")
+        XCTAssertEqual(MqttRouting.guardAction(running: true), "1.0")
+        XCTAssertEqual(MqttRouting.guardAction(running: false), "0.0")
+        XCTAssertEqual(
+            MqttRouting.statusPayload(
+                guardAction: MqttRouting.initialGuardAction,
+                epochSeconds: 1_700_000_000_000
+            ),
+            "0,1700000000000,3.1,3.1,3.1,3.1,3.1,3.1,1,1"
+        )
+        XCTAssertEqual(
+            MqttRouting.statusPayload(
+                guardAction: MqttRouting.guardAction(running: false),
+                epochSeconds: 1_700_000_000_000
+            ),
+            "0.0,1700000000000,3.1,3.1,3.1,3.1,3.1,3.1,1,1"
+        )
         XCTAssertEqual(CloudConfig.serverHost, "8.140.23.253")
         XCTAssertEqual(CloudConfig.mqttPort, 8883)
         XCTAssertEqual(CloudConfig.httpPort, 5000)

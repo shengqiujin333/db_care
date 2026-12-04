@@ -9,7 +9,7 @@ KEYCHAIN=/Users/mac/Library/Keychains/login.keychain-db
 ROOT=/tmp/aishouhu_mqtt_verify_20261202
 SRC=$ROOT/ios
 HARNESS=$ROOT/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
-DD=/tmp/aishouhu_localdata_dd
+DD=/tmp/aishouhu_retest3_dd
 APP=$DD/Build/Products/Debug-iphoneos/AiShouHu.app
 TEST=TesterUITests/TesterShellUITests/testMqttTlsAndConnAckPlaceholder
 

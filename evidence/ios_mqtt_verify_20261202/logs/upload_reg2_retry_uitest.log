@@ -1,0 +1,133 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/mqtt_sim_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testUploadManualRetryTriggersAnotherAttempt" -resultBundlePath /tmp/upload_stub_result_regretry.xcresult
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/upload_stub_result_regretry.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 038d61b9b80338232dcae19ca5f29370
+Build description path: /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/XCBuildData/038d61b9b80338232dcae19ca5f29370.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /tmp/mqtt_sim_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
+
+ProcessInfoPlistFile /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CopySwiftLibs /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_mqtt_verify_20261202/evidence/ios_mqtt_verify_20261202/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/mqtt_sim_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/mqtt_sim_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-03 22:33:26.361564+0800 TesterUITests-Runner[91679:3009606] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-03 22:33:28.915.
+Test Suite 'TesterUITests.xctest' started at 2026-12-03 22:33:28.917.
+Test Suite 'TesterShellUITests' started at 2026-12-03 22:33:28.918.
+Test Case '-[TesterUITests.TesterShellUITests testUploadManualRetryTriggersAnotherAttempt]' started.
+    t =     0.00s Start Test at 2026-12-03 22:33:28.921
+    t =     0.13s Set Up
+    t =     0.16s Open com.jinyuni.aishouhu
+    t =     0.16s     Launch com.jinyuni.aishouhu
+    t =     0.47s         Setting up automation session
+    t =     3.74s         Wait for com.jinyuni.aishouhu to idle
+    t =     6.17s Waiting 30.0s for "首页" Button to exist
+    t =     7.19s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =     7.20s         Checking existence of `"首页" Button`
+    t =     7.33s Tap "首页" Button
+    t =     7.33s     Wait for com.jinyuni.aishouhu to idle
+    t =     7.34s     Find the "首页" Button
+    t =     7.40s     Check for interrupting elements affecting "首页" Button
+    t =     7.48s     Synthesize event
+    t =     7.82s     Wait for com.jinyuni.aishouhu to idle
+    t =     7.83s Waiting 10.0s for "爱守护" NavigationBar to exist
+    t =     8.86s     Checking `Expect predicate `existsNoRetry == 1` for object "爱守护" NavigationBar`
+    t =     8.86s         Checking existence of `"爱守护" NavigationBar`
+    t =     8.90s Checking existence of `"网关与上传设置" Button`
+    t =     8.94s Find the "网关与上传设置" Button
+    t =     9.01s Tap "网关与上传设置" Button
+    t =     9.01s     Wait for com.jinyuni.aishouhu to idle
+    t =     9.02s     Find the "网关与上传设置" Button
+    t =     9.07s     Check for interrupting elements affecting "网关与上传设置" Button
+    t =     9.13s     Synthesize event
+    t =     9.47s     Wait for com.jinyuni.aishouhu to idle
+    t =     9.78s Waiting 10.0s for "网关与上传设置" NavigationBar to exist
+    t =    10.80s     Checking `Expect predicate `existsNoRetry == 1` for object "网关与上传设置" NavigationBar`
+    t =    10.80s         Checking existence of `"网关与上传设置" NavigationBar`
+    t =    10.98s Checking existence of `"云上传" StaticText`
+    t =    11.14s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    11.14s     Wait for com.jinyuni.aishouhu to idle
+    t =    11.17s     Find the Application 'com.jinyuni.aishouhu'
+    t =    11.27s     Check for interrupting elements affecting "爱守护" Application
+    t =    11.39s     Synthesize event
+    t =    11.88s     Wait for com.jinyuni.aishouhu to idle
+    t =    13.10s Checking existence of `"云上传" StaticText`
+    t =    13.26s Waiting 30.0s for "已被拒绝（认证/权限）" StaticText to exist
+    t =    14.29s     Checking `Expect predicate `existsNoRetry == 1` for object "已被拒绝（认证/权限）" StaticText`
+    t =    14.29s         Checking existence of `"已被拒绝（认证/权限）" StaticText`
+    t =    14.40s Checking existence of `"重试上传" Button`
+    t =    14.54s Checking existence of `"1" StaticText`
+    t =    14.65s Tap "重试上传" Button
+    t =    14.65s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.66s     Find the "重试上传" Button
+    t =    14.77s     Check for interrupting elements affecting "重试上传" Button
+    t =    14.89s     Synthesize event
+    t =    15.25s     Wait for com.jinyuni.aishouhu to idle
+    t =    19.35s Checking existence of `"已被拒绝（认证/权限）" StaticText`
+    t =    19.48s Checking existence of `"重试上传" Button`
+    t =    19.60s Checking existence of `"1" StaticText`
+    t =    19.92s Added attachment named 'U401_after_manual_retry'
+    t =    19.93s Requesting snapshot of accessibility hierarchy for app with pid 91686
+    t =    21.50s Requesting snapshot of accessibility hierarchy for app with pid 91686
+    t =    21.78s Added attachment named 'hierarchy_upload_after_manual_retry'
+    t =    21.78s Added attachment named 'summary_values'
+DEVSUMMARY manual_retry_tapped=true
+DEVSUMMARY pending_one_before=true
+DEVSUMMARY rejected_after_retry=true
+DEVSUMMARY retry_button_after=true
+    t =    21.79s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testUploadManualRetryTriggersAnotherAttempt]' passed (22.050 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-03 22:33:50.970.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.050 (22.052) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-03 22:33:50.972.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.050 (22.054) seconds
+Test Suite 'Selected tests' passed at 2026-12-03 22:33:50.973.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.050 (22.058) seconds
+2026-12-03 22:33:51.311 xcodebuild[91667:3009298] [MT] IDETestOperationsObserverDebug: 29.303 elapsed -- Testing started completed.
+2026-12-03 22:33:51.311 xcodebuild[91667:3009298] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-03 22:33:51.311 xcodebuild[91667:3009298] [MT] IDETestOperationsObserverDebug: 29.303 sec, +29.303 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/upload_stub_result_regretry.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
