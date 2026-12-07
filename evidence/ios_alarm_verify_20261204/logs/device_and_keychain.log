@@ -1,0 +1,25 @@
+Real-device / signing environment for the alarm item
+=====================================================
+Mac: 192.168.0.100 (verified MacdeMacBook-Pro.local; macOS 15.5, Xcode 16.4).
+iPhone 13: 9933C55E-D770-55AD-8866-A02EFA325B3F
+  - devicectl state: available (paired)
+  - installed app: com.jinyuni.aishouhu version 1.9 build 10
+  - launch via `xcrun devicectl device process launch` exit 0;
+    process visible afterwards (device_app_launch.log).
+  - The installed build's exact source commit was NOT independently proven:
+    the non-interactive SSH session cannot unlock the login keychain
+    (`security: SecKeychainCopySettings ... User interaction is not allowed`),
+    so no new signed build/install of 3fb4b8e was performed.
+  - No controlled reading input (I-TEST / integration-fixture) is available;
+    the real gateway's power/wireless/pairing is not verified. Therefore no
+    real DROP/THRESHOLD/EMERGENCY alarm could be produced on the device.
+
+Consequences (recorded as NOT EXECUTED, not as PASS):
+  - real-device alarm banner/card display, stop button, any-tap silence,
+    notification action, countdown-expiry silence, same-value non-recurrence;
+  - front/background audio/vibration latency, lock-screen/DND matrix;
+  - notification-permission-denied real-device path;
+  - controlled-input DROP/EMERGENCY/new-episode subitems (pending I-TEST).
+
+The previously approved IOS-MQTT-01 / IOS-UPL-01 deferral is unchanged and is
+not re-tested here.

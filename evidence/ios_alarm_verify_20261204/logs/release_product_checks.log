@@ -1,0 +1,35 @@
+Alarm product checks on the built app (Debug simulator / Debug device / Release)
+=============================================================================
+Source: commit 3fb4b8e, 129-file match with the Mac tree.
+
+Builds (DerivedData /tmp/aishouhu_retest3_dd, packages resolved from the
+Package.resolved pins):
+  Debug simulator: ** BUILD SUCCEEDED **
+  Debug generic iOS (unsigned): ** BUILD SUCCEEDED **
+  Release generic iOS (unsigned): ** BUILD SUCCEEDED **
+
+Debug simulator app bundle:
+  alarm.wav present, 44144 bytes,
+  SHA-256 c50c8382702feafd3738b8bbc4e56be9359dbc9d9c6add0a773267b39a9b8510
+  AiShouHu.debug.dylib contains: AlarmController, AlarmSilenceController,
+  AlarmEpisodeTracker, WindowTapSilencer, ReadingProcessingPipeline,
+  alarm.wav, stop_alarm.
+
+Release product scan (bytes occurrence count over the whole .app):
+  IOS-UPLOAD-BASE-URL 0
+  IOS_TEST_FIXTURE 0
+  IOS-H-READING 0
+  IOS-H-FRAME 0
+  127.0.0.1:18080 0
+  alarm.wav present, 44144 bytes
+  alarm symbols present in the Release app bundle.
+
+Debug product scan:
+  IOS-UPLOAD-BASE-URL 1 (DEBUG-only branch, as expected)
+  other test/fixture strings 0
+  alarm.wav present, 44144 bytes
+
+Info.plist:
+  No critical-alert entitlement/usage; UIBackgroundModes present from the
+  scaffold (bluetooth-central/audio/fetch/processing). The alarm feature does
+  not declare critical alerts.

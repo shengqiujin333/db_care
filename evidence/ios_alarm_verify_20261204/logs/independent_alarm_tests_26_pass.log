@@ -1,0 +1,89 @@
+[0/1] Planning build
+Building for debugging...
+[0/3] Write sources
+[1/3] Write swift-version--58304C5D6DBC2206.txt
+[3/5] Emitting module IndependentAlarmChecksTests
+[4/5] Compiling IndependentAlarmChecksTests AlarmIndependentTests.swift
+/private/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_alarm_verify_20261204/independent_tests/Tests/IndependentAlarmChecksTests/AlarmIndependentTests.swift:489:13: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+487 |         func enqueueUpload(deviceId: String, timeSeconds: Int64, temperature: Double, humidity: Double) {
+488 |             enter("enqueueUpload")
+489 |             defer { leave() }
+    |             `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+490 |         }
+491 |         func setCardReading(deviceId: String, timeSeconds: Int64, temperature: Double, humidity: Double) {
+
+/private/tmp/aishouhu_mqtt_verify_20261202/evidence/ios_alarm_verify_20261204/independent_tests/Tests/IndependentAlarmChecksTests/AlarmIndependentTests.swift:493:13: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+491 |         func setCardReading(deviceId: String, timeSeconds: Int64, temperature: Double, humidity: Double) {
+492 |             enter("cardReading")
+493 |             defer { leave() }
+    |             `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+494 |         }
+495 |         func episodeState(deviceId: String, nowMilliseconds: Int64) -> AlarmEpisodeTracker.State? {
+[4/6] Write Objects.LinkFileList
+[5/6] Linking IOSAlarmIndependentChecksPackageTests
+Build complete! (7.24s)
+Test Suite 'All tests' started at 2026-12-07 22:35:15.556.
+Test Suite 'IOSAlarmIndependentChecksPackageTests.xctest' started at 2026-12-07 22:35:15.559.
+Test Suite 'AlarmIndependentTests' started at 2026-12-07 22:35:15.559.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testDropRequiresBothStrictAndFallsThroughWindows]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testDropRequiresBothStrictAndFallsThroughWindows]' passed (0.002 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testDropWindowExactBoundsAndLatestSample]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testDropWindowExactBoundsAndLatestSample]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEmergencyStrictBoundaryAndSwitchIndependence]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEmergencyStrictBoundaryAndSwitchIndependence]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisode24HourExpiry]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisode24HourExpiry]' passed (0.000 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeEncodingDecodingAndCorruption]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeEncodingDecodingAndCorruption]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeFirstFireSameKeyAndKeyChanges]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeFirstFireSameKeyAndKeyChanges]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeFloorBoundaries]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeFloorBoundaries]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeGuardOffDoesNotConsumeAndLaterFires]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeGuardOffDoesNotConsumeAndLaterFires]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeNoneClearsPreservesFloorAndEmergencyIsIgnored]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeNoneClearsPreservesFloorAndEmergencyIsIgnored]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeStoreClearPreservesFloor]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeStoreClearPreservesFloor]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeStoreNineDeviceCapPrunesOldest]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeStoreNineDeviceCapPrunesOldest]' passed (0.009 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeStoreSaveLoadExpiryAndCorruption]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testEpisodeStoreSaveLoadExpiryAndCorruption]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testNonFiniteValuesDoNotFabricateAlarms]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testNonFiniteValuesDoNotFabricateAlarms]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testNotificationContentRules]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testNotificationContentRules]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testOutcomeMessagesSeverityAndEventWrites]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testOutcomeMessagesSeverityAndEventWrites]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineConcurrencySerialized]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineConcurrencySerialized]' passed (0.005 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineGuardOffAndEmergency]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineGuardOffAndEmergency]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineNormalAndInvalidInputs]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineNormalAndInvalidInputs]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineOrderAndBaselineBeforeStore]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineOrderAndBaselineBeforeStore]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineSwitchesOffAndAllFailRetry]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testPipelineSwitchesOffAndAllFailRetry]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testQuantizeX10FiniteAndNegative]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testQuantizeX10FiniteAndNegative]' passed (0.000 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testSilenceFireSwitchSemanticsAndFailure]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testSilenceFireSwitchSemanticsAndFailure]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testSilenceNoOpAndDiscard]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testSilenceNoOpAndDiscard]' passed (0.004 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testSilenceNotificationOnlyAndIdempotency]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testSilenceNotificationOnlyAndIdempotency]' passed (0.001 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testThresholdOverridesDropAndDisabledSwitches]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testThresholdOverridesDropAndDisabledSwitches]' passed (0.000 seconds).
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testThresholdStrictEqualityAndBothSides]' started.
+Test Case '-[IndependentAlarmChecksTests.AlarmIndependentTests testThresholdStrictEqualityAndBothSides]' passed (0.001 seconds).
+Test Suite 'AlarmIndependentTests' passed at 2026-12-07 22:35:15.595.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.033 (0.036) seconds
+Test Suite 'IOSAlarmIndependentChecksPackageTests.xctest' passed at 2026-12-07 22:35:15.595.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.033 (0.036) seconds
+Test Suite 'All tests' passed at 2026-12-07 22:35:15.595.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.033 (0.039) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: x86_64-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.

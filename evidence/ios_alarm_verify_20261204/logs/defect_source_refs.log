@@ -1,0 +1,146 @@
+== D1 notification always reports success ==
+-- ios/AiShouHu/Platform/Alarm/AlarmController.swift:74-93 --
+  74      /// 同设备重复报警使用同一 identifier（更新同一条）。
+  75      /// 前台由 delegate 只展示横幅/列表，避免与 App 内循环音重复；后台按系统策略播放提示音。
+  76      func postNotification(_ content: AlarmNotificationContent) -> Bool {
+  77          let notification = UNMutableNotificationContent()
+  78          notification.title = content.title
+  79          notification.body = content.body
+  80          notification.categoryIdentifier = content.categoryIdentifier
+  81          notification.sound = .default
+  82          let request = UNNotificationRequest(
+  83              identifier: content.identifier,
+  84              content: notification,
+  85              trigger: nil
+  86          )
+  87          UNUserNotificationCenter.current().add(request) { error in
+  88              if let error = error {
+  89                  AppLog.alarm.error("alarm notification add failed code=\((error as NSError).code)")
+  90              }
+  91          }
+  92          return true
+  93      }
+
+== D2 audio missing-resource fallback ==
+-- ios/AiShouHu/Platform/Alarm/AlarmController.swift:18-44 --
+  18      func startAudio() -> Bool {
+  19          if let player = player, player.isPlaying {
+  20              return true
+  21          }
+  22          guard let url = Bundle.main.url(forResource: SystemAlarmSideEffectPort.soundResourceName, withExtension: "wav") else {
+  23              AppLog.alarm.error("alarm.wav missing from bundle")
+  24              return false
+  25          }
+  26          do {
+  27              let session = AVAudioSession.sharedInstance()
+  28              try session.setCategory(.playback, mode: .default, options: [.duckOthers])
+  29              try session.setActive(true)
+  30              sessionConfigured = true
+  31              let player = try AVAudioPlayer(contentsOf: url)
+  32              player.numberOfLoops = -1
+  33              player.volume = 1.0
+  34              guard player.prepareToPlay(), player.play() else {
+  35                  AppLog.alarm.error("alarm audio failed to start")
+  36                  return false
+  37              }
+  38              self.player = player
+  39              return true
+  40          } catch {
+  41              AppLog.alarm.error("alarm audio session failed code=\((error as NSError).code)")
+  42              return false
+  43          }
+  44      }
+
+== D3 notification response only silences ==
+-- ios/AiShouHu/Platform/Alarm/AlarmController.swift:198-206 --
+ 198      /// 点击通知（含“停止报警”动作）打开 App 并静音；不删除历史。
+ 199      func userNotificationCenter(
+ 200          _ center: UNUserNotificationCenter,
+ 201          didReceive response: UNNotificationResponse,
+ 202          withCompletionHandler completionHandler: @escaping () -> Void
+ 203      ) {
+ 204          silence(.notificationAction)
+ 205          completionHandler()
+ 206      }
+
+== D3 MainTabView has no selection binding ==
+-- ios/AiShouHu/App/MainTabView.swift:1-32 --
+   1  import SwiftUI
+   2  
+   3  /// 三页签壳：首页 / 设定 / 我的（与 Android BottomNavigationView 对齐）。
+   4  struct MainTabView: View {
+   5      var body: some View {
+   6          TabView {
+   7              NavigationView {
+   8                  HomeView()
+   9              }
+  10              .navigationViewStyle(StackNavigationViewStyle())
+  11              .tabItem {
+  12                  Label("首页", systemImage: "house.fill")
+  13              }
+  14  
+  15              NavigationView {
+  16                  SettingsView()
+  17              }
+  18              .navigationViewStyle(StackNavigationViewStyle())
+  19              .tabItem {
+  20                  Label("设定", systemImage: "slider.horizontal.3")
+  21              }
+  22  
+  23              NavigationView {
+  24                  ProfileView()
+  25              }
+  26              .navigationViewStyle(StackNavigationViewStyle())
+  27              .tabItem {
+  28                  Label("我的", systemImage: "person.crop.circle")
+  29              }
+  30          }
+  31          .accentColor(BrandPalette.primary)
+  32      }
+
+== D4 guard stop order ==
+-- ios/AiShouHu/Features/Home/HomeView.swift:178-191 --
+ 178      }
+ 179  
+ 180      private func toggleGuard() {
+ 181          if appState.localData.guardStatus.isRunning {
+ 182              appState.localData.stopGuard(now: now)
+ 183              guardNotice = nil
+ 184          } else if appState.localData.startGuard(now: now) {
+ 185              guardNotice = nil
+ 186              // 启动守护立即读一轮（不等 180 s 节拍）。
+ 187              appState.gateway.noteGuardStarted()
+ 188          } else {
+ 189              guardNotice = "守护时长无效：请在「设定」页填写 0 到 100 的数字。"
+ 190          }
+ 191      }
+
+== D4 stopGuard callback order ==
+-- ios/AiShouHu/Platform/Storage/LocalDataStore.swift:225-235 --
+ 225      /// 停止守护：`measure_state=starting` + `finish_guard_time=now`。
+ 226      func stopGuard(now: Date = Date()) {
+ 227          let wasRunning = guardStatus.isRunning
+ 228          applyStop(at: now)
+ 229          guardStatus = .stopped
+ 230          clearAlarmEpisodes(now: now)
+ 231          if wasRunning {
+ 232              onGuardStateChanged?(false)
+ 233          }
+ 234          AppLog.storage.info("guard stopped")
+ 235      }
+
+== D4 silence from guard state change ==
+-- ios/AiShouHu/App/AppState.swift:214-225 --
+ 214      }
+ 215  
+ 216      /// 守护状态变化：镜像 Android 的 guardaction 与上传门控；
+ 217      /// 守护停止/到期统一走静音入口（不撤回通知、不删除报警记录）。
+ 218      func guardStateChanged(running: Bool) {
+ 219          mqtt.noteGuardAction(MqttRouting.guardAction(running: running))
+ 220          if running {
+ 221              upload.trigger()
+ 222          } else {
+ 223              alarms.silence(.guardStopped)
+ 224          }
+ 225      }
+
