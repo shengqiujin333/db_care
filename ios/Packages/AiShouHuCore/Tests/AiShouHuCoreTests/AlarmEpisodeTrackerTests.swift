@@ -170,5 +170,9 @@ final class AlarmEpisodeTrackerTests: XCTestCase {
         XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(23.15), 232)
         XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(-0.5), -5)
         XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(0), 0)
+        // Kotlin roundToInt 语义：半值向 +∞（Swift 默认远离 0 在负半值上不同）。
+        XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(-0.15), -1)
+        XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(0.15), 2)
+        XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(-1.5), -15)
     }
 }

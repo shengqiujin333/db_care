@@ -2,8 +2,10 @@ import SwiftUI
 
 /// 三页签壳：首页 / 设定 / 我的（与 Android BottomNavigationView 对齐）。
 struct MainTabView: View {
+    @EnvironmentObject private var appState: AppState
+
     var body: some View {
-        TabView {
+        TabView(selection: $appState.selectedTab) {
             NavigationView {
                 HomeView()
             }
@@ -11,6 +13,7 @@ struct MainTabView: View {
             .tabItem {
                 Label("首页", systemImage: "house.fill")
             }
+            .tag(0)
 
             NavigationView {
                 SettingsView()
@@ -19,6 +22,7 @@ struct MainTabView: View {
             .tabItem {
                 Label("设定", systemImage: "slider.horizontal.3")
             }
+            .tag(1)
 
             NavigationView {
                 ProfileView()
@@ -27,6 +31,7 @@ struct MainTabView: View {
             .tabItem {
                 Label("我的", systemImage: "person.crop.circle")
             }
+            .tag(2)
         }
         .accentColor(BrandPalette.primary)
     }

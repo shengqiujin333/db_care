@@ -14,6 +14,8 @@ final class AppState: ObservableObject {
     @Published private(set) var isPrivacyAccepted: Bool
     @Published private(set) var privacyConsent: PrivacyConsentState
     @Published private(set) var permissions = PermissionSnapshot()
+    /// 当前页签（0=首页/卡片墙，1=设定，2=我的）；通知点击时切回首页。
+    @Published var selectedTab: Int = 0
 
     let preferences: PreferencesStore
     let localData: LocalDataStore
@@ -155,6 +157,11 @@ final class AppState: ObservableObject {
 
         permissionCoordinator.onChange = { [weak self] snapshot in
             self?.permissions = snapshot
+        }
+
+        // 通知点击路由必须在全部存储属性初始化后接线（避免 init 未完成捕获 self）。
+        alarms.onNotificationOpened = { [weak self] in
+            self?.selectedTab = 0
         }
     }
 

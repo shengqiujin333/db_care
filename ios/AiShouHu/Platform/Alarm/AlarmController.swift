@@ -9,6 +9,7 @@ import UserNotifications
 /// 锁屏/后台/勿扰下不承诺必响；不声明 critical alert，也不撤回已投递通知。
 final class SystemAlarmSideEffectPort: NSObject, AlarmSideEffectPort {
     private var player: AVAudioPlayer?
+    private var fallbackSoundTimer: Timer?
     private var vibrationTimer: Timer?
     private var sessionConfigured = false
 
@@ -20,8 +21,8 @@ final class SystemAlarmSideEffectPort: NSObject, AlarmSideEffectPort {
             return true
         }
         guard let url = Bundle.main.url(forResource: SystemAlarmSideEffectPort.soundResourceName, withExtension: "wav") else {
-            AppLog.alarm.error("alarm.wav missing from bundle")
-            return false
+            // 资源缺失时降级为系统提示音并记录；仍返回是否成功启动。
+            return startFallbackSystemSound()
         }
         do {
             let session = AVAudioSession.sharedInstance()
@@ -46,10 +47,26 @@ final class SystemAlarmSideEffectPort: NSObject, AlarmSideEffectPort {
     func stopAudio() {
         player?.stop()
         player = nil
+        fallbackSoundTimer?.invalidate()
+        fallbackSoundTimer = nil
         if sessionConfigured {
             try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
             sessionConfigured = false
         }
+    }
+
+    /// 随包报警音不可用时的降级：系统提示音（1005）循环，直到静音。
+    /// 系统提示音无法被程序停止，只能取消后续重放；返回 true 表示已启动降级音频。
+    private func startFallbackSystemSound() -> Bool {
+        guard fallbackSoundTimer == nil else { return true }
+        AppLog.alarm.error("alarm.wav unavailable; degraded to system sound 1005")
+        AudioServicesPlaySystemSound(1005)
+        let timer = Timer(timeInterval: 1.2, repeats: true) { _ in
+            AudioServicesPlaySystemSound(1005)
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        fallbackSoundTimer = timer
+        return true
     }
 
     func startVibration() -> Bool {
@@ -73,7 +90,24 @@ final class SystemAlarmSideEffectPort: NSObject, AlarmSideEffectPort {
 
     /// 同设备重复报警使用同一 identifier（更新同一条）。
     /// 前台由 delegate 只展示横幅/列表，避免与 App 内循环音重复；后台按系统策略播放提示音。
+    ///
+    /// 只有“通知权限允许且系统接受请求”才返回 true；权限被拒/状态未知/投递失败返回 false，
+    /// 供 `AlarmSilenceController` 正确判断是否仍有其他副作用成功（避免谎报导致 episode 被消费）。
     func postNotification(_ content: AlarmNotificationContent) -> Bool {
+        switch notificationAuthorizationStatus() {
+        case .authorized, .provisional, .ephemeral:
+            break
+        case .denied:
+            AppLog.alarm.error("alarm notification denied by permission; treated as failed")
+            return false
+        case .notDetermined:
+            AppLog.alarm.error("alarm notification permission notDetermined; treated as failed")
+            return false
+        @unknown default:
+            AppLog.alarm.error("alarm notification permission unknown; treated as failed")
+            return false
+        }
+
         let notification = UNMutableNotificationContent()
         notification.title = content.title
         notification.body = content.body
@@ -84,12 +118,49 @@ final class SystemAlarmSideEffectPort: NSObject, AlarmSideEffectPort {
             content: notification,
             trigger: nil
         )
+
+        let semaphore = DispatchSemaphore(value: 0)
+        var accepted = false
         UNUserNotificationCenter.current().add(request) { error in
+            accepted = error == nil
             if let error = error {
                 AppLog.alarm.error("alarm notification add failed code=\((error as NSError).code)")
             }
+            semaphore.signal()
         }
-        return true
+        guard waitForCallback(semaphore) else {
+            AppLog.alarm.error("alarm notification add timed out; treated as failed")
+            return false
+        }
+        return accepted
+    }
+
+    /// 读取通知授权状态（有界等待；超时按失败处理，不假定成功）。
+    private func notificationAuthorizationStatus() -> UNAuthorizationStatus {
+        let semaphore = DispatchSemaphore(value: 0)
+        var status: UNAuthorizationStatus = .notDetermined
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            status = settings.authorizationStatus
+            semaphore.signal()
+        }
+        guard waitForCallback(semaphore) else {
+            AppLog.alarm.error("alarm notification settings timed out")
+            return .notDetermined
+        }
+        return status
+    }
+
+    /// 有界等待系统回调：主线程上运行 RunLoop，避免回调派发到主线程时死等。
+    private func waitForCallback(_ semaphore: DispatchSemaphore, timeout: TimeInterval = 1.0) -> Bool {
+        if Thread.isMainThread {
+            let deadline = Date().addingTimeInterval(timeout)
+            while Date() < deadline {
+                if semaphore.wait(timeout: .now()) == .success { return true }
+                RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.02))
+            }
+            return false
+        }
+        return semaphore.wait(timeout: .now() + timeout) == .success
     }
 }
 
@@ -101,6 +172,8 @@ final class AlarmController: NSObject, ObservableObject, UNUserNotificationCente
 
     /// 任一次静音（含通知动作）后回调，用于清除卡片的报警消息/严重级别。
     var onSilenced: (() -> Void)?
+    /// 点击通知（默认点击或“停止报警”）后回调，用于切回首页/卡片墙。
+    var onNotificationOpened: (() -> Void)?
 
     private let port = SystemAlarmSideEffectPort()
     private lazy var core = AlarmSilenceController(
@@ -195,13 +268,14 @@ final class AlarmController: NSObject, ObservableObject, UNUserNotificationCente
         }
     }
 
-    /// 点击通知（含“停止报警”动作）打开 App 并静音；不删除历史。
+    /// 点击通知（含“停止报警”动作）打开 App、静音并切回首页/卡片墙；不删除历史。
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         silence(.notificationAction)
+        onNotificationOpened?()
         completionHandler()
     }
 }

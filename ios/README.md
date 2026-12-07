@@ -250,8 +250,9 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 | 真机签名/安装/启动 | 成功（加入报警模块后启动无崩溃） |
 | 真机报警/静音受控检查 | **NOT EXECUTED**（无受控读数入口） |
 | `IOS-MQTT-01` / `IOS-UPL-01` | **NOT EXECUTED (APPROVED_DEFERRED)** |
+| 独立复验 D1–D5 修复 | 通知失败不再谎报成功、音频缺失降级、通知点击回首页、先静音再关守护、×10 半值舍入对齐 |
 
-证据：`evidence/ios_alarm_silence_20261203/verification_note.md`。
+证据：`evidence/ios_alarm_silence_20261203/verification_note.md`（§9 独立复验 D1–D5 修复）。
 
 ## 9. 敏感信息约束
 

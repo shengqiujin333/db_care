@@ -1,5 +1,5 @@
 $ cd '/tmp/aishouhu_device_20261202/AIP/ios' && xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath /tmp/aishouhu_device_dd DEVELOPMENT_TEAM=M72X5MLWSN CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates OTHER_CODE_SIGN_FLAGS='--keychain /Users/mac/Library/Keychains/login.keychain-db' build 2>&1
-exit=0 elapsed=40.6s
+exit=0 elapsed=48.2s
 --- stdout ---
 Command line invocation:
     /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project AiShouHu.xcodeproj -scheme AiShouHu -configuration Debug -destination generic/platform=iOS -derivedDataPath /tmp/aishouhu_device_dd DEVELOPMENT_TEAM=M72X5MLWSN CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates "OTHER_CODE_SIGN_FLAGS=--keychain /Users/mac/Library/Keychains/login.keychain-db" build
@@ -13,9 +13,9 @@ Resolve Package Graph
 
 
 Resolved source packages:
-  MqttCocoaAsyncSocket: https://github.com/leeway1208/MqttCocoaAsyncSocket @ 1.0.8
-  CocoaMQTT: https://github.com/emqx/CocoaMQTT.git @ 2.4.2
   AiShouHuCore: /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore @ local
+  CocoaMQTT: https://github.com/emqx/CocoaMQTT.git @ 2.4.2
+  MqttCocoaAsyncSocket: https://github.com/leeway1208/MqttCocoaAsyncSocket @ 1.0.8
   Starscream: https://github.com/daltoniam/Starscream.git @ 4.0.8
 
 ComputePackagePrebuildTargetDependencyGraph
@@ -67,8 +67,8 @@ ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeD
 
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
 
-Build description signature: 06d5c037c1838fe7b964e3a66a53efb2
-Build description path: /tmp/aishouhu_device_dd/Build/Intermediates.noindex/XCBuildData/06d5c037c1838fe7b964e3a66a53efb2.xcbuilddata
+Build description signature: 86dd6f6f4e7fd2f2ae5e71706c313d8c
+Build description path: /tmp/aishouhu_device_dd/Build/Intermediates.noindex/XCBuildData/86dd6f6f4e7fd2f2ae5e71706c313d8c.xcbuilddata
 ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /tmp/aishouhu_device_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /tmp/aishouhu_device_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
@@ -77,13 +77,8 @@ SwiftDriver AiShouHuCore normal arm64 com.apple.xcode.tools.swift.compiler (in t
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name AiShouHuCore -Onone -enforce-exclusivity\=checked @/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/aishouhu_device_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /tmp/aishouhu_device_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/aishouhu_device_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/aishouhu_device_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore_const_extract_protocols.json -Xcc -I/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/DerivedSources-normal/arm64 -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/DerivedSources/arm64 -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore-Swift.h -working-directory /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj -experimental-emit-module-separately -disable-cmo
 
-SwiftEmitModule normal arm64 Emitting\ module\ for\ AiShouHuCore (in target 'AiShouHuCore' from project 'AiShouHuCore')
-
-EmitSwiftModule normal arm64 (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
 SwiftCompile normal arm64 Compiling\ AlarmEpisodeStore.swift,\ AlarmEpisodeTracker.swift,\ AlarmEvaluator.swift,\ AlarmNotification.swift,\ AlarmSilenceController.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmEpisodeStore.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmEpisodeTracker.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmEvaluator.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmNotification.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmSilenceController.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+
 SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmEpisodeStore.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     
@@ -101,24 +96,6 @@ SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouH
     
 
 SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmSilenceController.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 Compiling\ UploadStatus.swift,\ CoreBaseline.swift,\ AlarmDomain.swift,\ AES128ECB.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/UploadStatus.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/CoreBaseline.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Domain/AlarmDomain.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/AES128ECB.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/UploadStatus.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/CoreBaseline.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Domain/AlarmDomain.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/AES128ECB.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     
 
@@ -140,25 +117,9 @@ SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouH
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     
 
-SwiftCompile normal arm64 Compiling\ GatewayBindList.swift,\ GatewayCandidate.swift,\ GatewayReadScheduler.swift,\ GatewayReadingDisplayStore.swift,\ BundledCA.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayBindList.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayCandidate.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadScheduler.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadingDisplayStore.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/BundledCA.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+SwiftEmitModule normal arm64 Emitting\ module\ for\ AiShouHuCore (in target 'AiShouHuCore' from project 'AiShouHuCore')
 
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayBindList.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayCandidate.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadScheduler.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadingDisplayStore.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/BundledCA.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+EmitSwiftModule normal arm64 (in target 'AiShouHuCore' from project 'AiShouHuCore')
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     
 
@@ -198,6 +159,24 @@ SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouH
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     
 
+SwiftCompile normal arm64 Compiling\ UploadStatus.swift,\ CoreBaseline.swift,\ AlarmDomain.swift,\ AES128ECB.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/UploadStatus.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/CoreBaseline.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Domain/AlarmDomain.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/AES128ECB.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/UploadStatus.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/CoreBaseline.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Domain/AlarmDomain.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Protocol/AES128ECB.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
 SwiftCompile normal arm64 Compiling\ BleObservation.swift,\ GatewayBatchForwarding.swift,\ UploadOutbox.swift,\ UploadPolicyTypes.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/BleObservation.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/GatewayBatchForwarding.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadOutbox.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadPolicyTypes.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
 
 SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/BleObservation.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
@@ -213,6 +192,28 @@ SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouH
     
 
 SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadPolicyTypes.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ GatewayBindList.swift,\ GatewayCandidate.swift,\ GatewayReadScheduler.swift,\ GatewayReadingDisplayStore.swift,\ BundledCA.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayBindList.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayCandidate.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadScheduler.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadingDisplayStore.swift /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/BundledCA.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayBindList.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayCandidate.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadScheduler.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/BLE/GatewayReadingDisplayStore.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Cloud/BundledCA.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
     cd /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu.xcodeproj
     
 
@@ -237,9 +238,9 @@ SwiftDriverJobDiscovery normal arm64 Compiling BleObservation.swift, GatewayBatc
 
 SwiftDriverJobDiscovery normal arm64 Compiling GatewayBindList.swift, GatewayCandidate.swift, GatewayReadScheduler.swift, GatewayReadingDisplayStore.swift, BundledCA.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
 
-SwiftDriverJobDiscovery normal arm64 Compiling UploadStatus.swift, CoreBaseline.swift, AlarmDomain.swift, AES128ECB.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
-
 SwiftDriverJobDiscovery normal arm64 Compiling GatewayFrameLayout.swift, GatewayIdentity.swift, GatewayProtocol.swift, GatewayReadEvaluator.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling UploadStatus.swift, CoreBaseline.swift, AlarmDomain.swift, AES128ECB.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
 
 SwiftDriverJobDiscovery normal arm64 Compiling ReadingProcessingPipeline.swift, ReportModels.swift, DeviceBook.swift, GuardCountdown.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
 
@@ -259,6 +260,10 @@ Copy /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.swiftmod
     cd /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.abi.json /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.swiftmodule/arm64-apple-ios.abi.json
 
+Copy /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.swiftmodule/arm64-apple-ios.swiftdoc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.swiftdoc (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.swiftdoc /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.swiftmodule/arm64-apple-ios.swiftdoc
+
 ProcessProductPackaging /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/AiShouHu.entitlements /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu.app.xcent (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     
@@ -275,8 +280,6 @@ ProcessProductPackaging /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources
 ProcessProductPackagingDER /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu.app.xcent /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu.app.xcent.der (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     /usr/bin/derq query -f xml -i /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu.app.xcent -o /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu.app.xcent.der --raw
-
-SwiftDriverJobDiscovery normal arm64 Compiling AlarmEpisodeStore.swift, AlarmEpisodeTracker.swift, AlarmEvaluator.swift, AlarmNotification.swift, AlarmSilenceController.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
 
 GenerateAssetSymbols /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Assets.xcassets (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
@@ -296,71 +299,11 @@ CompileAssetCatalogVariant thinned /tmp/aishouhu_device_dd/Build/Products/Debug-
 /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/assetcatalog_output/thinned/Assets.car
 
 
+SwiftDriverJobDiscovery normal arm64 Compiling AlarmEpisodeStore.swift, AlarmEpisodeTracker.swift, AlarmEvaluator.swift, AlarmNotification.swift, AlarmSilenceController.swift (in target 'AiShouHuCore' from project 'AiShouHuCore')
+
 SwiftDriver AiShouHu normal arm64 com.apple.xcode.tools.swift.compiler (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name AiShouHu -Onone -enforce-exclusivity\=checked @/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/tmp/aishouhu_device_dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/MqttCocoaAsyncSocket.modulemap -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/aishouhu_device_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/aishouhu_device_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/aishouhu_device_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/aishouhu_device_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-generated-files.hmap -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-own-target-headers.hmap -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu-82d669b8193c403da2b24a855ef985a3-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-project-headers.hmap -Xcc -I/tmp/aishouhu_device_dd/SourcePackages/checkouts/MqttCocoaAsyncSocket/Source/GCD -Xcc -I/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources-normal/arm64 -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/arm64 -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu-Swift.h -working-directory /tmp/aishouhu_device_20261202/AIP/ios -experimental-emit-module-separately -disable-cmo
-
-SwiftCompile normal arm64 Compiling\ AppLog.swift,\ PermissionCoordinator.swift,\ PreferencesStore.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Diagnostics/AppLog.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Permissions/PermissionCoordinator.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Preferences/PreferencesStore.swift (in target 'AiShouHu' from project 'AiShouHu')
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Diagnostics/AppLog.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Permissions/PermissionCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Preferences/PreferencesStore.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 Compiling\ LocalDataStore.swift,\ BleGatewayClient.swift,\ GatewayCoordinator.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Storage/LocalDataStore.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/BleGatewayClient.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Storage/LocalDataStore.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/BleGatewayClient.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 Compiling\ SensorListView.swift,\ SettingsView.swift,\ BackgroundTaskIdentifiers.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Profile/SensorListView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Settings/SettingsView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Background/BackgroundTaskIdentifiers.swift (in target 'AiShouHu' from project 'AiShouHu')
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Profile/SensorListView.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Settings/SettingsView.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Background/BackgroundTaskIdentifiers.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftEmitModule normal arm64 Emitting\ module\ for\ AiShouHu (in target 'AiShouHu' from project 'AiShouHu')
-
-EmitSwiftModule normal arm64 (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 Compiling\ BrandTheme.swift,\ HomeView.swift,\ LegalDocumentView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Components/BrandTheme.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Home/HomeView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Legal/LegalDocumentView.swift (in target 'AiShouHu' from project 'AiShouHu')
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Components/BrandTheme.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Home/HomeView.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
-
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Legal/LegalDocumentView.swift (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    
 
 SwiftCompile normal arm64 Compiling\ AiShouHuApp.swift,\ AppState.swift,\ MainTabView.swift,\ PrivacyConsentView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/App/AiShouHuApp.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/App/AppState.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/App/MainTabView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/App/PrivacyConsentView.swift (in target 'AiShouHu' from project 'AiShouHu')
 
@@ -380,6 +323,12 @@ SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/App/Pri
     cd /tmp/aishouhu_device_20261202/AIP/ios
     
 
+SwiftEmitModule normal arm64 Emitting\ module\ for\ AiShouHu (in target 'AiShouHu' from project 'AiShouHu')
+
+EmitSwiftModule normal arm64 (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
 SwiftCompile normal arm64 Compiling\ MqttCloudClient.swift,\ UploadService.swift,\ ReadingPipeline.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Cloud/UploadService.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Reading/ReadingPipeline.swift (in target 'AiShouHu' from project 'AiShouHu')
 
 SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift (in target 'AiShouHu' from project 'AiShouHu')
@@ -391,6 +340,62 @@ SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platfor
     
 
 SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Reading/ReadingPipeline.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 Compiling\ AppLog.swift,\ PermissionCoordinator.swift,\ PreferencesStore.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Diagnostics/AppLog.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Permissions/PermissionCoordinator.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Preferences/PreferencesStore.swift (in target 'AiShouHu' from project 'AiShouHu')
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Diagnostics/AppLog.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Permissions/PermissionCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Preferences/PreferencesStore.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 Compiling\ SensorListView.swift,\ SettingsView.swift,\ BackgroundTaskIdentifiers.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Profile/SensorListView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Settings/SettingsView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Background/BackgroundTaskIdentifiers.swift (in target 'AiShouHu' from project 'AiShouHu')
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Profile/SensorListView.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Settings/SettingsView.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Background/BackgroundTaskIdentifiers.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 Compiling\ AlarmController.swift,\ WindowTapSilencer.swift,\ GeneratedAssetSymbols.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/AlarmController.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/WindowTapSilencer.swift /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'AiShouHu' from project 'AiShouHu')
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/AlarmController.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/WindowTapSilencer.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 Compiling\ LocalDataStore.swift,\ BleGatewayClient.swift,\ GatewayCoordinator.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Storage/LocalDataStore.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/BleGatewayClient.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Storage/LocalDataStore.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/BleGatewayClient.swift (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    
+
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     
 
@@ -416,39 +421,47 @@ SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Feature
     cd /tmp/aishouhu_device_20261202/AIP/ios
     
 
-SwiftCompile normal arm64 Compiling\ AlarmController.swift,\ WindowTapSilencer.swift,\ GeneratedAssetSymbols.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/AlarmController.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/WindowTapSilencer.swift /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'AiShouHu' from project 'AiShouHu')
+SwiftCompile normal arm64 Compiling\ BrandTheme.swift,\ HomeView.swift,\ LegalDocumentView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Components/BrandTheme.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Home/HomeView.swift /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Legal/LegalDocumentView.swift (in target 'AiShouHu' from project 'AiShouHu')
 
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/AlarmController.swift (in target 'AiShouHu' from project 'AiShouHu')
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Components/BrandTheme.swift (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     
 
-SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Platform/Alarm/WindowTapSilencer.swift (in target 'AiShouHu' from project 'AiShouHu')
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Home/HomeView.swift (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     
 
-SwiftCompile normal arm64 /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'AiShouHu' from project 'AiShouHu')
+SwiftCompile normal arm64 /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Features/Legal/LegalDocumentView.swift (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     
 
 SwiftDriverJobDiscovery normal arm64 Compiling AppLog.swift, PermissionCoordinator.swift, PreferencesStore.swift (in target 'AiShouHu' from project 'AiShouHu')
 
+Ld /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.o normal (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios14.0 -r -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -O0 -w -L/tmp/aishouhu_device_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -L/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F/tmp/aishouhu_device_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -filelist /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.swiftmodule -o /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.o
+
 ExtractAppIntentsMetadata (in target 'AiShouHuCore' from project 'AiShouHuCore')
     cd /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name AiShouHuCore --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier aishouhucore.AiShouHuCore --output /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.appintents --target-triple arm64-apple-ios14.0 --binary-file /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.o --dependency-file /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore_dependency_info.dat --stringsdata-file /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.SwiftFileList --metadata-file-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/AiShouHuCore.DependencyMetadataFileList --static-metadata-file-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/AiShouHuCore.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-04 23:36:20.119 appintentsmetadataprocessor[10803:163445] Starting appintentsmetadataprocessor export
-2026-12-04 23:36:20.341 appintentsmetadataprocessor[10803:163445] Extracted no relevant App Intents symbols, skipping writing output
+2026-12-07 23:08:43.348 appintentsmetadataprocessor[40300:3251462] Starting appintentsmetadataprocessor export
+2026-12-07 23:08:43.562 appintentsmetadataprocessor[40300:3251462] Extracted no relevant App Intents symbols, skipping writing output
+
+RegisterExecutionPolicyException /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.o (in target 'AiShouHuCore' from project 'AiShouHuCore')
+    cd /tmp/aishouhu_device_20261202/AIP/ios/Packages/AiShouHuCore
+    builtin-RegisterExecutionPolicyException /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHuCore.o
 
 ProcessInfoPlistFile /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/CocoaMQTT_CocoaMQTT.bundle/Info.plist /tmp/aishouhu_device_dd/Build/Intermediates.noindex/CocoaMQTT.build/Debug-iphoneos/CocoaMQTT_CocoaMQTT.build/empty-CocoaMQTT_CocoaMQTT.plist (in target 'CocoaMQTT_CocoaMQTT' from project 'CocoaMQTT')
     cd /tmp/aishouhu_device_dd/SourcePackages/checkouts/CocoaMQTT
     builtin-infoPlistUtility /tmp/aishouhu_device_dd/Build/Intermediates.noindex/CocoaMQTT.build/Debug-iphoneos/CocoaMQTT_CocoaMQTT.build/empty-CocoaMQTT_CocoaMQTT.plist -producttype com.apple.product-type.bundle -expandbuildsettings -format binary -platform iphoneos -requiredArchitecture arm64 -o /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/CocoaMQTT_CocoaMQTT.bundle/Info.plist
 
-SwiftDriverJobDiscovery normal arm64 Compiling AiShouHuApp.swift, AppState.swift, MainTabView.swift, PrivacyConsentView.swift (in target 'AiShouHu' from project 'AiShouHu')
-
-SwiftDriverJobDiscovery normal arm64 Compiling LocalDataStore.swift, BleGatewayClient.swift, GatewayCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
-
 SwiftDriverJobDiscovery normal arm64 Compiling MqttCloudClient.swift, UploadService.swift, ReadingPipeline.swift (in target 'AiShouHu' from project 'AiShouHu')
 
 SwiftDriverJobDiscovery normal arm64 Compiling AlarmController.swift, WindowTapSilencer.swift, GeneratedAssetSymbols.swift (in target 'AiShouHu' from project 'AiShouHu')
+
+SwiftDriverJobDiscovery normal arm64 Compiling AiShouHuApp.swift, AppState.swift, MainTabView.swift, PrivacyConsentView.swift (in target 'AiShouHu' from project 'AiShouHu')
+
+SwiftDriverJobDiscovery normal arm64 Compiling LocalDataStore.swift, BleGatewayClient.swift, GatewayCoordinator.swift (in target 'AiShouHu' from project 'AiShouHu')
 
 SwiftDriverJobDiscovery normal arm64 Compiling GatewaySettingsView.swift, ProfileView.swift, ReportView.swift (in target 'AiShouHu' from project 'AiShouHu')
 
@@ -464,34 +477,29 @@ SwiftDriver\ Compilation\ Requirements AiShouHu normal arm64 com.apple.xcode.too
     cd /tmp/aishouhu_device_20261202/AIP/ios
     builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name AiShouHu -Onone -enforce-exclusivity\=checked @/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/tmp/aishouhu_device_dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/MqttCocoaAsyncSocket.modulemap -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/aishouhu_device_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/aishouhu_device_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/aishouhu_device_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/aishouhu_device_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-generated-files.hmap -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-own-target-headers.hmap -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu-82d669b8193c403da2b24a855ef985a3-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-project-headers.hmap -Xcc -I/tmp/aishouhu_device_dd/SourcePackages/checkouts/MqttCocoaAsyncSocket/Source/GCD -Xcc -I/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources-normal/arm64 -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/arm64 -Xcc -I/tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu-Swift.h -working-directory /tmp/aishouhu_device_20261202/AIP/ios -experimental-emit-module-separately -disable-cmo
 
+SwiftMergeGeneratedHeaders /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/AiShouHu-Swift.h /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu-Swift.h (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    builtin-swiftHeaderTool -arch arm64 /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu-Swift.h -o /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/DerivedSources/AiShouHu-Swift.h
+
 Ld /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib normal (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios14.0 -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -O0 -L/tmp/aishouhu_device_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -L/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -F/tmp/aishouhu_device_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -filelist /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.LinkFileList -install_name @rpath/AiShouHu.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftmodule -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib -Xlinker -add_ast_path -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHuCore.build/Debug-iphoneos/AiShouHuCore.build/Objects-normal/arm64/AiShouHuCore.swiftmodule -Xlinker -add_ast_path -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/CocoaMQTT.build/Debug-iphoneos/CocoaMQTT.build/Objects-normal/arm64/CocoaMQTT.swiftmodule
-
-ConstructStubExecutorLinkFileList /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-ExecutorLinkFileList-normal-arm64.txt (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    construct-stub-executor-link-file-list /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-ExecutorLinkFileList-normal-arm64.txt
-note: Using stub executor library with Swift entry point. (in target 'AiShouHu' from project 'AiShouHu')
-
-Ld /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu normal (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios14.0 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -O0 -L/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-ExecutorLinkFileList-normal-arm64.txt /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib -Xlinker -no_adhoc_codesign -o /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu
 
 Copy /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/arm64-apple-ios.abi.json /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.abi.json (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.abi.json /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/arm64-apple-ios.abi.json
 
+Copy /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/arm64-apple-ios.swiftmodule /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftmodule (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftmodule /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/arm64-apple-ios.swiftdoc /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftdoc (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftdoc /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/arm64-apple-ios.swiftdoc
+
 Copy /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftsourceinfo (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.swiftsourceinfo /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
-
-CpResource /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/terms_of_service.html /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Legal/terms_of_service.html (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Legal/terms_of_service.html /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app
-
-CpResource /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/alarm.wav /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/alarm.wav (in target 'AiShouHu' from project 'AiShouHu')
-    cd /tmp/aishouhu_device_20261202/AIP/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/alarm.wav /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app
 
 CpResource /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/privacy_policy.html /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Legal/privacy_policy.html (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
@@ -507,11 +515,28 @@ LinkAssetCatalog /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Assets
 note: Emplaced /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/Assets.car (in target 'AiShouHu' from project 'AiShouHu')
 note: Emplaced /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AppIcon60x60@2x.png (in target 'AiShouHu' from project 'AiShouHu')
 
+CpResource /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/terms_of_service.html /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Legal/terms_of_service.html (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Legal/terms_of_service.html /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app
+
+CpResource /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/alarm.wav /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/alarm.wav (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/alarm.wav /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app
+
+ConstructStubExecutorLinkFileList /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-ExecutorLinkFileList-normal-arm64.txt (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    construct-stub-executor-link-file-list /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'AiShouHu' from project 'AiShouHu')
+
+Ld /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu normal (in target 'AiShouHu' from project 'AiShouHu')
+    cd /tmp/aishouhu_device_20261202/AIP/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios14.0 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -O0 -L/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -F/tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu-ExecutorLinkFileList-normal-arm64.txt /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib -Xlinker -no_adhoc_codesign -o /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu
+
 ExtractAppIntentsMetadata (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name AiShouHu --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier com.jinyuni.aishouhu --output /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app --target-triple arm64-apple-ios14.0 --binary-file /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu --dependency-file /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu_dependency_info.dat --stringsdata-file /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.SwiftFileList --metadata-file-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu.DependencyMetadataFileList --static-metadata-file-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/AiShouHu.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/aishouhu_device_dd/Build/Intermediates.noindex/AiShouHu.build/Debug-iphoneos/AiShouHu.build/Objects-normal/arm64/AiShouHu.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-04 23:36:25.695 appintentsmetadataprocessor[10812:163614] Starting appintentsmetadataprocessor export
-2026-12-04 23:36:25.698 appintentsmetadataprocessor[10812:163614] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-07 23:08:48.802 appintentsmetadataprocessor[40309:3251616] Starting appintentsmetadataprocessor export
+2026-12-07 23:08:48.806 appintentsmetadataprocessor[40309:3251616] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 ProcessInfoPlistFile /tmp/aishouhu_device_dd/Build/Products/Debug-iphoneos/AiShouHu.app/Info.plist /tmp/aishouhu_device_20261202/AIP/ios/AiShouHu/Resources/Info.plist (in target 'AiShouHu' from project 'AiShouHu')
     cd /tmp/aishouhu_device_20261202/AIP/ios

@@ -590,3 +590,20 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
 - **证据**：`evidence/ios_alarm_silence_20261203/verification_note.md`。
 - **NOT EXECUTED**：真机受控报警/音频/震动/通知动作与锁屏矩阵（本增量无受控读数入口，待
   `integration-fixture/v1` 后复测）；`IOS-MQTT-01`/`IOS-UPL-01` 仍为人工批准的延期项，不写成通过。
+
+## 30. 报警独立复验修复（D1–D5，2026-12-07）
+
+复验报告 `evidence/ios_alarm_verify_20261204/test_report.md` 判定 TEST_FAIL，已按最小边界修复，保留既有判定/episode/管线语义：
+
+- **D1**：`AlarmController.SystemAlarmSideEffectPort.postNotification` 不再无条件返回 true；先检查通知授权
+  （仅 authorized/provisional/ephemeral），再等待 `add` 完成且无错误才返回 true；拒绝/未决定/超时/失败均返回 false，
+  避免通知被拒时仍消费普通 episode。
+- **D2**：`alarm.wav` 缺失时降级系统提示音 1005（每 1.2 s 重放，静音取消），并记录降级日志；正常随包资源路径不变。
+- **D3**：`MainTabView` 使用 `selection` 绑定 `AppState.selectedTab`；通知点击/“停止报警”动作静音后切回首页/卡片墙。
+- **D4**：`HomeView` 守护“停止”按钮先静音（`.stopButton`）再关守护；静音失败不阻断守护切换。
+- **D5**：`AlarmEpisodeTracker.quantizeX10` 改为与 Kotlin `roundToInt` 一致的半值向 +∞（`floor(x+0.5)`），一位小数路径不变。
+
+复跑：Mac `swift test` **228/0**（含 clean）；测试者独立包 **26/0**；Debug/clean build 成功；模拟器 UI 回归
+`TEST SUCCEEDED`；真机签名/安装/启动成功。证据：`evidence/ios_alarm_silence_20261203/verification_note.md` §9、
+`independent_alarm_tests_after_d1_d5.log`。真机受控报警/通知权限分支仍 **NOT EXECUTED**（无 I-TEST 受控输入）；
+`IOS-MQTT-01`/`IOS-UPL-01` 保持 APPROVED_DEFERRED。

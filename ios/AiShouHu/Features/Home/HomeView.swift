@@ -179,6 +179,8 @@ struct HomeView: View {
 
     private func toggleGuard() {
         if appState.localData.guardStatus.isRunning {
+            // 先静音再关守护；静音失败只记录，不阻断守护状态切换。
+            appState.alarms.silence(.stopButton)
             appState.localData.stopGuard(now: now)
             guardNotice = nil
         } else if appState.localData.startGuard(now: now) {

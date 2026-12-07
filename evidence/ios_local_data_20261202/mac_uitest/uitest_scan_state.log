@@ -1,5 +1,5 @@
 $ rm -rf /tmp/ble_uitest_result.xcresult; cd '/tmp/aishouhu_localdata_20261202/ble_uitest_harness' && xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination 'platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7' -derivedDataPath /tmp/lv_uitest_dd CODE_SIGNING_ALLOWED=NO -only-testing:TesterUITests/TesterShellUITests/testGatewayScanUnavailableStateIsVisible -resultBundlePath /tmp/ble_uitest_result.xcresult 2>&1
-exit=0 elapsed=35.0s
+exit=0 elapsed=37.4s
 --- stdout ---
 Command line invocation:
     /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/lv_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testGatewayScanUnavailableStateIsVisible" -resultBundlePath /tmp/ble_uitest_result.xcresult
@@ -35,8 +35,8 @@ ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeD
 
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
 
-Build description signature: c20c688827bffc6b705ab9210265209c
-Build description path: /tmp/lv_uitest_dd/Build/Intermediates.noindex/XCBuildData/c20c688827bffc6b705ab9210265209c.xcbuilddata
+Build description signature: 0e66149f78983d6265813fa1eb7cd89e
+Build description path: /tmp/lv_uitest_dd/Build/Intermediates.noindex/XCBuildData/0e66149f78983d6265813fa1eb7cd89e.xcbuilddata
 ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /tmp/lv_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness/TesterUITests.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /tmp/lv_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
@@ -79,100 +79,95 @@ Copy /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests.swiftm
 ExtractAppIntentsMetadata (in target 'TesterUITests' from project 'TesterUITests')
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name TesterUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier com.jinyuni.testeruitests --output /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest --target-triple x86_64-apple-ios14.0-simulator --binary-file /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --dependency-file /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_dependency_info.dat --stringsdata-file /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftFileList --metadata-file-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-04 23:34:56.177 appintentsmetadataprocessor[10678:161401] Starting appintentsmetadataprocessor export
-2026-12-04 23:34:56.182 appintentsmetadataprocessor[10678:161401] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-07 23:07:06.708 appintentsmetadataprocessor[40166:3249374] Starting appintentsmetadataprocessor export
+2026-12-07 23:07:06.714 appintentsmetadataprocessor[40166:3249374] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 ProcessInfoPlistFile /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
     builtin-infoPlistUtility /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
 
-CopySwiftLibs /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
-    cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
-    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
-Ignoring --strip-bitcode because --sign was not passed
-
-2026-12-04 23:35:00.924967+0800 TesterUITests-Runner[10680:161562] [Default] Running tests...
+2026-12-07 23:07:11.171544+0800 TesterUITests-Runner[40168:3249547] [Default] Running tests...
     t =      nans Interface orientation changed to Portrait
-Test Suite 'Selected tests' started at 2026-12-04 23:35:02.403.
-Test Suite 'TesterUITests.xctest' started at 2026-12-04 23:35:02.405.
-Test Suite 'TesterShellUITests' started at 2026-12-04 23:35:02.406.
+Test Suite 'Selected tests' started at 2026-12-07 23:07:13.392.
+Test Suite 'TesterUITests.xctest' started at 2026-12-07 23:07:13.394.
+Test Suite 'TesterShellUITests' started at 2026-12-07 23:07:13.395.
 Test Case '-[TesterUITests.TesterShellUITests testGatewayScanUnavailableStateIsVisible]' started.
-    t =     0.00s Start Test at 2026-12-04 23:35:02.408
-    t =     0.14s Set Up
-    t =     0.15s Open com.jinyuni.aishouhu
-    t =     0.16s     Launch com.jinyuni.aishouhu
-    t =     0.55s         Setting up automation session
-    t =     2.99s         Wait for com.jinyuni.aishouhu to idle
-    t =     5.35s Waiting 20.0s for "同意并继续" Button to exist
-    t =     6.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
-    t =     6.37s         Checking existence of `"同意并继续" Button`
-    t =     6.47s Tap "同意并继续" Button
-    t =     6.47s     Wait for com.jinyuni.aishouhu to idle
-    t =     6.48s     Find the "同意并继续" Button
-    t =     6.52s     Check for interrupting elements affecting "同意并继续" Button
-    t =     6.57s     Synthesize event
-    t =     6.92s     Wait for com.jinyuni.aishouhu to idle
-    t =     7.24s Checking existence of `Alert (First Match)`
-    t =     7.55s Checking existence of `"允许" Button`
-    t =     7.91s Tap "允许" Button
-    t =     7.91s     Wait for com.apple.springboard to idle
-    t =     7.95s     Find the "允许" Button
-    t =     8.08s     Check for interrupting elements affecting "允许" Button
-    t =     8.22s     Synthesize event
-    t =     8.56s     Wait for com.apple.springboard to idle
-    t =     8.92s Waiting 20.0s for "首页" Button to exist
-    t =     9.97s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
-    t =     9.97s         Checking existence of `"首页" Button`
-    t =    10.05s Tap "我的" Button
-    t =    10.05s     Wait for com.jinyuni.aishouhu to idle
-    t =    10.07s     Find the "我的" Button
-    t =    10.12s     Check for interrupting elements affecting "person.crop.circle" Button
-    t =    10.19s     Synthesize event
-    t =    10.52s     Wait for com.jinyuni.aishouhu to idle
-    t =    10.71s Waiting 10.0s for "我的" NavigationBar to exist
-    t =    11.73s     Checking `Expect predicate `existsNoRetry == 1` for object "我的" NavigationBar`
-    t =    11.74s         Checking existence of `"我的" NavigationBar`
-    t =    11.92s Checking existence of `"网关与上传设置" Button`
-    t =    12.05s Find the "网关与上传设置" Button
-    t =    12.28s Tap "网关与上传设置" Button
-    t =    12.28s     Wait for com.jinyuni.aishouhu to idle
-    t =    12.29s     Find the "网关与上传设置" Button
-    t =    12.41s     Check for interrupting elements affecting "网关与上传设置" Button
-    t =    12.53s     Synthesize event
-    t =    12.86s     Wait for com.jinyuni.aishouhu to idle
-    t =    13.24s Waiting 10.0s for "网关与上传设置" NavigationBar to exist
-    t =    14.25s     Checking `Expect predicate `existsNoRetry == 1` for object "网关与上传设置" NavigationBar`
-    t =    14.25s         Checking existence of `"网关与上传设置" NavigationBar`
-    t =    14.46s Waiting 10.0s for "尚未开始扫描" StaticText to exist
-    t =    15.46s     Checking `Expect predicate `existsNoRetry == 1` for object "尚未开始扫描" StaticText`
-    t =    15.46s         Checking existence of `"尚未开始扫描" StaticText`
-    t =    15.77s Added attachment named 'B1_gateway_settings_before_scan'
-    t =    15.77s Checking existence of `"开始扫描" Button`
-    t =    15.90s Find the "开始扫描" Button
-    t =    16.15s Tap "开始扫描" Button
-    t =    16.15s     Wait for com.jinyuni.aishouhu to idle
-    t =    16.16s     Find the "开始扫描" Button
-    t =    16.30s     Check for interrupting elements affecting "开始扫描" Button
-    t =    16.42s     Synthesize event
-    t =    16.76s     Wait for com.jinyuni.aishouhu to idle
-    t =    19.91s Checking existence of `"尚未开始扫描" StaticText`
-    t =    20.05s Checking existence of `"正在搜索附近网关（按 FFE0 过滤，最多 10 秒）…" StaticText`
-    t =    20.21s Checking existence of `"正在扩大搜索（不过滤，最多 10 秒）…" StaticText`
-    t =    20.32s Checking existence of `"蓝牙未开启：请打开系统蓝牙后重试" StaticText`
-    t =    20.48s Checking existence of `"缺少蓝牙权限：请在系统设置中允许蓝牙后重试" StaticText`
-    t =    20.59s Checking existence of `"扫描失败：请稍后重试" StaticText`
-    t =    20.91s Added attachment named 'B2_scan_state_reflected'
-    t =    20.92s Tear Down
-Test Case '-[TesterUITests.TesterShellUITests testGatewayScanUnavailableStateIsVisible]' passed (21.176 seconds).
-Test Suite 'TesterShellUITests' passed at 2026-12-04 23:35:23.584.
-	 Executed 1 test, with 0 failures (0 unexpected) in 21.176 (21.178) seconds
-Test Suite 'TesterUITests.xctest' passed at 2026-12-04 23:35:23.586.
-	 Executed 1 test, with 0 failures (0 unexpected) in 21.176 (21.181) seconds
-Test Suite 'Selected tests' passed at 2026-12-04 23:35:23.588.
-	 Executed 1 test, with 0 failures (0 unexpected) in 21.176 (21.185) seconds
-2026-12-04 23:35:23.924 xcodebuild[10664:161254] [MT] IDETestOperationsObserverDebug: 27.640 elapsed -- Testing started completed.
-2026-12-04 23:35:23.924 xcodebuild[10664:161254] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-04 23:35:23.924 xcodebuild[10664:161254] [MT] IDETestOperationsObserverDebug: 27.640 sec, +27.640 sec -- end
+    t =     0.00s Start Test at 2026-12-07 23:07:13.397
+    t =     0.19s Set Up
+    t =     0.21s Open com.jinyuni.aishouhu
+    t =     0.21s     Launch com.jinyuni.aishouhu
+    t =     0.62s         Setting up automation session
+    t =     4.54s         Wait for com.jinyuni.aishouhu to idle
+    t =     7.01s Waiting 20.0s for "同意并继续" Button to exist
+    t =     8.05s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     8.05s         Checking existence of `"同意并继续" Button`
+    t =     8.14s Tap "同意并继续" Button
+    t =     8.14s     Wait for com.jinyuni.aishouhu to idle
+    t =     8.15s     Find the "同意并继续" Button
+    t =     8.18s     Check for interrupting elements affecting "同意并继续" Button
+    t =     8.23s     Synthesize event
+    t =     8.56s     Wait for com.jinyuni.aishouhu to idle
+    t =     9.11s Checking existence of `Alert (First Match)`
+    t =     9.45s Checking existence of `"允许" Button`
+    t =     9.80s Tap "允许" Button
+    t =     9.80s     Wait for com.apple.springboard to idle
+    t =     9.83s     Find the "允许" Button
+    t =    10.32s     Check for interrupting elements affecting "允许" Button
+    t =    10.56s     Synthesize event
+    t =    11.04s     Wait for com.apple.springboard to idle
+    t =    11.41s Waiting 20.0s for "首页" Button to exist
+    t =    12.46s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =    12.47s         Checking existence of `"首页" Button`
+    t =    12.54s Tap "我的" Button
+    t =    12.54s     Wait for com.jinyuni.aishouhu to idle
+    t =    12.58s     Find the "我的" Button
+    t =    12.64s     Check for interrupting elements affecting "person.crop.circle" Button
+    t =    12.70s     Synthesize event
+    t =    13.01s     Wait for com.jinyuni.aishouhu to idle
+    t =    13.10s Waiting 10.0s for "我的" NavigationBar to exist
+    t =    14.11s     Checking `Expect predicate `existsNoRetry == 1` for object "我的" NavigationBar`
+    t =    14.12s         Checking existence of `"我的" NavigationBar`
+    t =    14.44s Checking existence of `"网关与上传设置" Button`
+    t =    14.57s Find the "网关与上传设置" Button
+    t =    14.73s Tap "网关与上传设置" Button
+    t =    14.73s     Wait for com.jinyuni.aishouhu to idle
+    t =    14.74s     Find the "网关与上传设置" Button
+    t =    14.95s     Check for interrupting elements affecting "网关与上传设置" Button
+    t =    15.08s     Synthesize event
+    t =    15.40s     Wait for com.jinyuni.aishouhu to idle
+    t =    15.67s Waiting 10.0s for "网关与上传设置" NavigationBar to exist
+    t =    16.69s     Checking `Expect predicate `existsNoRetry == 1` for object "网关与上传设置" NavigationBar`
+    t =    16.70s         Checking existence of `"网关与上传设置" NavigationBar`
+    t =    16.93s Waiting 10.0s for "尚未开始扫描" StaticText to exist
+    t =    17.96s     Checking `Expect predicate `existsNoRetry == 1` for object "尚未开始扫描" StaticText`
+    t =    17.97s         Checking existence of `"尚未开始扫描" StaticText`
+    t =    18.23s Added attachment named 'B1_gateway_settings_before_scan'
+    t =    18.24s Checking existence of `"开始扫描" Button`
+    t =    18.33s Find the "开始扫描" Button
+    t =    18.50s Tap "开始扫描" Button
+    t =    18.50s     Wait for com.jinyuni.aishouhu to idle
+    t =    18.51s     Find the "开始扫描" Button
+    t =    18.61s     Check for interrupting elements affecting "开始扫描" Button
+    t =    18.80s     Synthesize event
+    t =    19.15s     Wait for com.jinyuni.aishouhu to idle
+    t =    22.34s Checking existence of `"尚未开始扫描" StaticText`
+    t =    22.45s Checking existence of `"正在搜索附近网关（按 FFE0 过滤，最多 10 秒）…" StaticText`
+    t =    22.55s Checking existence of `"正在扩大搜索（不过滤，最多 10 秒）…" StaticText`
+    t =    22.64s Checking existence of `"蓝牙未开启：请打开系统蓝牙后重试" StaticText`
+    t =    22.74s Checking existence of `"缺少蓝牙权限：请在系统设置中允许蓝牙后重试" StaticText`
+    t =    22.85s Checking existence of `"扫描失败：请稍后重试" StaticText`
+    t =    23.17s Added attachment named 'B2_scan_state_reflected'
+    t =    23.18s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testGatewayScanUnavailableStateIsVisible]' passed (23.430 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-07 23:07:36.826.
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.430 (23.431) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-07 23:07:36.827.
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.430 (23.433) seconds
+Test Suite 'Selected tests' passed at 2026-12-07 23:07:36.829.
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.430 (23.437) seconds
+2026-12-07 23:07:37.156 xcodebuild[40152:3249227] [MT] IDETestOperationsObserverDebug: 30.376 elapsed -- Testing started completed.
+2026-12-07 23:07:37.156 xcodebuild[40152:3249227] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 23:07:37.156 xcodebuild[40152:3249227] [MT] IDETestOperationsObserverDebug: 30.376 sec, +30.376 sec -- end
 
 Test session results, code coverage, and logs:
 	/tmp/ble_uitest_result.xcresult

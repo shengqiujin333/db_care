@@ -37,12 +37,14 @@ public enum AlarmEpisodeTracker {
         public let reason: Reason
     }
 
-    /// 非有限值返回 nil；其余按 ×10 四舍五入（支持负数与 0.1）。
+    /// 非有限值返回 nil；其余按 ×10 量化。
+    /// 舍入与 Kotlin `roundToInt()` 对齐：0.5 向 +∞ 舍入（`floor(x + 0.5)`），
+    /// 而不是 Swift 默认的“远离 0”。一位小数读数在两条实现下结果相同。
     public static func quantizeX10(_ value: Double) -> Int? {
         guard value.isFinite else { return nil }
         let scaled = value * 10.0
         guard scaled <= Double(Int.max), scaled >= Double(Int.min) else { return nil }
-        return Int(scaled.rounded())
+        return Int((scaled + 0.5).rounded(.down))
     }
 
     public static func isExpired(_ state: State, nowMilliseconds: Int64) -> Bool {
