@@ -27,6 +27,7 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: BrandMetrics.spacingMD) {
+                alarmBanner
                 guardCard
                 linkCard
                 permissionNotices
@@ -38,7 +39,9 @@ struct HomeView: View {
                             DeviceCardView(
                                 name: device.name,
                                 sensorId: device.sensorId,
-                                reading: readings[device.sensorId]
+                                reading: readings[device.sensorId],
+                                alarm: appState.alarms.activeAlarms[device.sensorId],
+                                alarmState: appState.readings.alarmStates[device.sensorId]
                             )
                         }
                         .buttonStyle(PlainButtonStyle())
@@ -62,6 +65,48 @@ struct HomeView: View {
             // 到期/非法字符串会在这里落 stopped 并写回本地存储。
             appState.localData.refreshGuardStatus(now: value)
         }
+    }
+
+    /// 首页报警横幅：显示全部正在提醒的设备，提供统一“停止报警”入口。
+    @ViewBuilder
+    private var alarmBanner: some View {
+        let active = appState.alarms.activeAlarms.values.sorted { $0.deviceId < $1.deviceId }
+        if !active.isEmpty {
+            BrandCard {
+                VStack(alignment: .leading, spacing: BrandMetrics.spacingSM) {
+                    HStack {
+                        Text("报警中")
+                            .font(BrandFont.title)
+                            .foregroundColor(BrandPalette.error)
+                        Spacer()
+                        Button(action: { appState.alarms.silence(.stopButton) }) {
+                            Text("停止报警")
+                                .font(BrandFont.body.weight(.semibold))
+                                .padding(.horizontal, BrandMetrics.spacingMD)
+                                .padding(.vertical, BrandMetrics.spacingSM)
+                                .background(BrandPalette.error)
+                                .foregroundColor(BrandPalette.onPrimary)
+                                .cornerRadius(8)
+                        }
+                    }
+                    ForEach(active, id: \.deviceId) { alarm in
+                        Text(alarmTitle(alarm))
+                            .font(BrandFont.body)
+                            .foregroundColor(BrandPalette.onSurface)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("停止后不会撤回已投递的通知，也不删除报警记录；后台/锁屏不保证循环音与震动。")
+                        .font(BrandFont.caption)
+                        .foregroundColor(BrandPalette.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func alarmTitle(_ alarm: ActiveAlarm) -> String {
+        let name = appState.localData.deviceName(for: alarm.deviceId) ?? alarm.deviceId
+        return "[" + name + "] " + alarm.message
     }
 
     private var guardCard: some View {
@@ -127,9 +172,9 @@ struct HomeView: View {
             return guardNotice
         }
         if appState.localData.guardStatus.isRunning {
-            return "结束时间由本地存储恢复；后台/锁屏不保证准点，回前台后按剩余时间重新判定。读数、报警与静音由后续增量接入。"
+            return "结束时间由本地存储恢复；后台/锁屏不保证准点，回前台后按剩余时间重新判定。守护停止或到期会静音。"
         }
-        return "启动后按「设定」里的守护时长写入结束时间，到期自动停止。读数、报警与静音由后续增量接入。"
+        return "启动后按「设定」里的守护时长写入结束时间，到期自动停止；报警只在守护中产生普通副作用，紧急报警不受限制。"
     }
 
     private func toggleGuard() {
@@ -274,7 +319,13 @@ struct HomeView: View {
                 .foregroundColor(BrandPalette.onSurfaceVariant)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(unknownReadings) { reading in
-                DeviceCardView(name: reading.sensorId, sensorId: reading.sensorId, reading: reading)
+                DeviceCardView(
+                    name: reading.sensorId,
+                    sensorId: reading.sensorId,
+                    reading: reading,
+                    alarm: appState.alarms.activeAlarms[reading.sensorId],
+                    alarmState: appState.readings.alarmStates[reading.sensorId]
+                )
             }
         }
     }
@@ -294,11 +345,29 @@ struct DeviceCardView: View {
     let name: String
     let sensorId: String
     var reading: GatewayReadingDisplay?
+    var alarm: ActiveAlarm?
+    var alarmState: AlarmEvaluation?
 
-    init(name: String, sensorId: String, reading: GatewayReadingDisplay? = nil) {
+    init(
+        name: String,
+        sensorId: String,
+        reading: GatewayReadingDisplay? = nil,
+        alarm: ActiveAlarm? = nil,
+        alarmState: AlarmEvaluation? = nil
+    ) {
         self.name = name
         self.sensorId = sensorId
         self.reading = reading
+        self.alarm = alarm
+        self.alarmState = alarmState
+    }
+
+    private var effectiveSeverity: AlarmSeverity {
+        return alarm?.severity ?? alarmState?.severity ?? .normal
+    }
+
+    private var alarmMessage: String? {
+        return alarm?.message ?? alarmState?.message
     }
 
     var body: some View {
@@ -309,12 +378,18 @@ struct DeviceCardView: View {
                         .font(BrandFont.title)
                         .foregroundColor(BrandPalette.onSurface)
                     Spacer()
-                    SeverityChip(severity: .normal, hasReading: reading != nil)
+                    SeverityChip(severity: effectiveSeverity, hasReading: reading != nil)
                 }
                 HStack(alignment: .bottom, spacing: BrandMetrics.spacingLG) {
                     metric(value: temperatureText, unit: "℃")
                     metric(value: humidityText, unit: "%RH")
                     Spacer()
+                }
+                if let message = alarmMessage, effectiveSeverity != .normal {
+                    Text(message)
+                        .font(BrandFont.caption.weight(.semibold))
+                        .foregroundColor(effectiveSeverity == .alarm ? BrandPalette.error : BrandPalette.warning)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(captionText)
                     .font(BrandFont.caption)
@@ -355,12 +430,18 @@ struct DeviceCardView: View {
 
 /// 详情页在基线阶段只保证可达与明确的空态，不绘制伪造图表数据。
 struct DeviceDetailPlaceholderView: View {
+    @EnvironmentObject private var appState: AppState
+
     let device: DeviceEntry
     var reading: GatewayReadingDisplay?
 
     init(device: DeviceEntry, reading: GatewayReadingDisplay? = nil) {
         self.device = device
         self.reading = reading
+    }
+
+    private var alarmRecords: [AlarmRecord] {
+        return appState.localData.recentAlarmRecords(deviceId: device.sensorId)
     }
 
     var body: some View {
@@ -404,9 +485,26 @@ struct DeviceDetailPlaceholderView: View {
                         Text("报警记录")
                             .font(BrandFont.title)
                             .foregroundColor(BrandPalette.onSurface)
-                        Text("最近 24 小时无报警")
-                            .font(BrandFont.body)
-                            .foregroundColor(BrandPalette.onSurfaceVariant)
+                        if let notice = appState.localData.storageNotice {
+                            Text(notice)
+                                .font(BrandFont.body)
+                                .foregroundColor(BrandPalette.warning)
+                        } else if alarmRecords.isEmpty {
+                            Text("最近 24 小时无报警")
+                                .font(BrandFont.body)
+                                .foregroundColor(BrandPalette.onSurfaceVariant)
+                        } else {
+                            ForEach(alarmRecords, id: \.id) { record in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(record.message)
+                                        .font(BrandFont.body)
+                                        .foregroundColor(BrandPalette.onSurface)
+                                    Text(alarmTypeText(record.type) + " · " + alarmTimeText(record.time))
+                                        .font(BrandFont.caption)
+                                        .foregroundColor(BrandPalette.onSurfaceVariant)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -414,5 +512,21 @@ struct DeviceDetailPlaceholderView: View {
         }
         .background(BrandPalette.surfaceVariant.opacity(0.35).edgesIgnoringSafeArea(.all))
         .navigationBarTitle(device.displayName, displayMode: .inline)
+    }
+
+    private func alarmTypeText(_ type: String) -> String {
+        switch type {
+        case "drop": return "下降报警"
+        case "threshold": return "超限报警"
+        case "emergency": return "紧急报警"
+        default: return type
+        }
+    }
+
+    private func alarmTimeText(_ unixSeconds: Int64) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "MM-dd HH:mm:ss"
+        return formatter.string(from: Date(timeIntervalSince1970: TimeInterval(unixSeconds)))
     }
 }

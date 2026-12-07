@@ -20,6 +20,8 @@ final class LocalDataStore: ObservableObject {
     let deviceBook: DeviceBook
     let paramsBook: ParamsBook
     let registry: DeviceRegistry
+    /// 普通报警 episode 去重状态（`alarm_episode_<devId>`，每设备一条，最多 9 条）。
+    let alarmEpisodes: AlarmEpisodeStore
 
     /// 守护状态变化通知（true=运行中，false=已停止）。
     /// 用于同步 MQTT 的 guardaction 与上传门控；到期由本地倒计时判定后同样通知。
@@ -39,6 +41,9 @@ final class LocalDataStore: ObservableObject {
         self.deviceBook = deviceBook
         self.paramsBook = paramsBook
         self.registry = DeviceRegistry(deviceBook: deviceBook, paramsBook: paramsBook)
+        self.alarmEpisodes = AlarmEpisodeStore(store: keyValue, log: { message in
+            AppLog.alarm.info("\(message, privacy: .public)")
+        })
 
         // 首装写入设计列出的有效默认值；已写过则不动任何键。
         _ = paramsBook.applyFirstRunDefaultsIfNeeded()
@@ -86,10 +91,80 @@ final class LocalDataStore: ObservableObject {
         return paramsBook.resolvedValue(deviceId: deviceId, parameter: parameter)
     }
 
+    /// 每设备 → 全局 → 代码默认解析出的报警参数。
+    /// 数值缺失/非法回退到代码默认；开关按 `== "1"` 判定（与 Android 一致）。
+    func alarmParameters(deviceId: String) -> AlarmParameters {
+        func numeric(_ parameter: DeviceParameter, fallback: Double) -> Double {
+            let text = paramsBook.resolvedValue(deviceId: deviceId, parameter: parameter)
+            guard let value = Double(text), value.isFinite else { return fallback }
+            return value
+        }
+        func flag(_ parameter: DeviceParameter) -> Bool {
+            return paramsBook.isSwitchOn(deviceId: deviceId, parameter: parameter)
+        }
+        return AlarmParameters(
+            temperatureDrop: numeric(.temperatureDrop, fallback: 2),
+            humidityDrop: numeric(.humidityDrop, fallback: 1),
+            temperatureMax: numeric(.temperatureMax, fallback: 35),
+            temperatureMin: numeric(.temperatureMin, fallback: 29),
+            humidityMax: numeric(.humidityMax, fallback: 75),
+            humidityMin: numeric(.humidityMin, fallback: 40),
+            dropEnabled: flag(.dropAlarmEnabled),
+            thresholdEnabled: flag(.thresholdAlarmEnabled),
+            vibrationEnabled: flag(.vibrationEnabled),
+            ringEnabled: flag(.ringEnabled)
+        )
+    }
+
+    /// 下降判定的历史基准（时间正序）；数据库不可用时返回空（按“无基准”处理，不补零）。
+    func baselineAlarmSamples(deviceId: String, from: Int64, to: Int64) -> [AlarmSample] {
+        guard let database = database else { return [] }
+        return database.samples(deviceId: deviceId, from: from, to: to)
+            .map { AlarmSample(timeSeconds: $0.time, temperature: $0.temperature, humidity: $0.humidity) }
+            .sorted { $0.timeSeconds < $1.timeSeconds }
+    }
+
+    func storeAlarmEvent(deviceId: String, evaluation: AlarmEvaluation, time: Int64) {
+        guard let database = database else {
+            AppLog.alarm.warning("alarm event dropped: database unavailable")
+            return
+        }
+        guard let type = evaluation.outcome.eventType else { return }
+        switch database.storeAlarmEvent(deviceId: deviceId, type: type, message: evaluation.message, time: time) {
+        case .stored:
+            break
+        case .guardInactive:
+            break
+        case .failed(let message):
+            AppLog.alarm.warning("alarm event store failed: \(message)")
+        }
+    }
+
+    func alarmEpisode(deviceId: String, nowMilliseconds: Int64) -> AlarmEpisodeTracker.State? {
+        return alarmEpisodes.load(deviceId: deviceId, nowMilliseconds: nowMilliseconds)
+    }
+
+    func saveAlarmEpisode(deviceId: String, state: AlarmEpisodeTracker.State) {
+        alarmEpisodes.save(deviceId: deviceId, state: state)
+    }
+
+    /// 显式守护会话边界（启动/停止/到期/非法结束时间）：清除 key/alarmed，保留 900 s floor。
+    func clearAlarmEpisodes(now: Date = Date()) {
+        let nowMilliseconds = Int64(now.timeIntervalSince1970 * 1000)
+        alarmEpisodes.clearEpisodes(nowMilliseconds: nowMilliseconds)
+    }
+
+    /// 近 24 小时报警记录（详情页展示真实记录，不伪称“无报警”）。
+    func recentAlarmRecords(deviceId: String, now: Date = Date()) -> [AlarmRecord] {
+        guard let database = database else { return [] }
+        let end = Int64(now.timeIntervalSince1970)
+        return database.alarmEvents(deviceId: deviceId, from: end - 24 * 60 * 60, to: end)
+    }
+
     // MARK: - 守护
 
     /// 按存储值重算守护状态。
-    /// - 到期：写 `measure_state=starting` + `finish_guard_time=now`（报警静音由后续增量接入）；
+    /// - 到期：写 `measure_state=starting` + `finish_guard_time=now`，清除普通报警 episode 并由 AppState 静音；
     /// - 非法/缺失结束时间：按已停止处理并落库，保留实际原因到日志；
     /// - 跨日结束时间由完整日期解析，不受时分回绕影响。
     func refreshGuardStatus(now: Date = Date()) {
@@ -103,6 +178,7 @@ final class LocalDataStore: ObservableObject {
         case .expired(let overdue):
             applyStop(at: now)
             guardStatus = .stopped
+            clearAlarmEpisodes(now: now)
             AppLog.storage.info("guard expired overdue=\(overdue)")
             if wasRunning {
                 // 与 Android 一致：到期走停止动作，状态帧 guardaction 变为 0.0。
@@ -111,6 +187,7 @@ final class LocalDataStore: ObservableObject {
         case .invalidFinishTime:
             applyStop(at: now)
             guardStatus = .stopped
+            clearAlarmEpisodes(now: now)
             AppLog.storage.info("guard finish time invalid; treated as stopped")
             if wasRunning {
                 onGuardStateChanged?(false)
@@ -139,6 +216,7 @@ final class LocalDataStore: ObservableObject {
             storedFinishTime: transition.finishTime,
             now: now
         )
+        clearAlarmEpisodes(now: now)
         onGuardStateChanged?(true)
         AppLog.storage.info("guard started")
         return true
@@ -149,6 +227,7 @@ final class LocalDataStore: ObservableObject {
         let wasRunning = guardStatus.isRunning
         applyStop(at: now)
         guardStatus = .stopped
+        clearAlarmEpisodes(now: now)
         if wasRunning {
             onGuardStateChanged?(false)
         }

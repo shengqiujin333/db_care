@@ -10,6 +10,11 @@ struct AiShouHuApp: App {
             RootView()
                 .environmentObject(appState)
                 .accentColor(BrandPalette.primary)
+                .onAppear {
+                    WindowTapSilencer.shared.install {
+                        appState.alarms.silence(.userTap)
+                    }
+                }
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active {
@@ -36,5 +41,6 @@ struct RootView: View {
                 PrivacyConsentView()
             }
         }
+
     }
 }

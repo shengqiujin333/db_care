@@ -248,6 +248,12 @@ def main() -> int:
             "  echo -n 'DeviceBook symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c DeviceBook; "
             "  echo -n 'macid_name_map literal: '; strings -a \"$BIN\" | grep -c '^macid_name_map$'; "
             "  echo -n 'db file literal: '; strings -a \"$BIN\" | grep -c '^bwtemperature_database1.sqlite$'; "
+            "  echo -n 'AlarmController symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c AlarmController; "
+            "  echo -n 'AlarmSilenceController symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c AlarmSilenceController; "
+            "  echo -n 'AlarmEpisodeTracker symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c AlarmEpisodeTracker; "
+            "  echo -n 'WindowTapSilencer symbols: '; nm -a \"$BIN\" 2>/dev/null | grep -c WindowTapSilencer; "
+            "  echo '--- bundled alarm sound ---'; ls -l \"$APP/alarm.wav\" 2>&1 | head -2; "
+            "  echo -n 'alarm.wav bytes: '; wc -c < \"$APP/alarm.wav\" 2>/dev/null; "
             "  echo '--- bundled CA ---'; ls -l \"$APP/jd-ca.crt\" 2>&1 | head -2; "
             "  echo -n 'ca bytes: '; wc -c < \"$APP/jd-ca.crt\" 2>/dev/null; "
             "done",

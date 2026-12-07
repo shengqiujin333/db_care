@@ -30,6 +30,9 @@
 		AB0000000000000000001085 /* UploadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001081 /* UploadService.swift */; };
 		AB0000000000000000001086 /* ReadingPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001082 /* ReadingPipeline.swift */; };
 		AB0000000000000000001087 /* jd-ca.crt in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001083 /* jd-ca.crt */; };
+		AB000000000000000000108C /* AlarmController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000108B /* AlarmController.swift */; };
+		AB0000000000000000001091 /* WindowTapSilencer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001090 /* WindowTapSilencer.swift */; };
+		AB000000000000000000108E /* alarm.wav in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000108D /* alarm.wav */; };
 		AB0000000000000000001028 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001011 /* Assets.xcassets */; };
 		AB0000000000000000001029 /* privacy_policy.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001012 /* privacy_policy.html */; };
 		AB000000000000000000102A /* terms_of_service.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001013 /* terms_of_service.html */; };
@@ -61,6 +64,9 @@
 		AB0000000000000000001081 /* UploadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadService.swift; sourceTree = "<group>"; };
 		AB0000000000000000001082 /* ReadingPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingPipeline.swift; sourceTree = "<group>"; };
 		AB0000000000000000001083 /* jd-ca.crt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "jd-ca.crt"; sourceTree = "<group>"; };
+		AB000000000000000000108B /* AlarmController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmController.swift; sourceTree = "<group>"; };
+		AB0000000000000000001090 /* WindowTapSilencer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowTapSilencer.swift; sourceTree = "<group>"; };
+		AB000000000000000000108D /* alarm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = alarm.wav; sourceTree = "<group>"; };
 		AB0000000000000000001011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AB0000000000000000001012 /* privacy_policy.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = privacy_policy.html; sourceTree = "<group>"; };
 		AB0000000000000000001013 /* terms_of_service.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = terms_of_service.html; sourceTree = "<group>"; };
@@ -177,6 +183,7 @@
 			isa = PBXGroup;
 			children = (
 				AB0000000000000000001044 /* Background */,
+				AB000000000000000000108F /* Platform/Alarm */,
 				AB0000000000000000001072 /* Platform/BLE */,
 				AB0000000000000000001089 /* Platform/Cloud */,
 				AB0000000000000000001045 /* Diagnostics */,
@@ -238,6 +245,15 @@
 			path = BLE;
 			sourceTree = "<group>";
 		};
+		AB000000000000000000108F /* Platform/Alarm */ = {
+			isa = PBXGroup;
+			children = (
+				AB000000000000000000108B /* AlarmController.swift */,
+				AB0000000000000000001090 /* WindowTapSilencer.swift */,
+			);
+			path = Alarm;
+			sourceTree = "<group>";
+		};
 		AB0000000000000000001088 /* Platform/MQTT */ = {
 			isa = PBXGroup;
 			children = (
@@ -269,6 +285,7 @@
 				AB0000000000000000001011 /* Assets.xcassets */,
 				AB0000000000000000001014 /* Info.plist */,
 				AB0000000000000000001083 /* jd-ca.crt */,
+				AB000000000000000000108D /* alarm.wav */,
 				AB0000000000000000001049 /* Legal */,
 			);
 			path = Resources;
@@ -375,6 +392,7 @@
 			files = (
 				AB0000000000000000001028 /* Assets.xcassets in Resources */,
 				AB0000000000000000001087 /* jd-ca.crt in Resources */,
+				AB000000000000000000108E /* alarm.wav in Resources */,
 				AB0000000000000000001029 /* privacy_policy.html in Resources */,
 				AB000000000000000000102A /* terms_of_service.html in Resources */,
 			);
@@ -409,6 +427,8 @@
 				AB0000000000000000001084 /* MqttCloudClient.swift in Sources */,
 				AB0000000000000000001085 /* UploadService.swift in Sources */,
 				AB0000000000000000001086 /* ReadingPipeline.swift in Sources */,
+				AB000000000000000000108C /* AlarmController.swift in Sources */,
+				AB0000000000000000001091 /* WindowTapSilencer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

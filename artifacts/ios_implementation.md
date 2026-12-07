@@ -570,3 +570,23 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
   软件测试者上传桩 200 与守护到期门控用例复跑均 `TEST SUCCEEDED`。
 - **延期（人工批准，NOT EXECUTED）**：`IOS-MQTT-01` 真实平台联测（真实 TLS/CONNACK、发布/订阅、1010 入站与
   `/a/s0` 状态帧）与 `IOS-UPL-01` 真实上传；真实状态帧字节级复核待条件具备，不写成通过。
+
+## 29. 报警与静音（`dengbei14/ios/alarm-silence/v1`，2026-12-04）
+
+- **Core 新增**：`Alarm/AlarmEvaluator.swift`、`Alarm/AlarmEpisodeTracker.swift`、`Alarm/AlarmEpisodeStore.swift`、
+  `Alarm/AlarmNotification.swift`、`Alarm/AlarmSilenceController.swift`、`Reading/ReadingProcessingPipeline.swift`。
+  判定、episode 去重、持久化与管线顺序均为纯逻辑，可在宿主复现。
+- **App 新增/改动**：`Platform/Alarm/AlarmController.swift`（循环音频 + 1.7 s 震动 + `alarm` 通知类别/“停止报警”动作）、
+  `Platform/Alarm/WindowTapSilencer.swift`（窗口级单击静音，不吞按钮/导航/页签）、`Resources/alarm.wav`（自生成 44 144 B）；
+  `ReadingPipeline` 改为实现 `AlarmPipelineEnvironment`，把 Core 管线接到 SQLite/参数簿/报警控制器；
+  `LocalDataStore` 增加参数解析、基准查询、`alarm_events` 写入、episode 存取与守护边界清理、24 h 报警记录；
+  `HomeView` 增加报警横幅/停止按钮、卡片严重级别与真实报警记录；`AppState` 接线并在守护停止/到期静音。
+- **顺序**：基准 → 判定 → 卡片报警 → `alarm_events` → 守护门控入库 → 上传入队 → 卡片读数 → 普通副作用；
+  紧急每次提醒，普通 episode 仅在至少一项副作用成功后消费（与 Android 的“先 `fired=true` 再尝试”有意不同）。
+- **测试**：Mac `swift test` **228/0**（含 clean）；Debug 与 `clean build` 均 `BUILD SUCCEEDED`；
+  69 个 Swift 文件 tree-sitter 检查 0 失败；模拟器 UI 用例复跑通过。
+- **自检修复**：SwiftUI 根容器 `simultaneousGesture` 会破坏页签/导航点击 → 改为窗口级
+  `UITapGestureRecognizer`（`cancelsTouchesInView=false`，允许同时识别）。
+- **证据**：`evidence/ios_alarm_silence_20261203/verification_note.md`。
+- **NOT EXECUTED**：真机受控报警/音频/震动/通知动作与锁屏矩阵（本增量无受控读数入口，待
+  `integration-fixture/v1` 后复测）；`IOS-MQTT-01`/`IOS-UPL-01` 仍为人工批准的延期项，不写成通过。

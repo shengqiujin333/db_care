@@ -17,6 +17,7 @@ final class AppState: ObservableObject {
 
     let preferences: PreferencesStore
     let localData: LocalDataStore
+    let alarms: AlarmController
     let readings: ReadingPipeline
     let upload: UploadService
     let gateway: GatewayCoordinator
@@ -39,6 +40,9 @@ final class AppState: ObservableObject {
         )
         self.upload = upload
 
+        let alarms = AlarmController()
+        self.alarms = alarms
+
         let readings = ReadingPipeline(
             dependencies: ReadingPipeline.Dependencies(
                 guardActive: { localData.guardStatus.isRunning },
@@ -59,10 +63,39 @@ final class AppState: ObservableObject {
                         humidity: humidity
                     )
                 },
-                onReadingForAlarm: nil
+                alarmParameters: { deviceId in localData.alarmParameters(deviceId: deviceId) },
+                baselineSamples: { deviceId, from, to in
+                    localData.baselineAlarmSamples(deviceId: deviceId, from: from, to: to)
+                },
+                storeAlarmEvent: { deviceId, evaluation, time in
+                    localData.storeAlarmEvent(deviceId: deviceId, evaluation: evaluation, time: time)
+                },
+                alarmEpisode: { deviceId, nowMilliseconds in
+                    localData.alarmEpisode(deviceId: deviceId, nowMilliseconds: nowMilliseconds)
+                },
+                saveAlarmEpisode: { deviceId, state in
+                    localData.saveAlarmEpisode(deviceId: deviceId, state: state)
+                },
+                fireAlarm: { deviceId, evaluation, parameters in
+                    alarms.fire(
+                        deviceId: deviceId,
+                        deviceName: localData.deviceName(for: deviceId) ?? deviceId,
+                        evaluation: evaluation,
+                        parameters: parameters
+                    )
+                },
+                setCardAlarm: { _, _ in
+                    // 报警状态由 AlarmController 统一镜像；卡片从 alarms.activeAlarms 读取。
+                },
+                nowMilliseconds: { Int64(Date().timeIntervalSince1970 * 1000) },
+                log: { message in AppLog.alarm.info("\(message, privacy: .public)") }
             )
         )
         self.readings = readings
+
+        alarms.onSilenced = { [weak readings] in
+            readings?.clearCardAlarms()
+        }
 
         let gateway = GatewayCoordinator(
             keyValue: preferences.keyValueStore,
@@ -86,8 +119,9 @@ final class AppState: ObservableObject {
         }
 
         // 删除设备时同步清理其展示读数（卡片立即消失）。
-        localData.onDeviceRemoved = { [weak readings] sensorId in
+        localData.onDeviceRemoved = { [weak readings, weak alarms] sensorId in
             readings?.discard(deviceId: sensorId)
+            alarms?.discard(deviceId: sensorId)
         }
 
         let accepted = preferences.bool(forKey: PreferencesKeys.privacyPolicyAccepted)
@@ -110,8 +144,11 @@ final class AppState: ObservableObject {
         mqtt.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        alarms.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
 
-        // 守护状态变化（手动启停、到期、非法结束时间）：同步 MQTT 守护动作与上传门控。
+        // 守护状态变化（手动启停、到期、非法结束时间）：同步 MQTT 守护动作、上传门控与静音。
         localData.onGuardStateChanged = { [weak self] running in
             self?.guardStateChanged(running: running)
         }
@@ -176,11 +213,14 @@ final class AppState: ObservableObject {
         upload.trigger()
     }
 
-    /// 守护状态变化：镜像 Android 的 guardaction 与上传门控。
+    /// 守护状态变化：镜像 Android 的 guardaction 与上传门控；
+    /// 守护停止/到期统一走静音入口（不撤回通知、不删除报警记录）。
     func guardStateChanged(running: Bool) {
         mqtt.noteGuardAction(MqttRouting.guardAction(running: running))
         if running {
             upload.trigger()
+        } else {
+            alarms.silence(.guardStopped)
         }
     }
 }

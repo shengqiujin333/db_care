@@ -67,6 +67,14 @@ scripts/ios/                            # sync_to_mac.sh、run_core_tests_on_mac
 | 安全 | 不添加 token/Authorization、不关闭证书校验、日志不输出口令/密文/完整手机号；CA 缺失则拒绝连接 |
 | 本地展示 | 解码后的有效读数（含未绑定 ID）以内存态展示在首页卡片/详情（温度一位小数、湿度整数、最近接收时间）；未收到仍 `--`，不推测在线/离线；尚不写库/不报警 |
 
+### 1.4 报警与静音（`alarm-silence/v1`，2026-12-04）
+
+- `Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/`：判定、episode 去重/持久化、通知文案、副作用状态机；
+- `Packages/AiShouHuCore/Sources/AiShouHuCore/Reading/ReadingProcessingPipeline.swift`：固定顺序的读数管线；
+- `AiShouHu/Platform/Alarm/AlarmController.swift`：循环音频/周期震动/通知类别与“停止报警”动作；
+- `AiShouHu/Platform/Alarm/WindowTapSilencer.swift`：窗口级单击静音（不影响按钮/导航/页签）；
+- `AiShouHu/Resources/alarm.wav`：自生成报警音，随包。
+
 ## 2. 身份与配置注入
 
 | 项 | 值/来源 |
@@ -223,11 +231,27 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 - 删除设备会立即移除卡片（Android 目前留到重启）；新设备不把全局参数复制成每设备快照（解析时回退）；
 - BLE 用 `CBPeripheral.identifier` 连接（不用 MAC）；不 requestMtu，不存在 `MTU_TOO_SMALL`；
   后台不注册 BGTask，进入后台停止 180 s 定时器并在回前台时补读；0xA1 无响应写只记“已发送”；
-- 解码后的读数尚未入库/展示（读数管线属后续增量）；
-- 基线界面不显示任何读数（未收到显示 `--`），不显示“离线”、光照值或上报原因；
+- 读数已按守护门控入库/展示并接入报警；未收到仍显示 `--`，不显示“离线”、光照值或上报原因；
+- 后台/锁屏/勿扰不保证循环音与震动；无 critical alert entitlement；已投递通知不可撤回；
+- 真机受控报警/音频/震动/通知动作尚未执行（本增量无受控读数入口，待 fixture 增量后复测）；
 - “不同意即退出”用 `exit(0)` 实现，属产品要求与平台惯例的冲突点，存在审核风险；
-- 基线中的守护按钮、账号、扫描、参数编辑、报告生成等入口为可见但未接线的明确说明，
+- 账号、参数编辑、报告生成等入口仍为后续增量；可见但未接线处均有明确说明，
   不提供假的成功路径，也不写入伪造状态。
+- 模拟器 UI 自检曾发现 SwiftUI 根手势导致页签/导航不可点，已改为窗口级手势并复跑通过。
+
+### 7.4 报警与静音增量（`alarm-silence/v1`，2026-12-04）
+
+| 项目 | 结果 |
+| --- | --- |
+| Mac `swift test` | **228 / 0**（clean 重跑同；新增 53 个报警用例） |
+| Debug 构建 / `clean build` | `** BUILD SUCCEEDED **` |
+| 产物 | `alarm.wav` 44 144 B 已随包；Alarm 符号存在；CA 仍 1 512 B |
+| 模拟器 UI 自检 | `testGatewayScanUnavailableStateIsVisible` → `TEST SUCCEEDED` |
+| 真机签名/安装/启动 | 成功（加入报警模块后启动无崩溃） |
+| 真机报警/静音受控检查 | **NOT EXECUTED**（无受控读数入口） |
+| `IOS-MQTT-01` / `IOS-UPL-01` | **NOT EXECUTED (APPROVED_DEFERRED)** |
+
+证据：`evidence/ios_alarm_silence_20261203/verification_note.md`。
 
 ## 9. 敏感信息约束
 
