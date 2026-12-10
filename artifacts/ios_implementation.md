@@ -607,3 +607,22 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
 `TEST SUCCEEDED`；真机签名/安装/启动成功。证据：`evidence/ios_alarm_silence_20261203/verification_note.md` §9、
 `independent_alarm_tests_after_d1_d5.log`。真机受控报警/通知权限分支仍 **NOT EXECUTED**（无 I-TEST 受控输入）；
 `IOS-MQTT-01`/`IOS-UPL-01` 保持 APPROVED_DEFERRED。
+
+## 31. 界面与交互对等（`dengbei14/ios/ui-parity/v1`，2026-12-07）
+
+- **首页**：卡片墙/空态、四态 chip、最新温湿度、30 点温度 sparkline、相对读取时间、当前报警文案、
+  未绑定网关入口；启动时从 SQLite 恢复最新读数仅用于展示。
+- **详情**：`DeviceDetailView` 最新读数（>35.0 ℃ 红色“· 高温”）、规则原文、自绘双轴图（-30..70 ℃/0..100 %RH、
+  35 ℃ 虚线、HH:mm、末点数值）、≤24 h 范围校验、最近 24 h 报警列表/空态。
+- **设定**：全局/每设备选择、8 个数值 + 4 开关、默认值只重置输入、0..100 两位小数校验、全局/独立保存提示。
+- **我的/账户**：登录状态、12 位网关编码保存/扫码/未登录提示、传感器 8 位编码+别称注册/扫码/≤9、
+  账户注册/登录/退出/注销/验证码倒计时/LOGIN_CNT/忘记密码/联系；`AccountService` 复用既有 HTTP 路径。
+- **传感器列表**：计数、单项/多选批量删除、参数清理、空态。
+- **报告**：Core `DailyReportGenerator` 使用真实 `dailyStats`/`alarm_events` 生成昨日报告并缓存；手动生成/重新生成、
+  空态、生成中禁用；无设备不覆盖缓存。
+- **扫码**：AVFoundation 二维码/条码，相机权限拒绝可见降级；深色模式 assets 已提供。
+- **验证**：Core `swift test` **234/0**；86 个 Swift 文件结构检查 0 失败；Debug/clean build 成功；
+  模拟器浅色/深色与真机 iPhone 13 的导航/空态 UI 用例均 `TEST SUCCEEDED`，截图见
+  `evidence/ios_ui_parity_20261207/screenshots/`。
+- **NOT EXECUTED**：真机有数据态/图表/报警列表、真机设定输入保存、真实账户/验证码、真机扫码、真机深色/多尺寸、
+  真实昨日报告数据；无受控输入/账号/实物条件，未用占位数据替代。`IOS-MQTT-01`/`IOS-UPL-01` 仍为 APPROVED_DEFERRED。

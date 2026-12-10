@@ -154,6 +154,57 @@ final class LocalDataStore: ObservableObject {
         alarmEpisodes.clearEpisodes(nowMilliseconds: nowMilliseconds)
     }
 
+    /// 从 SQLite 读取每设备最新一条读数，转换为展示模型；没有数据返回空。
+    func latestReadingDisplays() -> [String: GatewayReadingDisplay] {
+        guard let database = database else { return [:] }
+        var result: [String: GatewayReadingDisplay] = [:]
+        for (deviceId, reading) in database.latestReadings() {
+            result[deviceId] = GatewayReadingDisplay(
+                sensorId: deviceId,
+                temperatureX10: Int((reading.temperature * 10).rounded()),
+                humidityX10: Int((reading.humidity * 10).rounded()),
+                receivedAtUnixSeconds: reading.time
+            )
+        }
+        return result
+    }
+
+    /// 生成昨日（本地 00:00–24:00）报告文本并写入缓存键；无设备返回 nil（保留既有缓存）。
+    /// 统计/报警都来自真实数据库；无样本设备不构造 0 值统计。
+    @discardableResult
+    func generateAndCacheDailyReport(now: Date = Date()) -> String? {
+        guard let database = database, !devices.isEmpty else { return nil }
+        let calendar = Calendar.current
+        let yesterdayStart = calendar.startOfDay(for: now.addingTimeInterval(-24 * 60 * 60))
+        guard let yesterdayEnd = calendar.date(byAdding: .day, value: 1, to: yesterdayStart) else {
+            return nil
+        }
+        let from = Int64(yesterdayStart.timeIntervalSince1970)
+        let to = Int64(yesterdayEnd.timeIntervalSince1970)
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.dateFormat = "yyyy-MM-dd"
+        let dateText = dateFormatter.string(from: yesterdayStart)
+
+        let inputs = devices.map { device -> ReportDeviceInput in
+            let stats = database.dailyStats(deviceId: device.sensorId, dayStart: from, dayEnd: to)
+            let types = database.alarmEvents(deviceId: device.sensorId, from: from, to: to).map { $0.type }
+            return ReportDeviceInput(
+                deviceId: device.sensorId,
+                displayName: device.displayName,
+                stats: stats,
+                alarmTypes: types
+            )
+        }
+        let text = DailyReportGenerator.generate(dateText: dateText, devices: inputs)
+        let generatedFormatter = DateFormatter()
+        generatedFormatter.locale = Locale(identifier: "en_US_POSIX")
+        generatedFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        keyValue.setString(text, forKey: ReportRules.cachedTextKey)
+        keyValue.setString(generatedFormatter.string(from: now), forKey: ReportRules.cachedTimeKey)
+        return text
+    }
+
     /// 近 24 小时报警记录（详情页展示真实记录，不伪称“无报警”）。
     func recentAlarmRecords(deviceId: String, now: Date = Date()) -> [AlarmRecord] {
         guard let database = database else { return [] }

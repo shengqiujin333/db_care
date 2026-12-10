@@ -122,7 +122,7 @@ artifacts/health_evidence_reliability_8883.yaml | active | HealthEvidence 指针
 artifacts/health_evidence_reliability_upload_contract.yaml | active | HealthEvidence 指针：上传受理修复后健康证据逐项判定
 artifacts/interface_contract.md | active | 系统架构：IC-002 v4.0，撤旧1/3强制要求、保留无光判据未决；兼容RF/BLE/平台，明确160B容量与完整读取、占位、观测时间、错误分类及服务闭合条件
 artifacts/ios_architecture.yaml | active | iOS 工程：IA-002 rev 2 原生 iOS App 方案（复核 IA-001，Android 1.9 行为对等、BLE/MQTT/HTTP/SQLite/告警/守护/报告契约、iOS 平台适配与真机验证边界；新增读取终态判定顺序、READ_INVALID/READ_INCOMPLETE 拆分、无 MTU_TOO_SMALL、I-FINAL/I-TEST 交付身份与 TestFixture 契约；含当前脚手架/D01 修复未重建事实、未决条件与交接；无构建/设备操作）
-artifacts/ios_implementation.md | active | iOS 实现交付说明（脚手架/本地域/BLE/MQTT 上传/报警静音；含 D1–D5 复验修复；测试与证据索引）
+artifacts/ios_implementation.md | active | iOS 实现交付说明（脚手架/本地域/BLE/MQTT/报警/界面交互对等；测试与证据索引）
 artifacts/ios_scaffold_fix.md | active | iOS 脚手架缺陷修复记录（IOS-SCAFFOLD-D01）：原失败/复现命令、Binding 投影误用根因、单行修复与修改前后 SHA-256、静态自测项、索引状态与路由观察；第 8 节记录 2026-12-02 在 Mac 上的复验结果（原命令与干净重建均 BUILD SUCCEEDED、法律文本运行时可打开、回归通过）与残余边界
 artifacts/ios_tasks.yaml | active | iOS 工程：iOS 实现任务清单（9 项：脚手架/D01 重建、数据层、BLE、MQTT/上传、报警/静音、UI、报告/后台、集成与 I-TEST 夹具、I-FINAL/I-TEST 构建签名安装；含 objective/input_refs/acceptance/metadata、稳定项身份、验证引用与条件）
 artifacts/monitoring_reliability_8883.yaml | active | MonitoringArtifact 指针：证书变更后可靠性观测与监控方案
@@ -2970,7 +2970,7 @@ evidence/ios_ble_verify_20261202/verify_manifest_consistency.py | active | 测�
 evidence/ios_local_data_20261202/ | active | iOS 实现证据目录（本地域 local-data/v1 与 BLE 链路 ble-link/v1）：Swift 语法结构检查、Xcode 工程/清单机械核对、Mac 宿主测试与构建、产物符号与未执行说明；不含凭据
 evidence/ios_local_data_20261202/check_manifest_lines.py | active | 只读核对脚本：file_manifest.txt 行格式（path|status|purpose）与路径存在性（history 状态视为合法）
 evidence/ios_local_data_20261202/check_project_and_manifest.py | active | 只读核对脚本：pbxproj 括号/对象 ID/新增源文件登记、manifest 路径存在性、Info.plist/entitlements/xcconfig 关键键
-evidence/ios_local_data_20261202/check_swift_syntax.py | active | Swift tree-sitter 结构检查：新增报警/管线源文件与测试目标（69 文件）
+evidence/ios_local_data_20261202/check_swift_syntax.py | active | Swift tree-sitter 结构检查：加入 UI 对等新增源文件与测试（86 文件）
 evidence/ios_local_data_20261202/checks.txt | active | 汇总原始输出：Mac 源码一致性、Mac swift test 175/0（含 clean 重跑）与各套件用例、App 构建与 clean build、BLE/MQTT/上传产物符号与 CA 资源、模拟器/真机自检、语法/工程/清单检查、未执行项
 evidence/ios_local_data_20261202/mac/ | active | Mac 实测原始日志目录（macOS 15.5 / Xcode 16.4 / SDK 18.5 / Swift 6.1.2）：源码摘要、环境、swift test、xcodebuild list/build/clean build、产物身份与符号；凭据不写入
 evidence/ios_local_data_20261202/mac/built_app_inspection.log | active | 只读产物核对：Bundle ID/版本 1.9(10)/MinimumOSVersion 14.0、未签名状态、Debug dylib 中 LocalDataStore/SQLiteStore/DeviceBook/BleGatewayClient/GatewayCoordinator 符号与偏好键/FFE0/FFE2 字面量
@@ -3349,6 +3349,44 @@ evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug.log | active | 原�
 evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug_clean.log | active | 清空 DerivedData 后同一构建命令的完整日志：98 次 SwiftCompile、0 error、BUILD SUCCEEDED（排除缓存掩盖修复）
 evidence/ios_scaffold_recheck_20261202/xcodebuild_list.log | active | Mac `xcodebuild -list` 原始输出：Targets AiShouHu、Schemes AiShouHu/AiShouHuCore、SPM 实际解析版本（CocoaMQTT 2.4.2/Starscream 4.0.8/MqttCocoaAsyncSocket 1.0.8）
 evidence/ios_scaffold_recheck_20261202/xcresult_attachments_export.log | active | 从 xcresult 导出 UI 用例截图的原始输出与附件清单
+evidence/ios_ui_parity_20261207/collect_screenshots.py | active | 可复现脚本：从 xcresult 导出真机/模拟器截图
+evidence/ios_ui_parity_20261207/device_uitest.log | active | 真机 iPhone 13 UI 导航/空态用例日志（TEST SUCCEEDED）
+evidence/ios_ui_parity_20261207/evidence_test.yaml | active | TestEvidence 索引：指向 UI 对等验证说明
+evidence/ios_ui_parity_20261207/patch_docs_ui.py | active | 可复现脚本：README/实现说明的 UI 对等章节
+evidence/ios_ui_parity_20261207/patch_home_detail.py | active | 可复现脚本：首页详情入口、sparkline、相对时间、移除旧详情占位
+evidence/ios_ui_parity_20261207/patch_hydration.py | active | 可复现脚本：最新读数恢复与详情默认范围（第一段）
+evidence/ios_ui_parity_20261207/patch_hydration2.py | active | 可复现脚本：最新读数恢复与详情默认范围（补充）
+evidence/ios_ui_parity_20261207/patch_manifest_ui.py | active | 可复现脚本：file_manifest 增加 UI 对等文件与用途更新
+evidence/ios_ui_parity_20261207/patch_note_logs.py | active | 可复现脚本：更新验证说明中的浅色/深色日志引用
+evidence/ios_ui_parity_20261207/patch_pbxproj_ui.py | active | 可复现脚本：pbxproj 注册账户/扫码/详情/图表源文件
+evidence/ios_ui_parity_20261207/patch_report.py | active | 可复现脚本：报告生成与缓存接线
+evidence/ios_ui_parity_20261207/patch_syntax_targets_ui.py | active | 可复现脚本：结构检查加入 UI 文件
+evidence/ios_ui_parity_20261207/patch_ui_polish.py | active | 可复现脚本：传感器计数、账户按钮、图表重复时间点、主线程报告查询
+evidence/ios_ui_parity_20261207/prepare_ui_harness.py | active | 可复现脚本：生成只读测试者工程副本与 UI 导航用例
+evidence/ios_ui_parity_20261207/screenshots/device/U1_home.png | active | 真机 iPhone 13 UI 截图：首页空态
+evidence/ios_ui_parity_20261207/screenshots/device/U2_settings.png | active | 真机 iPhone 13 UI 截图：设定页
+evidence/ios_ui_parity_20261207/screenshots/device/U3_profile.png | active | 真机 iPhone 13 UI 截图：我的页
+evidence/ios_ui_parity_20261207/screenshots/device/U4_account.png | active | 真机 iPhone 13 UI 截图：账户页
+evidence/ios_ui_parity_20261207/screenshots/device/U5_sensor_list_empty.png | active | 真机 iPhone 13 UI 截图：传感器列表空态
+evidence/ios_ui_parity_20261207/screenshots/device/U6_report_empty.png | active | 真机 iPhone 13 UI 截图：报告空态
+evidence/ios_ui_parity_20261207/screenshots/device/U7_gateway_settings.png | active | 真机 iPhone 13 UI 截图：网关与上传设置
+evidence/ios_ui_parity_20261207/screenshots/device/manifest.json | active | 真机 XCUITest 截图附件清单（U1–U7）
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U1_home.png | active | 模拟器深色外观 UI 截图：首页空态
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U2_settings.png | active | 模拟器深色外观 UI 截图：设定页
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U3_profile.png | active | 模拟器深色外观 UI 截图：我的页
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U4_account.png | active | 模拟器深色外观 UI 截图：账户页
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U5_sensor_list_empty.png | active | 模拟器深色外观 UI 截图：传感器列表空态
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U6_report_empty.png | active | 模拟器深色外观 UI 截图：报告空态
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U7_gateway_settings.png | active | 模拟器深色外观 UI 截图：网关与上传设置
+evidence/ios_ui_parity_20261207/screenshots/simulator_dark/manifest.json | active | 模拟器深色外观 XCUITest 截图附件清单（U1–U7）
+evidence/ios_ui_parity_20261207/set_sim_appearance.py | active | 可复现脚本：切换模拟器浅色/深色外观
+evidence/ios_ui_parity_20261207/simulator_uitest_dark.log | active | 模拟器深色外观 UI 导航/空态用例日志（TEST SUCCEEDED）
+evidence/ios_ui_parity_20261207/simulator_uitest_light.log | active | 模拟器浅色外观 UI 导航/空态用例日志（TEST SUCCEEDED）
+evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests.xcodeproj/project.pbxproj | active | UI 对等测试工程文件（只读副本）
+evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | UI 对等测试 scheme
+evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests/TesterShellUITests.swift | active | UI 对等导航/空态 XCUITest（U1–U7 截图）
+evidence/ios_ui_parity_20261207/uitest_harness_ui/run_ble_uitests.sh | active | 只读测试者工程副本的运行脚本
+evidence/ios_ui_parity_20261207/verification_note.md | active | UI 对等实现证据：范围、测试/构建、模拟器/真机 UI、NOT EXECUTED、已知差异
 evidence/ios_verify_20261202/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
 evidence/ios_verify_20261202/interim_verification_20261202.md | active | 等待凭据阶段历史中间记录；结论已被 test_report.md 取代
 evidence/ios_verify_20261202/logs/mac_built_app_info_plist.txt | active | 原始输出：构建产物 Info.plist
@@ -4143,34 +4181,39 @@ fw_release/PACKAGE.txt | active | 发布包自述（3202 B，md5 a58f67fc…）�
 fw_release/fw_sensor_FD-002r8.zip | active | 确定性发布包（134791 B，md5 5df0c6d45ecddc8aae8bddbbcfc9cfdf）：axf b6a15fed… + hex 4d728dec… + PACKAGE.txt，固定成员时间戳可复现
 gateway_board.xml | active | 网关（中继器）原理图 XML（OrCAD 导出；本轮需求明确不改网关）
 gxht40.pdf | active | GXHT40 数据手册 V2.6（地址仅 0x44/0x45、命令 0xFD/0x94、CRC-8 poly 0x31/init 0xFF、换算 §7.5、t_MEAS/t_PU、VDD 1.6..5.5 V）
-ios/AiShouHu.xcodeproj/project.pbxproj | active | Xcode 工程：加入 Platform/Alarm 源文件、WindowTapSilencer 与 alarm.wav 资源（含 FFE0/FFE2/FFE3 与 CA 引用）
+ios/AiShouHu.xcodeproj/project.pbxproj | active | Xcode 工程：报警/窗口手势/账户/扫码/详情/图表源文件与资源注册
 ios/AiShouHu.xcodeproj/project.xcworkspace/contents.xcworkspacedata | active | 工程工作区入口（self）
 ios/AiShouHu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | active | SPM 固定解析：CocoaMQTT 2.4.2、Starscream 4.0.8、MqttCocoaAsyncSocket 1.0.8（修订取自上游 tag，Mac 首次解析需确认）
 ios/AiShouHu.xcodeproj/xcshareddata/xcschemes/AiShouHu.xcscheme | active | 共享 scheme（Build/Launch/Profile/Archive），供 xcodebuild -list 读取 app scheme
 ios/AiShouHu/App/AiShouHuApp.swift | active | 应用入口：隐私/权限/场景生命周期；安装窗口级单击静音（不吞按钮/导航/页签）
-ios/AiShouHu/App/AppState.swift | active | 应用状态入口：本地域/读数管线/BLE/MQTT/上传/报警控制器接线；守护停止或到期静音；通知点击切回首页
+ios/AiShouHu/App/AppState.swift | active | 应用状态入口：本地域/读数管线/BLE/MQTT/上传/报警接线；启动恢复最新读数、通知路由
 ios/AiShouHu/App/MainTabView.swift | active | 三页签壳：TabView(selection:) 绑定 AppState.selectedTab；通知点击可切回首页/卡片墙
 ios/AiShouHu/App/PrivacyConsentView.swift | active | 首次隐私同意页：协议入口、同意后进入主界面并请求权限、不同意不请求权限并按产品要求退出
-ios/AiShouHu/Features/Components/BrandTheme.swift | active | 品牌色板/字号/4dp 网格/12pt 卡片圆角、状态 chip（无离线态）、权限降级提示条
-ios/AiShouHu/Features/Home/HomeView.swift | active | 首页：守护/链路/卡片墙；报警横幅与停止报警、卡片严重级别、真实 24h 记录；停止按钮先静音再关守护
+ios/AiShouHu/Features/Components/BrandTheme.swift | active | 品牌色/字体/卡片/状态 chip/降级提示；图表湿度色（iOS 14 兼容）
+ios/AiShouHu/Features/Detail/DeviceDetailView.swift | active | 设备详情：最新读数/高温强调/规则原文/双轴图/24h 范围校验/报警列表
+ios/AiShouHu/Features/Home/HomeView.swift | active | 首页：守护/链路/卡片墙/空态；四态 chip、sparkline、相对时间、报警文案、详情入口
+ios/AiShouHu/Features/Home/SparklineView.swift | active | 卡片温度 sparkline：最近 30 点真实 SQLite 数据，无坐标/网格
 ios/AiShouHu/Features/Legal/LegalDocumentView.swift | active | 随包隐私政策/服务条款 HTML 渲染（WKWebView，仅读随包目录）
+ios/AiShouHu/Features/Profile/AccountView.swift | active | 账户页：登录/注册互斥、验证码倒计时、密码校验、退出/注销/忘记密码/联系
+ios/AiShouHu/Features/Profile/CodeScannerView.swift | active | AVFoundation 扫码页：二维码/条码，相机权限拒绝可见降级
 ios/AiShouHu/Features/Profile/GatewaySettingsView.swift | active | 网关与上传设置：12 位网关编码保存/清除、外设标识、有界扫描/候选/链路诊断、MQTT 状态（CONNACK/失败阶段）、上传待发/阻塞/重试/门控；键盘随标题点击收起（iOS 14 兼容）
-ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的：登录状态、网关编码/MQTT 状态/蓝牙网关、传感器/报告/协议/反馈入口、版本号；账号页明确未接线
-ios/AiShouHu/Features/Profile/ReportView.swift | active | 报告页壳：缓存报告与空态，不生成伪报告
-ios/AiShouHu/Features/Profile/SensorListView.swift | active | 传感器列表：新增/左滑删除设备、校验与 9 台容量提示、name→id 排序；删除清理 dev_<id>_* 并立即移除卡片
-ios/AiShouHu/Features/Settings/SettingsView.swift | active | 设定：按 Android 同名键展示守护/下降/阈值/报警方式参数，默认值来源为 ParameterDefaults（全局 → 代码默认），不写入存储
+ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的：登录状态、12 位网关编码保存/扫码/未登录提示、传感器注册/扫码/≤9、报告与网关入口
+ios/AiShouHu/Features/Profile/ReportView.swift | active | 报告页：真实昨日统计生成/缓存/生成时间/空态/重新生成与禁用
+ios/AiShouHu/Features/Profile/SensorListView.swift | active | 传感器列表：name→id 排序、计数、单项/多选批量删除、参数清理、空态
+ios/AiShouHu/Features/Settings/SettingsView.swift | active | 设定：全局/每设备参数编辑、默认按钮、0..100 两位小数校验、保存提示（与 Android 对等）
 ios/AiShouHu/Platform/Alarm/AlarmController.swift | active | 报警控制器：循环 alarm.wav（缺失降级系统音）、1.7s 震动、通知授权/投递真实结果、类别/停止动作、统一静音与通知点击路由
 ios/AiShouHu/Platform/Alarm/WindowTapSilencer.swift | active | 窗口级单击静音（cancelsTouchesInView=false、允许同时识别），不吞按钮/导航/页签
 ios/AiShouHu/Platform/BLE/BleGatewayClient.swift | active | CoreBluetooth 网关链路：FFE0 有界扫描（10 s）、连接 FFE0、读 FFE2、终态、0xA1 写 FFE3（withResponse 优先/无响应降级/最大写长检查）、超时与清理；冷启动等 `poweredOn` 后执行排队读写，不误报蓝牙关闭；不 requestMtu
 ios/AiShouHu/Platform/BLE/GatewayCoordinator.swift | active | 网关应用入口：保存/清除 CBPeripheral.identifier、180 s 前台节拍与立即触发、扫描/链路/诊断；1010 编码仅订阅不轮询；解码读数交 ReadingPipeline；隐私同意后才创建 CBCentralManager
 ios/AiShouHu/Platform/Background/BackgroundTaskIdentifiers.swift | active | BGTaskScheduler 标识由 Bundle ID 推导（report.refresh / report.processing）
+ios/AiShouHu/Platform/Cloud/AccountService.swift | active | 账户 HTTP 客户端：sendVerificationCode/verifyCode/register/login/setmac（仅 2xx 成功）
 ios/AiShouHu/Platform/Cloud/UploadService.swift | active | URLSession POST /upload_data（超时、无认证头、DEBUG-only IOS-UPLOAD-BASE-URL）+ UploadCoordinator 接线与状态发布
 ios/AiShouHu/Platform/Diagnostics/AppLog.swift | active | 结构化日志入口（含 privacy/storage/ble/mqtt/upload/alarm 分类；不含凭据）
 ios/AiShouHu/Platform/MQTT/MqttCloudClient.swift | active | CocoaMQTT 3.1.1：TLS1.2+随包 CA 固定、keepalive 20/QoS1/随机 clientId/自动重连；发布/订阅二选一；离线保留 1 批；同 epoch 去重；状态帧；回调主线程；TLS 与网络错误分开
 ios/AiShouHu/Platform/Permissions/PermissionCoordinator.swift | active | 通知授权与蓝牙授权/开关状态采集，主线程回调供可见降级；拒绝不反复弹窗
-ios/AiShouHu/Platform/Preferences/PreferencesStore.swift | active | 与 Android 同名偏好键集合（引用 Core 常量）、UserDefaults 读写封装、设备映射读取委托 DeviceBook
-ios/AiShouHu/Platform/Reading/ReadingPipeline.swift | active | 读数管线 App 适配：实现 AlarmPipelineEnvironment，接入参数/基准/事件/门控入库/入队/展示/副作用
-ios/AiShouHu/Platform/Storage/LocalDataStore.swift | active | 本地域：设备/参数/SQLite v3/上传待发箱/守护；报警参数解析、基准查询、alarm_events、episode 与 24h 记录
+ios/AiShouHu/Platform/Preferences/PreferencesStore.swift | active | 偏好读写：同名键、设备映射、整数写入（LOGIN_CNT）
+ios/AiShouHu/Platform/Reading/ReadingPipeline.swift | active | 读数管线 App 适配：报警环境、展示缓存与启动 hydrate
+ios/AiShouHu/Platform/Storage/LocalDataStore.swift | active | 本地域：设备/参数/SQLite/上传/守护/报警；最新读数恢复、昨日报告生成与缓存
 ios/AiShouHu/Resources/AiShouHu.entitlements | active | 空 entitlements：无推送/critical alert/位置/健康/App Groups；蓝牙后台由 Info.plist 表达
 ios/AiShouHu/Resources/Assets.xcassets/ | active | 品牌色 colorset（含深色变体）、AccentColor、LaunchBackground、AppIcon 各尺寸 PNG 与 Contents.json
 ios/AiShouHu/Resources/Assets.xcassets/AccentColor.colorset/Contents.json | active | 由 android_engineer 新增或修改的项目相关文件
@@ -4238,6 +4281,7 @@ ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/SQLiteStore.swift | activ
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Storage/SQLiteUploadOutboxStore.swift | active | 待发箱 SQLite 适配器：insert/due/delete/updateRetry/count/park/reset，异常返回安全默认值
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/BleObservation.swift | active | 单设备观测模型（/10 一次）与 8B 全零占位判定
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Telemetry/GatewayBatchForwarding.swift | active | 整批转发计划：数量/ID/重复/顺序/全占位拒绝矩阵与 `<epoch>:<temps>:<humis>` 载荷格式
+ios/Packages/AiShouHuCore/Sources/AiShouHuCore/UI/UIParityRules.swift | active | UI 纯规则：设定数值/24h 范围/账户校验/报告文本生成（可宿主测试）
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadOutbox.swift | active | 上传待发箱策略：幂等入队、到期取批（attempts<20）、失败递增 attempts/next_attempt_at、成功删除、park、手动 reset、pendingCount
 ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Upload/UploadPolicyTypes.swift | active | 上传结果分类类型与策略常量（50 行/60→1800 s 指数退避/20 次/字段名/退避函数）
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ | active | XCTest：基线/帧布局/ID/报警常量/上传策略 + 本地域 + BLE（AES/终态/绑定/扫描/转发/展示）+ MQTT/上传（分支/归因/载荷/状态/编排/CA）共 154 个用例；Mac `swift test` 175/0
@@ -4266,11 +4310,12 @@ ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ReadingProcessingPipelineTests
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/SQLiteStoreTests.swift | active | SQLite 用例：v3 三表/主键/索引/版本、幂等、区间与基线窗口、报警与日统计、sparkline、缺表/坏文件降级、空库不返回伪造 0
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ScaffoldTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/TestSupport.swift | active | 宿主测试夹具：内存偏好存储、内存待发箱存储、临时 SQLite 文件
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UIParityRulesTests.swift | active | UI 规则与报告生成测试（数值边界、范围、账户、无设备/分节/建议）
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadCoordinatorTests.swift | active | 上传编排用例：门控、幂等、2xx 删除、退避、401/403 park、手动重试、批量 50、20 次上限、阻塞跨实例、busy
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadOutboxTests.swift | active | 待发箱用例：幂等入队、到期取批排序/上限、失败退避 60→1800、ack 删除、park/reset、缺表降级
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadPayloadTests.swift | active | 载荷/JSON 字段与单位、无 token、HTTP 分类用例
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadStatusTests.swift | active | 上传状态键/编解码/展示文案用例
-ios/README.md | active | iOS 工程说明：目录/构建/验证/权限/已知差异；报警与静音增量、D1–D5 修复与 NOT EXECUTED 记录
+ios/README.md | active | iOS 工程说明：目录/构建/验证/权限/已知差异；UI 对等增量与 NOT EXECUTED 记录
 readme.txt | active | 用户当前需求：GXHT40、光敏、180s采样、升温>0.9℃且无光或>35℃、Android与UART1；已删除旧1/3要求，当前有光且禁止安排调温调光功耗硬件测试
 scripts/emqx_8883_cert_replace.sh | active | E2E-JOINT-P0 平台段 8883 证书替换单入口执行器（recon/issue/apply/rollback）：只读侦察、无 CA 私钥或 CA 与 App 信任锚不匹配即拒签、签发链+IP SAN+负例硬门禁、备份后安装重载、TLS/verify_ip/其他端口复核、复核失败自动回退；不打印或回传私钥，不得用于跳过硬名校验或自签替代
 scripts/emqx_8883_cert_verify.sh | active | 8883 listener 叶子证书只读核验脚本（--expect-new 判 SAN/链/IP 命中且 serial 已变，--expect-baseline 记录已知失败；负例对照防判据放宽；只做握手与本地 openssl 校验）

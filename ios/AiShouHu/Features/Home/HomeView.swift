@@ -35,7 +35,7 @@ struct HomeView: View {
                     emptyState
                 } else {
                     ForEach(devices) { device in
-                        NavigationLink(destination: DeviceDetailPlaceholderView(device: device, reading: readings[device.sensorId])) {
+                        NavigationLink(destination: DeviceDetailView(device: device)) {
                             DeviceCardView(
                                 name: device.name,
                                 sensorId: device.sensorId,
@@ -209,7 +209,7 @@ struct HomeView: View {
                     .foregroundColor(BrandPalette.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
                 NavigationLink(destination: GatewaySettingsView()) {
-                    Text("网关与上传设置")
+                    Text(appState.gateway.savedIdentifier == nil ? "去配置网关" : "网关与上传设置")
                         .font(BrandFont.caption.weight(.semibold))
                         .foregroundColor(BrandPalette.primary)
                 }
@@ -387,6 +387,11 @@ struct DeviceCardView: View {
                     metric(value: humidityText, unit: "%RH")
                     Spacer()
                 }
+                TemperatureSparkline(
+                    sensorId: sensorId,
+                    refreshKey: reading?.receivedAtUnixSeconds ?? 0
+                )
+                .frame(height: 34)
                 if let message = alarmMessage, effectiveSeverity != .normal {
                     Text(message)
                         .font(BrandFont.caption.weight(.semibold))
@@ -415,7 +420,15 @@ struct DeviceCardView: View {
         guard let reading = reading else {
             return "尚未收到读数 · 按条件上报，可能长时间无数据"
         }
-        return "最近接收 " + receivedAtText(reading.receivedAtUnixSeconds) + " · 按条件上报，可能长时间无数据"
+        return "最近读取 " + relativeText(reading.receivedAtUnixSeconds) + " · 按条件上报，可能长时间无数据"
+    }
+
+    private func relativeText(_ unixSeconds: Int64) -> String {
+        let seconds = max(0, Int64(Date().timeIntervalSince1970) - unixSeconds)
+        if seconds < 60 { return "刚刚" }
+        if seconds < 3600 { return "\(seconds / 60) 分钟前" }
+        if seconds < 86400 { return "\(seconds / 3600) 小时前" }
+        return "\(seconds / 86400) 天前"
     }
 
     private func metric(value: String, unit: String) -> some View {
@@ -427,108 +440,5 @@ struct DeviceCardView: View {
                 .font(BrandFont.caption)
                 .foregroundColor(BrandPalette.onSurfaceVariant)
         }
-    }
-}
-
-/// 详情页在基线阶段只保证可达与明确的空态，不绘制伪造图表数据。
-struct DeviceDetailPlaceholderView: View {
-    @EnvironmentObject private var appState: AppState
-
-    let device: DeviceEntry
-    var reading: GatewayReadingDisplay?
-
-    init(device: DeviceEntry, reading: GatewayReadingDisplay? = nil) {
-        self.device = device
-        self.reading = reading
-    }
-
-    private var alarmRecords: [AlarmRecord] {
-        return appState.localData.recentAlarmRecords(deviceId: device.sensorId)
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: BrandMetrics.spacingMD) {
-                BrandCard {
-                    VStack(alignment: .leading, spacing: BrandMetrics.spacingSM) {
-                        Text("最新读数")
-                            .font(BrandFont.title)
-                            .foregroundColor(BrandPalette.onSurface)
-                        if let reading = reading {
-                            Text(reading.temperatureText + " ℃ · " + reading.humidityText + " %RH")
-                            .font(BrandFont.headline)
-                            .foregroundColor(BrandPalette.onSurface)
-                            Text("最近接收 " + receivedAtText(reading.receivedAtUnixSeconds))
-                                .font(BrandFont.caption)
-                                .foregroundColor(BrandPalette.onSurfaceVariant)
-                        } else {
-                            Text("最新读数：--")
-                                .font(BrandFont.headline)
-                                .foregroundColor(BrandPalette.onSurface)
-                            Text("尚未收到该设备的读数。")
-                                .font(BrandFont.caption)
-                                .foregroundColor(BrandPalette.onSurfaceVariant)
-                        }
-                    }
-                }
-                BrandCard {
-                    VStack(alignment: .leading, spacing: BrandMetrics.spacingSM) {
-                        Text("上报规则")
-                            .font(BrandFont.title)
-                            .foregroundColor(BrandPalette.onSurface)
-                        Text("传感器每 3 分钟采样；升温 > 0.9 ℃ 且无光，或温度 > 35 ℃ 时经网关上报。按条件上报，可能长时间没有新数据。")
-                            .font(BrandFont.body)
-                            .foregroundColor(BrandPalette.onSurfaceVariant)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                BrandCard {
-                    VStack(alignment: .leading, spacing: BrandMetrics.spacingSM) {
-                        Text("报警记录")
-                            .font(BrandFont.title)
-                            .foregroundColor(BrandPalette.onSurface)
-                        if let notice = appState.localData.storageNotice {
-                            Text(notice)
-                                .font(BrandFont.body)
-                                .foregroundColor(BrandPalette.warning)
-                        } else if alarmRecords.isEmpty {
-                            Text("最近 24 小时无报警")
-                                .font(BrandFont.body)
-                                .foregroundColor(BrandPalette.onSurfaceVariant)
-                        } else {
-                            ForEach(alarmRecords, id: \.id) { record in
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(record.message)
-                                        .font(BrandFont.body)
-                                        .foregroundColor(BrandPalette.onSurface)
-                                    Text(alarmTypeText(record.type) + " · " + alarmTimeText(record.time))
-                                        .font(BrandFont.caption)
-                                        .foregroundColor(BrandPalette.onSurfaceVariant)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(BrandMetrics.spacingMD)
-        }
-        .background(BrandPalette.surfaceVariant.opacity(0.35).edgesIgnoringSafeArea(.all))
-        .navigationBarTitle(device.displayName, displayMode: .inline)
-    }
-
-    private func alarmTypeText(_ type: String) -> String {
-        switch type {
-        case "drop": return "下降报警"
-        case "threshold": return "超限报警"
-        case "emergency": return "紧急报警"
-        default: return type
-        }
-    }
-
-    private func alarmTimeText(_ unixSeconds: Int64) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "MM-dd HH:mm:ss"
-        return formatter.string(from: Date(timeIntervalSince1970: TimeInterval(unixSeconds)))
     }
 }

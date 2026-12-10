@@ -16,6 +16,8 @@ enum BrandPalette {
     static let error = Color("BrandError")
     static let warning = Color("BrandWarning")
     static let ok = Color("BrandOK")
+    /// 图表湿度线青绿色（iOS 14 无 Color.teal）。
+    static let chartHumidity = Color(red: 0.0, green: 0.55, blue: 0.55)
 }
 
 /// 4dp 网格 / 卡片圆角 / 间距，与 Android dimens.xml 一致。

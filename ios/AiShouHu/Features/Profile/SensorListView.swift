@@ -11,6 +11,7 @@ struct SensorListView: View {
     @State private var newName = ""
     @State private var message: String?
     @State private var messageIsError = false
+    @State private var selected = Set<String>()
 
     private var devices: [DeviceEntry] {
         return appState.localData.devices
@@ -46,6 +47,9 @@ struct SensorListView: View {
                     "按别称 → 编码排序，最多 \(DeviceBook.maximumDevices) 台；左滑删除会同时清理该设备的独立参数并立即移除首页卡片。"
                 )
             ) {
+                Text("已保存 \(devices.count) / \(DeviceBook.maximumDevices) 台")
+                    .font(BrandFont.caption)
+                    .foregroundColor(BrandPalette.onSurfaceVariant)
                 if devices.isEmpty {
                     Text("还没有传感器")
                         .font(BrandFont.body)
@@ -53,6 +57,8 @@ struct SensorListView: View {
                 } else {
                     ForEach(devices) { device in
                         HStack {
+                            Image(systemName: selected.contains(device.sensorId) ? "checkmark.square.fill" : "square")
+                                .foregroundColor(selected.contains(device.sensorId) ? BrandPalette.primary : BrandPalette.onSurfaceVariant)
                             VStack(alignment: .leading, spacing: BrandMetrics.spacingXS) {
                                 Text(device.displayName)
                                     .font(BrandFont.body)
@@ -66,6 +72,14 @@ struct SensorListView: View {
                                 .font(BrandFont.body)
                                 .foregroundColor(BrandPalette.onSurfaceVariant)
                         }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            if selected.contains(device.sensorId) {
+                                selected.remove(device.sensorId)
+                            } else {
+                                selected.insert(device.sensorId)
+                            }
+                        }
                     }
                     .onDelete(perform: delete)
                 }
@@ -73,6 +87,28 @@ struct SensorListView: View {
         }
         .listStyle(InsetGroupedListStyle())
         .navigationBarTitle("传感器列表", displayMode: .inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("删除选中") { deleteSelected() }
+                    .disabled(selected.isEmpty)
+            }
+        }
+        .onAppear {
+            selected = selected.filter { id in devices.contains { $0.sensorId == id } }
+        }
+    }
+
+    private func deleteSelected() {
+        let targets = devices.filter { selected.contains($0.sensorId) }
+        var removed = 0
+        for device in targets where appState.localData.removeDevice(id: device.sensorId) {
+            removed += 1
+        }
+        selected.removeAll()
+        if removed > 0 {
+            message = "已删除 \(removed) 台设备，并清理其独立参数"
+            messageIsError = false
+        }
     }
 
     private func addDevice() {

@@ -254,6 +254,19 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 
 证据：`evidence/ios_alarm_silence_20261203/verification_note.md`（§9 独立复验 D1–D5 修复）。
 
+### 7.5 界面与交互对等增量（`ui-parity/v1`，2026-12-07）
+
+| 项目 | 结果 |
+| --- | --- |
+| Core `swift test` | **234 / 0**（新增 UI 规则/报告生成 6 项） |
+| Debug 构建 / `clean build` | `** BUILD SUCCEEDED **` |
+| 结构检查 | 86 个 Swift 文件，0 失败 |
+| 模拟器 UI（浅色/深色） | 导航/空态用例 `TEST SUCCEEDED` |
+| 真机 iPhone 13 UI | 导航/空态用例 `TEST SUCCEEDED`（截图见证据目录） |
+| 有数据态/表单提交/真实账户/扫码/真机深色 | **NOT EXECUTED**（无网关数据/测试账号/实物条件） |
+
+证据：`evidence/ios_ui_parity_20261207/verification_note.md`、`screenshots/`。
+
 ## 9. 敏感信息约束
 
 AES 密钥、MQTT 口令与 CA 证书按 Android 现有值在实现源码中保留（本增量尚未写入这些值），

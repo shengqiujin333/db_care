@@ -94,6 +94,7 @@ final class AppState: ObservableObject {
             )
         )
         self.readings = readings
+        readings.hydrate(latest: localData.latestReadingDisplays())
 
         alarms.onSilenced = { [weak readings] in
             readings?.clearCardAlarms()

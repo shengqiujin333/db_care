@@ -1,17 +1,19 @@
 import AiShouHuCore
 import SwiftUI
 
-/// 报告页（基线壳）：只显示已缓存报告；没有缓存时给出明确空态。
-/// 生成、后台调度与通知由后续增量接入，这里不生成伪报告，也不写入缓存键。
+/// 报告页：展示缓存报告，支持手动重新生成；无设备时保留既有缓存/空态。
+/// 后台定时与通知由后续增量接入；本页只使用真实数据库统计，不伪造 0 值。
 struct ReportView: View {
     @EnvironmentObject private var appState: AppState
 
-    private var cachedText: String {
-        return appState.preferences.string(forKey: ReportRules.cachedTextKey) ?? ""
-    }
+    @State private var generating = false
+    @State private var message: String?
+    @State private var cachedText = ""
+    @State private var cachedTime = ""
 
-    private var cachedTime: String {
-        return appState.preferences.string(forKey: ReportRules.cachedTimeKey) ?? ""
+    private func loadCache() {
+        cachedText = appState.preferences.string(forKey: ReportRules.cachedTextKey) ?? ""
+        cachedTime = appState.preferences.string(forKey: ReportRules.cachedTimeKey) ?? ""
     }
 
     var body: some View {
@@ -23,7 +25,7 @@ struct ReportView: View {
                             Text("暂无报告")
                                 .font(BrandFont.title)
                                 .foregroundColor(BrandPalette.onSurface)
-                            Text("早起报告统计昨日 00:00–24:00 的温湿度与报警次数；生成与通知将在后续增量接入。")
+                            Text("早起报告统计昨日 00:00–24:00 的温湿度与报警次数。点击下方按钮生成。")
                                 .font(BrandFont.body)
                                 .foregroundColor(BrandPalette.onSurfaceVariant)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -43,13 +45,44 @@ struct ReportView: View {
                             Text(cachedText)
                                 .font(BrandFont.body)
                                 .foregroundColor(BrandPalette.onSurface)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                }
+                Button(generating ? "生成中…" : (cachedText.isEmpty ? "生成报告" : "重新生成")) {
+                    generate()
+                }
+                .disabled(generating)
+                if let message = message {
+                    Text(message)
+                        .font(BrandFont.caption)
+                        .foregroundColor(BrandPalette.warning)
                 }
             }
             .padding(BrandMetrics.spacingMD)
         }
         .background(BrandPalette.surfaceVariant.opacity(0.35).edgesIgnoringSafeArea(.all))
         .navigationBarTitle("早起报告", displayMode: .inline)
+        .onAppear {
+            loadCache()
+        }
+    }
+
+    private func generate() {
+        guard !generating else { return }
+        generating = true
+        message = nil
+        DispatchQueue.main.async {
+            let text = appState.localData.generateAndCacheDailyReport()
+            generating = false
+            if let text = text {
+                cachedText = text
+                cachedTime = appState.preferences.string(forKey: ReportRules.cachedTimeKey) ?? ""
+            } else {
+                message = appState.localData.devices.isEmpty
+                    ? "暂无设备数据。"
+                    : "报告生成失败，请稍后重试"
+            }
+        }
     }
 }

@@ -104,6 +104,19 @@ final class ReadingPipeline: ObservableObject, AlarmPipelineEnvironment {
         )
     }
 
+    /// 启动时用 SQLite 的最新读数填充展示缓存；只展示已入库真实读数，不触发报警/上传。
+    func hydrate(latest: [String: GatewayReadingDisplay]) {
+        for (deviceId, reading) in latest {
+            display.upsert(
+                sensorId: deviceId,
+                temperatureX10: reading.temperatureX10,
+                humidityX10: reading.humidityX10,
+                receivedAtUnixSeconds: reading.receivedAtUnixSeconds
+            )
+        }
+        readingsByDevice = display.allReadings()
+    }
+
     func discard(deviceId: String) {
         display.discard(sensorId: deviceId)
         readingsByDevice = display.allReadings()

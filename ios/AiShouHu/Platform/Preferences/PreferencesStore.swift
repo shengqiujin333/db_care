@@ -86,6 +86,10 @@ struct PreferencesStore {
         return defaults.integer(forKey: key)
     }
 
+    func set(_ value: Int, forKey key: String) {
+        defaults.set(value, forKey: key)
+    }
+
     /// 读取设备映射（8 位大写 HEX → 别称），按 name → id 排序。
     /// 读取路径只做解析；新增/删除/容量请使用 `LocalDataStore`（同一份存储）。
     func devices() -> [DeviceEntry] {
