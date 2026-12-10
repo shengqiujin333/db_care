@@ -1,0 +1,21 @@
+Real-device / signing environment after the alarm repair
+========================================================
+Mac: 192.168.0.100 (verified MacdeMacBook-Pro.local; macOS 15.5, Xcode 16.4).
+iPhone 13: 9933C55E-D770-55AD-8866-A02EFA325B3F, devicectl state available (paired).
+Installed app: com.jinyuni.aishouhu 1.9 (10) — installed BEFORE the 2ab6026 repair.
+The current repair (2ab6026) was NOT installed on the device in this round:
+  - non-interactive SSH cannot unlock the login keychain
+    (`security: SecKeychainCopySettings ... User interaction is not allowed`);
+  - no signed build/install of 2ab6026 was performed.
+No controlled reading input (I-TEST / integration-fixture) is available and the
+real gateway power/wireless/pairing is not verified, so no real
+DROP/THRESHOLD/EMERGENCY alarm could be produced.
+
+Still NOT EXECUTED on the real device (recorded, not PASS):
+  - alarm banner/card display, stop button, any-tap silence, notification
+    action, countdown-expiry silence, same-value non-recurrence;
+  - front/background audio/vibration latency, lock-screen/DND matrix;
+  - notification-permission-denied real-device path with an actual alarm;
+  - controlled-input DROP/EMERGENCY/new-episode subitems (pending I-TEST).
+
+The previously approved IOS-MQTT-01 / IOS-UPL-01 deferral is unchanged.

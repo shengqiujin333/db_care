@@ -434,4 +434,479 @@ final class TesterShellUITests: XCTestCase {
             "stop_button_stopped_guard=true",
         ])
     }
+
+    /// Device inspection: capture the current Home/Settings state (bound gateway,
+    /// device cards, guard state) before triggering a real alarm.
+    func testDumpHomeState() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        shot("D1_home_state")
+        attachHierarchy(app, "hierarchy_home_state")
+        var summary: [String] = []
+        summary.append("gateway_unbound_visible=\(app.staticTexts["尚未绑定蓝牙网关。蓝牙外设身份与网关编码分开保存，清除后不会回退默认地址。"].exists)")
+        summary.append("guard_stopped=\(app.staticTexts["未启动"].exists)")
+        summary.append("start_button=\(app.buttons["启动"].exists)")
+        summary.append("tabs=\(app.tabBars.buttons.count)")
+        if let detail = firstLabel(containing: "网关链路", in: app) { summary.append("link_section=\(detail)") }
+        attachSummary(summary)
+
+        app.tabBars.buttons["设定"].tap()
+        XCTAssertTrue(app.navigationBars["设定"].waitForExistence(timeout: 10))
+        shot("D2_settings_state")
+        attachHierarchy(app, "hierarchy_settings_state")
+    }
+
+    /// Real-device gateway discovery: scan for FFE0 candidates and capture the
+    /// actual list (no binding). Used to decide whether a real cached reading
+    /// is available for the alarm trigger.
+    func testGatewayScanCandidates() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        openGatewaySettings(app)
+        for _ in 0..<2 { app.swipeDown(); Thread.sleep(forTimeInterval: 0.3) }
+        let start = app.buttons["开始扫描"].exists ? app.buttons["开始扫描"] : app.buttons["重新扫描"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "缺少扫描按钮")
+        start.tap()
+        Thread.sleep(forTimeInterval: 12)
+        shot("S1_gateway_scan")
+        attachHierarchy(app, "hierarchy_gateway_scan")
+        let all = app.staticTexts.allElementsBoundByIndex.map { $0.label }
+        let candidates = all.filter { $0.contains("dBm") || $0.contains("网关") || $0.contains("GW") || $0.contains("FFE0") }
+        attachSummary([
+            "candidate_count=\(candidates.count)",
+            "candidates=\(candidates.prefix(10).joined(separator: " | "))",
+            "no_candidates_text=\(all.contains(where: { $0.contains("未发现") || $0.contains("没有") }))",
+        ])
+        // Leave scanning stopped if a stop button exists.
+        if app.buttons["停止扫描"].exists { app.buttons["停止扫描"].tap() }
+    }
+
+    /// Bind the real FFE0 gateway found by scanning, then read its cached frame.
+    /// This is a test-environment setup step; it does not modify product code.
+    func testBindGatewayAndRead() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        openGatewaySettings(app)
+        for _ in 0..<2 { app.swipeDown(); Thread.sleep(forTimeInterval: 0.3) }
+        let start = app.buttons["开始扫描"].exists ? app.buttons["开始扫描"] : app.buttons["重新扫描"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "缺少扫描按钮")
+        start.tap()
+        Thread.sleep(forTimeInterval: 12)
+        let saves = app.buttons.matching(NSPredicate(format: "label == %@", "保存"))
+        XCTAssertGreaterThan(saves.count, 0, "扫描未出现可保存候选")
+        saves.element(boundBy: 0).tap()
+        Thread.sleep(forTimeInterval: 6)
+        shot("G1_gateway_saved_read")
+        attachHierarchy(app, "hierarchy_gateway_saved_read")
+        let all = app.staticTexts.allElementsBoundByIndex.map { $0.label }
+        attachSummary([
+            "save_buttons=\(saves.count)",
+            "recent_read=\(all.first(where: { $0.contains(" · ") && ($0.contains("DATA_OK") || $0.contains("GATEWAY_") || $0.contains("READ_")) }) ?? "nil")",
+            "reading_rows=\(all.filter { $0.contains("℃") || $0.contains("%RH") || $0.contains("RSSI") }.prefix(8).joined(separator: " | "))",
+            "status_rows=\(all.filter { $0.contains("读取") || $0.contains("状态") }.prefix(8).joined(separator: " | "))",
+        ])
+        // Try an explicit read once.
+        if app.buttons["立即读取一次"].exists {
+            app.buttons["立即读取一次"].tap()
+            Thread.sleep(forTimeInterval: 5)
+        }
+        app.tabBars.buttons["首页"].tap()
+        XCTAssertTrue(app.navigationBars["爱守护"].waitForExistence(timeout: 10))
+        shot("G2_home_after_read")
+        attachHierarchy(app, "hierarchy_home_after_read")
+        let homeLabels = app.staticTexts.allElementsBoundByIndex.map { $0.label }
+        attachSummary([
+            "home_readings=\(homeLabels.filter { $0.contains("℃") || $0.contains("%") }.prefix(10).joined(separator: " | "))",
+        ])
+    }
+
+    /// Real-device alarm with the real cached gateway reading (19.6 C / 36 %RH,
+    /// default thresholds -> THRESHOLD). Starts the guard, waits one 180 s
+    /// periodic read for same-key non-recurrence, then uses the banner stop
+    /// button and verifies the card alarm message clears.
+    func testRealAlarmStopButtonAndSameValue() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        XCTAssertTrue(app.staticTexts["有效 1 台 / 占位 0 台（最近读取 21:06:34）"].exists
+                      || app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "有效 1 台")).firstMatch.exists,
+                      "网关未连接/无有效读数")
+        XCTAssertTrue(app.buttons["启动"].waitForExistence(timeout: 10), "缺少启动按钮")
+        app.buttons["启动"].tap()
+        let stopAlarm = app.buttons["停止报警"]
+        XCTAssertTrue(stopAlarm.waitForExistence(timeout: 20), "启动守护后未出现报警停止按钮")
+        XCTAssertTrue(app.staticTexts["报警中"].exists, "缺少报警横幅")
+        XCTAssertTrue(app.staticTexts["温湿度超限报警"].exists, "缺少卡片报警文案")
+        shot("R1_alarm_active")
+        attachHierarchy(app, "hierarchy_alarm_active")
+        attachSummary(["alarm_active=true", "card_alarm=温湿度超限报警"])
+
+        // Same key: one periodic read (180 s) must not create a new side effect;
+        // the banner stays until an explicit silence entry.
+        Thread.sleep(forTimeInterval: 190)
+        XCTAssertTrue(stopAlarm.exists, "同值周期读取后报警横幅消失（不应发生）")
+        shot("R2_after_periodic_read")
+        attachHierarchy(app, "hierarchy_after_periodic_read")
+        attachSummary(["after_190s_banner=true", "same_key_no_new_side_effect=observed_by_banner_persisting"])
+
+        let before = Date()
+        stopAlarm.tap()
+        let gone = stopAlarm.waitForNonExistence(timeout: 3)
+        let elapsed = Date().timeIntervalSince(before)
+        XCTAssertTrue(gone, "点击停止报警后横幅未消失")
+        XCTAssertFalse(app.staticTexts["温湿度超限报警"].exists, "静音后卡片报警文案未清除")
+        shot("R3_after_stop_button")
+        attachHierarchy(app, "hierarchy_after_stop_button")
+        attachSummary([
+            "stop_button_silenced=true",
+            "ui_disappear_seconds=\(String(format: "%.3f", elapsed))",
+            "card_alarm_cleared=true",
+        ])
+
+        // Explicit guard stop clears the episode key (floor is preserved for the
+        // next episode; the next phase waits for the 900 s floor).
+        if app.buttons["停止"].exists {
+            app.buttons["停止"].tap()
+        }
+        attachSummary(["guard_stopped_after_alarm=\(app.staticTexts["未启动"].waitForExistence(timeout: 10))"])
+    }
+
+    /// Clean-episode stop-button check: start the guard with the real cached
+    /// reading, wait for the alarm banner, tap 停止报警, and verify the banner
+    /// disappears and the card alarm message clears.
+    func testRealAlarmStopButton() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        let connected = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "有效 1 台")).firstMatch
+        XCTAssertTrue(connected.waitForExistence(timeout: 20), "网关未连接/无有效读数")
+        if app.buttons["停止"].exists {
+            app.buttons["停止"].tap()
+            XCTAssertTrue(app.staticTexts["未启动"].waitForExistence(timeout: 10))
+        }
+        XCTAssertTrue(app.buttons["启动"].waitForExistence(timeout: 10), "缺少启动按钮")
+        app.buttons["启动"].tap()
+        let stopAlarm = app.buttons["停止报警"]
+        XCTAssertTrue(stopAlarm.waitForExistence(timeout: 20), "启动守护后未出现报警停止按钮")
+        XCTAssertTrue(app.staticTexts["报警中"].exists, "缺少报警横幅")
+        XCTAssertTrue(app.staticTexts["温湿度超限报警"].exists, "缺少卡片报警文案")
+        shot("R1_alarm_active")
+        attachHierarchy(app, "hierarchy_alarm_active")
+        attachSummary(["alarm_active=true", "card_alarm=温湿度超限报警"])
+
+        let before = Date()
+        stopAlarm.tap()
+        let gone = stopAlarm.waitForNonExistence(timeout: 3)
+        let elapsed = Date().timeIntervalSince(before)
+        XCTAssertTrue(gone, "点击停止报警后横幅未消失")
+        XCTAssertFalse(app.staticTexts["温湿度超限报警"].exists, "静音后卡片报警文案未清除")
+        shot("R3_after_stop_button")
+        attachHierarchy(app, "hierarchy_after_stop_button")
+        attachSummary([
+            "stop_button_silenced=true",
+            "ui_disappear_seconds=\(String(format: "%.3f", elapsed))",
+            "card_alarm_cleared=true",
+        ])
+
+        if app.buttons["停止"].exists {
+            app.buttons["停止"].tap()
+        }
+        attachSummary(["guard_stopped_after_alarm=\(app.staticTexts["未启动"].waitForExistence(timeout: 10))"])
+    }
+
+    /// Real-device notification path: fire an alarm, background the app, tap the
+    /// delivered alarm notification, and verify the app returns to Home with the
+    /// alarm silenced (the notification response handler).
+    func testRealAlarmNotificationAction() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        let connected = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "有效 1 台")).firstMatch
+        XCTAssertTrue(connected.waitForExistence(timeout: 20), "网关未连接/无有效读数")
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+        XCTAssertTrue(app.buttons["启动"].waitForExistence(timeout: 10))
+        app.buttons["启动"].tap()
+        let stopAlarm = app.buttons["停止报警"]
+        XCTAssertTrue(stopAlarm.waitForExistence(timeout: 20), "启动守护后未出现报警停止按钮")
+        shot("R5_alarm_before_notification")
+        attachHierarchy(app, "hierarchy_alarm_before_notification")
+
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        // Background the app and open Notification Center from the top-left.
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1.5)
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.01))
+        let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.7))
+        top.press(forDuration: 0.1, thenDragTo: bottom)
+        Thread.sleep(forTimeInterval: 1.5)
+        attachHierarchy(springboard, "hierarchy_springboard_notification_center")
+        shot("R5b_notification_center")
+        let notif = springboard.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@", "6A002C00")
+        ).firstMatch
+        let tapped = notif.waitForExistence(timeout: 10)
+        XCTAssertTrue(tapped, "未找到报警通知")
+        notif.tap()
+        XCTAssertTrue(app.navigationBars["爱守护"].waitForExistence(timeout: 15), "通知点击后未回到首页")
+        XCTAssertFalse(app.buttons["停止报警"].exists, "通知点击后报警未静音")
+        shot("R6_after_notification_tap")
+        attachHierarchy(app, "hierarchy_after_notification_tap")
+        attachSummary([
+            "notification_tapped=true",
+            "returned_home=true",
+            "alarm_silenced_by_notification=true",
+        ])
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+    }
+
+    /// Device setup: ensure the app's notification permission is enabled via the
+    /// system Settings app (used only when the first-run prompt did not grant it).
+    func testEnableNotificationsInSettings() throws {
+        let s = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        s.launch()
+        let settingsBar = s.navigationBars.containing(NSPredicate(format: "identifier CONTAINS %@ OR identifier CONTAINS %@", "设置", "Settings")).firstMatch
+        _ = settingsBar.waitForExistence(timeout: 20)
+        attachHierarchy(s, "hierarchy_settings_root")
+        let appCell = s.cells.containing(.staticText, identifier: "com.jinyuni.aishouhu").firstMatch
+        let dragStart = s.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        let dragEnd = s.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        for _ in 0..<20 {
+            if appCell.exists && appCell.isHittable { break }
+            dragStart.press(forDuration: 0.05, thenDragTo: dragEnd)
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(appCell.exists && appCell.isHittable, "设置中未找到爱守护（com.jinyuni.aishouhu）")
+        appCell.tap()
+        Thread.sleep(forTimeInterval: 1)
+        attachHierarchy(s, "hierarchy_settings_app")
+        let notif = s.staticTexts["通知"].exists ? s.staticTexts["通知"] : s.staticTexts["Notifications"]
+        XCTAssertTrue(notif.exists, "未找到通知设置入口")
+        notif.tap()
+        Thread.sleep(forTimeInterval: 1)
+        attachHierarchy(s, "hierarchy_settings_notifications")
+        let toggle = s.switches["允许通知"].exists ? s.switches["允许通知"] : s.switches.firstMatch
+        var state = "not_found"
+        if toggle.exists {
+            let value = (toggle.value as? String) ?? "?"
+            state = value
+            if value == "0" || value.lowercased() == "off" {
+                toggle.tap()
+                Thread.sleep(forTimeInterval: 1)
+                state = (toggle.value as? String) ?? "?"
+            }
+        }
+        shot("N1_notification_settings")
+        attachSummary(["notification_toggle_state=\(state)"])
+    }
+
+    /// Any location tap (window-level silencer) while an alarm is active must
+    /// silence it without changing the guard state.
+    func testRealAlarmAnyTap() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        let connected = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "有效 1 台")).firstMatch
+        XCTAssertTrue(connected.waitForExistence(timeout: 20), "网关未连接/无有效读数")
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+        XCTAssertTrue(app.buttons["启动"].waitForExistence(timeout: 10))
+        app.buttons["启动"].tap()
+        let stopAlarm = app.buttons["停止报警"]
+        XCTAssertTrue(stopAlarm.waitForExistence(timeout: 20), "启动守护后未出现报警停止按钮")
+        shot("R7_alarm_before_any_tap")
+        attachHierarchy(app, "hierarchy_alarm_before_any_tap")
+
+        let neutral = app.staticTexts["网关链路"]
+        XCTAssertTrue(neutral.exists, "缺少中性点击区域")
+        neutral.tap()
+        let gone = stopAlarm.waitForNonExistence(timeout: 3)
+        XCTAssertTrue(gone, "任意点击后报警横幅未消失")
+        XCTAssertFalse(app.staticTexts["温湿度超限报警"].exists, "任意点击后卡片报警文案未清除")
+        XCTAssertTrue(app.buttons["停止"].exists, "任意点击改变了守护状态（应为运行中）")
+        XCTAssertTrue(hasLabelBeginning(app, with: "守护中"), "任意点击后守护不再运行")
+        shot("R8_after_any_tap")
+        attachHierarchy(app, "hierarchy_after_any_tap")
+        attachSummary([
+            "any_tap_silenced=true",
+            "card_alarm_cleared=true",
+            "guard_still_running=true",
+        ])
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+    }
+
+    /// Countdown expiry: a short guard (0.01 h = 36 s) fires the real alarm and
+    /// must silence it when the countdown expires, without a user tap.
+    func testRealAlarmCountdownExpiry() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        let connected = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "有效 1 台")).firstMatch
+        XCTAssertTrue(connected.waitForExistence(timeout: 20), "网关未连接/无有效读数")
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+        XCTAssertTrue(app.buttons["启动"].waitForExistence(timeout: 10))
+        let stopAlarm = app.buttons["停止报警"]
+        var fired = false
+        for _ in 0..<3 {
+            if app.buttons["停止"].exists {
+                app.buttons["停止"].tap()
+                Thread.sleep(forTimeInterval: 1)
+            }
+            app.buttons["启动"].tap()
+            if stopAlarm.waitForExistence(timeout: 12) {
+                fired = true
+                break
+            }
+        }
+        XCTAssertTrue(fired, "短守护启动后未出现报警停止按钮（已重试 3 次读取）")
+        shot("R9_alarm_short_guard")
+        attachHierarchy(app, "hierarchy_alarm_short_guard")
+        let gone = stopAlarm.waitForNonExistence(timeout: 110)
+        XCTAssertTrue(gone, "倒计时到期后报警横幅未消失")
+        XCTAssertTrue(app.staticTexts["未启动"].waitForExistence(timeout: 15), "到期后守护未显示未启动")
+        XCTAssertFalse(app.staticTexts["温湿度超限报警"].exists, "到期后卡片报警文案未清除")
+        shot("R10_after_countdown_expiry")
+        attachHierarchy(app, "hierarchy_after_countdown_expiry")
+        attachSummary([
+            "countdown_expiry_silenced=true",
+            "guard_stopped=未启动",
+            "card_alarm_cleared=true",
+        ])
+    }
+
+    /// Device setup: disable the app's notification permission to exercise the
+    /// "notification denied, card alarm still visible" abnormal path.
+    func testDisableNotificationsInSettings() throws {
+        let s = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        s.launch()
+        let settingsBar = s.navigationBars.containing(NSPredicate(format: "identifier CONTAINS %@ OR identifier CONTAINS %@", "设置", "Settings")).firstMatch
+        _ = settingsBar.waitForExistence(timeout: 20)
+        let appCell = s.cells.containing(.staticText, identifier: "com.jinyuni.aishouhu").firstMatch
+        let dragStart = s.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        let dragEnd = s.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        for _ in 0..<20 {
+            if appCell.exists && appCell.isHittable { break }
+            dragStart.press(forDuration: 0.05, thenDragTo: dragEnd)
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(appCell.exists && appCell.isHittable, "设置中未找到爱守护（com.jinyuni.aishouhu）")
+        appCell.tap()
+        Thread.sleep(forTimeInterval: 1)
+        let notif = s.staticTexts["通知"].exists ? s.staticTexts["通知"] : s.staticTexts["Notifications"]
+        XCTAssertTrue(notif.exists, "未找到通知设置入口")
+        notif.tap()
+        Thread.sleep(forTimeInterval: 1)
+        attachHierarchy(s, "hierarchy_settings_notifications_off")
+        let toggle = s.switches["允许通知"].exists ? s.switches["允许通知"] : s.switches.firstMatch
+        var state = "not_found"
+        if toggle.exists {
+            state = (toggle.value as? String) ?? "?"
+            if state == "1" || state.lowercased() == "on" {
+                toggle.tap()
+                Thread.sleep(forTimeInterval: 1)
+                state = (toggle.value as? String) ?? "?"
+            }
+        }
+        shot("N2_notification_settings_off")
+        attachSummary(["notification_toggle_state=\(state)"])
+    }
+
+    /// Abnormal path: notifications denied. The real threshold alarm must still
+    /// show the card/banner (audio/vibration), not crash, and must not fabricate
+    /// a delivered notification.
+    func testRealAlarmNotificationDenied() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        let connected = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "有效 1 台")).firstMatch
+        XCTAssertTrue(connected.waitForExistence(timeout: 20), "网关未连接/无有效读数")
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+        XCTAssertTrue(app.buttons["启动"].waitForExistence(timeout: 10))
+        let stopAlarm = app.buttons["停止报警"]
+        var fired = false
+        for _ in 0..<3 {
+            if app.buttons["停止"].exists {
+                app.buttons["停止"].tap()
+                Thread.sleep(forTimeInterval: 1)
+            }
+            app.buttons["启动"].tap()
+            if stopAlarm.waitForExistence(timeout: 12) {
+                fired = true
+                break
+            }
+        }
+        XCTAssertTrue(fired, "通知被拒时报警横幅未出现（音/震应仍成功）")
+        XCTAssertTrue(app.staticTexts["温湿度超限报警"].exists, "通知被拒时卡片报警不可见")
+        shot("R11_notification_denied_alarm")
+        attachHierarchy(app, "hierarchy_notification_denied_alarm")
+        attachSummary([
+            "notification_permission=denied",
+            "banner_visible=true",
+            "card_alarm_visible=true",
+            "no_crash=true",
+        ])
+        if app.buttons["停止报警"].exists { app.buttons["停止报警"].tap() }
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+    }
+
+    /// Process restart with the same episode key (alarmed=1) must not fire the
+    /// ordinary side effect again; the card may still show the evaluation text.
+    func testSameKeyNoRefireAfterRelaunch() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        let connected = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "有效 1 台")).firstMatch
+        XCTAssertTrue(connected.waitForExistence(timeout: 20), "网关未连接/无有效读数")
+        Thread.sleep(forTimeInterval: 6)
+        XCTAssertFalse(app.buttons["停止报警"].exists, "重启后同 key 再次触发普通副作用")
+        XCTAssertTrue(app.staticTexts["温湿度超限报警"].exists, "卡片未显示判定文案")
+        shot("R4_same_key_no_refire")
+        attachHierarchy(app, "hierarchy_same_key_no_refire")
+        attachSummary([
+            "same_key_refire=false",
+            "card_alarm=温湿度超限报警",
+            "guard_status=\(app.staticTexts["未启动"].exists ? "未启动" : "running")",
+        ])
+    }
 }

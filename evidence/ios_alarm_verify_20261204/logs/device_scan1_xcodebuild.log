@@ -1,0 +1,586 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination platform=iOS,id=00008110-001179523E53801E -derivedDataPath /tmp/alarm_device_uitest_dd DEVELOPMENT_TEAM=M72X5MLWSN CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES "CODE_SIGN_IDENTITY=Apple Development" "OTHER_CODE_SIGN_FLAGS=--keychain /Users/mac/Library/Keychains/login.keychain-db" "-only-testing:TesterUITests/TesterShellUITests/testGatewayScanCandidates" -resultBundlePath /tmp/alarm_dev_scan1.xcresult
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = Apple Development
+    CODE_SIGN_STYLE = Automatic
+    CODE_SIGNING_ALLOWED = YES
+    CODE_SIGNING_REQUIRED = YES
+    DEVELOPMENT_TEAM = M72X5MLWSN
+    OTHER_CODE_SIGN_FLAGS = --keychain /Users/mac/Library/Keychains/login.keychain-db
+
+Writing result bundle at path:
+	/tmp/alarm_dev_scan1.xcresult
+
+note: Using codesigning identity override: Apple Development
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 2704a55c8cf1e8e68cd373b127dd052e
+Build description path: /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/XCBuildData/2704a55c8cf1e8e68cd373b127dd052e.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /tmp/alarm_device_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /tmp/alarm_device_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
+
+ProcessProductPackaging "" /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "M72X5MLWSN.com.jinyuni.testeruitests.xctrunner";
+    "com.apple.developer.team-identifier" = M72X5MLWSN;
+    "get-task-allow" = 1;
+    "keychain-access-groups" =     (
+        "M72X5MLWSN.com.jinyuni.testeruitests.xctrunner"
+    );
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent
+
+ProcessProductPackagingDER /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent.der (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    /usr/bin/derq query -f xml -i /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent -o /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent.der --raw
+
+SwiftDriver TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/alarm_device_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/alarm_device_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/alarm_device_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/alarm_device_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ TesterShellUITests.swift /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftCompile normal arm64 /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftCompile normal arm64 /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/alarm_device_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/alarm_device_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/alarm_device_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/alarm_device_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation\ Requirements TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/alarm_device_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/alarm_device_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/alarm_device_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/alarm_device_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.swiftmodule /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftsourceinfo (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftsourceinfo /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Copy /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.swiftdoc /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftdoc (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftdoc /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.abi.json /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.abi.json (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.abi.json /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.abi.json
+
+Ld /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests normal (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios14.0 -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -O0 -L/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -L/tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F/tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -F/tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -filelist /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -framework XCTest -lXCTestSwiftSupport -Xlinker -no_adhoc_codesign -o /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests
+
+ExtractAppIntentsMetadata (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name TesterUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier com.jinyuni.testeruitests --output /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest --target-triple arm64-apple-ios14.0 --binary-file /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --dependency-file /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_dependency_info.dat --stringsdata-file /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList --metadata-file-list /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-10 21:00:58.067 appintentsmetadataprocessor[2305:40823] Starting appintentsmetadataprocessor export
+2026-12-10 21:00:58.071 appintentsmetadataprocessor[2305:40823] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+ProcessInfoPlistFile /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -requiredArchitecture arm64 -o /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CopySwiftLibs /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --Xcodesign --keychain --Xcodesign /Users/mac/Library/Keychains/login.keychain-db --scan-executable /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphoneos --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+GenerateDSYMFile /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest.dSYM /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests -o /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest.dSYM
+
+CodeSign /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+    Signing Identity:     "Apple Development: shengqiujin333@gmail.com (UB36B53CCC)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.jinyuni.testeruitests.xctrunner"
+                          (a745eece-a440-4d70-a76e-2c8a418fa501)
+    
+    /usr/bin/codesign --force --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --keychain /Users/mac/Library/Keychains/login.keychain-db --entitlements /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent --timestamp\=none --generate-entitlement-der /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest
+
+CodeSign /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_alarm_verify_20261204/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+    Signing Identity:     "Apple Development: shengqiujin333@gmail.com (UB36B53CCC)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.jinyuni.testeruitests.xctrunner"
+                          (a745eece-a440-4d70-a76e-2c8a418fa501)
+    
+    /usr/bin/codesign --force --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --keychain /Users/mac/Library/Keychains/login.keychain-db --entitlements /tmp/alarm_device_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent --timestamp\=none --generate-entitlement-der /tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app
+/tmp/alarm_device_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app: replacing existing signature
+
+2026-12-10 21:01:02.997986+0800 TesterUITests-Runner[18161:7419796] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-10 21:01:03.384.
+Test Suite 'TesterUITests.xctest' started at 2026-12-10 21:01:03.385.
+Test Suite 'TesterShellUITests' started at 2026-12-10 21:01:03.385.
+Test Case '-[TesterUITests.TesterShellUITests testGatewayScanCandidates]' started.
+    t =     0.00s Start Test at 2026-12-10 21:01:03.386
+    t =     0.02s Set Up
+    t =     0.03s Open com.jinyuni.aishouhu
+    t =     0.03s     Launch com.jinyuni.aishouhu
+    t =     0.03s         Terminate com.jinyuni.aishouhu:18144
+    t =     1.11s         Setting up automation session
+    t =     1.21s         Wait for com.jinyuni.aishouhu to idle
+    t =     2.29s Waiting 30.0s for "同意并继续" Button to exist
+    t =     3.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     3.33s         Checking existence of `"同意并继续" Button`
+    t =     3.41s         Capturing element debug description
+    t =     4.35s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     4.35s         Checking existence of `"同意并继续" Button`
+    t =     4.39s         Capturing element debug description
+    t =     5.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     5.32s         Checking existence of `"同意并继续" Button`
+    t =     5.36s         Capturing element debug description
+    t =     6.29s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     6.29s         Checking existence of `"同意并继续" Button`
+    t =     6.33s         Capturing element debug description
+    t =     7.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     7.37s         Checking existence of `"同意并继续" Button`
+    t =     7.41s         Capturing element debug description
+    t =     8.33s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     8.34s         Checking existence of `"同意并继续" Button`
+    t =     8.37s         Capturing element debug description
+    t =     9.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     9.31s         Checking existence of `"同意并继续" Button`
+    t =     9.34s         Capturing element debug description
+    t =    10.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    10.37s         Checking existence of `"同意并继续" Button`
+    t =    10.41s         Capturing element debug description
+    t =    11.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    11.32s         Checking existence of `"同意并继续" Button`
+    t =    11.36s         Capturing element debug description
+    t =    12.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    12.30s         Checking existence of `"同意并继续" Button`
+    t =    12.34s         Capturing element debug description
+    t =    13.38s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    13.38s         Checking existence of `"同意并继续" Button`
+    t =    13.42s         Capturing element debug description
+    t =    14.36s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    14.37s         Checking existence of `"同意并继续" Button`
+    t =    14.41s         Capturing element debug description
+    t =    15.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    15.30s         Checking existence of `"同意并继续" Button`
+    t =    15.34s         Capturing element debug description
+    t =    16.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    16.37s         Checking existence of `"同意并继续" Button`
+    t =    16.41s         Capturing element debug description
+    t =    17.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    17.31s         Checking existence of `"同意并继续" Button`
+    t =    17.34s         Capturing element debug description
+    t =    18.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    18.38s         Checking existence of `"同意并继续" Button`
+    t =    18.41s         Capturing element debug description
+    t =    19.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    19.33s         Checking existence of `"同意并继续" Button`
+    t =    19.36s         Capturing element debug description
+    t =    20.29s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    20.29s         Checking existence of `"同意并继续" Button`
+    t =    20.34s         Capturing element debug description
+    t =    21.36s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    21.36s         Checking existence of `"同意并继续" Button`
+    t =    21.40s         Capturing element debug description
+    t =    22.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    22.31s         Checking existence of `"同意并继续" Button`
+    t =    22.35s         Capturing element debug description
+    t =    23.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    23.37s         Checking existence of `"同意并继续" Button`
+    t =    23.41s         Capturing element debug description
+    t =    24.33s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    24.33s         Checking existence of `"同意并继续" Button`
+    t =    24.37s         Capturing element debug description
+    t =    25.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    25.30s         Checking existence of `"同意并继续" Button`
+    t =    25.34s         Capturing element debug description
+    t =    26.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    26.37s         Checking existence of `"同意并继续" Button`
+    t =    26.41s         Capturing element debug description
+    t =    27.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    27.30s         Checking existence of `"同意并继续" Button`
+    t =    27.34s         Capturing element debug description
+    t =    28.36s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    28.36s         Checking existence of `"同意并继续" Button`
+    t =    28.41s         Capturing element debug description
+    t =    29.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    29.31s         Checking existence of `"同意并继续" Button`
+    t =    29.35s         Capturing element debug description
+    t =    30.29s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    30.29s         Checking existence of `"同意并继续" Button`
+    t =    30.33s         Capturing element debug description
+    t =    31.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    31.37s         Checking existence of `"同意并继续" Button`
+    t =    31.41s         Capturing element debug description
+    t =    32.30s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    32.30s         Checking existence of `"同意并继续" Button`
+    t =    32.34s         Capturing element debug description
+    t =    32.35s     Checking existence of `"同意并继续" Button`
+    t =    32.38s Collecting debug information to assist test failure triage
+    t =    32.38s     Requesting snapshot of accessibility hierarchy for app with pid 18162
+    t =    32.47s Checking existence of `Alert (First Match)`
+    t =    32.53s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    32.53s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    32.85s Checking existence of `Alert (First Match)`
+    t =    32.91s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    32.92s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.24s Checking existence of `Alert (First Match)`
+    t =    33.30s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.31s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.63s Checking existence of `Alert (First Match)`
+    t =    33.69s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.70s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.02s Checking existence of `Alert (First Match)`
+    t =    34.07s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.08s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.40s Checking existence of `Alert (First Match)`
+    t =    34.46s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.47s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.79s Checking existence of `Alert (First Match)`
+    t =    34.85s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.85s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.18s Checking existence of `Alert (First Match)`
+    t =    35.24s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.25s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.57s Checking existence of `Alert (First Match)`
+    t =    35.63s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.64s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.95s Checking existence of `Alert (First Match)`
+    t =    36.02s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.02s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.34s Checking existence of `Alert (First Match)`
+    t =    36.40s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.41s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.73s Checking existence of `Alert (First Match)`
+    t =    36.79s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.80s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.11s Checking existence of `Alert (First Match)`
+    t =    37.18s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.18s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.50s Checking existence of `Alert (First Match)`
+    t =    37.56s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.56s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.89s Checking existence of `Alert (First Match)`
+    t =    37.95s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.95s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.27s Checking existence of `Alert (First Match)`
+    t =    38.33s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.34s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.66s Checking existence of `Alert (First Match)`
+    t =    38.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.04s Checking existence of `Alert (First Match)`
+    t =    39.10s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.11s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.43s Checking existence of `Alert (First Match)`
+    t =    39.49s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.49s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.81s Checking existence of `Alert (First Match)`
+    t =    39.87s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.87s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.19s Checking existence of `Alert (First Match)`
+    t =    40.25s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.26s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.58s Checking existence of `Alert (First Match)`
+    t =    40.64s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.65s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.97s Checking existence of `Alert (First Match)`
+    t =    41.03s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.03s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.35s Checking existence of `Alert (First Match)`
+    t =    41.42s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.42s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.74s Checking existence of `Alert (First Match)`
+    t =    41.80s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.81s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.12s Checking existence of `Alert (First Match)`
+    t =    42.19s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.19s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.51s Checking existence of `Alert (First Match)`
+    t =    42.58s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.58s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.90s Checking existence of `Alert (First Match)`
+    t =    42.96s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.97s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.29s Checking existence of `Alert (First Match)`
+    t =    43.35s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.36s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.68s Checking existence of `Alert (First Match)`
+    t =    43.74s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.74s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.06s Checking existence of `Alert (First Match)`
+    t =    44.12s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.13s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.45s Checking existence of `Alert (First Match)`
+    t =    44.52s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.52s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.84s Checking existence of `Alert (First Match)`
+    t =    44.90s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.91s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.22s Checking existence of `Alert (First Match)`
+    t =    45.29s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.29s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.61s Checking existence of `Alert (First Match)`
+    t =    45.67s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.68s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.00s Checking existence of `Alert (First Match)`
+    t =    46.05s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.06s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.38s Checking existence of `Alert (First Match)`
+    t =    46.44s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.45s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.77s Checking existence of `Alert (First Match)`
+    t =    46.83s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.84s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.16s Checking existence of `Alert (First Match)`
+    t =    47.22s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.22s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.54s Checking existence of `Alert (First Match)`
+    t =    47.60s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.61s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.93s Checking existence of `Alert (First Match)`
+    t =    47.99s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.00s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.32s Checking existence of `Alert (First Match)`
+    t =    48.38s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.39s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.70s Checking existence of `Alert (First Match)`
+    t =    48.76s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.77s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.09s Checking existence of `Alert (First Match)`
+    t =    49.15s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.15s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.47s Checking existence of `Alert (First Match)`
+    t =    49.54s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.54s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.86s Checking existence of `Alert (First Match)`
+    t =    49.93s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.93s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.25s Checking existence of `Alert (First Match)`
+    t =    50.31s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.32s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.64s Checking existence of `Alert (First Match)`
+    t =    50.70s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.71s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.02s Checking existence of `Alert (First Match)`
+    t =    51.08s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.09s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.41s Checking existence of `Alert (First Match)`
+    t =    51.47s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.47s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.79s Checking existence of `Alert (First Match)`
+    t =    51.85s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.86s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.18s Checking existence of `Alert (First Match)`
+    t =    52.24s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.24s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.56s Checking existence of `Alert (First Match)`
+    t =    52.62s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.63s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.95s Checking existence of `Alert (First Match)`
+    t =    53.01s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.02s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.34s Checking existence of `Alert (First Match)`
+    t =    53.40s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.40s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.73s Checking existence of `Alert (First Match)`
+    t =    53.79s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.79s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.11s Checking existence of `Alert (First Match)`
+    t =    54.17s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.18s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.50s Checking existence of `Alert (First Match)`
+    t =    54.55s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.56s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.88s Checking existence of `Alert (First Match)`
+    t =    54.94s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.95s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.27s Checking existence of `Alert (First Match)`
+    t =    55.33s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.34s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.66s Checking existence of `Alert (First Match)`
+    t =    55.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.04s Checking existence of `Alert (First Match)`
+    t =    56.10s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.11s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.43s Checking existence of `Alert (First Match)`
+    t =    56.49s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.50s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.81s Checking existence of `Alert (First Match)`
+    t =    56.88s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.89s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.20s Checking existence of `Alert (First Match)`
+    t =    57.26s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.27s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.59s Checking existence of `Alert (First Match)`
+    t =    57.65s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.66s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.98s Checking existence of `Alert (First Match)`
+    t =    58.04s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.05s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.37s Checking existence of `Alert (First Match)`
+    t =    58.43s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.44s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.76s Checking existence of `Alert (First Match)`
+    t =    58.82s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.83s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.15s Checking existence of `Alert (First Match)`
+    t =    59.21s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.22s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.54s Checking existence of `Alert (First Match)`
+    t =    59.60s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.60s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.92s Checking existence of `Alert (First Match)`
+    t =    59.99s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.00s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.32s Checking existence of `Alert (First Match)`
+    t =    60.38s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.38s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.70s Checking existence of `Alert (First Match)`
+    t =    60.76s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.77s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.09s Checking existence of `Alert (First Match)`
+    t =    61.15s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.16s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.48s Checking existence of `Alert (First Match)`
+    t =    61.54s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.54s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.86s Checking existence of `Alert (First Match)`
+    t =    61.92s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.93s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    62.25s Checking existence of `Alert (First Match)`
+    t =    62.31s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    62.31s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    62.63s Waiting 30.0s for "首页" Button to exist
+    t =    63.65s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =    63.65s         Checking existence of `"首页" Button`
+    t =    63.69s Tap "首页" Button
+    t =    63.69s     Wait for com.jinyuni.aishouhu to idle
+    t =    63.70s     Find the "首页" Button
+    t =    63.73s     Check for interrupting elements affecting "首页" Button
+    t =    63.77s     Synthesize event
+    t =    64.07s     Wait for com.jinyuni.aishouhu to idle
+    t =    64.08s Waiting 10.0s for "爱守护" NavigationBar to exist
+    t =    65.10s     Checking `Expect predicate `existsNoRetry == 1` for object "爱守护" NavigationBar`
+    t =    65.10s         Checking existence of `"爱守护" NavigationBar`
+    t =    65.16s Checking existence of `"网关与上传设置" Button`
+    t =    65.19s Find the "网关与上传设置" Button
+    t =    65.23s Tap "网关与上传设置" Button
+    t =    65.23s     Wait for com.jinyuni.aishouhu to idle
+    t =    65.24s     Find the "网关与上传设置" Button
+    t =    65.26s     Check for interrupting elements affecting "网关与上传设置" Button
+    t =    65.28s     Synthesize event
+    t =    65.58s     Wait for com.jinyuni.aishouhu to idle
+    t =    66.06s Waiting 10.0s for "网关与上传设置" NavigationBar to exist
+    t =    67.07s     Checking `Expect predicate `existsNoRetry == 1` for object "网关与上传设置" NavigationBar`
+    t =    67.07s         Checking existence of `"网关与上传设置" NavigationBar`
+    t =    67.19s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    67.19s     Wait for com.jinyuni.aishouhu to idle
+    t =    67.19s     Find the Application 'com.jinyuni.aishouhu'
+    t =    67.22s     Check for interrupting elements affecting "爱守护" Application
+    t =    67.26s     Synthesize event
+    t =    67.69s     Wait for com.jinyuni.aishouhu to idle
+    t =    68.48s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    68.48s     Wait for com.jinyuni.aishouhu to idle
+    t =    68.50s     Find the Application 'com.jinyuni.aishouhu'
+    t =    68.58s     Check for interrupting elements affecting "爱守护" Application
+    t =    68.63s     Synthesize event
+    t =    69.07s     Wait for com.jinyuni.aishouhu to idle
+    t =    69.86s Checking existence of `"开始扫描" Button`
+    t =    69.94s Waiting 10.0s for "开始扫描" Button to exist
+    t =    70.97s     Checking `Expect predicate `existsNoRetry == 1` for object "开始扫描" Button`
+    t =    70.98s         Checking existence of `"开始扫描" Button`
+    t =    71.06s Tap "开始扫描" Button
+    t =    71.07s     Wait for com.jinyuni.aishouhu to idle
+    t =    71.07s     Find the "开始扫描" Button
+    t =    71.12s     Check for interrupting elements affecting "开始扫描" Button
+    t =    71.17s     Synthesize event
+    t =    71.47s     Wait for com.jinyuni.aishouhu to idle
+    t =    83.62s Added attachment named 'S1_gateway_scan'
+    t =    83.62s Requesting snapshot of accessibility hierarchy for app with pid 18162
+    t =    83.92s Requesting snapshot of accessibility hierarchy for app with pid 18162
+    t =    84.01s Added attachment named 'hierarchy_gateway_scan'
+    t =    84.01s Get all elements bound by index for: Descendants matching type StaticText
+    t =    84.05s Find the StaticText (Element at index 0)
+    t =    84.08s Find the StaticText (Element at index 1)
+    t =    84.10s Find the StaticText (Element at index 2)
+    t =    84.12s Find the StaticText (Element at index 3)
+    t =    84.14s Find the StaticText (Element at index 4)
+    t =    84.17s Find the StaticText (Element at index 5)
+    t =    84.19s Find the StaticText (Element at index 6)
+    t =    84.22s Find the StaticText (Element at index 7)
+    t =    84.25s Find the StaticText (Element at index 8)
+    t =    84.28s Find the StaticText (Element at index 9)
+    t =    84.31s Find the StaticText (Element at index 10)
+    t =    84.35s Find the StaticText (Element at index 11)
+    t =    84.48s Find the StaticText (Element at index 12)
+    t =    84.53s Find the StaticText (Element at index 13)
+    t =    84.68s Find the StaticText (Element at index 14)
+    t =    84.74s Find the StaticText (Element at index 15)
+    t =    84.79s Find the StaticText (Element at index 16)
+    t =    84.83s Find the StaticText (Element at index 17)
+    t =    84.86s Find the StaticText (Element at index 18)
+    t =    84.90s Find the StaticText (Element at index 19)
+    t =    84.93s Find the StaticText (Element at index 20)
+    t =    84.97s Added attachment named 'summary_values'
+DEVSUMMARY candidate_count=12
+DEVSUMMARY candidates=网关与上传设置 | 网关身份 | 网关编码用于 MQTT 用户名与 /upload_data.mac（12 位，与 Android 校验一致）；蓝牙连接只使用系统外设标识，不使用 MAC。 | …AE13 · 含 FFE0 | RSSI -49 dBm | 网关 B006 | …B006 · 未广播 FFE0 | RSSI -83 dBm | 扫描上限 10 秒；默认只按 FFE0 过滤，可切换为不过滤。扫描不会自动连接，保存后才连接读取。 | 未绑定网关
+DEVSUMMARY no_candidates_text=false
+    t =    84.97s Checking existence of `"停止扫描" Button`
+    t =    85.00s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testGatewayScanCandidates]' passed (85.255 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-10 21:02:28.642.
+	 Executed 1 test, with 0 failures (0 unexpected) in 85.255 (85.257) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-10 21:02:28.646.
+	 Executed 1 test, with 0 failures (0 unexpected) in 85.255 (85.261) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 21:02:28.649.
+	 Executed 1 test, with 0 failures (0 unexpected) in 85.255 (85.265) seconds
+2026-12-10 21:02:28.889 xcodebuild[2285:40565] [MT] IDETestOperationsObserverDebug: 90.183 elapsed -- Testing started completed.
+2026-12-10 21:02:28.890 xcodebuild[2285:40565] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-10 21:02:28.890 xcodebuild[2285:40565] [MT] IDETestOperationsObserverDebug: 90.183 sec, +90.183 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/alarm_dev_scan1.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

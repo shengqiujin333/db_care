@@ -1,0 +1,250 @@
+== D2 audio fallback + D1 notification authorization/wait ==
+-- ios/AiShouHu/Platform/Alarm/AlarmController.swift:20-75 --
+  20          if let player = player, player.isPlaying {
+  21              return true
+  22          }
+  23          guard let url = Bundle.main.url(forResource: SystemAlarmSideEffectPort.soundResourceName, withExtension: "wav") else {
+  24              // 资源缺失时降级为系统提示音并记录；仍返回是否成功启动。
+  25              return startFallbackSystemSound()
+  26          }
+  27          do {
+  28              let session = AVAudioSession.sharedInstance()
+  29              try session.setCategory(.playback, mode: .default, options: [.duckOthers])
+  30              try session.setActive(true)
+  31              sessionConfigured = true
+  32              let player = try AVAudioPlayer(contentsOf: url)
+  33              player.numberOfLoops = -1
+  34              player.volume = 1.0
+  35              guard player.prepareToPlay(), player.play() else {
+  36                  AppLog.alarm.error("alarm audio failed to start")
+  37                  return false
+  38              }
+  39              self.player = player
+  40              return true
+  41          } catch {
+  42              AppLog.alarm.error("alarm audio session failed code=\((error as NSError).code)")
+  43              return false
+  44          }
+  45      }
+  46  
+  47      func stopAudio() {
+  48          player?.stop()
+  49          player = nil
+  50          fallbackSoundTimer?.invalidate()
+  51          fallbackSoundTimer = nil
+  52          if sessionConfigured {
+  53              try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+  54              sessionConfigured = false
+  55          }
+  56      }
+  57  
+  58      /// 随包报警音不可用时的降级：系统提示音（1005）循环，直到静音。
+  59      /// 系统提示音无法被程序停止，只能取消后续重放；返回 true 表示已启动降级音频。
+  60      private func startFallbackSystemSound() -> Bool {
+  61          guard fallbackSoundTimer == nil else { return true }
+  62          AppLog.alarm.error("alarm.wav unavailable; degraded to system sound 1005")
+  63          AudioServicesPlaySystemSound(1005)
+  64          let timer = Timer(timeInterval: 1.2, repeats: true) { _ in
+  65              AudioServicesPlaySystemSound(1005)
+  66          }
+  67          RunLoop.main.add(timer, forMode: .common)
+  68          fallbackSoundTimer = timer
+  69          return true
+  70      }
+  71  
+  72      func startVibration() -> Bool {
+  73          if vibrationTimer != nil {
+  74              return true
+  75          }
+-- ios/AiShouHu/Platform/Alarm/AlarmController.swift:90-165 --
+  90  
+  91      /// 同设备重复报警使用同一 identifier（更新同一条）。
+  92      /// 前台由 delegate 只展示横幅/列表，避免与 App 内循环音重复；后台按系统策略播放提示音。
+  93      ///
+  94      /// 只有“通知权限允许且系统接受请求”才返回 true；权限被拒/状态未知/投递失败返回 false，
+  95      /// 供 `AlarmSilenceController` 正确判断是否仍有其他副作用成功（避免谎报导致 episode 被消费）。
+  96      func postNotification(_ content: AlarmNotificationContent) -> Bool {
+  97          switch notificationAuthorizationStatus() {
+  98          case .authorized, .provisional, .ephemeral:
+  99              break
+ 100          case .denied:
+ 101              AppLog.alarm.error("alarm notification denied by permission; treated as failed")
+ 102              return false
+ 103          case .notDetermined:
+ 104              AppLog.alarm.error("alarm notification permission notDetermined; treated as failed")
+ 105              return false
+ 106          @unknown default:
+ 107              AppLog.alarm.error("alarm notification permission unknown; treated as failed")
+ 108              return false
+ 109          }
+ 110  
+ 111          let notification = UNMutableNotificationContent()
+ 112          notification.title = content.title
+ 113          notification.body = content.body
+ 114          notification.categoryIdentifier = content.categoryIdentifier
+ 115          notification.sound = .default
+ 116          let request = UNNotificationRequest(
+ 117              identifier: content.identifier,
+ 118              content: notification,
+ 119              trigger: nil
+ 120          )
+ 121  
+ 122          let semaphore = DispatchSemaphore(value: 0)
+ 123          var accepted = false
+ 124          UNUserNotificationCenter.current().add(request) { error in
+ 125              accepted = error == nil
+ 126              if let error = error {
+ 127                  AppLog.alarm.error("alarm notification add failed code=\((error as NSError).code)")
+ 128              }
+ 129              semaphore.signal()
+ 130          }
+ 131          guard waitForCallback(semaphore) else {
+ 132              AppLog.alarm.error("alarm notification add timed out; treated as failed")
+ 133              return false
+ 134          }
+ 135          return accepted
+ 136      }
+ 137  
+ 138      /// 读取通知授权状态（有界等待；超时按失败处理，不假定成功）。
+ 139      private func notificationAuthorizationStatus() -> UNAuthorizationStatus {
+ 140          let semaphore = DispatchSemaphore(value: 0)
+ 141          var status: UNAuthorizationStatus = .notDetermined
+ 142          UNUserNotificationCenter.current().getNotificationSettings { settings in
+ 143              status = settings.authorizationStatus
+ 144              semaphore.signal()
+ 145          }
+ 146          guard waitForCallback(semaphore) else {
+ 147              AppLog.alarm.error("alarm notification settings timed out")
+ 148              return .notDetermined
+ 149          }
+ 150          return status
+ 151      }
+ 152  
+ 153      /// 有界等待系统回调：主线程上运行 RunLoop，避免回调派发到主线程时死等。
+ 154      private func waitForCallback(_ semaphore: DispatchSemaphore, timeout: TimeInterval = 1.0) -> Bool {
+ 155          if Thread.isMainThread {
+ 156              let deadline = Date().addingTimeInterval(timeout)
+ 157              while Date() < deadline {
+ 158                  if semaphore.wait(timeout: .now()) == .success { return true }
+ 159                  RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.02))
+ 160              }
+ 161              return false
+ 162          }
+ 163          return semaphore.wait(timeout: .now() + timeout) == .success
+ 164      }
+ 165  }
+-- ios/AiShouHu/Platform/Alarm/AlarmController.swift:270-282 --
+ 270  
+ 271      /// 点击通知（含“停止报警”动作）打开 App、静音并切回首页/卡片墙；不删除历史。
+ 272      func userNotificationCenter(
+ 273          _ center: UNUserNotificationCenter,
+ 274          didReceive response: UNNotificationResponse,
+ 275          withCompletionHandler completionHandler: @escaping () -> Void
+ 276      ) {
+ 277          silence(.notificationAction)
+ 278          onNotificationOpened?()
+ 279          completionHandler()
+ 280      }
+ 281  }
+
+== D3 selected tab and notification-opened wiring ==
+-- ios/AiShouHu/App/AppState.swift:12-22 --
+  12  /// 视图只观察 `AppState`；嵌套对象的 `objectWillChange` 在这里统一转发（否则界面不刷新）。
+  13  final class AppState: ObservableObject {
+  14      @Published private(set) var isPrivacyAccepted: Bool
+  15      @Published private(set) var privacyConsent: PrivacyConsentState
+  16      @Published private(set) var permissions = PermissionSnapshot()
+  17      /// 当前页签（0=首页/卡片墙，1=设定，2=我的）；通知点击时切回首页。
+  18      @Published var selectedTab: Int = 0
+  19  
+  20      let preferences: PreferencesStore
+  21      let localData: LocalDataStore
+  22      let alarms: AlarmController
+-- ios/AiShouHu/App/AppState.swift:158-168 --
+ 158          permissionCoordinator.onChange = { [weak self] snapshot in
+ 159              self?.permissions = snapshot
+ 160          }
+ 161  
+ 162          // 通知点击路由必须在全部存储属性初始化后接线（避免 init 未完成捕获 self）。
+ 163          alarms.onNotificationOpened = { [weak self] in
+ 164              self?.selectedTab = 0
+ 165          }
+ 166      }
+ 167  
+ 168      /// 同意隐私政策后：
+
+== D3 MainTabView selection binding ==
+-- ios/AiShouHu/App/MainTabView.swift:1-40 --
+   1  import SwiftUI
+   2  
+   3  /// 三页签壳：首页 / 设定 / 我的（与 Android BottomNavigationView 对齐）。
+   4  struct MainTabView: View {
+   5      @EnvironmentObject private var appState: AppState
+   6  
+   7      var body: some View {
+   8          TabView(selection: $appState.selectedTab) {
+   9              NavigationView {
+  10                  HomeView()
+  11              }
+  12              .navigationViewStyle(StackNavigationViewStyle())
+  13              .tabItem {
+  14                  Label("首页", systemImage: "house.fill")
+  15              }
+  16              .tag(0)
+  17  
+  18              NavigationView {
+  19                  SettingsView()
+  20              }
+  21              .navigationViewStyle(StackNavigationViewStyle())
+  22              .tabItem {
+  23                  Label("设定", systemImage: "slider.horizontal.3")
+  24              }
+  25              .tag(1)
+  26  
+  27              NavigationView {
+  28                  ProfileView()
+  29              }
+  30              .navigationViewStyle(StackNavigationViewStyle())
+  31              .tabItem {
+  32                  Label("我的", systemImage: "person.crop.circle")
+  33              }
+  34              .tag(2)
+  35          }
+  36          .accentColor(BrandPalette.primary)
+  37      }
+  38  }
+
+== D4 silence before guard stop ==
+-- ios/AiShouHu/Features/Home/HomeView.swift:178-192 --
+ 178      }
+ 179  
+ 180      private func toggleGuard() {
+ 181          if appState.localData.guardStatus.isRunning {
+ 182              // 先静音再关守护；静音失败只记录，不阻断守护状态切换。
+ 183              appState.alarms.silence(.stopButton)
+ 184              appState.localData.stopGuard(now: now)
+ 185              guardNotice = nil
+ 186          } else if appState.localData.startGuard(now: now) {
+ 187              guardNotice = nil
+ 188              // 启动守护立即读一轮（不等 180 s 节拍）。
+ 189              appState.gateway.noteGuardStarted()
+ 190          } else {
+ 191              guardNotice = "守护时长无效：请在「设定」页填写 0 到 100 的数字。"
+ 192          }
+
+== D5 quantization aligns with Kotlin roundToInt ==
+-- ios/Packages/AiShouHuCore/Sources/AiShouHuCore/Alarm/AlarmEpisodeTracker.swift:38-50 --
+  38      }
+  39  
+  40      /// 非有限值返回 nil；其余按 ×10 量化。
+  41      /// 舍入与 Kotlin `roundToInt()` 对齐：0.5 向 +∞ 舍入（`floor(x + 0.5)`），
+  42      /// 而不是 Swift 默认的“远离 0”。一位小数读数在两条实现下结果相同。
+  43      public static func quantizeX10(_ value: Double) -> Int? {
+  44          guard value.isFinite else { return nil }
+  45          let scaled = value * 10.0
+  46          guard scaled <= Double(Int.max), scaled >= Double(Int.min) else { return nil }
+  47          return Int((scaled + 0.5).rounded(.down))
+  48      }
+  49  
+  50      public static func isExpired(_ state: State, nowMilliseconds: Int64) -> Bool {
+

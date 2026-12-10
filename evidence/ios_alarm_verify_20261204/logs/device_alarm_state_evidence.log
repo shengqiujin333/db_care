@@ -1,0 +1,57 @@
+Device-side alarm state evidence (app container, test iPhone)
+=============================================================
+Source: `xcrun devicectl device copy from --domain-type appDataContainer
+--domain-identifier com.jinyuni.aishouhu --source Library/Preferences/
+com.jinyuni.aishouhu.plist`, copied between real-device tests. No credentials
+are present in this plist; no real phone number is stored (registerphone absent).
+
+Gateway binding (created by the independent scan/save test):
+  gateway_peripheral_name = "xxx"
+  gateway_peripheral_identifier = A249AFB3-AA11-4C42-5796-C0335679AE13
+  Real FFE0 scan candidate: "...AE13 · 含 FFE0", RSSI -49 dBm.
+  Read diagnostics: DATA_OK bytes=160 expected=32 devCount=1 placeholder=0
+  elapsedMs=108 id=AE13; device id 6A002C00, 19.6 C / 35.7 %RH.
+
+1) First real alarm (default thresholds; guard started; 8 h):
+   alarm_episode_6A002C00 =
+     v1|THRESHOLD|196|357|1|1796908343706|1796908343706
+   Interpretation: episode key THRESHOLD|196|357, alarmed=1,
+   lastSideEffectAt=1796908343706 -> an ordinary side effect actually fired.
+
+2) Stop-button test clean episode (seed fixture reset the episode, then guard
+   started; stop button tapped):
+   after fire, alarm_episode_6A002C00 = v1|THRESHOLD|196|357|1|<fire>|<fire>;
+   after explicit guard stop:
+     v1||0|1796908956004|1796908965425
+   Interpretation: key/alarmed cleared by the explicit guard boundary; the
+   floor timestamp (lastSideEffectAt=1796908956004) is preserved.
+
+3) Countdown-expiry attempt 1 (guardtime 0.01 h = 36 s, single start):
+   alarm_episode_6A002C00 = v1||0|0|1796910232863
+   measure_state=starting, finish_guard_time=2026-12-10 21:43:52
+   Interpretation: the guard expired but no side effect fired in that 36 s
+   window; the Home hierarchy still showed the launch read at 21:42:47 and no
+   banner. Competing hypothesis: the guard-start BLE read did not complete
+   before the short guard expired (not a product failure of expiry silencing).
+   Retest: guardtime 0.02 h = 72 s with up to 3 start/read attempts -> alarm
+   fired and the countdown expiry silenced it (see test summary).
+
+4) Notification-denied path (system notifications toggled off, guard started,
+   real reading):
+   alarm_episode_6A002C00 = v1||0|1796910971317|1796910970168
+   Interpretation: lastSideEffectAt > 0, i.e. audio/vibration still counted as
+   a real side effect with notifications denied; the card/banner remained
+   visible and the app did not crash.
+
+System notification permission (Settings > 爱守护 > 通知):
+  state=1 -> testEnableNotificationsInSettings passed
+  state=0 -> testDisableNotificationsInSettings passed
+  state=1 -> testEnableNotificationsInSettings passed (restored)
+
+Database (same app container, copied with -wal/-shm):
+  PRAGMA user_version = 3
+  alarm_events: type=threshold, message=温湿度超限报警, count=25,
+                time range 1796907898..1796910971
+  temperature: device_id=6A002C00, count=10,
+               time range 1796908343..1796910971
+  pending_uploads: 0 (registerphone empty -> upload gate closed)

@@ -354,6 +354,11 @@ final class AlarmIndependentTests: XCTestCase {
         XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(23.1), 231)
         XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(-0.1), -1)
         XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(0), 0)
+        // D5 regression: Kotlin roundToInt ties toward +infinity, not away from zero.
+        XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(0.15), 2)
+        XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(-0.15), -1)
+        XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(-0.25), -2)
+        XCTAssertEqual(AlarmEpisodeTracker.quantizeX10(-1.5), -15)
         XCTAssertNil(AlarmEpisodeTracker.quantizeX10(.nan))
         XCTAssertNil(AlarmEpisodeTracker.quantizeX10(.infinity))
         XCTAssertNil(AlarmEpisodeTracker.quantizeX10(1e30))
