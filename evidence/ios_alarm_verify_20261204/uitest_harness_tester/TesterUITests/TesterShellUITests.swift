@@ -1280,8 +1280,8 @@ final class TesterShellUITests: XCTestCase {
         attachHierarchy(app, "hierarchy_pc1_save_row")
         XCTAssertTrue(invalidShown, "12 位校验提示缺失")
 
-        // Launch 2: a 12-char code is kept locally; the not-logged-in prompt is
-        // produced by the save path even when 扫码 is the button that was tapped.
+        // Launch 2: 扫码 opens the scanner only; the not-logged-in prompt comes
+        // from the 保存 path, which must not open the scanner.
         relaunch()
         let gatewayField2 = app.textFields["请输入网关编码（12 位）"]
         XCTAssertTrue(gatewayField2.waitForExistence(timeout: 8), "缺少网关编码输入")
@@ -1292,12 +1292,27 @@ final class TesterShellUITests: XCTestCase {
         gatewayScan.tap()
         Thread.sleep(forTimeInterval: 0.8)
         let scannerFromScan = app.staticTexts["请将二维码放入框内扫描"].waitForExistence(timeout: 5)
-        let notLoggedInShown = app.staticTexts["mac 设置失败，请先登录"].waitForExistence(timeout: 6)
-        scanTriggeredSave = notLoggedInShown
-        shot("PC2_scan_row_not_logged_in")
+        let scanSideEffect = app.staticTexts["mac 设置失败，请先登录"].waitForExistence(timeout: 2)
+        scanTriggeredSave = scanSideEffect
+        shot("PC2_scan_row_scanner_only")
         attachHierarchy(app, "hierarchy_pc2_scan_row")
         XCTAssertTrue(scannerFromScan, "扫码入口未打开相机页")
-        XCTAssertTrue(notLoggedInShown, "未登录保存提示缺失")
+        XCTAssertFalse(scanSideEffect, "缺陷：点击「扫码」同时执行保存并显示未登录提示")
+
+        // Close the scanner, then exercise the save path on the same page.
+        XCTAssertTrue(app.buttons["关闭"].waitForExistence(timeout: 5), "扫码页缺少关闭入口")
+        app.buttons["关闭"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 8), "关闭扫码页未返回资料页")
+        XCTAssertTrue(scrollToElement(app, app.buttons["保存"]), "保存按钮不可达")
+        app.buttons["保存"].tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        let savePrompt = app.staticTexts["mac 设置失败，请先登录"].waitForExistence(timeout: 6)
+        let saveScanner = app.staticTexts["请将二维码放入框内扫描"].waitForExistence(timeout: 2)
+        saveOpenedScanner = saveOpenedScanner || saveScanner
+        XCTAssertTrue(savePrompt, "未登录保存提示缺失")
+        XCTAssertFalse(saveScanner, "缺陷：点击「保存」同时打开扫码页，校验/未登录提示被相机页遮挡")
+        shot("PC2b_save_row_not_logged_in")
+        attachHierarchy(app, "hierarchy_pc2b_save_row")
 
         // Launch 3: the code persisted locally; clearing shows its own prompt.
         // Then an empty sensor registration through the 注册 row button.
@@ -1377,6 +1392,8 @@ final class TesterShellUITests: XCTestCase {
             "sensor_added=添加传感器成功：test（01020310）",
             "sensor_duplicate=该设备编码已存在",
             "network_call=false",
+            "scan_row_scanner_only=\(scannerFromScan && !scanSideEffect)",
+            "save_row_prompt_visible=\(savePrompt && !saveScanner)",
             "defect_save_row_opens_scanner=\(saveOpenedScanner)",
             "defect_scan_row_triggers_save=\(scanTriggeredSave)",
             "defect_register_row_opens_scanner=\(registerOpenedScanner)",
