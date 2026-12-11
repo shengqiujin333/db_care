@@ -1,0 +1,299 @@
+$ xcodebuild test -only-testing:.../testEnableNotificationsInSettings
+exit=0 elapsed=47.8s
+--- stdout ---
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination platform=iOS,id=00008110-001179523E53801E -derivedDataPath /tmp/report_uitest_dd DEVELOPMENT_TEAM=M72X5MLWSN CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES "CODE_SIGN_IDENTITY=Apple Development" "OTHER_CODE_SIGN_FLAGS=--keychain /Users/mac/Library/Keychains/login.keychain-db" "-only-testing:TesterUITests/TesterShellUITests/testEnableNotificationsInSettings" -resultBundlePath /tmp/report_testEnableNotificationsInSettings.xcresult
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = Apple Development
+    CODE_SIGN_STYLE = Automatic
+    CODE_SIGNING_ALLOWED = YES
+    CODE_SIGNING_REQUIRED = YES
+    DEVELOPMENT_TEAM = M72X5MLWSN
+    OTHER_CODE_SIGN_FLAGS = --keychain /Users/mac/Library/Keychains/login.keychain-db
+
+Writing result bundle at path:
+	/tmp/report_testEnableNotificationsInSettings.xcresult
+
+note: Using codesigning identity override: Apple Development
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: bfebc8e288de7f41d0e03e1eeb0d0a04
+Build description path: /tmp/report_uitest_dd/Build/Intermediates.noindex/XCBuildData/bfebc8e288de7f41d0e03e1eeb0d0a04.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /tmp/report_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /tmp/report_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
+
+ProcessProductPackaging "" /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "M72X5MLWSN.com.jinyuni.testeruitests.xctrunner";
+    "com.apple.developer.team-identifier" = M72X5MLWSN;
+    "get-task-allow" = 1;
+    "keychain-access-groups" =     (
+        "M72X5MLWSN.com.jinyuni.testeruitests.xctrunner"
+    );
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent
+
+ProcessProductPackagingDER /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent.der (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    /usr/bin/derq query -f xml -i /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent -o /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent.der --raw
+
+SwiftDriver TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/report_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/report_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/report_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/report_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/report_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/report_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/report_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftCompile normal arm64 /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    
+
+SwiftCompile normal arm64 Compiling\ TesterShellUITests.swift /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+SwiftCompile normal arm64 /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    
+/tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests/TesterShellUITests.swift:1009:13: warning: initialization of immutable value 'modeLogin' was never used; consider replacing with assignment to '_' or removing it
+        let modeLogin = loginButtons.element(boundBy: 0)
+        ~~~~^~~~~~~~~
+        _
+/tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests/TesterShellUITests.swift:1011:13: warning: initialization of immutable value 'modeRegister' was never used; consider replacing with assignment to '_' or removing it
+        let modeRegister = registerButtons.element(boundBy: 0)
+        ~~~~^~~~~~~~~~~~
+        _
+
+SwiftDriverJobDiscovery normal arm64 Compiling TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/report_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/report_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/report_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/report_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/report_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/report_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/report_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation\ Requirements TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/report_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/report_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/report_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/report_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/report_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/report_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/report_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.abi.json /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.abi.json (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.abi.json /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.swiftmodule /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftsourceinfo (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftsourceinfo /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Ld /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests normal (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios14.0 -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -O0 -L/tmp/report_uitest_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -L/tmp/report_uitest_dd/Build/Products/Debug-iphoneos -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F/tmp/report_uitest_dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -F/tmp/report_uitest_dd/Build/Products/Debug-iphoneos -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -filelist /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -framework XCTest -lXCTestSwiftSupport -Xlinker -no_adhoc_codesign -o /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests
+
+ExtractAppIntentsMetadata (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name TesterUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier com.jinyuni.testeruitests --output /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest --target-triple arm64-apple-ios14.0 --binary-file /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --dependency-file /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_dependency_info.dat --stringsdata-file /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList --metadata-file-list /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-12 04:33:19.154 appintentsmetadataprocessor[24155:410232] Starting appintentsmetadataprocessor export
+2026-12-12 04:33:19.158 appintentsmetadataprocessor[24155:410232] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+ProcessInfoPlistFile /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -requiredArchitecture arm64 -o /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CopySwiftLibs /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --Xcodesign --keychain --Xcodesign /Users/mac/Library/Keychains/login.keychain-db --scan-executable /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphoneos --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+GenerateDSYMFile /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest.dSYM /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests -o /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest.dSYM
+
+CodeSign /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    
+    Signing Identity:     "Apple Development: shengqiujin333@gmail.com (UB36B53CCC)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.jinyuni.testeruitests.xctrunner"
+                          (a745eece-a440-4d70-a76e-2c8a418fa501)
+    
+    /usr/bin/codesign --force --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --keychain /Users/mac/Library/Keychains/login.keychain-db --entitlements /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent --timestamp\=none --generate-entitlement-der /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest
+
+CodeSign /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/report_verify_20261212/evidence/ios_report_verify_20261212/uitest_harness_tester
+    
+    Signing Identity:     "Apple Development: shengqiujin333@gmail.com (UB36B53CCC)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.jinyuni.testeruitests.xctrunner"
+                          (a745eece-a440-4d70-a76e-2c8a418fa501)
+    
+    /usr/bin/codesign --force --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --keychain /Users/mac/Library/Keychains/login.keychain-db --entitlements /tmp/report_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent --timestamp\=none --generate-entitlement-der /tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app
+/tmp/report_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app: replacing existing signature
+
+2026-12-12 04:33:23.670476+0800 TesterUITests-Runner[28123:7997631] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-12 04:33:24.061.
+Test Suite 'TesterUITests.xctest' started at 2026-12-12 04:33:24.062.
+Test Suite 'TesterShellUITests' started at 2026-12-12 04:33:24.062.
+Test Case '-[TesterUITests.TesterShellUITests testEnableNotificationsInSettings]' started.
+    t =     0.00s Start Test at 2026-12-12 04:33:24.063
+    t =     0.02s Set Up
+    t =     0.02s Terminate com.apple.Preferences:28106
+    t =     1.10s Open com.apple.Preferences
+    t =     1.10s     Launch com.apple.Preferences
+    t =     1.16s         Setting up automation session
+    t =     1.24s         Wait for com.apple.Preferences to idle
+    t =     2.37s Waiting 20.0s for NavigationBar (First Match) to exist
+    t =     3.40s     Checking `Expect predicate `existsNoRetry == 1` for object NavigationBar (First Match)`
+    t =     3.40s         Checking existence of `NavigationBar (First Match)`
+    t =     3.44s Checking existence of `"设置" NavigationBar`
+    t =     3.69s Requesting snapshot of accessibility hierarchy for app with pid 28124
+    t =     4.39s Requesting snapshot of accessibility hierarchy for app with pid 28124
+    t =     4.73s Added attachment named 'hierarchy_settings_root'
+    t =     4.73s Checking existence of `Cell (First Match)`
+    t =     4.81s Find the Cell (First Match)
+    t =     4.87s Press Application 'com.apple.Preferences'[0.50, 0.85] for 0.1 seconds, then drag to Application 'com.apple.Preferences'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =     4.87s     Wait for com.apple.Preferences to idle
+    t =     4.88s     Find the Application 'com.apple.Preferences'
+    t =     5.04s     Check for interrupting elements affecting "设置" Application
+    t =     5.15s     Synthesize event
+    t =     5.15s         Find the Application 'com.apple.Preferences'
+    t =     5.21s         Find the Application 'com.apple.Preferences'
+    t =     5.28s         Find the Application 'com.apple.Preferences'
+    t =     5.34s         Find the Application 'com.apple.Preferences'
+    t =     5.42s         Find the Application 'com.apple.Preferences'
+    t =     6.62s     Wait for com.apple.Preferences to idle
+    t =     8.35s Checking existence of `"爱守护" Cell`
+    t =     8.47s Find the "爱守护" Cell
+    t =     8.56s Press Application 'com.apple.Preferences'[0.50, 0.85] for 0.1 seconds, then drag to Application 'com.apple.Preferences'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =     8.56s     Wait for com.apple.Preferences to idle
+    t =     8.57s     Find the Application 'com.apple.Preferences'
+    t =     8.64s     Check for interrupting elements affecting "设置" Application
+    t =     8.72s     Synthesize event
+    t =     8.73s         Find the Application 'com.apple.Preferences'
+    t =     8.80s         Find the Application 'com.apple.Preferences'
+    t =     8.87s         Find the Application 'com.apple.Preferences'
+    t =     8.93s         Find the Application 'com.apple.Preferences'
+    t =     9.00s         Find the Application 'com.apple.Preferences'
+    t =    10.20s     Wait for com.apple.Preferences to idle
+    t =    11.93s Checking existence of `"爱守护" Cell`
+    t =    12.05s Find the "爱守护" Cell
+    t =    12.14s Press Application 'com.apple.Preferences'[0.50, 0.85] for 0.1 seconds, then drag to Application 'com.apple.Preferences'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    12.14s     Wait for com.apple.Preferences to idle
+    t =    12.14s     Find the Application 'com.apple.Preferences'
+    t =    12.32s     Check for interrupting elements affecting "设置" Application
+    t =    12.43s     Synthesize event
+    t =    12.44s         Find the Application 'com.apple.Preferences'
+    t =    12.50s         Find the Application 'com.apple.Preferences'
+    t =    12.67s         Find the Application 'com.apple.Preferences'
+    t =    12.75s         Find the Application 'com.apple.Preferences'
+    t =    12.82s         Find the Application 'com.apple.Preferences'
+    t =    14.03s     Wait for com.apple.Preferences to idle
+    t =    14.26s Checking existence of `"爱守护" Cell`
+    t =    14.38s Find the "爱守护" Cell
+    t =    14.46s Press Application 'com.apple.Preferences'[0.50, 0.85] for 0.1 seconds, then drag to Application 'com.apple.Preferences'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    14.46s     Wait for com.apple.Preferences to idle
+    t =    14.47s     Find the Application 'com.apple.Preferences'
+    t =    14.54s     Check for interrupting elements affecting "设置" Application
+    t =    14.62s     Synthesize event
+    t =    14.63s         Find the Application 'com.apple.Preferences'
+    t =    14.69s         Find the Application 'com.apple.Preferences'
+    t =    14.76s         Find the Application 'com.apple.Preferences'
+    t =    14.82s         Find the Application 'com.apple.Preferences'
+    t =    14.90s         Find the Application 'com.apple.Preferences'
+    t =    16.10s     Wait for com.apple.Preferences to idle
+    t =    16.33s Checking existence of `"爱守护" Cell`
+    t =    16.45s Find the "爱守护" Cell
+    t =    16.53s Press Application 'com.apple.Preferences'[0.50, 0.85] for 0.1 seconds, then drag to Application 'com.apple.Preferences'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    16.53s     Wait for com.apple.Preferences to idle
+    t =    16.54s     Find the Application 'com.apple.Preferences'
+    t =    16.61s     Check for interrupting elements affecting "设置" Application
+    t =    16.69s     Synthesize event
+    t =    16.70s         Find the Application 'com.apple.Preferences'
+    t =    16.76s         Find the Application 'com.apple.Preferences'
+    t =    16.83s         Find the Application 'com.apple.Preferences'
+    t =    16.89s         Find the Application 'com.apple.Preferences'
+    t =    16.96s         Find the Application 'com.apple.Preferences'
+    t =    18.16s     Wait for com.apple.Preferences to idle
+    t =    18.40s Checking existence of `"爱守护" Cell`
+    t =    18.52s Find the "爱守护" Cell
+    t =    18.60s Checking existence of `"爱守护" Cell`
+    t =    18.66s Find the "爱守护" Cell
+    t =    18.74s Tap "爱守护" Cell
+    t =    18.74s     Wait for com.apple.Preferences to idle
+    t =    18.75s     Find the "爱守护" Cell
+    t =    18.91s     Check for interrupting elements affecting "爱守护" Cell
+    t =    19.03s     Synthesize event
+    t =    19.45s     Wait for com.apple.Preferences to idle
+    t =    21.13s Requesting snapshot of accessibility hierarchy for app with pid 28124
+    t =    21.38s Requesting snapshot of accessibility hierarchy for app with pid 28124
+    t =    21.46s Added attachment named 'hierarchy_settings_app'
+    t =    21.46s Checking existence of `"通知" StaticText`
+    t =    21.48s Checking existence of `"通知" StaticText`
+    t =    21.50s Tap "通知" StaticText
+    t =    21.50s     Wait for com.apple.Preferences to idle
+    t =    21.51s     Find the "通知" StaticText
+    t =    21.52s     Check for interrupting elements affecting "通知" StaticText
+    t =    21.55s     Synthesize event
+    t =    21.84s     Wait for com.apple.Preferences to idle
+    t =    23.20s Requesting snapshot of accessibility hierarchy for app with pid 28124
+    t =    23.34s Requesting snapshot of accessibility hierarchy for app with pid 28124
+    t =    23.39s Added attachment named 'hierarchy_settings_notifications'
+    t =    23.39s Checking existence of `"允许通知" Switch`
+    t =    23.42s Checking existence of `"允许通知" Switch`
+    t =    23.43s Find the "允许通知" Switch
+    t =    23.45s Tap "允许通知" Switch
+    t =    23.45s     Wait for com.apple.Preferences to idle
+    t =    23.45s     Find the "允许通知" Switch
+    t =    23.46s     Check for interrupting elements affecting "允许通知" Switch
+    t =    23.48s     Synthesize event
+    t =    23.78s     Wait for com.apple.Preferences to idle
+    t =    24.80s Find the "允许通知" Switch
+    t =    24.99s Added attachment named 'N1_notification_settings'
+    t =    24.99s Added attachment named 'summary_values'
+DEVSUMMARY notification_toggle_state=1
+    t =    24.99s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testEnableNotificationsInSettings]' passed (25.209 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-12 04:33:49.273.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.209 (25.211) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-12 04:33:49.276.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.209 (25.214) seconds
+Test Suite 'Selected tests' passed at 2026-12-12 04:33:49.279.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.209 (25.218) seconds
+2026-12-12 04:33:49.397 xcodebuild[24120:409739] [MT] IDETestOperationsObserverDebug: 29.377 elapsed -- Testing started completed.
+2026-12-12 04:33:49.398 xcodebuild[24120:409739] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-12 04:33:49.398 xcodebuild[24120:409739] [MT] IDETestOperationsObserverDebug: 29.377 sec, +29.377 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/report_testEnableNotificationsInSettings.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+XCODEBUILD_EXIT=0
+EXPORT_EXIT=0

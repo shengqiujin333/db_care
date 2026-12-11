@@ -3294,6 +3294,74 @@ evidence/ios_report_background_20261213/patch_runner_inspection_report.py | acti
 evidence/ios_report_background_20261213/patch_syntax_targets_report.py | active | 可复现脚本：结构检查加入报告窗口/协调器/AppDelegate
 evidence/ios_report_background_20261213/simulator_report_manual.log | active | 模拟器报告手动生成 UI 用例日志（TEST SUCCEEDED）
 evidence/ios_report_background_20261213/verification_note.md | active | 报告后台实现证据：窗口/文本/缓存/BGTask/通知/测试/NOT EXECUTED
+evidence/ios_report_verify_20261212/ | active | iOS 早起报告与后台任务独立验证证据目录（dengbei14/ios/report-background/v1）：独立宿主/UI 用例、真机 XCTest、OSLog、prefs 快照、截图与报告；产品源码未修改
+evidence/ios_report_verify_20261212/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
+evidence/ios_report_verify_20261212/independent_tests/Package.swift | active | 独立验证包：仅路径依赖交付的 AiShouHuCore，不进入 App 构建
+evidence/ios_report_verify_20261212/independent_tests/Tests/IndependentReportChecksTests/IndependentReportChecksTests.swift | active | 独立报告用例 12 项：空设备/多设备精确文本、阈值 1/3/5/23、不伪造、跨月/DST/闰日/时区/补做/解析
+evidence/ios_report_verify_20261212/logs/device_testDisableNotificationsInSettings.log | active | 真机 XCUITest 原始输出：通知开关 1→0，状态记录 0（TEST SUCCEEDED）
+evidence/ios_report_verify_20261212/logs/device_testEnableNotificationsInSettings.log | active | 真机 XCUITest 原始输出：通知开关 0→1，状态记录 1（TEST SUCCEEDED）
+evidence/ios_report_verify_20261212/logs/device_testReportAutoCatchUpNotificationAuthorized.log | active | 真机 XCUITest 原始输出：report_time=00:00 前台补做 04:21:48、通知标题/摘要、点击进入报告页、同日不重复生成
+evidence/ios_report_verify_20261212/logs/device_testReportBackgroundTaskObservation.log | active | 真机 XCUITest 原始输出：04:40:38 退后台、BG1/BG2 截图与摘要、未回前台
+evidence/ios_report_verify_20261212/logs/device_testReportManualGenerationFullText.log | active | 真机 XCUITest 原始输出：58 条/9 报警/4 建议精确文本、04:16:34 与 04:16:41 重生成、进度/禁用观察值为 false
+evidence/ios_report_verify_20261212/logs/device_testReportNoDevicesKeepsEmptyState.log | active | 真机 XCUITest 原始输出：空态“暂无报告”、手动提示“暂无设备数据。”、无伪造报告
+evidence/ios_report_verify_20261212/logs/device_testReportNoSamplesSkipsNotification.log | active | 真机 XCUITest 原始输出：0 条缓存、各设备“昨日无上报”、无建议、无通知
+evidence/ios_report_verify_20261212/logs/device_testReportNotificationDeniedStillGenerates.log | active | 真机 XCUITest 原始输出：通知拒绝仍生成 04:29:13、无通知、无崩溃
+evidence/ios_report_verify_20261212/logs/mac_core_swift_test.log | active | Mac 宿主 swift test 原始输出：241 tests / 0 failures，SWIFT_TEST_EXIT=0（交付 AiShouHuCore）
+evidence/ios_report_verify_20261212/logs/mac_independent_report_tests.log | active | Mac 独立 SPM 测试原始输出：12 tests / 0 failures，INDEPENDENT_TEST_EXIT=0
+evidence/ios_report_verify_20261212/logs/oslog_bg_observation.txt | active | 设备 OSLog：04:39:33–04:40:39 调度 earliest=1797021900（2026-12-12 04:45 CST）与 cancel/重提，无后台生成
+evidence/ios_report_verify_20261212/logs/oslog_bg_observation_15m.txt | active | 设备 OSLog 延长观察：无后台任务生成记录
+evidence/ios_report_verify_20261212/logs/oslog_notification_denied.txt | active | 设备 OSLog：通知 authorization=1 时记录 report notification skipped，报告生成不受影响
+evidence/ios_report_verify_20261212/logs/prefs_after_bg_wait.json | active | 04:47:59 prefs 快照：report_time=04:45、3 设备、无 last_report_text/time/day 键（后台未触发）
+evidence/ios_report_verify_20261212/logs/prefs_after_bg_wait_15m.json | active | 04:59:24 prefs 延长观察快照：仍无 last_report_text/time/day 键
+evidence/ios_report_verify_20261212/screenshots/testDisableNotificationsInSettings/N2_notification_settings_off.png | active | 真机截图：设置页通知开关关闭（状态 0）
+evidence/ios_report_verify_20261212/screenshots/testDisableNotificationsInSettings/hierarchy_settings_notifications_off.txt | active | 真机 UI 层级：通知设置页开关状态 0
+evidence/ios_report_verify_20261212/screenshots/testDisableNotificationsInSettings/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testDisableNotificationsInSettings/summary_values.txt | active | 用例汇总：notification_toggle_state=0
+evidence/ios_report_verify_20261212/screenshots/testEnableNotificationsInSettings/N1_notification_settings.png | active | 真机截图：设置页通知开关开启（状态 1）
+evidence/ios_report_verify_20261212/screenshots/testEnableNotificationsInSettings/hierarchy_settings_app.txt | active | 真机 UI 层级：设置页 App 条目
+evidence/ios_report_verify_20261212/screenshots/testEnableNotificationsInSettings/hierarchy_settings_notifications.txt | active | 真机 UI 层级：通知设置页开关状态 1
+evidence/ios_report_verify_20261212/screenshots/testEnableNotificationsInSettings/hierarchy_settings_root.txt | active | 真机 UI 层级：系统设置根页导航路径
+evidence/ios_report_verify_20261212/screenshots/testEnableNotificationsInSettings/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testEnableNotificationsInSettings/summary_values.txt | active | 用例汇总：notification_toggle_state=1
+evidence/ios_report_verify_20261212/screenshots/testReportAutoCatchUpNotificationAuthorized/RB4_report_notification_center.png | active | 真机截图（裁剪）：通知中心顶部仅保留“爱守护 - 早起报告”通知
+evidence/ios_report_verify_20261212/screenshots/testReportAutoCatchUpNotificationAuthorized/RB5_report_after_notification_tap.png | active | 真机截图：点击通知后打开报告页并显示缓存
+evidence/ios_report_verify_20261212/screenshots/testReportAutoCatchUpNotificationAuthorized/hierarchy_report_after_notification_tap.txt | active | 真机 UI 层级：通知点击后的报告页全文
+evidence/ios_report_verify_20261212/screenshots/testReportAutoCatchUpNotificationAuthorized/hierarchy_report_notification_center.txt | active | 真机 UI 层级：通知中心报告通知标题与摘要（已清洗无关个人通知）
+evidence/ios_report_verify_20261212/screenshots/testReportAutoCatchUpNotificationAuthorized/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testReportAutoCatchUpNotificationAuthorized/summary_values.txt | active | 用例汇总：自动补做时间/通知标题与摘要/点击打开/缓存展示/同日不重生成
+evidence/ios_report_verify_20261212/screenshots/testReportBackgroundTaskObservation/BG1_before_background.png | active | 真机截图：退后台前 App 报告页
+evidence/ios_report_verify_20261212/screenshots/testReportBackgroundTaskObservation/BG2_after_background.png | active | 真机截图：退后台后主屏（未锁屏、充电、5G）
+evidence/ios_report_verify_20261212/screenshots/testReportBackgroundTaskObservation/hierarchy_after_background.txt | active | 真机 UI 层级：退后台后的主屏
+evidence/ios_report_verify_20261212/screenshots/testReportBackgroundTaskObservation/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testReportBackgroundTaskObservation/summary_values.txt | active | 用例汇总：04:40:38 退后台、未回前台、后台触发检查说明
+evidence/ios_report_verify_20261212/screenshots/testReportManualGenerationFullText/RB1_report_manual_full_text.png | active | 真机截图：手动生成报告全文
+evidence/ios_report_verify_20261212/screenshots/testReportManualGenerationFullText/RB2_report_regenerated.png | active | 真机截图：重新生成后的报告
+evidence/ios_report_verify_20261212/screenshots/testReportManualGenerationFullText/RB3_report_after_foreground.png | active | 真机截图：前后台切换后报告缓存未变
+evidence/ios_report_verify_20261212/screenshots/testReportManualGenerationFullText/hierarchy_report_after_regenerate.txt | active | 真机 UI 层级：重生成后报告与按钮恢复
+evidence/ios_report_verify_20261212/screenshots/testReportManualGenerationFullText/hierarchy_report_manual_full_text.txt | active | 真机 UI 层级：报告全文、逐设备分节与 4 条建议
+evidence/ios_report_verify_20261212/screenshots/testReportManualGenerationFullText/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testReportManualGenerationFullText/summary_values.txt | active | 用例汇总：58 条/9 报警/4 建议、生成时间、进度与禁用观察值、同日不重生成
+evidence/ios_report_verify_20261212/screenshots/testReportNoDevicesKeepsEmptyState/RB11_report_no_devices.png | active | 真机截图：无设备报告页空态
+evidence/ios_report_verify_20261212/screenshots/testReportNoDevicesKeepsEmptyState/hierarchy_report_no_devices.txt | active | 真机 UI 层级：空态“暂无报告”与手动提示
+evidence/ios_report_verify_20261212/screenshots/testReportNoDevicesKeepsEmptyState/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testReportNoDevicesKeepsEmptyState/summary_values.txt | active | 用例汇总：空态、无设备提示、无伪造报告
+evidence/ios_report_verify_20261212/screenshots/testReportNoSamplesSkipsNotification/RB8_report_no_samples.png | active | 真机截图：零样本报告（各设备昨日无上报、无建议）
+evidence/ios_report_verify_20261212/screenshots/testReportNoSamplesSkipsNotification/hierarchy_notification_center_no_samples.txt | active | 真机 UI 层级：通知中心无报告通知
+evidence/ios_report_verify_20261212/screenshots/testReportNoSamplesSkipsNotification/hierarchy_report_no_samples.txt | active | 真机 UI 层级：零样本报告全文
+evidence/ios_report_verify_20261212/screenshots/testReportNoSamplesSkipsNotification/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testReportNoSamplesSkipsNotification/summary_values.txt | active | 用例汇总：零样本生成、无建议、无通知
+evidence/ios_report_verify_20261212/screenshots/testReportNotificationDeniedStillGenerates/RB6_notification_center_denied.png | active | 真机截图：通知中心无报告通知（通知已拒绝）
+evidence/ios_report_verify_20261212/screenshots/testReportNotificationDeniedStillGenerates/RB7_report_notification_denied.png | active | 真机截图：通知拒绝时报告仍生成可查看
+evidence/ios_report_verify_20261212/screenshots/testReportNotificationDeniedStillGenerates/hierarchy_notification_center_denied.txt | active | 真机 UI 层级：通知中心无报告通知
+evidence/ios_report_verify_20261212/screenshots/testReportNotificationDeniedStillGenerates/hierarchy_report_notification_denied.txt | active | 真机 UI 层级：拒绝通知时的报告全文
+evidence/ios_report_verify_20261212/screenshots/testReportNotificationDeniedStillGenerates/manifest.json | active | XCTest xcresult 附件索引
+evidence/ios_report_verify_20261212/screenshots/testReportNotificationDeniedStillGenerates/summary_values.txt | active | 用例汇总：通知已拒绝、报告生成可查看、无通知、无崩溃
+evidence/ios_report_verify_20261212/test_report.md | active | iOS 报告与后台任务独立验证报告：AC1–AC8 逐项结果、F1/F2/F3、241/0 与 12/0 宿主、真机全文/通知允许/拒绝/无样本/无设备、后台 NOT TRIGGERED、MQTT/UPL NOT EXECUTED；TEST_FAIL
+evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests.xcodeproj/project.pbxproj | active | 测试侧独立 UI 测试工程（不进入产品构建）
+evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | 测试侧独立 UI 测试 scheme
+evidence/ios_report_verify_20261212/uitest_harness_tester/TesterUITests/TesterShellUITests.swift | active | 独立 XCUITest 用例：报告全文/前台补做通知/拒绝/无样本/无设备/后台观察/通知开关
+evidence/ios_report_verify_20261212/uitest_harness_tester/run_alarm_uitest.sh | active | 测试脚本：构建并运行独立 XCUITest（真机目标）
+evidence/ios_report_verify_20261212/verify_manifest_consistency.py | active | 只读核对 file_manifest.txt 路径存在性、重复项与本证据目录文件覆盖
 evidence/ios_scaffold_20261129/ | active | iOS 工程脚手架软件验证原始证据目录（dengbei14/ios/project-scaffold/v1）：宿主静态核对、Mac 主机 SSH 同步与 xcodebuild/swift test 原始输出、编译失败证据
 evidence/ios_scaffold_20261129/build_settings.txt | active | Mac xcodebuild -showBuildSettings 有效值（Bundle ID/版本/构建号/部署目标/SDK）与 Package.resolved 内容及解析后摘要
 evidence/ios_scaffold_20261129/mac_ssh_run.py | active | 限时 SSH 执行工具（mac@192.168.0.103），口令仅从环境变量读取，不写入文件或证据

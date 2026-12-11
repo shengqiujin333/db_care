@@ -1,0 +1,89 @@
+$ swift test  (independent package)
+transport_exit=0 elapsed=70.8s
+--- output ---
+Building for debugging...
+[0/7] /private/tmp/report_verify_20261212/evidence/ios_report_verify_20261212/independent_tests/.build/x86_64-apple-macosx/debug/IndependentReportChecksPackageTests.derived/runner.swift
+[1/7] Write sources
+[4/7] Write swift-version--58304C5D6DBC2206.txt
+[6/40] Compiling AiShouHuCore CoreBaseline.swift
+[7/40] Compiling AiShouHuCore AlarmDomain.swift
+[8/40] Compiling AiShouHuCore AES128ECB.swift
+[9/40] Compiling AiShouHuCore GatewayFrameLayout.swift
+[10/40] Compiling AiShouHuCore GatewayIdentity.swift
+[11/40] Compiling AiShouHuCore CloudConfig.swift
+[12/40] Compiling AiShouHuCore ReadingAttribution.swift
+[13/40] Compiling AiShouHuCore UploadCoordinator.swift
+[14/40] Compiling AiShouHuCore UploadPayload.swift
+[15/40] Compiling AiShouHuCore UploadStatus.swift
+[16/40] Compiling AiShouHuCore GatewayProtocol.swift
+[17/40] Compiling AiShouHuCore GatewayReadEvaluator.swift
+[18/40] Compiling AiShouHuCore ReadingProcessingPipeline.swift
+[19/40] Compiling AiShouHuCore ReportModels.swift
+[20/44] Compiling AiShouHuCore ParamsBook.swift
+[21/44] Compiling AiShouHuCore SQLiteStore.swift
+[22/44] Compiling AiShouHuCore SQLiteUploadOutboxStore.swift
+[23/44] Compiling AiShouHuCore BleObservation.swift
+[24/44] Emitting module AiShouHuCore
+[25/44] Compiling AiShouHuCore AlarmEpisodeStore.swift
+[26/44] Compiling AiShouHuCore AlarmEpisodeTracker.swift
+[27/44] Compiling AiShouHuCore AlarmEvaluator.swift
+[28/44] Compiling AiShouHuCore AlarmNotification.swift
+[29/44] Compiling AiShouHuCore AlarmSilenceController.swift
+[30/44] Compiling AiShouHuCore GatewayBindList.swift
+[31/44] Compiling AiShouHuCore GatewayCandidate.swift
+[32/44] Compiling AiShouHuCore GatewayReadScheduler.swift
+[33/44] Compiling AiShouHuCore GatewayReadingDisplayStore.swift
+[34/44] Compiling AiShouHuCore BundledCA.swift
+[35/44] Compiling AiShouHuCore ReportWindow.swift
+[36/44] Compiling AiShouHuCore DeviceBook.swift
+[37/44] Compiling AiShouHuCore GuardCountdown.swift
+[38/44] Compiling AiShouHuCore KeyValueStore.swift
+[39/44] Compiling AiShouHuCore GatewayBatchForwarding.swift
+[40/44] Compiling AiShouHuCore UIParityRules.swift
+[41/44] Compiling AiShouHuCore UploadOutbox.swift
+[42/44] Compiling AiShouHuCore UploadPolicyTypes.swift
+[43/46] Emitting module IndependentReportChecksTests
+[44/46] Compiling IndependentReportChecksTests IndependentReportChecksTests.swift
+[45/48] Emitting module IndependentReportChecksPackageTests
+[46/48] Compiling IndependentReportChecksPackageTests runner.swift
+[46/48] Write Objects.LinkFileList
+[47/48] Linking IndependentReportChecksPackageTests
+Build complete! (62.90s)
+Test Suite 'All tests' started at 2026-12-12 04:48:03.324.
+Test Suite 'IndependentReportChecksPackageTests.xctest' started at 2026-12-12 04:48:03.326.
+Test Suite 'IndependentReportChecksTests' started at 2026-12-12 04:48:03.326.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testCatchUpRule]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testCatchUpRule]' passed (0.005 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testDevicesWithNoSamplesDoNotFabricateStats]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testDevicesWithNoSamplesDoNotFabricateStats]' passed (0.001 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testEmptyDevicesExactTextAndNoZeroValueFakeData]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testEmptyDevicesExactTextAndNoZeroValueFakeData]' passed (0.000 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testFallBackWindowIs25Hours]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testFallBackWindowIs25Hours]' passed (0.001 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testLeapDayWindow]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testLeapDayWindow]' passed (0.001 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testMonthEndWindowShanghai]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testMonthEndWindowShanghai]' passed (0.001 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testMultiDeviceMixedSamplesExactText]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testMultiDeviceMixedSamplesExactText]' passed (0.002 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testNextReportDateCrossesDayAndMonth]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testNextReportDateCrossesDayAndMonth]' passed (0.000 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testReportTimeParserBoundaries]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testReportTimeParserBoundaries]' passed (0.000 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testSameInstantUsesLocalDayKey]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testSameInstantUsesLocalDayKey]' passed (0.002 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testSpringForwardWindowIs23Hours]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testSpringForwardWindowIs23Hours]' passed (0.001 seconds).
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testSuggestionThresholdBoundaries]' started.
+Test Case '-[IndependentReportChecksTests.IndependentReportChecksTests testSuggestionThresholdBoundaries]' passed (0.001 seconds).
+Test Suite 'IndependentReportChecksTests' passed at 2026-12-12 04:48:03.343.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.015 (0.017) seconds
+Test Suite 'IndependentReportChecksPackageTests.xctest' passed at 2026-12-12 04:48:03.343.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.015 (0.017) seconds
+Test Suite 'All tests' passed at 2026-12-12 04:48:03.343.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.015 (0.019) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: x86_64-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.
+INDEPENDENT_TEST_EXIT=0
