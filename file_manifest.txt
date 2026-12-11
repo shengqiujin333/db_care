@@ -122,7 +122,7 @@ artifacts/health_evidence_reliability_8883.yaml | active | HealthEvidence 指针
 artifacts/health_evidence_reliability_upload_contract.yaml | active | HealthEvidence 指针：上传受理修复后健康证据逐项判定
 artifacts/interface_contract.md | active | 系统架构：IC-002 v4.0，撤旧1/3强制要求、保留无光判据未决；兼容RF/BLE/平台，明确160B容量与完整读取、占位、观测时间、错误分类及服务闭合条件
 artifacts/ios_architecture.yaml | active | iOS 工程：IA-002 rev 2 原生 iOS App 方案（复核 IA-001，Android 1.9 行为对等、BLE/MQTT/HTTP/SQLite/告警/守护/报告契约、iOS 平台适配与真机验证边界；新增读取终态判定顺序、READ_INVALID/READ_INCOMPLETE 拆分、无 MTU_TOO_SMALL、I-FINAL/I-TEST 交付身份与 TestFixture 契约；含当前脚手架/D01 修复未重建事实、未决条件与交接；无构建/设备操作）
-artifacts/ios_implementation.md | active | iOS 实现交付说明（脚手架/本地域/BLE/MQTT/报警/UI/报告后台；测试与证据索引；含报告后台）
+artifacts/ios_implementation.md | active | iOS 实现交付说明（含报告后台、F1–F3 修复；测试与证据索引）
 artifacts/ios_scaffold_fix.md | active | iOS 脚手架缺陷修复记录（IOS-SCAFFOLD-D01）：原失败/复现命令、Binding 投影误用根因、单行修复与修改前后 SHA-256、静态自测项、索引状态与路由观察；第 8 节记录 2026-12-02 在 Mac 上的复验结果（原命令与干净重建均 BUILD SUCCEEDED、法律文本运行时可打开、回归通过）与残余边界
 artifacts/ios_tasks.yaml | active | iOS 工程：iOS 实现任务清单（9 项：脚手架/D01 重建、数据层、BLE、MQTT/上传、报警/静音、UI、报告/后台、集成与 I-TEST 夹具、I-FINAL/I-TEST 构建签名安装；含 objective/input_refs/acceptance/metadata、稳定项身份、验证引用与条件）
 artifacts/monitoring_reliability_8883.yaml | active | MonitoringArtifact 指针：证书变更后可靠性观测与监控方案
@@ -3281,19 +3281,31 @@ evidence/ios_mqtt_verify_20261202/uitest_harness_tester/run_upload_stub.sh | act
 evidence/ios_mqtt_verify_20261202/uitest_harness_tester/seed_upload_state.py | active | 测试夹具：直接写入模拟器容器的合成偏好与 v3 待发箱（合成测试手机号）
 evidence/ios_mqtt_verify_20261202/uitest_harness_tester/upload_stub.py | active | 测试夹具：本地假 /upload_data 服务（200/401，仅记录请求，不写生产）
 evidence/ios_mqtt_verify_20261202/verify_manifest_consistency.py | active | 测试脚本：证据目录与 file_manifest.txt 只读一致性核对
+evidence/ios_report_background_20261213/add_progress_test.py | active | 可复现脚本：测试工程追加报告进度/禁用用例
 evidence/ios_report_background_20261213/add_report_smoke_test.py | active | 可复现脚本：测试工程追加报告手动生成用例
 evidence/ios_report_background_20261213/device_report_manual.log | active | 真机 iPhone 13 报告手动生成 UI 用例日志（TEST SUCCEEDED）
+evidence/ios_report_background_20261213/device_report_progress_attempt.log | active | 真机报告进度用例尝试日志：XCTest 自动化初始化超时，NOT EXECUTED
 evidence/ios_report_background_20261213/evidence_test.yaml | active | TestEvidence 索引：指向报告后台验证说明
+evidence/ios_report_background_20261213/fix_progress_test.py | active | 可复现脚本：进度用例元素查询修正
+evidence/ios_report_background_20261213/fix_report_smoke_test.py | active | 可复现脚本：报告冒烟用例等待生成按钮的修正
 evidence/ios_report_background_20261213/patch_appstate_report.py | active | 可复现脚本：AppState 报告协调器/前台补做/通知路由接线
+evidence/ios_report_background_20261213/patch_docs_f1_f3.py | active | 可复现脚本：更新 F1–F3 修复证据/实现说明/README
+evidence/ios_report_background_20261213/patch_docs_final_status.py | active | 可复现脚本：更新 F1–F3 最终状态、README 与实现说明
 evidence/ios_report_background_20261213/patch_docs_report.py | active | 可复现脚本：README/实现说明的报告后台章节
+evidence/ios_report_background_20261213/patch_f2_f3.py | active | 可复现脚本：F2 进度/禁用与 F3 标题重复修复
+evidence/ios_report_background_20261213/patch_f3_entry_flow.py | active | 可复现脚本：入口先打开报告页、无缓存时页面生成，修正 F3 空态/标题问题
+evidence/ios_report_background_20261213/patch_manifest_f1_f3.py | active | 可复现脚本：file_manifest 增加 F1–F3 修复文件与用途
+evidence/ios_report_background_20261213/patch_manifest_final_status.py | active | 可复现脚本：file_manifest 增加最终 F1–F3 文件与状态
 evidence/ios_report_background_20261213/patch_manifest_report.py | active | 可复现脚本：file_manifest 增加报告后台文件与用途
 evidence/ios_report_background_20261213/patch_pbxproj_report.py | active | 可复现脚本：pbxproj 注册报告协调器与 AppDelegate
 evidence/ios_report_background_20261213/patch_report_outcome.py | active | 可复现脚本：后台任务无设备/同日跳过与完成结果
 evidence/ios_report_background_20261213/patch_report_window_app.py | active | 可复现脚本：报告窗口接入 LocalDataStore 与同日键
 evidence/ios_report_background_20261213/patch_runner_inspection_report.py | active | 可复现脚本：产物检查增加报告协调器/BGTask 标识与后台模式
 evidence/ios_report_background_20261213/patch_syntax_targets_report.py | active | 可复现脚本：结构检查加入报告窗口/协调器/AppDelegate
+evidence/ios_report_background_20261213/remove_entry_progress_assert.py | active | 可复现脚本：入口进度断言调整为页面进度验证
 evidence/ios_report_background_20261213/simulator_report_manual.log | active | 模拟器报告手动生成 UI 用例日志（TEST SUCCEEDED）
-evidence/ios_report_background_20261213/verification_note.md | active | 报告后台实现证据：窗口/文本/缓存/BGTask/通知/测试/NOT EXECUTED
+evidence/ios_report_background_20261213/simulator_report_progress.log | active | 模拟器报告进度/禁用用例日志（TEST SUCCEEDED）
+evidence/ios_report_background_20261213/verification_note.md | active | 报告后台实现证据：窗口/文本/缓存/BGTask/通知/测试/F1–F3 修复/NOT EXECUTED
 evidence/ios_report_verify_20261212/ | active | iOS 早起报告与后台任务独立验证证据目录（dengbei14/ios/report-background/v1）：独立宿主/UI 用例、真机 XCTest、OSLog、prefs 快照、截图与报告；产品源码未修改
 evidence/ios_report_verify_20261212/evidence_test.yaml | active | 软件验证 TestEvidence 指针（指向 test_report.md）
 evidence/ios_report_verify_20261212/independent_tests/Package.swift | active | 独立验证包：仅路径依赖交付的 AiShouHuCore，不进入 App 构建
@@ -3470,7 +3482,7 @@ evidence/ios_ui_parity_20261207/simulator_uitest_isolation.log | active | 模拟
 evidence/ios_ui_parity_20261207/simulator_uitest_light.log | active | 模拟器浅色外观 UI 导航/空态用例日志（TEST SUCCEEDED）
 evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests.xcodeproj/project.pbxproj | active | UI 对等测试工程文件（只读副本）
 evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | UI 对等测试 scheme
-evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests/TesterShellUITests.swift | active | 测试工程副本：测试者 UI 套件 + F-UI-01 同行按钮隔离用例
+evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests/TesterShellUITests.swift | active | 测试工程副本：测试者 UI 套件 + 报告手动生成/进度禁用 + F-UI-01 隔离用例
 evidence/ios_ui_parity_20261207/uitest_harness_ui/run_ble_uitests.sh | active | 只读测试者工程副本的运行脚本
 evidence/ios_ui_parity_20261207/verification_note.md | active | UI 对等实现证据：范围、测试/构建、模拟器/真机 UI、NOT EXECUTED、已知差异
 evidence/ios_ui_verify_20261210/evidence_test.yaml | active | 由 software_tester 新增或修改的项目相关文件
@@ -4464,8 +4476,8 @@ ios/AiShouHu/Features/Legal/LegalDocumentView.swift | active | 随包隐私政�
 ios/AiShouHu/Features/Profile/AccountView.swift | active | 账户页：登录/注册互斥、验证码倒计时、密码校验、退出/注销/忘记密码/联系
 ios/AiShouHu/Features/Profile/CodeScannerView.swift | active | AVFoundation 扫码页：二维码/条码，相机权限拒绝可见降级，导航栏可关闭
 ios/AiShouHu/Features/Profile/GatewaySettingsView.swift | active | 网关与上传设置：12 位网关编码保存/清除、外设标识、有界扫描/候选/链路诊断、MQTT 状态（CONNACK/失败阶段）、上传待发/阻塞/重试/门控；键盘随标题点击收起（iOS 14 兼容）
-ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的：账户/网关/传感器/报告入口；报告通知点击自动打开报告页；按钮点击区域隔离
-ios/AiShouHu/Features/Profile/ReportView.swift | active | 报告页：缓存/生成时间/空态/手动生成进度与禁用；走 ReportCoordinator
+ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的：登录/网关/传感器/报告入口；报告入口生成进度/禁用后打开；按钮点击区域隔离
+ios/AiShouHu/Features/Profile/ReportView.swift | active | 报告页：缓存/生成时间/空态；生成前显示进度/禁用、完成后短暂保留再恢复；移除重复标题
 ios/AiShouHu/Features/Profile/SensorListView.swift | active | 传感器列表：name→id 排序、计数、单项/多选批量删除、参数清理、空态
 ios/AiShouHu/Features/Settings/SettingsView.swift | active | 设定：全局/每设备参数编辑、默认按钮、0..100 两位小数校验、保存提示（与 Android 对等）
 ios/AiShouHu/Platform/Alarm/AlarmController.swift | active | 报警控制器：副作用/静音/通知 delegate；报告通知路由优先，不误触报警静音
@@ -4581,12 +4593,12 @@ ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ReportWindowTests.swift | acti
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/SQLiteStoreTests.swift | active | SQLite 用例：v3 三表/主键/索引/版本、幂等、区间与基线窗口、报警与日统计、sparkline、缺表/坏文件降级、空库不返回伪造 0
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/ScaffoldTests.swift | active | 由 android_engineer 新增或修改的项目相关文件
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/TestSupport.swift | active | 宿主测试夹具：内存偏好存储、内存待发箱存储、临时 SQLite 文件
-ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UIParityRulesTests.swift | active | UI 规则与报告生成测试（数值边界、范围、账户、无设备/分节/建议）
+ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UIParityRulesTests.swift | active | UI 规则与报告测试（含多设备排序/阈值 4/5 边界/多设备无样本）
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadCoordinatorTests.swift | active | 上传编排用例：门控、幂等、2xx 删除、退避、401/403 park、手动重试、批量 50、20 次上限、阻塞跨实例、busy
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadOutboxTests.swift | active | 待发箱用例：幂等入队、到期取批排序/上限、失败退避 60→1800、ack 删除、park/reset、缺表降级
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadPayloadTests.swift | active | 载荷/JSON 字段与单位、无 token、HTTP 分类用例
 ios/Packages/AiShouHuCore/Tests/AiShouHuCoreTests/UploadStatusTests.swift | active | 上传状态键/编解码/展示文案用例
-ios/README.md | active | iOS 工程说明：目录/构建/验证/权限/已知差异；UI 与报告后台增量、NOT EXECUTED 记录
+ios/README.md | active | iOS 工程说明：UI/报告后台增量、244 测试与 NOT EXECUTED 记录
 readme.txt | active | 用户当前需求：GXHT40、光敏、180s采样、升温>0.9℃且无光或>35℃、Android与UART1；已删除旧1/3要求，当前有光且禁止安排调温调光功耗硬件测试
 scripts/emqx_8883_cert_replace.sh | active | E2E-JOINT-P0 平台段 8883 证书替换单入口执行器（recon/issue/apply/rollback）：只读侦察、无 CA 私钥或 CA 与 App 信任锚不匹配即拒签、签发链+IP SAN+负例硬门禁、备份后安装重载、TLS/verify_ip/其他端口复核、复核失败自动回退；不打印或回传私钥，不得用于跳过硬名校验或自签替代
 scripts/emqx_8883_cert_verify.sh | active | 8883 listener 叶子证书只读核验脚本（--expect-new 判 SAN/链/IP 命中且 serial 已变，--expect-baseline 记录已知失败；负例对照防判据放宽；只做握手与本地 openssl 校验）

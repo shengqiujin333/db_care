@@ -1,8 +1,8 @@
-$ rm -rf /tmp/ble_uitest_result.xcresult; cd '/tmp/aishouhu_localdata_20261202/ble_uitest_harness' && xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination 'platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7' -derivedDataPath /tmp/lv_uitest_dd CODE_SIGNING_ALLOWED=NO -only-testing:TesterUITests/TesterShellUITests/testReportManualGenerationSmoke -resultBundlePath /tmp/ble_uitest_result.xcresult 2>&1
-exit=0 elapsed=42.5s
+$ rm -rf /tmp/ble_uitest_result.xcresult; cd '/tmp/aishouhu_localdata_20261202/ble_uitest_harness' && xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination 'platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7' -derivedDataPath /tmp/lv_uitest_dd CODE_SIGNING_ALLOWED=NO -only-testing:TesterUITests/TesterShellUITests/testReportProgressAndDisable -resultBundlePath /tmp/ble_uitest_result.xcresult 2>&1
+exit=0 elapsed=73.9s
 --- stdout ---
 Command line invocation:
-    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/lv_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testReportManualGenerationSmoke" -resultBundlePath /tmp/ble_uitest_result.xcresult
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination "platform=iOS Simulator,id=99E3934E-56AC-4B55-B468-EAD0E9ED2DA7" -derivedDataPath /tmp/lv_uitest_dd CODE_SIGNING_ALLOWED=NO "-only-testing:TesterUITests/TesterShellUITests/testReportProgressAndDisable" -resultBundlePath /tmp/ble_uitest_result.xcresult
 
 Build settings from command line:
     CODE_SIGNING_ALLOWED = NO
@@ -29,14 +29,14 @@ GatherProvisioningInputs
 
 CreateBuildDescription
 
-ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
-
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
 
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
 
-Build description signature: b582cea15b88733aeaea79d6c4680671
-Build description path: /tmp/lv_uitest_dd/Build/Intermediates.noindex/XCBuildData/b582cea15b88733aeaea79d6c4680671.xcbuilddata
+Build description signature: 6d20301378ba5be310add3b4b335b225
+Build description path: /tmp/lv_uitest_dd/Build/Intermediates.noindex/XCBuildData/6d20301378ba5be310add3b4b335b225.xcbuilddata
 ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /tmp/lv_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness/TesterUITests.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /tmp/lv_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache
@@ -45,13 +45,8 @@ SwiftDriver TesterUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
     builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios14.0-simulator -g -module-cache-path /tmp/lv_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/lv_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/lv_uitest_dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-d5fc8ad4295d2ef488fb7d0f804ce0c4.sdkstatcache -output-file-map /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/lv_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources-normal/x86_64 -Xcc -I/tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources/x86_64 -Xcc -I/tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_localdata_20261202/ble_uitest_harness -experimental-emit-module-separately -disable-cmo
 
-SwiftEmitModule normal x86_64 Emitting\ module\ for\ TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
-
-SwiftCompile normal x86_64 /tmp/aishouhu_localdata_20261202/ble_uitest_harness/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
-    cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
-    
-
 SwiftCompile normal x86_64 Compiling\ TesterShellUITests.swift /tmp/aishouhu_localdata_20261202/ble_uitest_harness/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+
 SwiftCompile normal x86_64 /tmp/aishouhu_localdata_20261202/ble_uitest_harness/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
     
@@ -63,6 +58,12 @@ SwiftCompile normal x86_64 /tmp/aishouhu_localdata_20261202/ble_uitest_harness/T
         let modeRegister = registerButtons.element(boundBy: 0)
         ~~~~^~~~~~~~~~~~
         _
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftCompile normal x86_64 /tmp/aishouhu_localdata_20261202/ble_uitest_harness/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
+    
 
 SwiftDriverJobDiscovery normal x86_64 Compiling TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
 
@@ -87,8 +88,8 @@ Copy /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests.swiftm
 ExtractAppIntentsMetadata (in target 'TesterUITests' from project 'TesterUITests')
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name TesterUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier com.jinyuni.testeruitests --output /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest --target-triple x86_64-apple-ios14.0-simulator --binary-file /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --dependency-file /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests_dependency_info.dat --stringsdata-file /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftFileList --metadata-file-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/TesterUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/Objects-normal/x86_64/TesterUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-12 03:32:12.747 appintentsmetadataprocessor[20490:353935] Starting appintentsmetadataprocessor export
-2026-12-12 03:32:12.751 appintentsmetadataprocessor[20490:353935] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-12 06:07:02.901 appintentsmetadataprocessor[32301:529392] Starting appintentsmetadataprocessor export
+2026-12-12 06:07:02.906 appintentsmetadataprocessor[32301:529392] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 CopySwiftLibs /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
@@ -99,96 +100,194 @@ ProcessInfoPlistFile /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/Test
     cd /tmp/aishouhu_localdata_20261202/ble_uitest_harness
     builtin-infoPlistUtility /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/lv_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphonesimulator/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/lv_uitest_dd/Build/Products/Debug-iphonesimulator/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
 
-2026-12-12 03:32:18.207697+0800 TesterUITests-Runner[20494:354146] [Default] Running tests...
+2026-12-12 06:07:09.587252+0800 TesterUITests-Runner[32306:529682] [Default] Running tests...
     t =      nans Interface orientation changed to Portrait
-Test Suite 'Selected tests' started at 2026-12-12 03:32:20.101.
-Test Suite 'TesterUITests.xctest' started at 2026-12-12 03:32:20.102.
-Test Suite 'TesterShellUITests' started at 2026-12-12 03:32:20.103.
-Test Case '-[TesterUITests.TesterShellUITests testReportManualGenerationSmoke]' started.
-    t =     0.00s Start Test at 2026-12-12 03:32:20.105
-    t =     0.23s Set Up
-    t =     0.25s Open com.jinyuni.aishouhu
-    t =     0.25s     Launch com.jinyuni.aishouhu
-    t =     0.59s         Setting up automation session
-    t =     3.08s         Wait for com.jinyuni.aishouhu to idle
-    t =     5.47s Waiting 30.0s for "同意并继续" Button to exist
-    t =     6.52s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
-    t =     6.52s         Checking existence of `"同意并继续" Button`
-    t =     6.67s Tap "同意并继续" Button
-    t =     6.67s     Wait for com.jinyuni.aishouhu to idle
-    t =     6.68s     Find the "同意并继续" Button
-    t =     6.73s     Check for interrupting elements affecting "同意并继续" Button
-    t =     6.80s     Synthesize event
-    t =     7.17s     Wait for com.jinyuni.aishouhu to idle
-    t =     7.90s Checking existence of `Alert (First Match)`
-    t =     8.24s Checking existence of `"允许" Button`
-    t =     8.45s Tap "允许" Button
-    t =     8.45s     Wait for com.apple.springboard to idle
-    t =     8.47s     Find the "允许" Button
-    t =     8.64s     Check for interrupting elements affecting "允许" Button
-    t =     8.86s     Synthesize event
-    t =     9.21s     Wait for com.apple.springboard to idle
-    t =    10.10s Checking existence of `Alert (First Match)`
-    t =    10.80s Checking existence of `Alert (First Match)`
-    t =    11.36s Checking existence of `Alert (First Match)`
-    t =    11.61s Waiting 30.0s for "首页" Button to exist
-    t =    12.64s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
-    t =    12.64s         Checking existence of `"首页" Button`
-    t =    12.72s Tap "我的" Button
-    t =    12.72s     Wait for com.jinyuni.aishouhu to idle
-    t =    12.73s     Find the "我的" Button
-    t =    12.81s     Check for interrupting elements affecting "person.crop.circle" Button
-    t =    12.88s     Synthesize event
-    t =    13.22s     Wait for com.jinyuni.aishouhu to idle
-    t =    13.51s Waiting 10.0s for "我的" NavigationBar to exist
-    t =    14.56s     Checking `Expect predicate `existsNoRetry == 1` for object "我的" NavigationBar`
-    t =    14.56s         Checking existence of `"我的" NavigationBar`
-    t =    15.01s Checking existence of `"查看今日报告" Button`
-    t =    15.13s Find the "查看今日报告" Button
-    t =    15.30s Swipe up Application 'com.jinyuni.aishouhu'
-    t =    15.30s     Wait for com.jinyuni.aishouhu to idle
-    t =    15.31s     Find the Application 'com.jinyuni.aishouhu'
-    t =    15.66s     Check for interrupting elements affecting "爱守护" Application
-    t =    15.85s     Synthesize event
-    t =    16.31s     Wait for com.jinyuni.aishouhu to idle
-    t =    17.22s Checking existence of `"查看今日报告" Button`
-    t =    17.36s Find the "查看今日报告" Button
-    t =    17.81s Tap "查看今日报告" Button
-    t =    17.82s     Wait for com.jinyuni.aishouhu to idle
-    t =    17.83s     Find the "查看今日报告" Button
-    t =    17.97s     Check for interrupting elements affecting "查看今日报告" Button
-    t =    18.16s     Synthesize event
-    t =    18.52s     Wait for com.jinyuni.aishouhu to idle
-    t =    19.39s Waiting 10.0s for "早起报告" NavigationBar to exist
-    t =    20.43s     Checking `Expect predicate `existsNoRetry == 1` for object "早起报告" NavigationBar`
-    t =    20.43s         Checking existence of `"早起报告" NavigationBar`
-    t =    20.51s Checking existence of `"生成报告" Button`
-    t =    20.57s Waiting 10.0s for "生成报告" Button to exist
-    t =    21.59s     Checking `Expect predicate `existsNoRetry == 1` for object "生成报告" Button`
-    t =    21.59s         Checking existence of `"生成报告" Button`
-    t =    21.62s Tap "生成报告" Button
+Test Suite 'Selected tests' started at 2026-12-12 06:07:11.079.
+Test Suite 'TesterUITests.xctest' started at 2026-12-12 06:07:11.081.
+Test Suite 'TesterShellUITests' started at 2026-12-12 06:07:11.081.
+Test Case '-[TesterUITests.TesterShellUITests testReportProgressAndDisable]' started.
+    t =     0.00s Start Test at 2026-12-12 06:07:11.084
+    t =     0.14s Set Up
+    t =     0.16s Open com.jinyuni.aishouhu
+    t =     0.16s     Launch com.jinyuni.aishouhu
+    t =     0.52s         Setting up automation session
+    t =     2.87s         Wait for com.jinyuni.aishouhu to idle
+    t =     5.25s Waiting 30.0s for "同意并继续" Button to exist
+    t =     6.27s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     6.27s         Checking existence of `"同意并继续" Button`
+    t =     6.38s Tap "同意并继续" Button
+    t =     6.38s     Wait for com.jinyuni.aishouhu to idle
+    t =     6.39s     Find the "同意并继续" Button
+    t =     6.43s     Check for interrupting elements affecting "同意并继续" Button
+    t =     6.48s     Synthesize event
+    t =     6.83s     Wait for com.jinyuni.aishouhu to idle
+    t =     7.49s Checking existence of `Alert (First Match)`
+    t =     7.90s Checking existence of `"允许" Button`
+    t =     8.07s Tap "允许" Button
+    t =     8.07s     Wait for com.apple.springboard to idle
+    t =     8.08s     Find the "允许" Button
+    t =     8.27s     Check for interrupting elements affecting "允许" Button
+    t =     8.48s     Synthesize event
+    t =     8.84s     Wait for com.apple.springboard to idle
+    t =     9.75s Checking existence of `Alert (First Match)`
+    t =    10.41s Checking existence of `Alert (First Match)`
+    t =    11.00s Checking existence of `Alert (First Match)`
+    t =    11.26s Waiting 30.0s for "首页" Button to exist
+    t =    12.29s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =    12.29s         Checking existence of `"首页" Button`
+    t =    12.37s Tap "我的" Button
+    t =    12.38s     Wait for com.jinyuni.aishouhu to idle
+    t =    12.39s     Find the "我的" Button
+    t =    12.45s     Check for interrupting elements affecting "person.crop.circle" Button
+    t =    12.61s     Synthesize event
+    t =    12.94s     Wait for com.jinyuni.aishouhu to idle
+    t =    13.20s Waiting 10.0s for "我的" NavigationBar to exist
+    t =    14.24s     Checking `Expect predicate `existsNoRetry == 1` for object "我的" NavigationBar`
+    t =    14.25s         Checking existence of `"我的" NavigationBar`
+    t =    14.85s Checking existence of `"查看今日报告" Button`
+    t =    15.04s Find the "查看今日报告" Button
+    t =    15.37s Swipe up Application 'com.jinyuni.aishouhu'
+    t =    15.37s     Wait for com.jinyuni.aishouhu to idle
+    t =    15.38s     Find the Application 'com.jinyuni.aishouhu'
+    t =    15.55s     Check for interrupting elements affecting "爱守护" Application
+    t =    15.71s     Synthesize event
+    t =    16.20s     Wait for com.jinyuni.aishouhu to idle
+    t =    17.12s Checking existence of `"查看今日报告" Button`
+    t =    17.30s Find the "查看今日报告" Button
+    t =    17.56s Tap "查看今日报告" Button
+    t =    17.56s     Wait for com.jinyuni.aishouhu to idle
+    t =    17.57s     Find the "查看今日报告" Button
+    t =    17.74s     Check for interrupting elements affecting "查看今日报告" Button
+    t =    17.89s     Synthesize event
+    t =    18.24s     Wait for com.jinyuni.aishouhu to idle
+    t =    19.38s Added attachment named 'RB4_entry_tapped'
+    t =    19.38s Waiting 30.0s for "早起报告" NavigationBar to exist
+    t =    20.42s     Checking `Expect predicate `existsNoRetry == 1` for object "早起报告" NavigationBar`
+    t =    20.42s         Checking existence of `"早起报告" NavigationBar`
+    t =    20.47s Checking existence of `"重新生成" Button`
+    t =    20.53s Waiting 10.0s for "生成报告" Button to exist
+    t =    21.56s     Checking `Expect predicate `existsNoRetry == 1` for object "生成报告" Button`
+    t =    21.57s         Checking existence of `"生成报告" Button`
+    t =    21.61s Tap "生成报告" Button
     t =    21.62s     Wait for com.jinyuni.aishouhu to idle
     t =    21.63s     Find the "生成报告" Button
-    t =    21.70s     Check for interrupting elements affecting "生成报告" Button
-    t =    21.76s     Synthesize event
-    t =    22.11s     Wait for com.jinyuni.aishouhu to idle
-    t =    24.12s Checking existence of `"早起报告" NavigationBar`
-    t =    24.16s Checking existence of `"报告已生成" StaticText`
-    t =    24.22s Checking existence of `"暂无设备数据。" StaticText`
-    t =    24.27s Checking existence of `"重新生成" Button`
-    t =    24.30s Checking existence of `"生成报告" Button`
-    t =    24.54s Added attachment named 'RB1_report_manual_generation'
-    t =    24.55s Tear Down
-Test Case '-[TesterUITests.TesterShellUITests testReportManualGenerationSmoke]' passed (24.799 seconds).
-Test Suite 'TesterShellUITests' passed at 2026-12-12 03:32:44.904.
-	 Executed 1 test, with 0 failures (0 unexpected) in 24.799 (24.801) seconds
-Test Suite 'TesterUITests.xctest' passed at 2026-12-12 03:32:44.906.
-	 Executed 1 test, with 0 failures (0 unexpected) in 24.799 (24.804) seconds
-Test Suite 'Selected tests' passed at 2026-12-12 03:32:44.909.
-	 Executed 1 test, with 0 failures (0 unexpected) in 24.799 (24.808) seconds
-2026-12-12 03:32:45.264 xcodebuild[20473:353685] [MT] IDETestOperationsObserverDebug: 32.421 elapsed -- Testing started completed.
-2026-12-12 03:32:45.264 xcodebuild[20473:353685] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
-2026-12-12 03:32:45.264 xcodebuild[20473:353685] [MT] IDETestOperationsObserverDebug: 32.421 sec, +32.421 sec -- end
+    t =    21.68s     Check for interrupting elements affecting "生成报告" Button
+    t =    21.73s     Synthesize event
+    t =    22.05s     Wait for com.jinyuni.aishouhu to idle
+    t =    22.06s Waiting 1.0s for "生成中…" Button to exist
+    t =    23.07s     Checking `Expect predicate `existsNoRetry == 1` for object "生成中…" Button`
+    t =    23.07s         Checking existence of `"生成中…" Button`
+    t =    23.12s     Checking existence of `"生成中…" Button`
+    t =    23.22s Find the "生成中…" Button
+    t =    23.45s Added attachment named 'RB5_page_progress_disabled'
+    t =    23.45s Waiting 30.0s for "重新生成" Button to exist
+    t =    24.47s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    24.47s         Checking existence of `"重新生成" Button`
+    t =    24.52s         Capturing element debug description
+    t =    25.45s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    25.46s         Checking existence of `"重新生成" Button`
+    t =    25.49s         Capturing element debug description
+    t =    26.52s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    26.52s         Checking existence of `"重新生成" Button`
+    t =    26.58s         Capturing element debug description
+    t =    27.51s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    27.51s         Checking existence of `"重新生成" Button`
+    t =    27.55s         Capturing element debug description
+    t =    28.49s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    28.49s         Checking existence of `"重新生成" Button`
+    t =    28.53s         Capturing element debug description
+    t =    29.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    29.46s         Checking existence of `"重新生成" Button`
+    t =    29.50s         Capturing element debug description
+    t =    30.54s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    30.54s         Checking existence of `"重新生成" Button`
+    t =    30.57s         Capturing element debug description
+    t =    31.49s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    31.49s         Checking existence of `"重新生成" Button`
+    t =    31.52s         Capturing element debug description
+    t =    32.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    32.46s         Checking existence of `"重新生成" Button`
+    t =    32.49s         Capturing element debug description
+    t =    33.49s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    33.50s         Checking existence of `"重新生成" Button`
+    t =    33.52s         Capturing element debug description
+    t =    34.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    34.46s         Checking existence of `"重新生成" Button`
+    t =    34.49s         Capturing element debug description
+    t =    35.52s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    35.52s         Checking existence of `"重新生成" Button`
+    t =    35.55s         Capturing element debug description
+    t =    36.49s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    36.49s         Checking existence of `"重新生成" Button`
+    t =    36.53s         Capturing element debug description
+    t =    37.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    37.46s         Checking existence of `"重新生成" Button`
+    t =    37.50s         Capturing element debug description
+    t =    38.51s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    38.51s         Checking existence of `"重新生成" Button`
+    t =    38.56s         Capturing element debug description
+    t =    39.47s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    39.47s         Checking existence of `"重新生成" Button`
+    t =    39.51s         Capturing element debug description
+    t =    40.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    40.46s         Checking existence of `"重新生成" Button`
+    t =    40.50s         Capturing element debug description
+    t =    41.52s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    41.52s         Checking existence of `"重新生成" Button`
+    t =    41.57s         Capturing element debug description
+    t =    42.50s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    42.50s         Checking existence of `"重新生成" Button`
+    t =    42.54s         Capturing element debug description
+    t =    43.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    43.47s         Checking existence of `"重新生成" Button`
+    t =    43.50s         Capturing element debug description
+    t =    44.52s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    44.52s         Checking existence of `"重新生成" Button`
+    t =    44.56s         Capturing element debug description
+    t =    45.49s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    45.49s         Checking existence of `"重新生成" Button`
+    t =    45.53s         Capturing element debug description
+    t =    46.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    46.46s         Checking existence of `"重新生成" Button`
+    t =    46.49s         Capturing element debug description
+    t =    47.52s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    47.52s         Checking existence of `"重新生成" Button`
+    t =    47.57s         Capturing element debug description
+    t =    48.49s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    48.49s         Checking existence of `"重新生成" Button`
+    t =    48.52s         Capturing element debug description
+    t =    49.47s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    49.47s         Checking existence of `"重新生成" Button`
+    t =    49.50s         Capturing element debug description
+    t =    50.54s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    50.54s         Checking existence of `"重新生成" Button`
+    t =    50.57s         Capturing element debug description
+    t =    51.49s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    51.49s         Checking existence of `"重新生成" Button`
+    t =    51.52s         Capturing element debug description
+    t =    52.54s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    52.54s         Checking existence of `"重新生成" Button`
+    t =    52.57s         Capturing element debug description
+    t =    53.46s     Checking `Expect predicate `existsNoRetry == 1` for object "重新生成" Button`
+    t =    53.46s         Checking existence of `"重新生成" Button`
+    t =    53.50s         Capturing element debug description
+    t =    53.50s     Checking existence of `"重新生成" Button`
+    t =    53.54s Collecting debug information to assist test failure triage
+    t =    53.54s     Requesting snapshot of accessibility hierarchy for app with pid 32313
+    t =    53.61s Waiting 30.0s for "生成报告" Button to exist
+    t =    54.64s     Checking `Expect predicate `existsNoRetry == 1` for object "生成报告" Button`
+    t =    54.64s         Checking existence of `"生成报告" Button`
+    t =    54.68s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testReportProgressAndDisable]' passed (54.938 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-12 06:08:06.021.
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.938 (54.940) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-12 06:08:06.023.
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.938 (54.942) seconds
+Test Suite 'Selected tests' passed at 2026-12-12 06:08:06.024.
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.938 (54.946) seconds
+2026-12-12 06:08:06.357 xcodebuild[32283:529184] [MT] IDETestOperationsObserverDebug: 63.336 elapsed -- Testing started completed.
+2026-12-12 06:08:06.357 xcodebuild[32283:529184] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-12 06:08:06.357 xcodebuild[32283:529184] [MT] IDETestOperationsObserverDebug: 63.336 sec, +63.336 sec -- end
 
 Test session results, code coverage, and logs:
 	/tmp/ble_uitest_result.xcresult

@@ -119,10 +119,9 @@ struct ProfileView: View {
 
             Section(header: Text("报告")) {
                 Button("查看今日报告") {
-                    // 手动入口：先生成/刷新报告，再打开报告页。
-                    appState.report.generateNow { _ in
-                        appState.reportOpenRequested = true
-                    }
+                    // 打开报告页；页面先显示缓存/空态，若无缓存再显示生成进度并生成。
+                    appState.report.refreshCache()
+                    appState.reportOpenRequested = true
                 }
             }
 

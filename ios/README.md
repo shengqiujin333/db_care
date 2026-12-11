@@ -272,11 +272,11 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 
 | 项目 | 结果 |
 | --- | --- |
-| Core `swift test` | **241 / 0**（新增 ReportWindow 7 项） |
+| Core `swift test` | **244 / 0**（ReportWindow 7 + 报告多设备/阈值/无样本 3） |
 | Debug 构建 / `clean build` | `** BUILD SUCCEEDED **` |
-| 模拟器/真机手动报告生成 | `TEST SUCCEEDED` |
-| BGTask 真机实际触发/自动通知 | **NOT EXECUTED**（系统调度窗口未到；未伪造触发） |
-| 通知拒绝自动生成/锁屏矩阵 | **NOT EXECUTED** |
+| 模拟器手动生成/进度禁用 | `TEST SUCCEEDED` |
+| 真机进度用例 | **NOT EXECUTED**（XCTest 自动化初始化超时，非产品断言） |
+| 真机 BGTask 实际触发 | **NOT TRIGGERED**（观察窗口内未运行） |
 | `IOS-MQTT-01` / `IOS-UPL-01` | **NOT EXECUTED (APPROVED_DEFERRED)** |
 
 证据：`evidence/ios_report_background_20261213/verification_note.md`。

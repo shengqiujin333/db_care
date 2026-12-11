@@ -88,4 +88,120 @@ final class UIParityRulesTests: XCTestCase {
         XCTAssertTrue(text.contains("昨日无上报"))
         XCTAssertFalse(text.contains("采样 0 条"))
     }
+
+    func testReportMultiDeviceOrderingAndAllSuggestionThresholds() {
+        let low = DailyStats(
+            deviceId: "01020302",
+            count: 10,
+            minTemperature: 20,
+            maxTemperature: 20,
+            averageTemperature: 20,
+            minHumidity: 40,
+            maxHumidity: 40,
+            averageHumidity: 40
+        )
+        let normal = DailyStats(
+            deviceId: "01020303",
+            count: 25,
+            minTemperature: 19,
+            maxTemperature: 19,
+            averageTemperature: 19,
+            minHumidity: 35,
+            maxHumidity: 35,
+            averageHumidity: 35
+        )
+        let text = DailyReportGenerator.generate(
+            dateText: "2026-12-11",
+            devices: [
+                ReportDeviceInput(
+                    deviceId: "01020303",
+                    displayName: "床头",
+                    stats: normal,
+                    alarmTypes: ["emergency", "drop", "drop", "drop", "threshold", "threshold", "threshold", "threshold", "threshold"]
+                ),
+                ReportDeviceInput(
+                    deviceId: "01020301",
+                    displayName: "a1",
+                    stats: nil,
+                    alarmTypes: []
+                ),
+                ReportDeviceInput(
+                    deviceId: "01020302",
+                    displayName: "a2",
+                    stats: low,
+                    alarmTypes: []
+                )
+            ]
+        )
+        XCTAssertTrue(text.contains("昨日(2026-12-11)共上报 35 条数据"), text)
+        XCTAssertTrue(text.contains("触发 9 次报警"), text)
+        // 设备按 deviceId 排序，即使输入顺序是 03/01/02。
+        let a1 = text.range(of: "【a1】")
+        let a2 = text.range(of: "【a2】")
+        let bed = text.range(of: "【床头】")
+        XCTAssertNotNil(a1)
+        XCTAssertNotNil(a2)
+        XCTAssertNotNil(bed)
+        XCTAssertTrue(a1!.lowerBound < a2!.lowerBound)
+        XCTAssertTrue(a2!.lowerBound < bed!.lowerBound)
+        XCTAssertTrue(text.contains("昨日无上报"), text)
+        XCTAssertFalse(text.contains("采样 0 条"), text)
+        XCTAssertTrue(text.contains("[a2] 昨日上报 10 条；按条件上报且非等间隔，条数偏少不一定异常"), text)
+        XCTAssertTrue(text.contains("[床头] 检测到 1 次紧急报警(温度超 65°C),建议立即排查火源"), text)
+        XCTAssertTrue(text.contains("[床头] 温湿度下降报警 3 次,建议检查卧室通风和门窗密封"), text)
+        XCTAssertTrue(text.contains("[床头] 温湿度超限报警 5 次,建议检查是否需要调整报警阈值或环境"), text)
+        XCTAssertFalse(text.contains("[a2] 温湿度超限报警"), text)
+    }
+
+    func testReportThresholdSuggestionBoundaryFourAndFive() {
+        let stats = DailyStats(
+            deviceId: "01020304",
+            count: 24,
+            minTemperature: 20,
+            maxTemperature: 20,
+            averageTemperature: 20,
+            minHumidity: 40,
+            maxHumidity: 40,
+            averageHumidity: 40
+        )
+        let four = DailyReportGenerator.generate(
+            dateText: "2026-12-11",
+            devices: [
+                ReportDeviceInput(
+                    deviceId: "01020304",
+                    displayName: "客厅",
+                    stats: stats,
+                    alarmTypes: Array(repeating: "threshold", count: 4)
+                )
+            ]
+        )
+        XCTAssertFalse(four.contains("温湿度超限报警 4 次"), four)
+
+        let five = DailyReportGenerator.generate(
+            dateText: "2026-12-11",
+            devices: [
+                ReportDeviceInput(
+                    deviceId: "01020304",
+                    displayName: "客厅",
+                    stats: stats,
+                    alarmTypes: Array(repeating: "threshold", count: 5)
+                )
+            ]
+        )
+        XCTAssertTrue(five.contains("[客厅] 温湿度超限报警 5 次,建议检查是否需要调整报警阈值或环境"), five)
+        XCTAssertFalse(five.contains("条数偏少不一定异常"), "24 条不触发样本<24 建议")
+    }
+
+    func testReportNoSamplesAcrossMultipleDevices() {
+        let text = DailyReportGenerator.generate(
+            dateText: "2026-12-11",
+            devices: [
+                ReportDeviceInput(deviceId: "01020301", displayName: "a1", stats: nil, alarmTypes: []),
+                ReportDeviceInput(deviceId: "01020302", displayName: "a2", stats: nil, alarmTypes: [])
+            ]
+        )
+        XCTAssertEqual(text.components(separatedBy: "昨日无上报").count - 1, 2, text)
+        XCTAssertTrue(text.contains("共上报 0 条数据"), text)
+        XCTAssertFalse(text.contains("采样 0 条"), text)
+    }
 }

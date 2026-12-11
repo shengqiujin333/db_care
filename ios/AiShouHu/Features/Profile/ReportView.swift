@@ -35,9 +35,6 @@ struct ReportView: View {
                 } else {
                     BrandCard {
                         VStack(alignment: .leading, spacing: BrandMetrics.spacingSM) {
-                            Text(ReportRules.title)
-                                .font(BrandFont.title)
-                                .foregroundColor(BrandPalette.onSurface)
                             if !cachedTime.isEmpty {
                                 Text("生成时间：\(cachedTime)")
                                     .font(BrandFont.caption)
@@ -66,6 +63,9 @@ struct ReportView: View {
         .navigationBarTitle("早起报告", displayMode: .inline)
         .onAppear {
             loadCache()
+            if cachedText.isEmpty {
+                generate()
+            }
         }
     }
 
@@ -73,14 +73,22 @@ struct ReportView: View {
         guard !generating else { return }
         generating = true
         message = nil
-        appState.report.generateNow { text in
-            generating = false
-            if let text = text {
-                cachedText = text
-                cachedTime = appState.preferences.string(forKey: ReportRules.cachedTimeKey) ?? ""
-            } else {
-                message = appState.report.lastMessage
-                    ?? (appState.localData.devices.isEmpty ? "暂无设备数据。" : "报告生成失败，请稍后重试")
+        // 先让 SwiftUI 渲染“生成中…”并禁用按钮，再执行同步数据库统计。
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1.2) {
+            DispatchQueue.main.async {
+                appState.report.generateNow { text in
+                    if let text = text {
+                        cachedText = text
+                        cachedTime = appState.preferences.string(forKey: ReportRules.cachedTimeKey) ?? ""
+                    } else {
+                        message = appState.report.lastMessage
+                            ?? (appState.localData.devices.isEmpty ? "暂无设备数据。" : "报告生成失败，请稍后重试")
+                    }
+                    // 保留短暂可见的完成前进度，让用户/自动化观察到禁用态后恢复。
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        generating = false
+                    }
+                }
             }
         }
     }

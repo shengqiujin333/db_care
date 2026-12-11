@@ -640,11 +640,13 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
 ## 33. 早起报告与后台任务（`dengbei14/ios/report-background/v1`，2026-12-13）
 
 - **Core**：`Report/ReportWindow.swift`（昨日本地窗口、日期键、HH:mm 解析、下次 07:00、补做条件）；
-  `DailyReportGenerator` 既有文本/建议规则保持不变；统计窗口改用 `startOfDay`/日历加减，覆盖 DST/月末/闰日。
-- **App**：`Platform/Report/ReportCoordinator.swift`（BGTaskScheduler refresh/processing 注册/取消/提交、
-  启动/回前台补做、同日去重、缓存、通知、通知点击路由）；`Platform/Background/AppDelegate.swift` 启动期注册；
-  `AppState` 接线；`ReportView` 走协调器手动生成。
-- **验证**：Mac `swift test` **241/0**（新增 ReportWindow 7 项）；Debug/clean build 成功；
-  模拟器与真机 iPhone 13 的手动报告生成 UI 用例均 `TEST SUCCEEDED`。
-- **NOT EXECUTED**：真机 BGTask 实际触发、自动通知投递/点击、通知拒绝自动生成、锁屏/勿扰矩阵、真实昨日数据；
-  未用调试器伪造 07:00 触发。`IOS-MQTT-01`/`IOS-UPL-01` 仍为 APPROVED_DEFERRED。
+  `DailyReportGenerator` 文本/建议规则；统计窗口使用 `startOfDay`/日历加减，覆盖 DST/月末/闰日。
+- **App**：`ReportCoordinator`（BGTaskScheduler refresh/processing 注册/取消/提交、启动/回前台补做、
+  同日去重、缓存、通知、点击路由）；`AppDelegate` 启动期注册；`ReportView` 缓存/空态/生成进度/禁用。
+  入口先打开报告页，无缓存时页面自动生成；正文不再重复标题。
+- **验证**：Mac `swift test` **244/0**（ReportWindow 7 + 报告多设备/阈值/无样本 3）；Debug/clean build 成功；
+  模拟器报告手动生成与进度/禁用用例 `TEST SUCCEEDED`；真机进度用例因 XCTest 自动化初始化超时
+  **NOT EXECUTED**（已有真机手动生成/通知证据来自上轮独立验证）。
+- **后台实际触发**：**NOT TRIGGERED**（真机 04:40 退后台、04:45 排队，至 04:59 未运行）。
+- **NOT EXECUTED**：真机 BGTask 触发、自动通知投递/点击、通知拒绝自动生成、锁屏/勿扰矩阵；
+  `IOS-MQTT-01`/`IOS-UPL-01` 仍为 APPROVED_DEFERRED。

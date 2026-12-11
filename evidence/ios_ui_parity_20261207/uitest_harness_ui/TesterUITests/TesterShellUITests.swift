@@ -2500,9 +2500,11 @@ final class TesterShellUITests: XCTestCase {
         XCTAssertTrue(scrollToElement(app, app.buttons["查看今日报告"]), "报告入口不可达")
         app.buttons["查看今日报告"].tap()
         XCTAssertTrue(app.navigationBars["早起报告"].waitForExistence(timeout: 10))
-        let generate = app.buttons["生成报告"].exists ? app.buttons["生成报告"] : app.buttons["重新生成"]
-        XCTAssertTrue(generate.waitForExistence(timeout: 10), "缺少生成按钮")
-        generate.tap()
+        let generatedButton = app.buttons["生成报告"]
+        let regenerateButton = app.buttons["重新生成"]
+        let ready = generatedButton.waitForExistence(timeout: 10) || regenerateButton.waitForExistence(timeout: 10)
+        XCTAssertTrue(ready, "缺少生成按钮")
+        if generatedButton.exists { generatedButton.tap() }
         RunLoop.current.run(until: Date().addingTimeInterval(2))
         XCTAssertTrue(app.navigationBars["早起报告"].exists, "生成后页面异常退出")
         let generated = app.staticTexts["报告已生成"].exists
@@ -2511,5 +2513,31 @@ final class TesterShellUITests: XCTestCase {
         XCTAssertTrue(generated, "缺少生成结果提示")
         XCTAssertTrue(app.buttons["重新生成"].exists || app.buttons["生成报告"].exists, "按钮未恢复")
         shot("RB1_report_manual_generation")
+    }
+
+    func testReportProgressAndDisable() {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        XCTAssertTrue(scrollToElement(app, app.buttons["查看今日报告"]), "报告入口不可达")
+        let entry = app.buttons["查看今日报告"]
+        entry.tap()
+        shot("RB4_entry_tapped")
+
+        XCTAssertTrue(app.navigationBars["早起报告"].waitForExistence(timeout: 30), "报告页不可达")
+        let pageButton = app.buttons["重新生成"].exists ? app.buttons["重新生成"] : app.buttons["生成报告"]
+        XCTAssertTrue(pageButton.waitForExistence(timeout: 10), "报告页生成按钮缺失")
+        pageButton.tap()
+        let pageProgress = app.buttons["生成中…"]
+        let seen = pageProgress.waitForExistence(timeout: 1.0)
+        let disabled = seen ? !pageProgress.isEnabled : false
+        XCTAssertTrue(seen, "报告页未显示生成中")
+        XCTAssertTrue(disabled, "报告页生成时按钮未禁用")
+        shot("RB5_page_progress_disabled")
+        XCTAssertTrue(
+            app.buttons["重新生成"].waitForExistence(timeout: 30) || app.buttons["生成报告"].waitForExistence(timeout: 30),
+            "生成后按钮未恢复"
+        )
     }
 }
