@@ -1,0 +1,1068 @@
+$ xcodebuild test -only-testing:.../testUIParityAccount
+exit=0 elapsed=179.0s
+--- stdout ---
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project TesterUITests.xcodeproj -scheme TesterUITests -configuration Debug -destination platform=iOS,id=00008110-001179523E53801E -derivedDataPath /tmp/ui_parity_uitest_dd DEVELOPMENT_TEAM=M72X5MLWSN CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES "CODE_SIGN_IDENTITY=Apple Development" "OTHER_CODE_SIGN_FLAGS=--keychain /Users/mac/Library/Keychains/login.keychain-db" "-only-testing:TesterUITests/TesterShellUITests/testUIParityAccount" -resultBundlePath /tmp/ui_parity_testUIParityAccount.xcresult
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = Apple Development
+    CODE_SIGN_STYLE = Automatic
+    CODE_SIGNING_ALLOWED = YES
+    CODE_SIGNING_REQUIRED = YES
+    DEVELOPMENT_TEAM = M72X5MLWSN
+    OTHER_CODE_SIGN_FLAGS = --keychain /Users/mac/Library/Keychains/login.keychain-db
+
+Writing result bundle at path:
+	/tmp/ui_parity_testUIParityAccount.xcresult
+
+note: Using codesigning identity override: Apple Development
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'TesterUITests' in project 'TesterUITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: ebea46493bf1c82863d49752a5659ea0
+Build description path: /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/XCBuildData/ebea46493bf1c82863d49752a5659ea0.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /tmp/ui_parity_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /tmp/ui_parity_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache
+
+ProcessProductPackaging "" /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "M72X5MLWSN.com.jinyuni.testeruitests.xctrunner";
+    "com.apple.developer.team-identifier" = M72X5MLWSN;
+    "get-task-allow" = 1;
+    "keychain-access-groups" =     (
+        "M72X5MLWSN.com.jinyuni.testeruitests.xctrunner"
+    );
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent
+
+ProcessProductPackagingDER /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent.der (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    /usr/bin/derq query -f xml -i /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent -o /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent.der --raw
+
+SwiftDriver TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/ui_parity_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/ui_parity_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/ui_parity_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/ui_parity_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftCompile normal arm64 /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+
+SwiftCompile normal arm64 Compiling\ TesterShellUITests.swift /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+SwiftCompile normal arm64 /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+/tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift:988:13: warning: initialization of immutable value 'modeLogin' was never used; consider replacing with assignment to '_' or removing it
+        let modeLogin = loginButtons.element(boundBy: 0)
+        ~~~~^~~~~~~~~
+        _
+/tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester/TesterUITests/TesterShellUITests.swift:990:13: warning: initialization of immutable value 'modeRegister' was never used; consider replacing with assignment to '_' or removing it
+        let modeRegister = registerButtons.element(boundBy: 0)
+        ~~~~^~~~~~~~~~~~
+        _
+
+SwiftDriverJobDiscovery normal arm64 Compiling TesterShellUITests.swift (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/ui_parity_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/ui_parity_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/ui_parity_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/ui_parity_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for TesterUITests (in target 'TesterUITests' from project 'TesterUITests')
+
+SwiftDriver\ Compilation\ Requirements TesterUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TesterUITests -Onone -enforce-exclusivity\=checked @/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios14.0 -g -module-cache-path /tmp/ui_parity_uitest_dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/ui_parity_uitest_dd/Index.noindex/DataStore -swift-version 5 -I /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos -I /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/ui_parity_uitest_dd/SDKStatCaches.noindex/iphoneos18.5-22F76-7fa4eea80a99bbfdc046826b63ec4baf.sdkstatcache -output-file-map /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/ui_parity_uitest_dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-generated-files.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-own-target-headers.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests-project-headers.hmap -Xcc -I/tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/include -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources/arm64 -Xcc -I/tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests-Swift.h -working-directory /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftsourceinfo (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.swiftsourceinfo /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Copy /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.abi.json /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.abi.json (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.abi.json /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests.swiftmodule/arm64-apple-ios.abi.json
+
+ExtractAppIntentsMetadata (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name TesterUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 14.0 --bundle-identifier com.jinyuni.testeruitests --output /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest --target-triple arm64-apple-ios14.0 --binary-file /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --dependency-file /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests_dependency_info.dat --stringsdata-file /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftFileList --metadata-file-list /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/Objects-normal/arm64/TesterUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-11 22:31:00.669 appintentsmetadataprocessor[3786:87155] Starting appintentsmetadataprocessor export
+2026-12-11 22:31:00.673 appintentsmetadataprocessor[3786:87155] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-swiftStdLibTool --copy --verbose --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --Xcodesign --keychain --Xcodesign /Users/mac/Library/Keychains/login.keychain-db --scan-executable /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/TesterUITests --scan-folder /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --scan-folder /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/PlugIns --scan-folder /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/SystemExtensions --scan-folder /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Extensions --platform iphoneos --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ProcessInfoPlistFile /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/empty-TesterUITests.plist (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    builtin-infoPlistUtility /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/empty-TesterUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/ProductTypeInfoPlistAdditions.plist -requiredArchitecture arm64 -o /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest/Info.plist
+
+CodeSign /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+    Signing Identity:     "Apple Development: shengqiujin333@gmail.com (UB36B53CCC)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.jinyuni.testeruitests.xctrunner"
+                          (a745eece-a440-4d70-a76e-2c8a418fa501)
+    
+    /usr/bin/codesign --force --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --keychain /Users/mac/Library/Keychains/login.keychain-db --entitlements /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent --timestamp\=none --generate-entitlement-der /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest
+/tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app/PlugIns/TesterUITests.xctest: replacing existing signature
+
+CodeSign /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app (in target 'TesterUITests' from project 'TesterUITests')
+    cd /tmp/aishouhu_ui_verify_20261210/evidence/ios_alarm_verify_20261204/uitest_harness_tester
+    
+    Signing Identity:     "Apple Development: shengqiujin333@gmail.com (UB36B53CCC)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.jinyuni.testeruitests.xctrunner"
+                          (a745eece-a440-4d70-a76e-2c8a418fa501)
+    
+    /usr/bin/codesign --force --sign 6BA89BA6081639BBC3A3B73D5E2BD02D4DAF3AAD --keychain /Users/mac/Library/Keychains/login.keychain-db --entitlements /tmp/ui_parity_uitest_dd/Build/Intermediates.noindex/TesterUITests.build/Debug-iphoneos/TesterUITests.build/TesterUITests.xctest.xcent --timestamp\=none --generate-entitlement-der /tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app
+/tmp/ui_parity_uitest_dd/Build/Products/Debug-iphoneos/TesterUITests-Runner.app: replacing existing signature
+
+2026-12-11 22:31:07.389165+0800 TesterUITests-Runner[25629:7850498] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-11 22:31:07.762.
+Test Suite 'TesterUITests.xctest' started at 2026-12-11 22:31:07.763.
+Test Suite 'TesterShellUITests' started at 2026-12-11 22:31:07.764.
+Test Case '-[TesterUITests.TesterShellUITests testUIParityAccount]' started.
+    t =     0.00s Start Test at 2026-12-11 22:31:07.764
+    t =     0.02s Set Up
+    t =     0.03s Open com.jinyuni.aishouhu
+    t =     0.03s     Launch com.jinyuni.aishouhu
+    t =     0.08s         Setting up automation session
+    t =     0.19s         Wait for com.jinyuni.aishouhu to idle
+    t =     1.30s Waiting 30.0s for "同意并继续" Button to exist
+    t =     2.34s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     2.34s         Checking existence of `"同意并继续" Button`
+    t =     2.45s         Capturing element debug description
+    t =     3.38s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     3.38s         Checking existence of `"同意并继续" Button`
+    t =     3.44s         Capturing element debug description
+    t =     4.38s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     4.38s         Checking existence of `"同意并继续" Button`
+    t =     4.44s         Capturing element debug description
+    t =     5.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     5.38s         Checking existence of `"同意并继续" Button`
+    t =     5.44s         Capturing element debug description
+    t =     6.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     6.32s         Checking existence of `"同意并继续" Button`
+    t =     6.38s         Capturing element debug description
+    t =     7.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     7.31s         Checking existence of `"同意并继续" Button`
+    t =     7.37s         Capturing element debug description
+    t =     8.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     8.31s         Checking existence of `"同意并继续" Button`
+    t =     8.37s         Capturing element debug description
+    t =     9.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =     9.31s         Checking existence of `"同意并继续" Button`
+    t =     9.37s         Capturing element debug description
+    t =    10.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    10.31s         Checking existence of `"同意并继续" Button`
+    t =    10.37s         Capturing element debug description
+    t =    11.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    11.31s         Checking existence of `"同意并继续" Button`
+    t =    11.37s         Capturing element debug description
+    t =    12.38s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    12.38s         Checking existence of `"同意并继续" Button`
+    t =    12.44s         Capturing element debug description
+    t =    13.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    13.32s         Checking existence of `"同意并继续" Button`
+    t =    13.38s         Capturing element debug description
+    t =    14.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    14.31s         Checking existence of `"同意并继续" Button`
+    t =    14.37s         Capturing element debug description
+    t =    15.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    15.31s         Checking existence of `"同意并继续" Button`
+    t =    15.37s         Capturing element debug description
+    t =    16.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    16.37s         Checking existence of `"同意并继续" Button`
+    t =    16.44s         Capturing element debug description
+    t =    17.35s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    17.35s         Checking existence of `"同意并继续" Button`
+    t =    17.41s         Capturing element debug description
+    t =    18.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    18.32s         Checking existence of `"同意并继续" Button`
+    t =    18.38s         Capturing element debug description
+    t =    19.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    19.31s         Checking existence of `"同意并继续" Button`
+    t =    19.37s         Capturing element debug description
+    t =    20.39s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    20.39s         Checking existence of `"同意并继续" Button`
+    t =    20.46s         Capturing element debug description
+    t =    21.39s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    21.39s         Checking existence of `"同意并继续" Button`
+    t =    21.45s         Capturing element debug description
+    t =    22.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    22.32s         Checking existence of `"同意并继续" Button`
+    t =    22.38s         Capturing element debug description
+    t =    23.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    23.31s         Checking existence of `"同意并继续" Button`
+    t =    23.37s         Capturing element debug description
+    t =    24.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    24.31s         Checking existence of `"同意并继续" Button`
+    t =    24.37s         Capturing element debug description
+    t =    25.39s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    25.39s         Checking existence of `"同意并继续" Button`
+    t =    25.45s         Capturing element debug description
+    t =    26.39s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    26.39s         Checking existence of `"同意并继续" Button`
+    t =    26.45s         Capturing element debug description
+    t =    27.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    27.32s         Checking existence of `"同意并继续" Button`
+    t =    27.38s         Capturing element debug description
+    t =    28.32s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    28.32s         Checking existence of `"同意并继续" Button`
+    t =    28.38s         Capturing element debug description
+    t =    29.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    29.31s         Checking existence of `"同意并继续" Button`
+    t =    29.37s         Capturing element debug description
+    t =    30.37s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    30.38s         Checking existence of `"同意并继续" Button`
+    t =    30.43s         Capturing element debug description
+    t =    31.31s     Checking `Expect predicate `existsNoRetry == 1` for object "同意并继续" Button`
+    t =    31.31s         Checking existence of `"同意并继续" Button`
+    t =    31.37s         Capturing element debug description
+    t =    31.37s     Checking existence of `"同意并继续" Button`
+    t =    31.40s Collecting debug information to assist test failure triage
+    t =    31.41s     Requesting snapshot of accessibility hierarchy for app with pid 25630
+    t =    31.53s Checking existence of `Alert (First Match)`
+    t =    31.58s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    31.59s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    31.90s Checking existence of `Alert (First Match)`
+    t =    31.96s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    31.97s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    32.28s Checking existence of `Alert (First Match)`
+    t =    32.35s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    32.35s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    32.67s Checking existence of `Alert (First Match)`
+    t =    32.73s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    32.75s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.07s Checking existence of `Alert (First Match)`
+    t =    33.13s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.14s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.46s Checking existence of `Alert (First Match)`
+    t =    33.52s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.53s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.85s Checking existence of `Alert (First Match)`
+    t =    33.91s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    33.92s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.24s Checking existence of `Alert (First Match)`
+    t =    34.30s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.31s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.63s Checking existence of `Alert (First Match)`
+    t =    34.68s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    34.69s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.01s Checking existence of `Alert (First Match)`
+    t =    35.07s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.08s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.40s Checking existence of `Alert (First Match)`
+    t =    35.46s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.47s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.78s Checking existence of `Alert (First Match)`
+    t =    35.84s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    35.85s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.17s Checking existence of `Alert (First Match)`
+    t =    36.22s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.23s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.54s Checking existence of `Alert (First Match)`
+    t =    36.61s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.61s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    36.93s Checking existence of `Alert (First Match)`
+    t =    36.99s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.00s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.32s Checking existence of `Alert (First Match)`
+    t =    37.38s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.39s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.71s Checking existence of `Alert (First Match)`
+    t =    37.77s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    37.78s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.10s Checking existence of `Alert (First Match)`
+    t =    38.16s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.17s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.49s Checking existence of `Alert (First Match)`
+    t =    38.55s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.56s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.88s Checking existence of `Alert (First Match)`
+    t =    38.94s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    38.95s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.27s Checking existence of `Alert (First Match)`
+    t =    39.32s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.33s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.66s Checking existence of `Alert (First Match)`
+    t =    39.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    39.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.04s Checking existence of `Alert (First Match)`
+    t =    40.11s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.11s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.44s Checking existence of `Alert (First Match)`
+    t =    40.50s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.51s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.83s Checking existence of `Alert (First Match)`
+    t =    40.89s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    40.89s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.22s Checking existence of `Alert (First Match)`
+    t =    41.27s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.28s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.60s Checking existence of `Alert (First Match)`
+    t =    41.67s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.67s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    41.99s Checking existence of `Alert (First Match)`
+    t =    42.05s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.06s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.38s Checking existence of `Alert (First Match)`
+    t =    42.44s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.45s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.77s Checking existence of `Alert (First Match)`
+    t =    42.83s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    42.83s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.15s Checking existence of `Alert (First Match)`
+    t =    43.21s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.22s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.54s Checking existence of `Alert (First Match)`
+    t =    43.60s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.61s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    43.93s Checking existence of `Alert (First Match)`
+    t =    44.00s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.01s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.33s Checking existence of `Alert (First Match)`
+    t =    44.39s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.40s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.72s Checking existence of `Alert (First Match)`
+    t =    44.78s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    44.79s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.11s Checking existence of `Alert (First Match)`
+    t =    45.17s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.18s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.50s Checking existence of `Alert (First Match)`
+    t =    45.56s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.57s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.88s Checking existence of `Alert (First Match)`
+    t =    45.94s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    45.95s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.27s Checking existence of `Alert (First Match)`
+    t =    46.33s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.34s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.66s Checking existence of `Alert (First Match)`
+    t =    46.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    46.73s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.05s Checking existence of `Alert (First Match)`
+    t =    47.11s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.12s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.44s Checking existence of `Alert (First Match)`
+    t =    47.49s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.50s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.82s Checking existence of `Alert (First Match)`
+    t =    47.88s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    47.89s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.21s Checking existence of `Alert (First Match)`
+    t =    48.27s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.28s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.60s Checking existence of `Alert (First Match)`
+    t =    48.66s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.66s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    48.99s Checking existence of `Alert (First Match)`
+    t =    49.05s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.06s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.38s Checking existence of `Alert (First Match)`
+    t =    49.44s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.45s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.77s Checking existence of `Alert (First Match)`
+    t =    49.83s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    49.84s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.16s Checking existence of `Alert (First Match)`
+    t =    50.22s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.22s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.54s Checking existence of `Alert (First Match)`
+    t =    50.60s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.60s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.92s Checking existence of `Alert (First Match)`
+    t =    50.99s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    50.99s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.31s Checking existence of `Alert (First Match)`
+    t =    51.37s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.38s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.70s Checking existence of `Alert (First Match)`
+    t =    51.76s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    51.77s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.09s Checking existence of `Alert (First Match)`
+    t =    52.15s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.16s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.47s Checking existence of `Alert (First Match)`
+    t =    52.54s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.54s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.86s Checking existence of `Alert (First Match)`
+    t =    52.93s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    52.94s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.26s Checking existence of `Alert (First Match)`
+    t =    53.32s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.32s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.64s Checking existence of `Alert (First Match)`
+    t =    53.71s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    53.72s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.04s Checking existence of `Alert (First Match)`
+    t =    54.10s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.11s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.43s Checking existence of `Alert (First Match)`
+    t =    54.49s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.49s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.82s Checking existence of `Alert (First Match)`
+    t =    54.88s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    54.88s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.20s Checking existence of `Alert (First Match)`
+    t =    55.26s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.27s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.59s Checking existence of `Alert (First Match)`
+    t =    55.65s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.66s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    55.98s Checking existence of `Alert (First Match)`
+    t =    56.04s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.05s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.37s Checking existence of `Alert (First Match)`
+    t =    56.43s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.43s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.75s Checking existence of `Alert (First Match)`
+    t =    56.81s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    56.82s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.15s Checking existence of `Alert (First Match)`
+    t =    57.21s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.21s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.53s Checking existence of `Alert (First Match)`
+    t =    57.60s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.61s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    57.93s Checking existence of `Alert (First Match)`
+    t =    57.99s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.00s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.31s Checking existence of `Alert (First Match)`
+    t =    58.37s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.38s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.70s Checking existence of `Alert (First Match)`
+    t =    58.75s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    58.76s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.08s Checking existence of `Alert (First Match)`
+    t =    59.14s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.15s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.47s Checking existence of `Alert (First Match)`
+    t =    59.53s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.53s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.85s Checking existence of `Alert (First Match)`
+    t =    59.91s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    59.92s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.24s Checking existence of `Alert (First Match)`
+    t =    60.30s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.31s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.63s Checking existence of `Alert (First Match)`
+    t =    60.69s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    60.70s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.02s Checking existence of `Alert (First Match)`
+    t =    61.08s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.08s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.40s Checking existence of `Alert (First Match)`
+    t =    61.47s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.47s Ignoring failure to get hierarchy for remote element in process 15538 (Error getting main window kAXErrorServerNotFound)
+    t =    61.79s Waiting 30.0s for "首页" Button to exist
+    t =    62.80s     Checking `Expect predicate `existsNoRetry == 1` for object "首页" Button`
+    t =    62.80s         Checking existence of `"首页" Button`
+    t =    62.88s Tap "我的" Button
+    t =    62.88s     Wait for com.jinyuni.aishouhu to idle
+    t =    62.89s     Find the "我的" Button
+    t =    63.02s     Check for interrupting elements affecting "我的" Button
+    t =    63.09s     Synthesize event
+    t =    63.53s     Wait for com.jinyuni.aishouhu to idle
+    t =    63.54s Waiting 10.0s for "我的" NavigationBar to exist
+    t =    64.55s     Checking `Expect predicate `existsNoRetry == 1` for object "我的" NavigationBar`
+    t =    64.56s         Checking existence of `"我的" NavigationBar`
+    t =    64.66s Checking existence of `"登录状态" StaticText`
+    t =    64.69s Checking existence of `"未登录" StaticText`
+    t =    64.73s Checking existence of `"网关编码" StaticText`
+    t =    64.76s Checking existence of `"查看今日报告" StaticText`
+    t =    64.80s Checking existence of `"打开传感器列表" Button`
+    t =    64.94s Added attachment named 'A1_profile'
+    t =    64.94s Checking existence of `"注册 / 登录" Button`
+    t =    64.98s Waiting 6.0s for "注册 / 登录" Button to exist
+    t =    65.99s     Checking `Expect predicate `existsNoRetry == 1` for object "注册 / 登录" Button`
+    t =    65.99s         Checking existence of `"注册 / 登录" Button`
+    t =    66.08s Tap "注册 / 登录" Button
+    t =    66.08s     Wait for com.jinyuni.aishouhu to idle
+    t =    66.09s     Find the "注册 / 登录" Button
+    t =    66.13s     Check for interrupting elements affecting "注册 / 登录" Button
+    t =    66.18s     Synthesize event
+    t =    66.48s     Wait for com.jinyuni.aishouhu to idle
+    t =    66.91s Waiting 10.0s for "注册 / 登录" NavigationBar to exist
+    t =    67.93s     Checking `Expect predicate `existsNoRetry == 1` for object "注册 / 登录" NavigationBar`
+    t =    67.93s         Checking existence of `"注册 / 登录" NavigationBar`
+    t =    68.03s Checking existence of `"当前未登录" StaticText`
+    t =    68.17s Added attachment named 'A2_account_login'
+    t =    68.17s Requesting snapshot of accessibility hierarchy for app with pid 25630
+    t =    68.52s Requesting snapshot of accessibility hierarchy for app with pid 25630
+    t =    68.62s Added attachment named 'hierarchy_account_login'
+    t =    68.62s Get number of matches for: Elements matching predicate 'label == "登录"'
+    t =    68.66s Get number of matches for: Elements matching predicate 'label == "注册"'
+    t =    68.69s Find the "请输入验证码" TextField
+    t =    68.71s Find the "请再次输入密码" SecureTextField
+    t =    68.74s Find the Button (Element at index 1)
+    t =    68.76s Find the Button (Element at index 1)
+    t =    68.79s Waiting 5.0s for Button (First Match) to exist
+    t =    69.82s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    69.82s         Checking existence of `Button (First Match)`
+    t =    69.90s Tap Button (First Match)
+    t =    69.90s     Wait for com.jinyuni.aishouhu to idle
+    t =    69.91s     Find the Button (First Match)
+    t =    69.95s     Check for interrupting elements affecting "注册" Button
+    t =    70.00s     Synthesize event
+    t =    70.31s     Wait for com.jinyuni.aishouhu to idle
+    t =    70.32s Find the "请输入验证码" TextField
+    t =    70.39s Find the "请再次输入密码" SecureTextField
+    t =    70.44s Find the "登录" Button
+    t =    70.48s Find the "注册" Button
+    t =    70.51s Waiting 5.0s for Button (First Match) to exist
+    t =    71.52s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    71.52s         Checking existence of `Button (First Match)`
+    t =    71.60s Tap Button (First Match)
+    t =    71.60s     Wait for com.jinyuni.aishouhu to idle
+    t =    71.61s     Find the Button (First Match)
+    t =    71.66s     Check for interrupting elements affecting "登录" Button
+    t =    71.70s     Synthesize event
+    t =    72.03s     Wait for com.jinyuni.aishouhu to idle
+    t =    72.04s Waiting 5.0s for Button (First Match) to exist
+    t =    73.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    73.06s         Checking existence of `Button (First Match)`
+    t =    73.14s Tap Button (First Match)
+    t =    73.14s     Wait for com.jinyuni.aishouhu to idle
+    t =    73.15s     Find the Button (First Match)
+    t =    73.19s     Check for interrupting elements affecting "登录" Button
+    t =    73.24s     Synthesize event
+    t =    73.55s     Wait for com.jinyuni.aishouhu to idle
+    t =    73.56s Waiting 6.0s for StaticText (First Match) to exist
+    t =    74.57s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    74.58s         Checking existence of `StaticText (First Match)`
+    t =    74.76s Added attachment named 'A3_account_invalid_phone'
+    t =    74.76s Tap "请输入手机号码" TextField
+    t =    74.76s     Wait for com.jinyuni.aishouhu to idle
+    t =    74.76s     Find the "请输入手机号码" TextField
+    t =    74.83s     Check for interrupting elements affecting "请输入手机号码" TextField
+    t =    74.86s     Synthesize event
+    t =    75.16s     Wait for com.jinyuni.aishouhu to idle
+    t =    75.68s Type '13000000000' into "请输入手机号码" TextField
+    t =    75.68s     Wait for com.jinyuni.aishouhu to idle
+    t =    75.69s     Find the "请输入手机号码" TextField
+    t =    75.78s     Check for interrupting elements affecting "请输入手机号码" TextField
+    t =    75.84s     Synthesize event
+    t =    76.25s     Wait for com.jinyuni.aishouhu to idle
+    t =    76.26s Tap "请输入密码" SecureTextField
+    t =    76.27s     Wait for com.jinyuni.aishouhu to idle
+    t =    76.27s     Find the "请输入密码" SecureTextField
+    t =    76.35s     Check for interrupting elements affecting "请输入密码" SecureTextField
+    t =    76.41s     Synthesize event
+    t =    76.73s     Wait for com.jinyuni.aishouhu to idle
+    t =    76.74s Type '<redacted>' into "请输入密码" SecureTextField
+    t =    76.74s     Wait for com.jinyuni.aishouhu to idle
+    t =    76.75s     Find the "请输入密码" SecureTextField
+    t =    76.79s     Check for interrupting elements affecting "请输入密码" SecureTextField
+    t =    76.84s     Synthesize event
+    t =    77.09s     Wait for com.jinyuni.aishouhu to idle
+    t =    77.11s Get number of matches for: Descendants matching type Keyboard
+    t =    77.18s Checking existence of `"Return" Button`
+    t =    77.23s Tap "Return" Button
+    t =    77.24s     Wait for com.jinyuni.aishouhu to idle
+    t =    77.25s     Find the "Return" Button
+    t =    77.29s     Check for interrupting elements affecting "Return" Button
+    t =    77.33s     Synthesize event
+    t =    77.63s     Wait for com.jinyuni.aishouhu to idle
+    t =    78.45s Get number of matches for: Descendants matching type Keyboard
+    t =    78.53s Get number of matches for: Descendants matching type Keyboard
+    t =    78.56s Get number of matches for: Descendants matching type Keyboard
+    t =    78.60s Waiting 5.0s for Button (First Match) to exist
+    t =    79.62s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    79.63s         Checking existence of `Button (First Match)`
+    t =    79.72s Tap Button (First Match)
+    t =    79.72s     Wait for com.jinyuni.aishouhu to idle
+    t =    79.73s     Find the Button (First Match)
+    t =    79.76s     Check for interrupting elements affecting "登录" Button
+    t =    79.80s     Synthesize event
+    t =    80.12s     Wait for com.jinyuni.aishouhu to idle
+    t =    80.13s Waiting 6.0s for StaticText (First Match) to exist
+    t =    81.13s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    81.14s         Checking existence of `StaticText (First Match)`
+    t =    81.22s Waiting 5.0s for Button (First Match) to exist
+    t =    82.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    82.23s         Checking existence of `Button (First Match)`
+    t =    82.31s Tap Button (First Match)
+    t =    82.31s     Wait for com.jinyuni.aishouhu to idle
+    t =    82.32s     Find the Button (First Match)
+    t =    82.36s     Check for interrupting elements affecting "注册" Button
+    t =    82.41s     Synthesize event
+    t =    82.73s     Wait for com.jinyuni.aishouhu to idle
+    t =    82.74s Tap "请输入验证码" TextField
+    t =    82.74s     Wait for com.jinyuni.aishouhu to idle
+    t =    82.75s     Find the "请输入验证码" TextField
+    t =    82.83s     Check for interrupting elements affecting "请输入验证码" TextField
+    t =    82.88s     Synthesize event
+    t =    83.19s     Wait for com.jinyuni.aishouhu to idle
+    t =    83.66s Type '123456' into "请输入验证码" TextField
+    t =    83.66s     Wait for com.jinyuni.aishouhu to idle
+    t =    83.68s     Find the "请输入验证码" TextField
+    t =    83.79s     Check for interrupting elements affecting "请输入验证码" TextField
+    t =    83.84s     Synthesize event
+    t =    84.17s     Wait for com.jinyuni.aishouhu to idle
+    t =    84.18s Tap "请输入密码" SecureTextField
+    t =    84.18s     Wait for com.jinyuni.aishouhu to idle
+    t =    84.19s     Find the "请输入密码" SecureTextField
+    t =    84.25s     Check for interrupting elements affecting "•" SecureTextField
+    t =    84.30s     Synthesize event
+    t =    84.61s     Wait for com.jinyuni.aishouhu to idle
+    t =    84.62s Type '<redacted>' into "•" SecureTextField
+    t =    84.62s     Wait for com.jinyuni.aishouhu to idle
+    t =    84.63s     Find the "•" SecureTextField
+    t =    84.67s     Check for interrupting elements affecting "•" SecureTextField
+    t =    84.71s     Synthesize event
+    t =    85.04s     Wait for com.jinyuni.aishouhu to idle
+    t =    85.05s Tap "请再次输入密码" SecureTextField
+    t =    85.05s     Wait for com.jinyuni.aishouhu to idle
+    t =    85.06s     Find the "请再次输入密码" SecureTextField
+    t =    85.10s     Check for interrupting elements affecting "请再次输入密码" SecureTextField
+    t =    85.14s     Synthesize event
+    t =    85.46s     Wait for com.jinyuni.aishouhu to idle
+    t =    85.47s Type '<redacted>' into "请再次输入密码" SecureTextField
+    t =    85.47s     Wait for com.jinyuni.aishouhu to idle
+    t =    85.48s     Find the "请再次输入密码" SecureTextField
+    t =    85.66s     Check for interrupting elements affecting "请再次输入密码" SecureTextField
+    t =    85.75s     Synthesize event
+    t =    86.09s     Wait for com.jinyuni.aishouhu to idle
+    t =    86.10s Get number of matches for: Descendants matching type Keyboard
+    t =    86.18s Checking existence of `"Return" Button`
+    t =    86.23s Tap "Return" Button
+    t =    86.23s     Wait for com.jinyuni.aishouhu to idle
+    t =    86.24s     Find the "Return" Button
+    t =    86.29s     Check for interrupting elements affecting "Return" Button
+    t =    86.35s     Synthesize event
+    t =    86.66s     Wait for com.jinyuni.aishouhu to idle
+    t =    87.43s Get number of matches for: Descendants matching type Keyboard
+    t =    87.48s Get number of matches for: Descendants matching type Keyboard
+    t =    87.51s Get number of matches for: Descendants matching type Keyboard
+    t =    87.55s Waiting 5.0s for Button (First Match) to exist
+    t =    88.56s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    88.56s         Checking existence of `Button (First Match)`
+    t =    88.65s Tap Button (First Match)
+    t =    88.65s     Wait for com.jinyuni.aishouhu to idle
+    t =    88.66s     Find the Button (First Match)
+    t =    88.70s     Check for interrupting elements affecting "注册" Button
+    t =    88.75s     Synthesize event
+    t =    89.06s     Wait for com.jinyuni.aishouhu to idle
+    t =    89.08s Waiting 6.0s for StaticText (First Match) to exist
+    t =    90.09s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    90.09s         Checking existence of `StaticText (First Match)`
+    t =    90.17s Get number of matches for: Descendants matching type Keyboard
+    t =    90.21s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    90.21s     Wait for com.jinyuni.aishouhu to idle
+    t =    90.23s     Find the Application 'com.jinyuni.aishouhu'
+    t =    90.26s     Check for interrupting elements affecting "爱守护" Application
+    t =    90.29s     Synthesize event
+    t =    90.72s     Wait for com.jinyuni.aishouhu to idle
+    t =    91.38s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    91.39s     Wait for com.jinyuni.aishouhu to idle
+    t =    91.40s     Find the Application 'com.jinyuni.aishouhu'
+    t =    91.48s     Check for interrupting elements affecting "爱守护" Application
+    t =    91.53s     Synthesize event
+    t =    91.96s     Wait for com.jinyuni.aishouhu to idle
+    t =    92.61s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    92.61s     Wait for com.jinyuni.aishouhu to idle
+    t =    92.62s     Find the Application 'com.jinyuni.aishouhu'
+    t =    92.70s     Check for interrupting elements affecting "爱守护" Application
+    t =    92.74s     Synthesize event
+    t =    93.18s     Wait for com.jinyuni.aishouhu to idle
+    t =    93.86s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    93.86s     Wait for com.jinyuni.aishouhu to idle
+    t =    93.87s     Find the Application 'com.jinyuni.aishouhu'
+    t =    93.98s     Check for interrupting elements affecting "爱守护" Application
+    t =    94.02s     Synthesize event
+    t =    94.46s     Wait for com.jinyuni.aishouhu to idle
+    t =    95.10s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    95.11s     Wait for com.jinyuni.aishouhu to idle
+    t =    95.12s     Find the Application 'com.jinyuni.aishouhu'
+    t =    95.17s     Check for interrupting elements affecting "爱守护" Application
+    t =    95.22s     Synthesize event
+    t =    95.66s     Wait for com.jinyuni.aishouhu to idle
+    t =    96.30s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    96.30s     Wait for com.jinyuni.aishouhu to idle
+    t =    96.31s     Find the Application 'com.jinyuni.aishouhu'
+    t =    96.39s     Check for interrupting elements affecting "爱守护" Application
+    t =    96.44s     Synthesize event
+    t =    96.88s     Wait for com.jinyuni.aishouhu to idle
+    t =    97.52s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    97.52s     Wait for com.jinyuni.aishouhu to idle
+    t =    97.54s     Find the Application 'com.jinyuni.aishouhu'
+    t =    97.61s     Check for interrupting elements affecting "爱守护" Application
+    t =    97.66s     Synthesize event
+    t =    98.10s     Wait for com.jinyuni.aishouhu to idle
+    t =    98.74s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    98.74s     Wait for com.jinyuni.aishouhu to idle
+    t =    98.75s     Find the Application 'com.jinyuni.aishouhu'
+    t =    98.83s     Check for interrupting elements affecting "爱守护" Application
+    t =    98.88s     Synthesize event
+    t =    99.31s     Wait for com.jinyuni.aishouhu to idle
+    t =    99.97s Swipe down Application 'com.jinyuni.aishouhu'
+    t =    99.98s     Wait for com.jinyuni.aishouhu to idle
+    t =    99.99s     Find the Application 'com.jinyuni.aishouhu'
+    t =   100.09s     Check for interrupting elements affecting "爱守护" Application
+    t =   100.13s     Synthesize event
+    t =   100.56s     Wait for com.jinyuni.aishouhu to idle
+    t =   101.21s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   101.21s     Wait for com.jinyuni.aishouhu to idle
+    t =   101.22s     Find the Application 'com.jinyuni.aishouhu'
+    t =   101.27s     Check for interrupting elements affecting "爱守护" Application
+    t =   101.32s     Synthesize event
+    t =   101.76s     Wait for com.jinyuni.aishouhu to idle
+    t =   102.40s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   102.41s     Wait for com.jinyuni.aishouhu to idle
+    t =   102.42s     Find the Application 'com.jinyuni.aishouhu'
+    t =   102.49s     Check for interrupting elements affecting "爱守护" Application
+    t =   102.55s     Synthesize event
+    t =   102.99s     Wait for com.jinyuni.aishouhu to idle
+    t =   103.64s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   103.64s     Wait for com.jinyuni.aishouhu to idle
+    t =   103.65s     Find the Application 'com.jinyuni.aishouhu'
+    t =   103.73s     Check for interrupting elements affecting "爱守护" Application
+    t =   103.78s     Synthesize event
+    t =   104.22s     Wait for com.jinyuni.aishouhu to idle
+    t =   104.87s Waiting 5.0s for Button (First Match) to exist
+    t =   105.89s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   105.89s         Checking existence of `Button (First Match)`
+    t =   105.97s Tap Button (First Match)
+    t =   105.97s     Wait for com.jinyuni.aishouhu to idle
+    t =   105.98s     Find the Button (First Match)
+    t =   106.12s     Check for interrupting elements affecting "登录" Button
+    t =   106.21s     Synthesize event
+    t =   106.51s     Wait for com.jinyuni.aishouhu to idle
+    t =   106.52s Waiting 6.0s for Button (First Match) to exist
+    t =   107.52s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   107.53s         Checking existence of `Button (First Match)`
+    t =   107.60s Swipe up Application 'com.jinyuni.aishouhu'
+    t =   107.60s     Wait for com.jinyuni.aishouhu to idle
+    t =   107.61s     Find the Application 'com.jinyuni.aishouhu'
+    t =   107.65s     Check for interrupting elements affecting "爱守护" Application
+    t =   107.68s     Synthesize event
+    t =   108.23s     Wait for com.jinyuni.aishouhu to idle
+    t =   108.99s Swipe up Application 'com.jinyuni.aishouhu'
+    t =   109.00s     Wait for com.jinyuni.aishouhu to idle
+    t =   109.01s     Find the Application 'com.jinyuni.aishouhu'
+    t =   109.08s     Check for interrupting elements affecting "爱守护" Application
+    t =   109.13s     Synthesize event
+    t =   109.57s     Wait for com.jinyuni.aishouhu to idle
+    t =   110.31s Waiting 6.0s for "忘记/修改密码" Button to exist
+    t =   111.32s     Checking `Expect predicate `existsNoRetry == 1` for object "忘记/修改密码" Button`
+    t =   111.32s         Checking existence of `"忘记/修改密码" Button`
+    t =   111.42s Tap "忘记/修改密码" Button
+    t =   111.42s     Wait for com.jinyuni.aishouhu to idle
+    t =   111.43s     Find the "忘记/修改密码" Button
+    t =   111.47s     Check for interrupting elements affecting "忘记/修改密码" Button
+    t =   111.51s     Synthesize event
+    t =   111.92s     Wait for com.jinyuni.aishouhu to idle
+    t =   111.93s Waiting 6.0s for StaticText (First Match) to exist
+    t =   112.94s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   112.95s         Checking existence of `StaticText (First Match)`
+    t =   113.03s Swipe up Application 'com.jinyuni.aishouhu'
+    t =   113.03s     Wait for com.jinyuni.aishouhu to idle
+    t =   113.04s     Find the Application 'com.jinyuni.aishouhu'
+    t =   113.07s     Check for interrupting elements affecting "爱守护" Application
+    t =   113.11s     Synthesize event
+    t =   113.54s     Wait for com.jinyuni.aishouhu to idle
+    t =   114.25s Swipe up Application 'com.jinyuni.aishouhu'
+    t =   114.25s     Wait for com.jinyuni.aishouhu to idle
+    t =   114.26s     Find the Application 'com.jinyuni.aishouhu'
+    t =   114.33s     Check for interrupting elements affecting "爱守护" Application
+    t =   114.39s     Synthesize event
+    t =   114.83s     Wait for com.jinyuni.aishouhu to idle
+    t =   115.53s Swipe up Application 'com.jinyuni.aishouhu'
+    t =   115.53s     Wait for com.jinyuni.aishouhu to idle
+    t =   115.54s     Find the Application 'com.jinyuni.aishouhu'
+    t =   115.62s     Check for interrupting elements affecting "爱守护" Application
+    t =   115.67s     Synthesize event
+    t =   116.11s     Wait for com.jinyuni.aishouhu to idle
+    t =   116.81s Waiting 6.0s for "联系：snack_yx@126.com" Button to exist
+    t =   117.82s     Checking `Expect predicate `existsNoRetry == 1` for object "联系：snack_yx@126.com" Button`
+    t =   117.83s         Checking existence of `"联系：snack_yx@126.com" Button`
+    t =   117.92s Tap "联系：snack_yx@126.com" Button
+    t =   117.92s     Wait for com.jinyuni.aishouhu to idle
+    t =   117.93s     Find the "联系：snack_yx@126.com" Button
+    t =   117.96s     Check for interrupting elements affecting "联系：snack_yx@126.com" Button
+    t =   117.99s     Synthesize event
+    t =   118.29s     Wait for com.jinyuni.aishouhu to idle
+    t =   118.31s Waiting 6.0s for StaticText (First Match) to exist
+    t =   119.31s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   119.32s         Checking existence of `StaticText (First Match)`
+    t =   119.40s Checking existence of `"隐私协议" Button`
+    t =   119.44s Find the "隐私协议" Button
+    t =   119.50s Tap "隐私协议" Button
+    t =   119.50s     Wait for com.jinyuni.aishouhu to idle
+    t =   119.51s     Find the "隐私协议" Button
+    t =   119.54s     Check for interrupting elements affecting "隐私协议" Button
+    t =   119.58s     Synthesize event
+    t =   119.87s     Wait for com.jinyuni.aishouhu to idle
+    t =   120.30s Waiting 10.0s for "隐私政策" NavigationBar to exist
+    t =   121.33s     Checking `Expect predicate `existsNoRetry == 1` for object "隐私政策" NavigationBar`
+    t =   121.33s         Checking existence of `"隐私政策" NavigationBar`
+    t =   121.72s Added attachment named 'A6_privacy'
+    t =   121.72s Checking existence of `"隐私政策" NavigationBar`
+    t =   121.92s Tap Button (Element at index 0)
+    t =   121.92s     Wait for com.jinyuni.aishouhu to idle
+    t =   121.92s     Find the Button (Element at index 0)
+    t =   122.12s     Check for interrupting elements affecting "注册 / 登录" Button
+    t =   122.24s     Synthesize event
+    t =   122.53s     Wait for com.jinyuni.aishouhu to idle
+    t =   122.92s Checking existence of `"服务条款" Button`
+    t =   122.99s Find the "服务条款" Button
+    t =   123.04s Tap "服务条款" Button
+    t =   123.04s     Wait for com.jinyuni.aishouhu to idle
+    t =   123.05s     Find the "服务条款" Button
+    t =   123.08s     Check for interrupting elements affecting "服务条款" Button
+    t =   123.12s     Synthesize event
+    t =   123.41s     Wait for com.jinyuni.aishouhu to idle
+    t =   123.78s Waiting 10.0s for "服务条款" NavigationBar to exist
+    t =   124.79s     Checking `Expect predicate `existsNoRetry == 1` for object "服务条款" NavigationBar`
+    t =   124.79s         Checking existence of `"服务条款" NavigationBar`
+    t =   124.99s Checking existence of `"服务条款" NavigationBar`
+    t =   125.12s Tap Button (Element at index 0)
+    t =   125.12s     Wait for com.jinyuni.aishouhu to idle
+    t =   125.12s     Find the Button (Element at index 0)
+    t =   125.26s     Check for interrupting elements affecting "注册 / 登录" Button
+    t =   125.33s     Synthesize event
+    t =   125.62s     Wait for com.jinyuni.aishouhu to idle
+    t =   126.01s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   126.01s     Wait for com.jinyuni.aishouhu to idle
+    t =   126.03s     Find the Application 'com.jinyuni.aishouhu'
+    t =   126.08s     Check for interrupting elements affecting "爱守护" Application
+    t =   126.26s     Synthesize event
+    t =   126.81s     Wait for com.jinyuni.aishouhu to idle
+    t =   127.52s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   127.52s     Wait for com.jinyuni.aishouhu to idle
+    t =   127.54s     Find the Application 'com.jinyuni.aishouhu'
+    t =   127.57s     Check for interrupting elements affecting "爱守护" Application
+    t =   127.60s     Synthesize event
+    t =   128.04s     Wait for com.jinyuni.aishouhu to idle
+    t =   128.72s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   128.72s     Wait for com.jinyuni.aishouhu to idle
+    t =   128.73s     Find the Application 'com.jinyuni.aishouhu'
+    t =   128.81s     Check for interrupting elements affecting "爱守护" Application
+    t =   128.86s     Synthesize event
+    t =   129.29s     Wait for com.jinyuni.aishouhu to idle
+    t =   129.94s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   129.94s     Wait for com.jinyuni.aishouhu to idle
+    t =   129.95s     Find the Application 'com.jinyuni.aishouhu'
+    t =   130.03s     Check for interrupting elements affecting "爱守护" Application
+    t =   130.08s     Synthesize event
+    t =   130.63s     Wait for com.jinyuni.aishouhu to idle
+    t =   131.28s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   131.28s     Wait for com.jinyuni.aishouhu to idle
+    t =   131.29s     Find the Application 'com.jinyuni.aishouhu'
+    t =   131.36s     Check for interrupting elements affecting "爱守护" Application
+    t =   131.41s     Synthesize event
+    t =   131.85s     Wait for com.jinyuni.aishouhu to idle
+    t =   132.49s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   132.50s     Wait for com.jinyuni.aishouhu to idle
+    t =   132.51s     Find the Application 'com.jinyuni.aishouhu'
+    t =   132.61s     Check for interrupting elements affecting "爱守护" Application
+    t =   132.78s     Synthesize event
+    t =   133.22s     Wait for com.jinyuni.aishouhu to idle
+    t =   133.85s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   133.86s     Wait for com.jinyuni.aishouhu to idle
+    t =   133.87s     Find the Application 'com.jinyuni.aishouhu'
+    t =   133.94s     Check for interrupting elements affecting "爱守护" Application
+    t =   133.99s     Synthesize event
+    t =   134.43s     Wait for com.jinyuni.aishouhu to idle
+    t =   135.08s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   135.08s     Wait for com.jinyuni.aishouhu to idle
+    t =   135.09s     Find the Application 'com.jinyuni.aishouhu'
+    t =   135.17s     Check for interrupting elements affecting "爱守护" Application
+    t =   135.22s     Synthesize event
+    t =   135.67s     Wait for com.jinyuni.aishouhu to idle
+    t =   136.32s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   136.32s     Wait for com.jinyuni.aishouhu to idle
+    t =   136.33s     Find the Application 'com.jinyuni.aishouhu'
+    t =   136.51s     Check for interrupting elements affecting "爱守护" Application
+    t =   136.59s     Synthesize event
+    t =   137.04s     Wait for com.jinyuni.aishouhu to idle
+    t =   137.68s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   137.69s     Wait for com.jinyuni.aishouhu to idle
+    t =   137.70s     Find the Application 'com.jinyuni.aishouhu'
+    t =   137.84s     Check for interrupting elements affecting "爱守护" Application
+    t =   137.90s     Synthesize event
+    t =   138.34s     Wait for com.jinyuni.aishouhu to idle
+    t =   138.98s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   138.98s     Wait for com.jinyuni.aishouhu to idle
+    t =   139.00s     Find the Application 'com.jinyuni.aishouhu'
+    t =   139.07s     Check for interrupting elements affecting "爱守护" Application
+    t =   139.12s     Synthesize event
+    t =   139.56s     Wait for com.jinyuni.aishouhu to idle
+    t =   140.20s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   140.21s     Wait for com.jinyuni.aishouhu to idle
+    t =   140.22s     Find the Application 'com.jinyuni.aishouhu'
+    t =   140.29s     Check for interrupting elements affecting "爱守护" Application
+    t =   140.34s     Synthesize event
+    t =   140.78s     Wait for com.jinyuni.aishouhu to idle
+    t =   141.43s Checking existence of `"退出" Button`
+    t =   141.52s Find the "退出" Button
+    t =   141.58s Tap "退出" Button
+    t =   141.58s     Wait for com.jinyuni.aishouhu to idle
+    t =   141.59s     Find the "退出" Button
+    t =   141.63s     Check for interrupting elements affecting "退出" Button
+    t =   141.66s     Synthesize event
+    t =   141.95s     Wait for com.jinyuni.aishouhu to idle
+    t =   141.96s Waiting 6.0s for StaticText (First Match) to exist
+    t =   142.98s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   142.98s         Checking existence of `StaticText (First Match)`
+    t =   143.07s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   143.07s     Wait for com.jinyuni.aishouhu to idle
+    t =   143.08s     Find the Application 'com.jinyuni.aishouhu'
+    t =   143.12s     Check for interrupting elements affecting "爱守护" Application
+    t =   143.16s     Synthesize event
+    t =   143.70s     Wait for com.jinyuni.aishouhu to idle
+    t =   144.36s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   144.36s     Wait for com.jinyuni.aishouhu to idle
+    t =   144.37s     Find the Application 'com.jinyuni.aishouhu'
+    t =   144.44s     Check for interrupting elements affecting "爱守护" Application
+    t =   144.49s     Synthesize event
+    t =   144.93s     Wait for com.jinyuni.aishouhu to idle
+    t =   145.57s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   145.58s     Wait for com.jinyuni.aishouhu to idle
+    t =   145.59s     Find the Application 'com.jinyuni.aishouhu'
+    t =   145.66s     Check for interrupting elements affecting "爱守护" Application
+    t =   145.71s     Synthesize event
+    t =   146.15s     Wait for com.jinyuni.aishouhu to idle
+    t =   146.79s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   146.79s     Wait for com.jinyuni.aishouhu to idle
+    t =   146.80s     Find the Application 'com.jinyuni.aishouhu'
+    t =   146.90s     Check for interrupting elements affecting "爱守护" Application
+    t =   146.94s     Synthesize event
+    t =   147.38s     Wait for com.jinyuni.aishouhu to idle
+    t =   148.05s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   148.05s     Wait for com.jinyuni.aishouhu to idle
+    t =   148.06s     Find the Application 'com.jinyuni.aishouhu'
+    t =   148.13s     Check for interrupting elements affecting "爱守护" Application
+    t =   148.18s     Synthesize event
+    t =   148.62s     Wait for com.jinyuni.aishouhu to idle
+    t =   149.28s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   149.28s     Wait for com.jinyuni.aishouhu to idle
+    t =   149.29s     Find the Application 'com.jinyuni.aishouhu'
+    t =   149.36s     Check for interrupting elements affecting "爱守护" Application
+    t =   149.41s     Synthesize event
+    t =   149.85s     Wait for com.jinyuni.aishouhu to idle
+    t =   150.51s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   150.51s     Wait for com.jinyuni.aishouhu to idle
+    t =   150.52s     Find the Application 'com.jinyuni.aishouhu'
+    t =   150.60s     Check for interrupting elements affecting "爱守护" Application
+    t =   150.65s     Synthesize event
+    t =   151.09s     Wait for com.jinyuni.aishouhu to idle
+    t =   151.79s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   151.79s     Wait for com.jinyuni.aishouhu to idle
+    t =   151.81s     Find the Application 'com.jinyuni.aishouhu'
+    t =   151.91s     Check for interrupting elements affecting "爱守护" Application
+    t =   151.95s     Synthesize event
+    t =   152.39s     Wait for com.jinyuni.aishouhu to idle
+    t =   153.10s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   153.11s     Wait for com.jinyuni.aishouhu to idle
+    t =   153.12s     Find the Application 'com.jinyuni.aishouhu'
+    t =   153.19s     Check for interrupting elements affecting "爱守护" Application
+    t =   153.24s     Synthesize event
+    t =   153.79s     Wait for com.jinyuni.aishouhu to idle
+    t =   154.45s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   154.45s     Wait for com.jinyuni.aishouhu to idle
+    t =   154.46s     Find the Application 'com.jinyuni.aishouhu'
+    t =   154.53s     Check for interrupting elements affecting "爱守护" Application
+    t =   154.59s     Synthesize event
+    t =   155.03s     Wait for com.jinyuni.aishouhu to idle
+    t =   155.68s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   155.68s     Wait for com.jinyuni.aishouhu to idle
+    t =   155.69s     Find the Application 'com.jinyuni.aishouhu'
+    t =   155.77s     Check for interrupting elements affecting "爱守护" Application
+    t =   155.82s     Synthesize event
+    t =   156.25s     Wait for com.jinyuni.aishouhu to idle
+    t =   156.90s Swipe down Application 'com.jinyuni.aishouhu'
+    t =   156.90s     Wait for com.jinyuni.aishouhu to idle
+    t =   156.91s     Find the Application 'com.jinyuni.aishouhu'
+    t =   157.01s     Check for interrupting elements affecting "爱守护" Application
+    t =   157.05s     Synthesize event
+    t =   157.49s     Wait for com.jinyuni.aishouhu to idle
+    t =   158.13s Checking existence of `"注销" Button`
+    t =   158.19s Find the "注销" Button
+    t =   158.25s Tap "注销" Button
+    t =   158.25s     Wait for com.jinyuni.aishouhu to idle
+    t =   158.25s     Find the "注销" Button
+    t =   158.29s     Check for interrupting elements affecting "注销" Button
+    t =   158.32s     Synthesize event
+    t =   158.62s     Wait for com.jinyuni.aishouhu to idle
+    t =   158.94s Checking existence of `"注销" Button`
+    t =   159.03s Find the "注销" Button
+    t =   159.09s Tap "注销" Button
+    t =   159.09s     Wait for com.jinyuni.aishouhu to idle
+    t =   159.09s     Find the "注销" Button
+    t =   159.13s     Check for interrupting elements affecting "注销" Button
+    t =   159.16s     Synthesize event
+    t =   159.46s     Wait for com.jinyuni.aishouhu to idle
+    t =   159.78s Checking existence of `"注销" Button`
+    t =   159.86s Find the "注销" Button
+    t =   159.93s Tap "注销" Button
+    t =   159.93s     Wait for com.jinyuni.aishouhu to idle
+    t =   159.93s     Find the "注销" Button
+    t =   159.97s     Check for interrupting elements affecting "注销" Button
+    t =   160.00s     Synthesize event
+    t =   160.41s     Wait for com.jinyuni.aishouhu to idle
+    t =   160.72s Checking existence of `"注销" Button`
+    t =   160.81s Find the "注销" Button
+    t =   160.88s Tap "注销" Button
+    t =   160.88s     Wait for com.jinyuni.aishouhu to idle
+    t =   160.88s     Find the "注销" Button
+    t =   160.92s     Check for interrupting elements affecting "注销" Button
+    t =   160.95s     Synthesize event
+    t =   161.25s     Wait for com.jinyuni.aishouhu to idle
+    t =   161.57s Waiting 6.0s for StaticText (First Match) to exist
+    t =   162.57s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   162.57s         Checking existence of `StaticText (First Match)`
+    t =   162.66s Added attachment named 'summary_values'
+DEVSUMMARY login_register_exclusive=true
+DEVSUMMARY phone_validation=请输入正确的手机号
+DEVSUMMARY password_validation=密码格式不正确,6-16个字母或符号
+DEVSUMMARY mismatch_validation=两次输入的密码不一致
+DEVSUMMARY real_server_login_register=NOT_EXECUTED
+    t =   162.67s Tear Down
+Test Case '-[TesterUITests.TesterShellUITests testUIParityAccount]' passed (162.907 seconds).
+Test Suite 'TesterShellUITests' passed at 2026-12-11 22:33:50.672.
+	 Executed 1 test, with 0 failures (0 unexpected) in 162.907 (162.909) seconds
+Test Suite 'TesterUITests.xctest' passed at 2026-12-11 22:33:50.677.
+	 Executed 1 test, with 0 failures (0 unexpected) in 162.907 (162.914) seconds
+Test Suite 'Selected tests' passed at 2026-12-11 22:33:50.680.
+	 Executed 1 test, with 0 failures (0 unexpected) in 162.907 (162.918) seconds
+2026-12-11 22:33:48.824 xcodebuild[3773:86999] [MT] IDETestOperationsObserverDebug: 167.590 elapsed -- Testing started completed.
+2026-12-11 22:33:48.824 xcodebuild[3773:86999] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-11 22:33:48.825 xcodebuild[3773:86999] [MT] IDETestOperationsObserverDebug: 167.590 sec, +167.590 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/ui_parity_testUIParityAccount.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

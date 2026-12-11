@@ -246,6 +246,1547 @@ final class TesterShellUITests: XCTestCase {
         return e.exists
     }
 
+    /// Navigate to 网关与上传设置 via 我的 (the Home link label depends on binding state).
+    private func openGatewaySettingsFromProfile(_ app: XCUIApplication) {
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10), "我的页不可达")
+        for _ in 0..<8 {
+            if app.buttons["网关与上传设置"].exists { break }
+            dragList(app, up: true)
+        }
+        XCTAssertTrue(app.buttons["网关与上传设置"].waitForExistence(timeout: 8), "缺少网关与上传设置入口")
+        app.buttons["网关与上传设置"].tap()
+        XCTAssertTrue(app.navigationBars["网关与上传设置"].waitForExistence(timeout: 10), "网关设置页不可达")
+    }
+
+    private func backNavigation(_ app: XCUIApplication, title: String) {
+        let bar = app.navigationBars[title]
+        if bar.exists {
+            bar.buttons.element(boundBy: 0).tap()
+        }
+    }
+
+    private func launchMain(_ app: XCUIApplication) {
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+    }
+
+    /// Tap the enabled, not-currently-selected button with the given label.
+    /// Account mode toggles are selected buttons; the action buttons are not.
+    @discardableResult
+    private func tapActionButton(_ app: XCUIApplication, label: String) -> Bool {
+        let predicate = NSPredicate(format: "label == %@ AND enabled == 1 AND selected == 0", label)
+        let button = app.buttons.matching(predicate).firstMatch
+        if button.waitForExistence(timeout: 5) {
+            button.tap()
+            return true
+        }
+        return false
+    }
+
+    /// Dismiss the on-screen keyboard. `phonePad`/`decimalPad` have no Return key,
+    /// so fall back to a top-area tap and finally to Home + activate (the app is
+    /// not terminated, so in-page state is preserved).
+    private func dismissKeyboard(_ app: XCUIApplication) {
+        guard app.keyboards.count > 0 else { return }
+        let ret = app.keyboards.buttons["Return"]
+        if ret.exists {
+            ret.tap()
+            Thread.sleep(forTimeInterval: 0.4)
+            // Return hides the keyboard, but SwiftUI can keep the field as first
+            // responder so a later tap does not re-establish hardware focus.
+            // Tap a neutral top area (navigation bar) to resign it.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.10)).tap()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        if app.keyboards.count > 0 {
+            let newline = app.keyboards.buttons["换行"]
+            if newline.exists {
+                newline.tap()
+                Thread.sleep(forTimeInterval: 0.4)
+            }
+        }
+        if app.keyboards.count > 0 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.10)).tap()
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        if app.keyboards.count > 0 {
+            XCUIDevice.shared.press(.home)
+            Thread.sleep(forTimeInterval: 0.7)
+            app.activate()
+            Thread.sleep(forTimeInterval: 1.0)
+        }
+    }
+
+    private func scrollToTop(_ app: XCUIApplication) {
+        for _ in 0..<12 {
+            app.swipeDown()
+            Thread.sleep(forTimeInterval: 0.15)
+        }
+    }
+
+    @discardableResult
+    private func scrollToElement(
+        _ app: XCUIApplication,
+        _ element: XCUIElement,
+        maxSwipes: Int = 12
+    ) -> Bool {
+        for _ in 0..<maxSwipes {
+            if element.exists && element.isHittable { return true }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        return element.exists && element.isHittable
+    }
+
+    /// Home device cards are NavigationLinks, exposed as buttons whose combined
+    /// label starts with the device name. Tapping the inner static text is not
+    /// reliable, so tap the card button itself.
+    private func cardButton(_ app: XCUIApplication, name: String) -> XCUIElement {
+        return app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    @discardableResult
+    private func openCard(_ app: XCUIApplication, name: String) -> Bool {
+        let card = cardButton(app, name: name)
+        if !scrollToElement(app, card) { return false }
+        card.tap()
+        return app.navigationBars[name].waitForExistence(timeout: 10)
+    }
+
+    /// Row-scoped text field lookup in the Settings Form.
+    private func settingField(_ app: XCUIApplication, title: String) -> XCUIElement {
+        let cell = app.cells.containing(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        return cell.textFields.firstMatch
+    }
+
+    /// Drag the Settings form while keeping the gesture above the on-screen
+    /// keyboard (its top edge is around 0.49 of the screen). `app.swipeUp()`
+    /// starts at the screen centre, i.e. inside the decimal pad, so it does not
+    /// scroll the form at all.
+    private func dragForm(_ app: XCUIApplication, up: Bool) {
+        let startY: CGFloat = up ? 0.45 : 0.22
+        let endY: CGFloat = up ? 0.20 : 0.47
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: endY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        Thread.sleep(forTimeInterval: 0.35)
+    }
+
+    /// Scroll a list/ScrollView with a drag that starts well inside the content
+    /// area. `app.swipeUp()` starts near the bottom edge, which iOS can interpret
+    /// as the Home gesture and background the app (suspending BLE callbacks).
+    private func dragList(_ app: XCUIApplication, up: Bool) {
+        let startY: CGFloat = up ? 0.72 : 0.30
+        let endY: CGFloat = up ? 0.28 : 0.74
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: endY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        Thread.sleep(forTimeInterval: 0.35)
+    }
+
+    /// A Form virtualizes rows outside the viewport, so existence alone is not
+    /// enough to read a value: scroll (top first, then downward) until the row is
+    /// actually visible above the keyboard.
+    @discardableResult
+    private func revealSetting(
+        _ app: XCUIApplication,
+        _ element: XCUIElement,
+        maxDrags: Int = 8
+    ) -> Bool {
+        if element.exists && element.isHittable { return true }
+        for _ in 0..<maxDrags {
+            dragForm(app, up: false)
+            if element.exists && element.isHittable { return true }
+        }
+        for _ in 0..<(maxDrags * 2) {
+            dragForm(app, up: true)
+            if element.exists && element.isHittable { return true }
+        }
+        return element.exists && element.isHittable
+    }
+
+    private func settingValue(_ app: XCUIApplication, title: String) -> String? {
+        let label = app.staticTexts[title]
+        guard revealSetting(app, label) else { return nil }
+        let field = settingField(app, title: title)
+        return field.exists ? field.value as? String : nil
+    }
+
+    /// Focus a text field, retrying if the Form is still settling (an inserted
+    /// validation message can briefly make the row non-hittable).
+    private func focusField(_ field: XCUIElement) {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        guard field.waitForExistence(timeout: 8) else { return }
+        for _ in 0..<3 {
+            field.tap()
+            Thread.sleep(forTimeInterval: 0.4)
+            if app.keyboards.count > 0 { return }
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 0.4)
+            if app.keyboards.count > 0 { return }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+    }
+
+    /// Replace a text field's value. Tapping the field centre can leave the caret
+    /// at the start (deletes then do nothing), so select all first via Cmd+A.
+    private func setFieldValue(_ field: XCUIElement, _ text: String) {
+        focusField(field)
+        Thread.sleep(forTimeInterval: 0.3)
+        field.typeKey("a", modifierFlags: .command)
+        Thread.sleep(forTimeInterval: 0.2)
+        field.typeText(text)
+        Thread.sleep(forTimeInterval: 0.2)
+    }
+
+    /// Settings: fields/defaults, invalid input text, default resets only inputs,
+    /// and global vs per-device save prompts.
+    func testUIParitySettings() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        app.tabBars.buttons["设定"].tap()
+        XCTAssertTrue(app.navigationBars["设定"].waitForExistence(timeout: 10), "设定页不可达")
+
+        let titles = [
+            "应用范围", "守护时间（小时）", "报警间隔（秒）", "温度下降（℃）", "湿度下降（%RH）",
+            "温度最大值（℃）", "温度最小值（℃）", "湿度最大值（Rh）", "湿度最小值（Rh）",
+        ]
+        for title in titles {
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 6), "设定缺少 \(title)")
+        }
+        for _ in 0..<3 { app.swipeUp(); Thread.sleep(forTimeInterval: 0.2) }
+        for title in ["下降报警开关", "阈值报警开关", "震动", "响铃"] {
+            let e = app.staticTexts[title].exists ? app.staticTexts[title] : app.switches[title]
+            XCTAssertTrue(e.waitForExistence(timeout: 6), "设定缺少 \(title)")
+        }
+        for _ in 0..<8 { app.swipeDown() }
+        scrollToTop(app)
+        XCTAssertEqual(app.textFields.element(boundBy: 0).value as? String, "8", "守护时间默认值不是 8")
+        shot("S1_settings_form")
+        attachHierarchy(app, "hierarchy_settings_form")
+
+        // Original defaults for every field (first-run values).
+        let defaults: [(String, String)] = [
+            ("守护时间（小时）", "8"), ("报警间隔（秒）", "10"),
+            ("温度下降（℃）", "2"), ("湿度下降（%RH）", "0.1"),
+            ("温度最大值（℃）", "35"), ("温度最小值（℃）", "29"),
+            ("湿度最大值（Rh）", "75"), ("湿度最小值（Rh）", "40"),
+        ]
+        for (title, expected) in defaults {
+            XCTAssertEqual(settingValue(app, title: title), expected, "\(title) 默认值不是 \(expected)")
+        }
+        scrollToTop(app)
+
+        // Two decimals are accepted (0..100, at most two decimals)...
+        let guardField = settingField(app, title: "守护时间（小时）")
+        XCTAssertTrue(guardField.exists)
+        setFieldValue(guardField, "1.23")
+        // Keep the decimal pad up: tapping outside a SwiftUI Form does not resign
+        // first responder. Everything below scrolls above the keyboard instead.
+        let confirm = app.buttons["确定"]
+        XCTAssertTrue(revealSetting(app, confirm), "确定按钮不可达")
+        confirm.tap()
+        XCTAssertTrue(
+            app.staticTexts["已保存全局默认参数"].waitForExistence(timeout: 6),
+            "两位小数 1.23 应被接受"
+        )
+
+        // ...but three decimals are invalid and show the original text.
+        XCTAssertTrue(revealSetting(app, app.staticTexts["守护时间（小时）"]), "守护时间不可达")
+        let invalidField = settingField(app, title: "守护时间（小时）")
+        XCTAssertTrue(invalidField.exists)
+        setFieldValue(invalidField, "1.234")
+        XCTAssertTrue(revealSetting(app, confirm), "确定按钮不可达")
+        confirm.tap()
+        let invalid = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "输入 0 到 100")
+        ).firstMatch
+        XCTAssertTrue(invalid.waitForExistence(timeout: 6), "非法输入未显示原始提示")
+        shot("S2_settings_invalid")
+        attachHierarchy(app, "hierarchy_settings_invalid")
+        attachSummary(["invalid_message=\(invalid.label)", "two_decimals_accepted=1.23"])
+
+        // Default resets inputs only (defined reset values, no persistence).
+        let resetButton = app.buttons["默认值"]
+        XCTAssertTrue(revealSetting(app, resetButton), "默认值按钮不可达")
+        resetButton.tap()
+        XCTAssertTrue(app.staticTexts["已重置输入，未保存"].waitForExistence(timeout: 6), "默认值未提示未保存")
+        let resetValues: [(String, String)] = [
+            ("守护时间（小时）", "8"), ("报警间隔（秒）", "5"),
+            ("温度下降（℃）", "1"), ("湿度下降（%RH）", "4"),
+            ("温度最大值（℃）", "35"), ("温度最小值（℃）", "29"),
+            ("湿度最大值（Rh）", "70"), ("湿度最小值（Rh）", "40"),
+        ]
+        for (title, expected) in resetValues {
+            XCTAssertEqual(settingValue(app, title: title), expected, "默认值未恢复 \(title)=\(expected)")
+        }
+        XCTAssertFalse(app.staticTexts["已保存全局默认参数"].exists, "默认值不应写存储")
+
+        // Save global.
+        XCTAssertTrue(revealSetting(app, confirm), "确定按钮不可达")
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["已保存全局默认参数"].waitForExistence(timeout: 6), "全局保存提示缺失")
+        shot("S3_settings_saved_global")
+
+        // Per-device scope save with a distinct guard time (priority check).
+        let picker = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "应用范围")).firstMatch
+        XCTAssertTrue(revealSetting(app, picker), "应用范围选择器缺失")
+        picker.tap()
+        let deviceOption = app.buttons["床头 (6A002C00)"].exists
+            ? app.buttons["床头 (6A002C00)"]
+            : app.staticTexts["床头 (6A002C00)"]
+        XCTAssertTrue(deviceOption.waitForExistence(timeout: 6), "设备范围选项缺失")
+        deviceOption.tap()
+        XCTAssertTrue(revealSetting(app, app.staticTexts["守护时间（小时）"]), "守护时间不可达")
+        let deviceGuardField = settingField(app, title: "守护时间（小时）")
+        XCTAssertTrue(deviceGuardField.waitForExistence(timeout: 6))
+        setFieldValue(deviceGuardField, "6")
+        XCTAssertTrue(revealSetting(app, confirm), "确定按钮不可达")
+        confirm.tap()
+        XCTAssertTrue(
+            app.staticTexts["已保存 [床头] 的独立参数"].waitForExistence(timeout: 6),
+            "独立参数保存提示缺失"
+        )
+        shot("S4_settings_saved_device")
+        attachHierarchy(app, "hierarchy_settings_saved_device")
+
+        // Device value overrides global; switching scope shows the resolved value.
+        XCTAssertEqual(settingValue(app, title: "守护时间（小时）"), "6", "设备范围未显示独立值 6")
+        XCTAssertTrue(revealSetting(app, picker), "应用范围选择器缺失")
+        picker.tap()
+        let globalOption = app.buttons["全局默认值(所有设备)"].exists
+            ? app.buttons["全局默认值(所有设备)"]
+            : app.staticTexts["全局默认值(所有设备)"]
+        XCTAssertTrue(globalOption.waitForExistence(timeout: 6), "全局范围选项缺失")
+        globalOption.tap()
+        XCTAssertEqual(settingValue(app, title: "守护时间（小时）"), "8", "全局范围值不是 8")
+
+        // Guard-time change takes effect on the next guard start (global scope).
+        XCTAssertTrue(revealSetting(app, app.staticTexts["守护时间（小时）"]), "守护时间不可达")
+        let globalGuardField = settingField(app, title: "守护时间（小时）")
+        XCTAssertTrue(globalGuardField.waitForExistence(timeout: 6))
+        setFieldValue(globalGuardField, "0.1")
+        XCTAssertTrue(revealSetting(app, confirm), "确定按钮不可达")
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["已保存全局默认参数"].waitForExistence(timeout: 6))
+        // The decimal pad has no dismiss key and a SwiftUI Form does not resign
+        // first responder on background taps, so it still covers the tab bar.
+        // Relaunching also proves the saved guard time was persisted.
+        app.terminate()
+        launchMain(app)
+        XCTAssertTrue(app.navigationBars["爱守护"].waitForExistence(timeout: 10))
+        let start = app.buttons["启动"]
+        XCTAssertTrue(start.waitForExistence(timeout: 6), "缺少启动按钮")
+        start.tap()
+        let countdown = app.staticTexts.containing(
+            NSPredicate(format: "label BEGINSWITH %@", "守护中 · 剩余 00:05:")
+        ).firstMatch
+        XCTAssertTrue(countdown.waitForExistence(timeout: 8), "新守护时长未生效（应为 6 分钟）")
+        shot("S5_guardtime_applied")
+        attachHierarchy(app, "hierarchy_guardtime_applied")
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+        _ = app.staticTexts["未启动"].waitForExistence(timeout: 8)
+
+        attachSummary([
+            "defaults_checked=8",
+            "reset_checked=8",
+            "global_save=已保存全局默认参数",
+            "device_save=已保存 [床头] 的独立参数",
+            "device_priority=6",
+            "global_priority=8",
+            "guardtime_effect=守护中 · 剩余 00:05:xx",
+        ])
+    }
+
+    /// Sensor list count/sort/capacity/batch+single delete and the report page
+    /// empty -> generated/cached states. Uses a seeded 9-device book (test fixture).
+    func testUIParitySensorListAndReport() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        for _ in 0..<8 {
+            if app.buttons["打开传感器列表"].exists { break }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(app.buttons["打开传感器列表"].waitForExistence(timeout: 6), "传感器列表入口缺失")
+        app.buttons["打开传感器列表"].tap()
+        XCTAssertTrue(app.navigationBars["传感器列表"].waitForExistence(timeout: 10), "传感器列表不可达")
+        XCTAssertTrue(app.staticTexts["已保存 9 / 9 台"].waitForExistence(timeout: 10), "传感器计数不是 9")
+        XCTAssertTrue(app.staticTexts["床头"].exists && app.staticTexts["a1"].exists)
+        shot("SL1_sensor_list_nine")
+        attachHierarchy(app, "hierarchy_sensor_list_nine")
+
+        // Capacity: adding the 10th is rejected with the original message.
+        let idField = app.textFields["设备编码（8 位 HEX）"]
+        let nameField = app.textFields["别称"]
+        XCTAssertTrue(idField.waitForExistence(timeout: 6), "缺少设备编码输入")
+        idField.tap(); setFieldValue(idField, "01020309")
+        nameField.tap(); setFieldValue(nameField, "a9")
+        dismissKeyboard(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["添加"]), "添加按钮不可达")
+        app.buttons["添加"].tap()
+        let capacity = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "最多支持 9 台设备")
+        ).firstMatch
+        XCTAssertTrue(capacity.waitForExistence(timeout: 6), "容量超限提示缺失")
+        shot("SL2_sensor_capacity")
+        attachHierarchy(app, "hierarchy_sensor_capacity")
+
+        // Batch delete a1/a2.
+        app.staticTexts["a1"].tap()
+        app.staticTexts["a2"].tap()
+        XCTAssertTrue(app.buttons["删除选中"].isEnabled)
+        app.buttons["删除选中"].tap()
+        for _ in 0..<8 { app.swipeDown(); Thread.sleep(forTimeInterval: 0.2) }
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "已删除 2 台设备")).firstMatch
+                .waitForExistence(timeout: 6),
+            "批量删除提示缺失"
+        )
+        XCTAssertTrue(app.staticTexts["已保存 7 / 9 台"].waitForExistence(timeout: 6), "批量删除后计数不是 7")
+
+        // Single swipe delete a3 (row-scoped swipe, no absolute coordinates).
+        let a3Cell = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "a3")).firstMatch
+        XCTAssertTrue(scrollToElement(app, a3Cell), "缺少 a3 行")
+        a3Cell.swipeLeft()
+        XCTAssertTrue(app.buttons["删除"].waitForExistence(timeout: 6), "左滑删除按钮缺失")
+        app.buttons["删除"].tap()
+        for _ in 0..<8 { app.swipeDown(); Thread.sleep(forTimeInterval: 0.2) }
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "已删除 1 台设备")).firstMatch
+                .waitForExistence(timeout: 6),
+            "单项删除提示缺失"
+        )
+        XCTAssertTrue(app.staticTexts["已保存 6 / 9 台"].waitForExistence(timeout: 6), "单项删除后计数不是 6")
+        shot("SL3_sensor_after_delete")
+        attachHierarchy(app, "hierarchy_sensor_after_delete")
+
+        // Add after deletion succeeds (manual entry path).
+        let idField2 = app.textFields["设备编码（8 位 HEX）"]
+        let nameField2 = app.textFields["别称"]
+        XCTAssertTrue(idField2.waitForExistence(timeout: 6), "缺少设备编码输入")
+        idField2.tap(); setFieldValue(idField2, "01020309")
+        nameField2.tap(); setFieldValue(nameField2, "a9")
+        dismissKeyboard(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["添加"]), "添加按钮不可达")
+        app.buttons["添加"].tap()
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "已添加 a9（01020309）")).firstMatch
+                .waitForExistence(timeout: 6),
+            "删除后新增未成功"
+        )
+        XCTAssertTrue(app.staticTexts["已保存 7 / 9 台"].waitForExistence(timeout: 6), "新增后计数不是 7")
+        shot("SL4_sensor_added_after_delete")
+        attachHierarchy(app, "hierarchy_sensor_added_after_delete")
+        attachSummary([
+            "count_initial=9",
+            "capacity_message=最多支持 9 台设备，请先删除一台再添加",
+            "after_batch_delete=7",
+            "after_single_delete=6",
+            "after_add=7",
+            "param_cleanup_checked_in_prefs=dev_01020301_*",
+        ])
+        backNavigation(app, title: "传感器列表")
+
+        // Report page: empty -> generated real data -> cached after relaunch.
+        for _ in 0..<8 {
+            if app.buttons["查看今日报告"].exists { break }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(app.buttons["查看今日报告"].waitForExistence(timeout: 6), "报告入口缺失")
+        app.buttons["查看今日报告"].tap()
+        XCTAssertTrue(app.navigationBars["早起报告"].waitForExistence(timeout: 10), "报告页不可达")
+        XCTAssertTrue(app.staticTexts["暂无报告"].waitForExistence(timeout: 8), "缺少报告空态")
+        let generate = app.buttons["生成报告"].exists ? app.buttons["生成报告"] : app.buttons["重新生成"]
+        XCTAssertTrue(generate.waitForExistence(timeout: 8), "缺少生成/重新生成按钮")
+        shot("RP1_report_empty")
+        attachHierarchy(app, "hierarchy_report_empty")
+        generate.tap()
+        let title = app.staticTexts["爱守护 - 早起报告"]
+        XCTAssertTrue(title.waitForExistence(timeout: 20), "生成后未显示报告标题")
+        let generatedAt = app.staticTexts.containing(
+            NSPredicate(format: "label BEGINSWITH %@", "生成时间：")
+        ).firstMatch
+        XCTAssertTrue(generatedAt.waitForExistence(timeout: 10), "缺少生成时间")
+        XCTAssertTrue(app.buttons["重新生成"].waitForExistence(timeout: 10), "生成后未恢复为重新生成")
+        let body = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "昨日(")
+        ).firstMatch
+        XCTAssertTrue(body.waitForExistence(timeout: 10), "缺少真实报告正文")
+        for text in ["共上报 48 条数据", "触发 2 次报警", "【床头】", "采样 48 条", "昨日无上报"] {
+            XCTAssertTrue(
+                app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.exists,
+                "报告正文缺少 \(text)"
+            )
+        }
+        shot("RP2_report_generated")
+        attachHierarchy(app, "hierarchy_report_generated")
+        attachSummary([
+            "report_empty=暂无报告",
+            "report_title=爱守护 - 早起报告",
+            "generated_at=\(generatedAt.label)",
+            "button_after_generate=重新生成",
+            "real_yesterday_data=48 samples / 2 alarms",
+        ])
+        app.buttons["重新生成"].tap()
+        XCTAssertTrue(app.buttons["重新生成"].waitForExistence(timeout: 20), "重新生成后按钮未恢复")
+        shot("RP3_report_regenerated")
+
+        // Cached report survives a process relaunch.
+        app.terminate()
+        launchMain(app)
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        for _ in 0..<8 {
+            if app.buttons["查看今日报告"].exists { break }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(app.buttons["查看今日报告"].waitForExistence(timeout: 6))
+        app.buttons["查看今日报告"].tap()
+        XCTAssertTrue(app.navigationBars["早起报告"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["爱守护 - 早起报告"].waitForExistence(timeout: 10), "重启后缓存报告丢失")
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "生成时间：")).firstMatch.exists,
+            "重启后缓存生成时间丢失"
+        )
+        shot("RP4_report_cached_after_relaunch")
+        attachHierarchy(app, "hierarchy_report_cached_after_relaunch")
+    }
+
+    /// Never-received card/detail (no fake zero) and gateway/upload status UI.
+    func testUIParityNeverReceivedAndGateway() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        XCTAssertTrue(app.staticTexts["未收到"].waitForExistence(timeout: 15), "缺少未收到 chip")
+        XCTAssertTrue(app.staticTexts["--"].exists, "未收到未显示 --")
+        XCTAssertTrue(app.staticTexts["床头"].exists, "缺少有数据卡片")
+        shot("H1_home_never_received")
+        attachHierarchy(app, "hierarchy_home_never_received")
+
+        // Detail for a never-received device: latest -- and no alarm.
+        XCTAssertTrue(openCard(app, name: "a4"), "未收到卡片未进入详情")
+        XCTAssertTrue(app.staticTexts["最新读数：--"].exists || app.staticTexts["尚未收到该设备的读数。按条件上报，可能长时间没有新数据。"].exists)
+        XCTAssertTrue(app.staticTexts["最近 24 小时无报警"].waitForExistence(timeout: 6), "无报警空态缺失")
+        shot("H2_detail_never_received")
+        attachHierarchy(app, "hierarchy_detail_never_received")
+        attachSummary([
+            "never_received_chip=true",
+            "never_received_values=--",
+            "detail_latest=--",
+            "detail_alarm_empty=最近 24 小时无报警",
+        ])
+        backNavigation(app, title: "a4")
+
+        // Gateway identity/scan + MQTT + upload status.
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        for _ in 0..<8 {
+            if app.buttons["网关与上传设置"].exists { break }
+            dragList(app, up: true)
+        }
+        app.buttons["网关与上传设置"].tap()
+        XCTAssertTrue(app.navigationBars["网关与上传设置"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["网关身份"].waitForExistence(timeout: 6), "缺少网关身份")
+        XCTAssertTrue(scrollToElement(app, app.staticTexts["蓝牙扫描"]), "缺少蓝牙扫描")
+        XCTAssertTrue(app.staticTexts["扩大搜索（不过滤 FFE0）"].exists)
+        XCTAssertTrue(scrollToElement(app, app.staticTexts["链路状态"]), "缺少链路状态")
+        XCTAssertTrue(app.staticTexts["状态"].exists)
+        // "最近读取" is only rendered once a gateway read produced diagnostics;
+        // a freshly seeded unbound gateway has none. The status row must exist.
+        let unbound = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "未绑定网关")
+        ).firstMatch
+        XCTAssertTrue(unbound.exists, "未配置网关状态不可见")
+        shot("G1_gateway_identity_scan")
+        attachHierarchy(app, "hierarchy_gateway_identity_scan")
+
+        for _ in 0..<10 {
+            if app.staticTexts["MQTT"].exists { break }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(app.staticTexts["MQTT"].waitForExistence(timeout: 6), "缺少 MQTT 段")
+        let mqtt = mqttState(app) ?? "nil"
+        XCTAssertTrue(["未配置", "连接中", "已联网", "断网", "认证失败"].contains(mqtt), "MQTT 状态不可见")
+        for _ in 0..<10 {
+            if app.staticTexts["云上传"].exists { break }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(app.staticTexts["云上传"].waitForExistence(timeout: 6), "缺少云上传段")
+        XCTAssertTrue(app.staticTexts["待发条数"].exists)
+        XCTAssertTrue(app.staticTexts["最近结果"].exists)
+        XCTAssertTrue(app.staticTexts["门控"].exists)
+        let gate = app.staticTexts["守护未启动"].exists ? "守护未启动" : (app.staticTexts["守护中"].exists ? "守护中" : "nil")
+        XCTAssertNotEqual(gate, "nil", "门控状态不可见")
+        XCTAssertFalse(app.buttons["重试上传"].exists, "非阻塞时不应显示重试上传")
+        shot("G2_gateway_mqtt_upload")
+        attachHierarchy(app, "hierarchy_gateway_mqtt_upload")
+        attachSummary([
+            "mqtt_state=\(mqtt)",
+            "upload_section=true",
+            "gate=\(gate)",
+            "retry_button_absent=true",
+        ])
+    }
+
+    private func ensureSettingsRoot(_ s: XCUIApplication) {
+        s.launch()
+        for _ in 0..<8 {
+            if s.navigationBars["设置"].exists || s.navigationBars["Settings"].exists {
+                return
+            }
+            let bar = s.navigationBars.firstMatch
+            if bar.exists {
+                let back = bar.buttons.element(boundBy: 0)
+                if back.exists {
+                    back.tap()
+                    Thread.sleep(forTimeInterval: 0.4)
+                    continue
+                }
+            }
+            break
+        }
+    }
+
+    private func setBluetooth(_ enabled: Bool) {
+        let s = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        ensureSettingsRoot(s)
+        for _ in 0..<4 {
+            if s.cells["蓝牙"].exists { break }
+            s.swipeUp()
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        let cell = s.cells["蓝牙"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 6), "设置中缺少蓝牙入口")
+        cell.tap()
+        let toggle = s.switches["蓝牙"].exists ? s.switches["蓝牙"] : s.switches.firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 6), "蓝牙开关缺失")
+        let value = (toggle.value as? String)?.lowercased() ?? ""
+        let isOn = value == "1" || value == "on" || value.contains("打开")
+        if isOn != enabled {
+            toggle.tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        s.terminate()
+    }
+
+    private func setNotifications(_ enabled: Bool) {
+        let s = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        ensureSettingsRoot(s)
+        let appCell = s.cells.containing(.staticText, identifier: "com.jinyuni.aishouhu").firstMatch
+        let dragStart = s.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        let dragEnd = s.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        for _ in 0..<20 {
+            if appCell.exists && appCell.isHittable { break }
+            dragStart.press(forDuration: 0.05, thenDragTo: dragEnd)
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(appCell.exists && appCell.isHittable, "设置中未找到爱守护")
+        appCell.tap()
+        Thread.sleep(forTimeInterval: 1)
+        let notif = s.staticTexts["通知"].exists ? s.staticTexts["通知"] : s.staticTexts["Notifications"]
+        XCTAssertTrue(notif.exists, "通知设置入口缺失")
+        notif.tap()
+        Thread.sleep(forTimeInterval: 1)
+        let toggle = s.switches["允许通知"].exists ? s.switches["允许通知"] : s.switches.firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 6), "允许通知开关缺失")
+        let value = (toggle.value as? String)?.lowercased() ?? ""
+        let isOn = value == "1" || value == "on"
+        if isOn != enabled {
+            toggle.tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        s.terminate()
+    }
+
+    /// Permission/Bluetooth degradation notices on Home; restore settings afterwards.
+    ///
+    /// The fixture clears the privacy-consent flag for this test. Accepting privacy
+    /// inside the app is the only path that starts `PermissionCoordinator` (and thus
+    /// the CBCentralManager that publishes `permissions.bluetoothOff`), so a warm
+    /// relaunch after consent cannot show the Home Bluetooth notice.
+    func testUIParityPermissionNotices() throws {
+        // Restore the system switches even if an assertion fails below.
+        addTeardownBlock {
+            self.setBluetooth(true)
+            self.setNotifications(true)
+        }
+
+        setNotifications(false)
+        setBluetooth(false)
+
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        // launchMain taps 同意并继续 if the fixture cleared the consent flag:
+        // AppState.acceptPrivacyPolicy() -> PermissionCoordinator.start().
+        launchMain(app)
+
+        let btNotice = app.staticTexts["蓝牙已关闭：请打开系统蓝牙后重试。"]
+        for _ in 0..<10 {
+            if btNotice.exists { break }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(btNotice.waitForExistence(timeout: 10), "蓝牙关闭降级提示缺失")
+
+        let ntfNotice = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "通知权限未授予")
+        ).firstMatch
+        XCTAssertTrue(ntfNotice.exists, "通知权限降级提示缺失")
+
+        let configureLink = app.buttons["去配置网关"].exists || app.staticTexts["去配置网关"].exists
+        XCTAssertTrue(configureLink, "蓝牙关闭时缺少网关配置入口")
+        shot("PM1_permission_notices")
+        attachHierarchy(app, "hierarchy_permission_notices")
+
+        // The gateway scan path must also surface the Bluetooth-off state, because
+        // it is reachable without the permission coordinator having started.
+        openGatewaySettingsFromProfile(app)
+        let scanButton = app.buttons["开始扫描"].exists ? app.buttons["开始扫描"] : app.buttons["重新扫描"]
+        XCTAssertTrue(scanButton.waitForExistence(timeout: 8), "缺少开始扫描入口")
+        scanButton.tap()
+        let scanOff = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "蓝牙未开启")
+        ).firstMatch
+        // The scan status line sits below the scan button; the List virtualizes
+        // rows outside the viewport, so scroll until it is rendered.
+        for _ in 0..<8 {
+            if scanOff.exists { break }
+            dragList(app, up: true)
+        }
+        if !scanOff.exists {
+            attachHierarchy(app, "hierarchy_gateway_scan_diagnostic")
+        }
+        XCTAssertTrue(scanOff.waitForExistence(timeout: 15), "蓝牙关闭扫描状态缺失")
+        shot("PM2_gateway_bluetooth_off_scan")
+        attachHierarchy(app, "hierarchy_gateway_bluetooth_off_scan")
+
+        attachSummary([
+            "bluetooth_off_home_notice=蓝牙已关闭：请打开系统蓝牙后重试。",
+            "notification_denied_home_notice=通知权限未授予",
+            "gateway_scan_bluetooth_off=蓝牙未开启：请打开系统蓝牙后重试",
+            "configure_link_present=\(configureLink)",
+        ])
+
+        setBluetooth(true)
+        setNotifications(true)
+    }
+
+    /// Account UI: login/register exclusivity, disabled fields, original validation
+    /// texts, help/privacy pages. Real server login/register is not executed.
+    func testUIParityAccount() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10), "我的页不可达")
+        XCTAssertTrue(app.staticTexts["登录状态"].exists)
+        XCTAssertTrue(app.staticTexts["未登录"].exists || app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "已登录")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["网关编码"].exists || app.staticTexts["注册传感器"].exists)
+        XCTAssertTrue(app.staticTexts["查看今日报告"].exists || app.buttons["打开传感器列表"].exists)
+        shot("A1_profile")
+
+        let entry = app.buttons["注册 / 登录"].exists ? app.buttons["注册 / 登录"] : app.buttons["账户管理"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 6), "账户入口缺失")
+        entry.tap()
+        XCTAssertTrue(app.navigationBars["注册 / 登录"].waitForExistence(timeout: 10), "账户页不可达")
+        XCTAssertTrue(app.staticTexts["当前未登录"].exists)
+        shot("A2_account_login")
+        attachHierarchy(app, "hierarchy_account_login")
+
+        let loginButtons = app.buttons.matching(NSPredicate(format: "label == %@", "登录"))
+        let registerButtons = app.buttons.matching(NSPredicate(format: "label == %@", "注册"))
+        XCTAssertGreaterThanOrEqual(loginButtons.count, 2)
+        XCTAssertGreaterThanOrEqual(registerButtons.count, 2)
+        let modeLogin = loginButtons.element(boundBy: 0)
+        let actionLogin = loginButtons.element(boundBy: 1)
+        let modeRegister = registerButtons.element(boundBy: 0)
+        let actionRegister = registerButtons.element(boundBy: 1)
+        XCTAssertFalse(app.textFields["请输入验证码"].isEnabled, "登录模式验证码输入未禁用")
+        XCTAssertFalse(app.secureTextFields["请再次输入密码"].isEnabled, "登录模式确认密码未禁用")
+        XCTAssertTrue(actionLogin.isEnabled)
+        XCTAssertFalse(actionRegister.isEnabled)
+
+        XCTAssertTrue(tapActionButton(app, label: "注册"))
+        XCTAssertTrue(app.textFields["请输入验证码"].isEnabled, "注册模式验证码输入未启用")
+        XCTAssertTrue(app.secureTextFields["请再次输入密码"].isEnabled, "注册模式确认密码未启用")
+        XCTAssertFalse(actionLogin.isEnabled, "注册模式登录按钮未禁用")
+        XCTAssertTrue(actionRegister.isEnabled)
+        XCTAssertTrue(tapActionButton(app, label: "登录"))
+
+        // Empty phone -> original phone validation.
+        XCTAssertTrue(tapActionButton(app, label: "登录"))
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "请输入正确的手机号")).firstMatch
+                .waitForExistence(timeout: 6),
+            "空手机号未提示"
+        )
+        shot("A3_account_invalid_phone")
+
+        // Valid-format synthetic phone + short password -> password validation (no server call).
+        let phone = app.textFields["请输入手机号码"]
+        phone.tap()
+        phone.typeText("13000000000")
+        let pwd = app.secureTextFields["请输入密码"]
+        pwd.tap()
+        pwd.typeText("a")
+        dismissKeyboard(app)
+        XCTAssertTrue(tapActionButton(app, label: "登录"))
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "密码格式不正确")).firstMatch
+                .waitForExistence(timeout: 6),
+            "密码格式提示缺失"
+        )
+
+        // Register-mode password mismatch.
+        XCTAssertTrue(tapActionButton(app, label: "注册"))
+        let code = app.textFields["请输入验证码"]
+        code.tap()
+        code.typeText("123456")
+        let pwd2 = app.secureTextFields["请输入密码"]
+        pwd2.tap()
+        pwd2.typeText("aaaaaa")
+        let confirm = app.secureTextFields["请再次输入密码"]
+        confirm.tap()
+        confirm.typeText("bbbbbb")
+        dismissKeyboard(app)
+        XCTAssertTrue(tapActionButton(app, label: "注册"))
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "两次输入的密码不一致")).firstMatch
+                .waitForExistence(timeout: 6),
+            "密码不一致提示缺失"
+        )
+
+        dismissKeyboard(app)
+        scrollToTop(app)
+        XCTAssertTrue(tapActionButton(app, label: "登录"), "未切换到登录模式")
+        let enabledActionLogin = app.buttons.matching(
+            NSPredicate(format: "label == %@ AND enabled == 1 AND selected == 0", "登录")
+        ).firstMatch
+        XCTAssertTrue(enabledActionLogin.waitForExistence(timeout: 6), "登录操作按钮未启用")
+        for _ in 0..<2 { app.swipeUp(); Thread.sleep(forTimeInterval: 0.2) }
+        XCTAssertTrue(app.buttons["忘记/修改密码"].waitForExistence(timeout: 6), "忘记密码入口缺失")
+        app.buttons["忘记/修改密码"].tap()
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "忘记或者修改密码")).firstMatch
+                .waitForExistence(timeout: 6),
+            "忘记密码文案缺失"
+        )
+        for _ in 0..<3 { app.swipeUp(); Thread.sleep(forTimeInterval: 0.2) }
+        XCTAssertTrue(app.buttons["联系：snack_yx@126.com"].waitForExistence(timeout: 6), "联系入口缺失")
+        app.buttons["联系：snack_yx@126.com"].tap()
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "请联系:snack_yx@126.com")).firstMatch
+                .waitForExistence(timeout: 6),
+            "联系文案缺失"
+        )
+        XCTAssertTrue(scrollToElement(app, app.buttons["隐私协议"]), "隐私协议入口不可达")
+        app.buttons["隐私协议"].tap()
+        XCTAssertTrue(app.navigationBars["隐私政策"].waitForExistence(timeout: 10), "隐私政策页不可达")
+        shot("A6_privacy")
+        backNavigation(app, title: "隐私政策")
+        XCTAssertTrue(scrollToElement(app, app.buttons["服务条款"]), "服务条款入口不可达")
+        app.buttons["服务条款"].tap()
+        XCTAssertTrue(app.navigationBars["服务条款"].waitForExistence(timeout: 10), "服务条款页不可达")
+        backNavigation(app, title: "服务条款")
+
+        scrollToTop(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["退出"]), "退出按钮不可达")
+        app.buttons["退出"].tap()
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "用户未登录")).firstMatch
+                .waitForExistence(timeout: 6),
+            "未登录退出提示缺失"
+        )
+        scrollToTop(app)
+        for _ in 0..<4 {
+            XCTAssertTrue(scrollToElement(app, app.buttons["注销"]), "注销按钮缺失")
+            app.buttons["注销"].tap()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "注销前请登录")).firstMatch
+                .waitForExistence(timeout: 6),
+            "未登录注销提示缺失"
+        )
+        attachSummary([
+            "login_register_exclusive=true",
+            "phone_validation=请输入正确的手机号",
+            "password_validation=密码格式不正确,6-16个字母或符号",
+            "mismatch_validation=两次输入的密码不一致",
+            "real_server_login_register=NOT_EXECUTED",
+        ])
+    }
+
+    /// Logged-in account states (seed registerphone=13000000000, LOGIN_CNT empty).
+    /// No server call is made: duplicate-login and logout/deactivate guards run first.
+    func testUIParityAccountLoggedIn() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10), "我的页不可达")
+        XCTAssertTrue(app.staticTexts["已登录 · 后 4 位 0000"].waitForExistence(timeout: 6), "登录状态未显示")
+        shot("AL1_profile_logged_in")
+        XCTAssertTrue(scrollToElement(app, app.buttons["账户管理"]), "账户管理入口缺失")
+        app.buttons["账户管理"].tap()
+        XCTAssertTrue(app.navigationBars["注册 / 登录"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["当前已登录 · 后 4 位 0000"].waitForExistence(timeout: 6), "账户页登录状态缺失")
+
+        let phone = app.textFields["请输入手机号码"]
+        phone.tap()
+        phone.typeText("13000000000")
+        let pwd = app.secureTextFields["请输入密码"]
+        pwd.tap()
+        pwd.typeText("aaaaaa")
+        dismissKeyboard(app)
+        XCTAssertTrue(tapActionButton(app, label: "登录"))
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "您已经登录了，请勿再次登录")).firstMatch
+                .waitForExistence(timeout: 6),
+            "重复登录提示缺失"
+        )
+        shot("AL2_duplicate_login")
+        attachHierarchy(app, "hierarchy_duplicate_login")
+
+        XCTAssertTrue(scrollToElement(app, app.buttons["退出"]), "退出按钮不可达")
+        app.buttons["退出"].tap()
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "用户已退出")).firstMatch
+                .waitForExistence(timeout: 6),
+            "退出提示缺失"
+        )
+        backNavigation(app, title: "注册 / 登录")
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["未登录"].waitForExistence(timeout: 6), "退出后 Profile 未显示未登录")
+        XCTAssertTrue(scrollToElement(app, app.buttons["注册 / 登录"]), "账户入口缺失")
+        app.buttons["注册 / 登录"].tap()
+        XCTAssertTrue(app.navigationBars["注册 / 登录"].waitForExistence(timeout: 10))
+        XCTAssertTrue(scrollToElement(app, app.buttons["注销"]), "注销按钮不可达")
+        for _ in 0..<4 {
+            app.buttons["注销"].tap()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "注销前请登录")).firstMatch
+                .waitForExistence(timeout: 6),
+            "未登录注销提示缺失"
+        )
+        attachSummary([
+            "profile_logged_in=已登录 · 后 4 位 0000",
+            "duplicate_login=您已经登录了，请勿再次登录",
+            "logout=用户已退出",
+            "deactivate_without_login=注销前请登录",
+        ])
+    }
+
+    /// Login-frequency limit (seed: no phone, LOGIN_CNT=30). The 31st attempt is
+    /// rejected before any network call.
+    func testUIParityAccountLoginLimit() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        XCTAssertTrue(scrollToElement(app, app.buttons["注册 / 登录"]), "账户入口缺失")
+        app.buttons["注册 / 登录"].tap()
+        XCTAssertTrue(app.navigationBars["注册 / 登录"].waitForExistence(timeout: 10))
+        let phone = app.textFields["请输入手机号码"]
+        phone.tap()
+        phone.typeText("13000000000")
+        let pwd = app.secureTextFields["请输入密码"]
+        pwd.tap()
+        pwd.typeText("aaaaaa")
+        dismissKeyboard(app)
+        XCTAssertTrue(tapActionButton(app, label: "登录"))
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "您登录/退出次数太多")).firstMatch
+                .waitForExistence(timeout: 6),
+            "30 次登录限制提示缺失"
+        )
+        shot("AL3_login_limit")
+        attachHierarchy(app, "hierarchy_login_limit")
+        attachSummary(["login_limit=您登录/退出次数太多，需要重新安装软件", "network_call=false"])
+    }
+
+    /// Profile (我的) gateway-code and sensor-registration paths on a real phone:
+    /// 12-char gateway code, local persistence, not-logged-in prompt, clear, both
+    /// 扫码 entries, and sensor registration (empty / 8-char HEX / name / success
+    /// / duplicate). Also checks row-button isolation: in a Form row the default
+    /// button style makes the whole row one tap target, so tapping 保存 also
+    /// presents the 扫码 sheet (and 注册 likewise). A relaunch separates the
+    /// steps because the scanner sheet covers the validation text.
+    /// No network call is made: the not-logged-in guard returns before /setmac.
+    func testUIParityProfileCodeValidation() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+
+        var saveOpenedScanner = false
+        var scanTriggeredSave = false
+        var registerOpenedScanner = false
+
+        func openProfile() {
+            app.tabBars.buttons["我的"].tap()
+            XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10), "我的页不可达")
+        }
+
+        func relaunch() {
+            app.terminate()
+            launchMain(app)
+            openProfile()
+            XCTAssertTrue(
+                app.textFields["传感器别称"].waitForExistence(timeout: 12),
+                "资料页输入框未加载完成"
+            )
+        }
+
+        func gatewayScanButton() -> XCUIElement {
+            let scans = app.buttons.matching(NSPredicate(format: "label == %@", "扫码"))
+            guard scans.count == 2 else { return scans.firstMatch }
+            let first = scans.element(boundBy: 0)
+            let second = scans.element(boundBy: 1)
+            return second.frame.minY < first.frame.minY ? second : first
+        }
+
+        // Launch 1: invalid code submitted through the 保存 row button.
+        launchMain(app)
+        openProfile()
+        XCTAssertTrue(app.staticTexts["未登录"].waitForExistence(timeout: 6), "种子状态应为未登录")
+        XCTAssertEqual(
+            app.buttons.matching(NSPredicate(format: "label == %@", "扫码")).count,
+            2,
+            "网关/传感器扫码入口数量异常"
+        )
+        if app.buttons["清除网关编码"].exists {
+            app.buttons["清除网关编码"].tap()
+            XCTAssertTrue(app.staticTexts["已清除网关编码"].waitForExistence(timeout: 6))
+        }
+        let gatewayField = app.textFields["请输入网关编码（12 位）"]
+        XCTAssertTrue(gatewayField.waitForExistence(timeout: 8), "缺少网关编码输入")
+        XCTAssertTrue(app.textFields["传感器别称"].waitForExistence(timeout: 8), "缺少传感器输入")
+        setFieldValue(gatewayField, "12345")
+        dismissKeyboard(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["保存"]), "保存按钮不可达")
+        app.buttons["保存"].tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        let invalidShown = app.staticTexts["请输入12个字符"].waitForExistence(timeout: 6)
+        saveOpenedScanner = app.staticTexts["请将二维码放入框内扫描"].waitForExistence(timeout: 5)
+        shot("PC1_save_row_invalid_code")
+        attachHierarchy(app, "hierarchy_pc1_save_row")
+        XCTAssertTrue(invalidShown, "12 位校验提示缺失")
+
+        // Launch 2: a 12-char code is kept locally; the not-logged-in prompt is
+        // produced by the save path even when 扫码 is the button that was tapped.
+        relaunch()
+        let gatewayField2 = app.textFields["请输入网关编码（12 位）"]
+        XCTAssertTrue(gatewayField2.waitForExistence(timeout: 8), "缺少网关编码输入")
+        setFieldValue(gatewayField2, "000000000001")
+        dismissKeyboard(app)
+        let gatewayScan = gatewayScanButton()
+        XCTAssertTrue(scrollToElement(app, gatewayScan), "网关扫码按钮不可达")
+        gatewayScan.tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        let scannerFromScan = app.staticTexts["请将二维码放入框内扫描"].waitForExistence(timeout: 5)
+        let notLoggedInShown = app.staticTexts["mac 设置失败，请先登录"].waitForExistence(timeout: 6)
+        scanTriggeredSave = notLoggedInShown
+        shot("PC2_scan_row_not_logged_in")
+        attachHierarchy(app, "hierarchy_pc2_scan_row")
+        XCTAssertTrue(scannerFromScan, "扫码入口未打开相机页")
+        XCTAssertTrue(notLoggedInShown, "未登录保存提示缺失")
+
+        // Launch 3: the code persisted locally; clearing shows its own prompt.
+        // Then an empty sensor registration through the 注册 row button.
+        relaunch()
+        XCTAssertTrue(app.buttons["清除网关编码"].waitForExistence(timeout: 6), "持久化网关编码未显示")
+        app.buttons["清除网关编码"].tap()
+        XCTAssertTrue(app.staticTexts["已清除网关编码"].waitForExistence(timeout: 6), "清除提示缺失")
+        XCTAssertFalse(app.staticTexts["000000000001"].exists, "清除后编码仍显示")
+        XCTAssertTrue(scrollToElement(app, app.buttons["注册"]), "注册按钮不可达")
+        app.buttons["注册"].tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        let emptyShown = app.staticTexts["请输入传感器编码和别称"].waitForExistence(timeout: 6)
+        registerOpenedScanner = app.staticTexts["请将二维码放入框内扫描"].waitForExistence(timeout: 5)
+        shot("PC3_register_row_empty")
+        attachHierarchy(app, "hierarchy_pc3_register_row")
+        XCTAssertTrue(emptyShown, "空输入提示缺失")
+
+        // Launch 4: 8-char HEX rule for the sensor code.
+        relaunch()
+        setFieldValue(app.textFields["传感器编码（8 位 HEX）"], "0G118224")
+        setFieldValue(app.textFields["传感器别称"], "test")
+        dismissKeyboard(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["注册"]), "注册按钮不可达")
+        app.buttons["注册"].tap()
+        XCTAssertTrue(
+            app.staticTexts["设备编码必须是 8 位十六进制（0-9、A-F）"].waitForExistence(timeout: 6),
+            "非法编码提示缺失"
+        )
+        shot("PC4_sensor_invalid_id")
+
+        // Launch 5: name rule (9 latin chars exceeds the 1-8 limit).
+        relaunch()
+        setFieldValue(app.textFields["传感器编码（8 位 HEX）"], "01020310")
+        setFieldValue(app.textFields["传感器别称"], "abcdefghi")
+        dismissKeyboard(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["注册"]), "注册按钮不可达")
+        app.buttons["注册"].tap()
+        XCTAssertTrue(
+            app.staticTexts.containing(
+                NSPredicate(format: "label BEGINSWITH %@", "别称需为中文 1-3 字")
+            ).firstMatch.waitForExistence(timeout: 6),
+            "非法别称提示缺失"
+        )
+        shot("PC5_sensor_invalid_name")
+
+        // Launch 6: valid manual registration, then the duplicate rejection.
+        relaunch()
+        setFieldValue(app.textFields["传感器编码（8 位 HEX）"], "01020310")
+        setFieldValue(app.textFields["传感器别称"], "test")
+        dismissKeyboard(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["注册"]), "注册按钮不可达")
+        app.buttons["注册"].tap()
+        let added = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "添加传感器成功", "01020310")
+        ).firstMatch
+        XCTAssertTrue(added.waitForExistence(timeout: 8), "注册成功提示缺失")
+        shot("PC6_sensor_registered")
+
+        relaunch()
+        setFieldValue(app.textFields["传感器编码（8 位 HEX）"], "01020310")
+        setFieldValue(app.textFields["传感器别称"], "test")
+        dismissKeyboard(app)
+        XCTAssertTrue(scrollToElement(app, app.buttons["注册"]), "注册按钮不可达")
+        app.buttons["注册"].tap()
+        XCTAssertTrue(app.staticTexts["该设备编码已存在"].waitForExistence(timeout: 6), "重复编码提示缺失")
+        shot("PC7_sensor_duplicate")
+        attachHierarchy(app, "hierarchy_profile_sensor_register")
+        attachSummary([
+            "gateway_scan_entries=2",
+            "gateway_invalid=请输入12个字符",
+            "gateway_not_logged_in=mac 设置失败，请先登录",
+            "gateway_local_saved=000000000001",
+            "gateway_cleared=已清除网关编码",
+            "sensor_empty=请输入传感器编码和别称",
+            "sensor_invalid_id=设备编码必须是 8 位十六进制（0-9、A-F）",
+            "sensor_invalid_name=别称需为中文 1-3 字，或英文/数字 1-8 位",
+            "sensor_added=添加传感器成功：test（01020310）",
+            "sensor_duplicate=该设备编码已存在",
+            "network_call=false",
+            "defect_save_row_opens_scanner=\(saveOpenedScanner)",
+            "defect_scan_row_triggers_save=\(scanTriggeredSave)",
+            "defect_register_row_opens_scanner=\(registerOpenedScanner)",
+        ])
+
+        // Defect: the three row buttons are not isolated. Both buttons in a row
+        // share one Form tap target, so one tap fires both actions and the
+        // scanner sheet covers the validation prompt the user needs to see.
+        XCTAssertFalse(saveOpenedScanner, "缺陷：点击「保存」同时打开扫码页，校验/未登录提示被相机页遮挡")
+        XCTAssertFalse(scanTriggeredSave, "缺陷：点击「扫码」同时执行保存并显示未登录提示")
+        XCTAssertFalse(registerOpenedScanner, "缺陷：点击「注册」同时打开传感器扫码页")
+    }
+
+    /// Higher-than-threshold vs exactly-35.0 styling: only >35.0 shows 高温.
+    /// Fixture: a5 latest exactly 35.0, a6 latest 36.2.
+    func testUIParityHighTemperatureStyling() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        XCTAssertTrue(openCard(app, name: "a5"), "a5 卡片未进入详情")
+        XCTAssertTrue(app.staticTexts["35.0"].waitForExistence(timeout: 8), "a5 未显示 35.0")
+        XCTAssertFalse(app.staticTexts["· 高温"].exists, "恰好 35.0 不应显示高温强调")
+        XCTAssertTrue(app.staticTexts["温湿度变化图"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["-30"].waitForExistence(timeout: 8), "缺少左轴 -30")
+        XCTAssertTrue(app.staticTexts["70"].exists, "缺少左轴 70")
+        XCTAssertTrue(app.staticTexts["100"].exists, "缺少右轴 100")
+        XCTAssertTrue(app.staticTexts["温度 ℃"].exists, "缺少温度图例")
+        XCTAssertTrue(app.staticTexts["湿度 %RH"].exists, "缺少湿度图例")
+        shot("HT1_detail_exactly_35")
+        attachHierarchy(app, "hierarchy_detail_exactly_35")
+        backNavigation(app, title: "a5")
+
+        XCTAssertTrue(openCard(app, name: "a6"), "a6 卡片未进入详情")
+        XCTAssertTrue(app.staticTexts["36.2"].waitForExistence(timeout: 8), "a6 未显示 36.2")
+        XCTAssertTrue(app.staticTexts["· 高温"].waitForExistence(timeout: 6), ">35.0 未显示高温强调")
+        shot("HT2_detail_above_35")
+        attachHierarchy(app, "hierarchy_detail_above_35")
+        backNavigation(app, title: "a6")
+        attachSummary([
+            "exactly_35.0_high_temp=false",
+            "above_35.0_high_temp=true",
+            "chart_axes=-30/70 left, 0/50/100 right",
+            "red_temperature_style=visual_screenshot",
+        ])
+    }
+
+    /// Detail time-range validation: a span > 24 h must show the product
+    /// message and must not run the query. `queryRange()` returns early and
+    /// leaves `queried == false`, which renders 正在读取… instead of the
+    /// queried-empty text and clears the chart.
+    /// Fixture: DB seeded for 6A002C00; default range is exactly 24 h (valid).
+    func testUIParityDetailRangeValidation() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        XCTAssertTrue(openCard(app, name: "床头"), "床头卡片未进入详情")
+        XCTAssertTrue(app.staticTexts["温湿度变化图"].waitForExistence(timeout: 8))
+
+        let rangeText = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", " ~ ")).firstMatch
+        XCTAssertTrue(rangeText.waitForExistence(timeout: 6), "缺少范围文本")
+        let originalRange = rangeText.label
+        // A valid 24 h query draws the chart (left axis label exists).
+        XCTAssertTrue(app.staticTexts["-30"].waitForExistence(timeout: 8), "初始范围未绘制图表")
+
+        // Move the start one hour earlier through the compact picker: the span
+        // becomes 25 h, which exceeds the 24 h limit.
+        let startPicker = app.datePickers.element(boundBy: 0)
+        XCTAssertTrue(startPicker.waitForExistence(timeout: 6), "缺少开始时间选择器")
+        let timeButton = startPicker.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@", ":")).firstMatch
+        XCTAssertTrue(timeButton.exists, "缺少开始时间按钮")
+        let originalTime = timeButton.label
+        let hour = Int(originalTime.split(separator: ":").first ?? "") ?? -1
+        XCTAssertGreaterThanOrEqual(hour, 0, "无法读取开始时间小时")
+        timeButton.tap()
+        Thread.sleep(forTimeInterval: 1.0)
+        attachHierarchy(app, "hierarchy_range_picker_open")
+
+        let wheels = app.pickerWheels
+        XCTAssertGreaterThan(wheels.count, 0, "时间选择器滚轮未出现")
+        let hourWheel = wheels.element(boundBy: 0)
+        // The wheel label reads e.g. "22点" but adjust() matches the bare,
+        // zero-padded 24 h value ("21", "08", "00").
+        let targetHour = String(format: "%02d", (hour + 23) % 24)
+        hourWheel.adjust(toPickerWheelValue: targetHour)
+        Thread.sleep(forTimeInterval: 0.6)
+        // Tap outside the popover to commit and dismiss it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        Thread.sleep(forTimeInterval: 1.0)
+
+        let newRange = rangeText.label
+        XCTAssertNotEqual(newRange, originalRange, "开始时间未改变")
+        shot("RV1_range_over_24h_selected")
+
+        XCTAssertTrue(app.buttons["搜索"].waitForExistence(timeout: 6), "缺少搜索按钮")
+        app.buttons["搜索"].tap()
+        XCTAssertTrue(
+            app.staticTexts["时间范围必须在 24 小时以内"].waitForExistence(timeout: 8),
+            "缺少范围错误提示"
+        )
+        // `queried` stays false => 正在读取… (pre-query state), not the
+        // queried-empty text, and the chart disappears.
+        XCTAssertTrue(app.staticTexts["正在读取…"].exists, "非法范围不应发起查询")
+        XCTAssertFalse(app.staticTexts["该时间范围内没有数据"].exists, "非法范围不应返回查询结果")
+        XCTAssertFalse(app.staticTexts["-30"].exists, "非法范围后图表仍存在")
+        shot("RV2_range_error_no_query")
+        attachHierarchy(app, "hierarchy_range_error")
+        attachSummary([
+            "range_before=\(originalRange)",
+            "range_after=\(newRange)",
+            "range_error=时间范围必须在 24 小时以内",
+            "queried=false placeholder=正在读取…",
+            "chart_after_invalid=false",
+        ])
+    }
+
+    /// Empty/unconfigured states: no devices, no gateway, report with no data.
+    /// Fixture: 0 devices, empty database, gateway identity cleared.
+    func testUIParityEmptyAndUnconfigured() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        XCTAssertTrue(app.staticTexts["还没有传感器"].waitForExistence(timeout: 10), "首页空态缺失")
+        let add = app.buttons["去添加"].exists ? app.buttons["去添加"] : app.staticTexts["去添加"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6), "去添加入口缺失")
+        XCTAssertTrue(app.staticTexts["未绑定网关"].waitForExistence(timeout: 10), "未配置网关状态缺失")
+        let configure = app.buttons["去配置网关"].exists ? app.buttons["去配置网关"] : app.staticTexts["去配置网关"]
+        XCTAssertTrue(configure.waitForExistence(timeout: 6), "去配置网关入口缺失")
+        shot("E1_home_empty_unconfigured")
+        attachHierarchy(app, "hierarchy_home_empty_unconfigured")
+
+        add.tap()
+        XCTAssertTrue(app.navigationBars["传感器列表"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["已保存 0 / 9 台"].waitForExistence(timeout: 6), "空列表计数不是 0")
+        XCTAssertTrue(app.staticTexts["还没有传感器"].exists, "传感器列表空态缺失")
+        shot("E2_sensor_list_empty")
+        backNavigation(app, title: "传感器列表")
+
+        XCTAssertTrue(configure.waitForExistence(timeout: 6))
+        configure.tap()
+        XCTAssertTrue(app.navigationBars["网关与上传设置"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["网关身份"].exists)
+        XCTAssertTrue(app.buttons["开始扫描"].exists || app.buttons["重新扫描"].exists)
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "未绑定")).firstMatch.exists,
+            "未配置网关状态缺失"
+        )
+        shot("E3_gateway_unconfigured")
+        attachHierarchy(app, "hierarchy_gateway_unconfigured")
+        backNavigation(app, title: "网关与上传设置")
+
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        XCTAssertTrue(scrollToElement(app, app.buttons["查看今日报告"]), "报告入口缺失")
+        app.buttons["查看今日报告"].tap()
+        XCTAssertTrue(app.navigationBars["早起报告"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["暂无报告"].exists)
+        app.buttons["生成报告"].tap()
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "暂无设备数据。")).firstMatch
+                .waitForExistence(timeout: 8),
+            "无设备报告提示缺失"
+        )
+        shot("E4_report_no_devices")
+        attachHierarchy(app, "hierarchy_report_no_devices")
+        attachSummary([
+            "home_empty=还没有传感器 / 去添加",
+            "sensor_count=0",
+            "gateway=未绑定网关",
+            "report_empty=暂无报告",
+            "report_no_devices=暂无设备数据。",
+        ])
+    }
+
+    private func setAppearance(dark: Bool) {
+        let s = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        ensureSettingsRoot(s)
+        let cell = s.cells["显示与亮度"]
+        for _ in 0..<6 {
+            if cell.exists && cell.isHittable { break }
+            s.swipeUp()
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(cell.waitForExistence(timeout: 6), "设置中缺少显示与亮度")
+        cell.tap()
+        let label = dark ? "深色" : "浅色"
+        let option = s.buttons[label].exists ? s.buttons[label] : s.staticTexts[label]
+        XCTAssertTrue(option.waitForExistence(timeout: 6), "缺少外观选项 \(label)")
+        option.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        s.terminate()
+    }
+
+    /// Dark-mode pass over the primary pages (real device, system appearance).
+    func testUIParityDarkModeScreenshots() throws {
+        setAppearance(dark: true)
+        defer { setAppearance(dark: false) }
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        shot("DM1_home_dark")
+        XCTAssertTrue(openCard(app, name: "床头"), "床头卡片未进入详情")
+        XCTAssertTrue(app.staticTexts["最新读数"].exists)
+        shot("DM2_detail_dark")
+        backNavigation(app, title: "床头")
+        app.tabBars.buttons["设定"].tap()
+        XCTAssertTrue(app.navigationBars["设定"].waitForExistence(timeout: 10))
+        shot("DM3_settings_dark")
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        shot("DM4_profile_dark")
+        openGatewaySettingsFromProfile(app)
+        shot("DM5_gateway_dark")
+        attachSummary([
+            "dark_mode=system",
+            "pages=home/detail/settings/profile/gateway",
+            "restored=light",
+        ])
+    }
+
+    /// Supplementary second-size check on a larger iPhone simulator
+    /// (iPhone 16 Pro Max, 440x956). Real-device functional evidence is the
+    /// iPhone 13 pass; this run only checks the primary pages for horizontal
+    /// overflow and missing content at a different logical size.
+    func testUIParitySimulatorSizeCoverage() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        launchMain(app)
+        let width = app.frame.width
+        let height = app.frame.height
+        XCTAssertGreaterThan(width, 420, "预期大屏模拟器宽度，实际 \(width)")
+
+        func inside(_ element: XCUIElement, _ name: String) {
+            XCTAssertTrue(element.waitForExistence(timeout: 8), "缺少 \(name)")
+            XCTAssertGreaterThanOrEqual(element.frame.minX, -0.5, "\(name) 左侧越界")
+            XCTAssertLessThanOrEqual(element.frame.maxX, width + 0.5, "\(name) 右侧越界")
+            XCTAssertGreaterThanOrEqual(element.frame.minY, -0.5, "\(name) 顶部越界")
+            XCTAssertLessThanOrEqual(element.frame.maxY, height + 0.5, "\(name) 底部越界")
+        }
+
+        inside(app.staticTexts["守护"], "守护卡标题")
+        inside(app.staticTexts["网关链路"], "链路卡标题")
+        XCTAssertTrue(app.buttons["启动"].exists || app.buttons["停止"].exists, "缺少守护按钮")
+        shot("SS1_home_top_large")
+
+        let card = cardButton(app, name: "床头")
+        for _ in 0..<10 where !(card.exists && card.isHittable) { dragList(app, up: true) }
+        XCTAssertTrue(card.waitForExistence(timeout: 8), "大屏首页缺少床头卡片")
+        XCTAssertLessThanOrEqual(card.frame.maxX, width + 0.5, "设备卡片右侧越界")
+        XCTAssertTrue(app.staticTexts["未收到"].exists, "缺少未收到 chip")
+        shot("SS2_home_card_large")
+        attachHierarchy(app, "hierarchy_home_large")
+
+        XCTAssertTrue(openCard(app, name: "床头"), "大屏卡片未进入详情")
+        inside(app.staticTexts["温湿度变化图"], "详情图表标题")
+        inside(app.staticTexts["上报规则"], "上报规则标题")
+        XCTAssertTrue(app.staticTexts["-30"].waitForExistence(timeout: 8), "大屏图表未绘制")
+        XCTAssertTrue(app.staticTexts["温度 ℃"].exists, "缺少温度图例")
+        XCTAssertTrue(app.staticTexts["湿度 %RH"].exists, "缺少湿度图例")
+        shot("SS3_detail_large")
+        attachHierarchy(app, "hierarchy_detail_large")
+        backNavigation(app, title: "床头")
+
+        app.tabBars.buttons["设定"].tap()
+        XCTAssertTrue(app.navigationBars["设定"].waitForExistence(timeout: 10))
+        inside(app.staticTexts["守护时间（小时）"], "设定-守护时间")
+        inside(app.staticTexts["温度最大值（℃）"], "设定-温度最大值")
+        shot("SS4_settings_large")
+
+        app.tabBars.buttons["我的"].tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        for _ in 0..<8 where !app.buttons["网关与上传设置"].exists { dragList(app, up: true) }
+        XCTAssertTrue(app.buttons["网关与上传设置"].waitForExistence(timeout: 8), "大屏我的页缺少网关入口")
+        shot("SS5_profile_large")
+        app.buttons["网关与上传设置"].tap()
+        XCTAssertTrue(app.navigationBars["网关与上传设置"].waitForExistence(timeout: 10))
+        inside(app.staticTexts["网关身份"], "网关身份段")
+        XCTAssertTrue(app.buttons["开始扫描"].exists || app.buttons["重新扫描"].exists, "大屏缺少扫描按钮")
+        shot("SS6_gateway_large")
+        attachHierarchy(app, "hierarchy_gateway_large")
+
+        attachSummary([
+            "simulator_screen=\(Int(width))x\(Int(height))",
+            "home_guard_link_cards=visible",
+            "home_card_chip=未收到",
+            "detail_chart_rules=visible",
+            "settings_fields=visible",
+            "gateway_scan_entry=visible",
+            "horizontal_overflow=0",
+        ])
+    }
+
+    /// UI parity setup: bind a real FFE0 gateway, read the cached frame, register
+    /// the real device id in the local device book, and verify the Home card.
+    func testUIParitySetupAndHome() throws {
+        let app = XCUIApplication(bundleIdentifier: bundleId)
+        app.launch()
+        if app.buttons["同意并继续"].waitForExistence(timeout: 30) {
+            app.buttons["同意并继续"].tap()
+        }
+        _ = answerAllAlerts(allow: true, timeout: 30)
+        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 30), "未进入主界面")
+        XCTAssertTrue(app.navigationBars["爱守护"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["守护"].exists)
+        XCTAssertTrue(app.staticTexts["未启动"].exists || app.staticTexts["守护中"].exists)
+        XCTAssertTrue(app.buttons["启动"].exists || app.buttons["停止"].exists)
+        shot("P1_home_initial")
+        attachHierarchy(app, "hierarchy_home_initial")
+
+        openGatewaySettingsFromProfile(app)
+        for _ in 0..<3 {
+            if app.buttons["开始扫描"].exists || app.buttons["重新扫描"].exists { break }
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        let scan = app.buttons["开始扫描"].exists ? app.buttons["开始扫描"] : app.buttons["重新扫描"]
+        XCTAssertTrue(scan.waitForExistence(timeout: 10), "缺少扫描按钮")
+        scan.tap()
+        Thread.sleep(forTimeInterval: 12)
+        let saves = app.buttons.matching(NSPredicate(format: "label == %@", "保存"))
+        XCTAssertGreaterThan(saves.count, 0, "扫描未出现可保存候选")
+        saves.element(boundBy: 0).tap()
+        Thread.sleep(forTimeInterval: 6)
+        let readLabel = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "最近读取", "DATA_OK")
+        ).firstMatch
+        XCTAssertTrue(readLabel.waitForExistence(timeout: 10), "绑定后未显示读取结果")
+        shot("P2_gateway_bound")
+        attachHierarchy(app, "hierarchy_gateway_bound")
+        attachSummary(["gateway_read=\(readLabel.label)"])
+        backNavigation(app, title: "网关与上传设置")
+
+        // If the device is not yet in the local book, register the real 8-hex id.
+        app.tabBars.buttons["首页"].tap()
+        XCTAssertTrue(app.navigationBars["爱守护"].waitForExistence(timeout: 10))
+        if !app.staticTexts["床头"].waitForExistence(timeout: 5) {
+            app.tabBars.buttons["我的"].tap()
+            XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+            for _ in 0..<8 {
+                if app.textFields["传感器编码（8 位 HEX）"].exists { break }
+                app.swipeUp()
+                Thread.sleep(forTimeInterval: 0.3)
+            }
+            let idField = app.textFields["传感器编码（8 位 HEX）"]
+            let nameField = app.textFields["传感器别称"]
+            XCTAssertTrue(idField.waitForExistence(timeout: 10), "缺少传感器编码输入")
+            idField.tap()
+            idField.typeText("6A002C00")
+            nameField.tap()
+            nameField.typeText("床头")
+            if app.staticTexts["注册传感器"].exists { app.staticTexts["注册传感器"].tap() }
+            app.buttons["注册"].tap()
+            let ok = app.staticTexts.containing(
+                NSPredicate(format: "label CONTAINS %@", "添加传感器成功")
+            ).firstMatch
+            XCTAssertTrue(ok.waitForExistence(timeout: 10), "传感器注册未显示成功")
+            shot("P3_sensor_registered")
+            attachHierarchy(app, "hierarchy_sensor_registered")
+            if app.keyboards.count > 0 { app.staticTexts["注册传感器"].tap() }
+            Thread.sleep(forTimeInterval: 0.5)
+            app.tabBars.buttons["首页"].tap()
+            XCTAssertTrue(app.navigationBars["爱守护"].waitForExistence(timeout: 10))
+        }
+
+        let cardName = app.staticTexts["床头"]
+        XCTAssertTrue(cardName.waitForExistence(timeout: 20), "首页未出现已绑定设备卡片")
+        XCTAssertTrue(app.staticTexts["正常"].exists, "静音/导航后卡片未显示正常 chip")
+        XCTAssertTrue(app.staticTexts["19.6"].exists, "卡片未显示温度 19.6")
+        XCTAssertTrue(app.staticTexts["36"].exists, "卡片未显示湿度 36")
+        let caption = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "按条件上报")
+        ).firstMatch
+        XCTAssertTrue(caption.waitForExistence(timeout: 10), "卡片未显示按条件上报提示")
+        shot("P4_home_bound_card")
+        attachHierarchy(app, "hierarchy_home_bound_card")
+        let labels = app.staticTexts.allElementsBoundByIndex.map { $0.label }
+        attachSummary([
+            "home_card=床头",
+            "chip_after_silence=正常",
+            "reading_labels=\(labels.filter { $0.contains("℃") || $0.contains("%RH") || $0.contains("最近读取") || $0.contains("按条件上报") }.prefix(8).joined(separator: " | "))",
+        ])
+
+        // Trigger a live alarm without tapping after the read: the guard start
+        // causes the next read, so the warning chip / alarm text must appear.
+        app.buttons["启动"].tap()
+        let stopAlarm = app.buttons["停止报警"]
+        XCTAssertTrue(stopAlarm.waitForExistence(timeout: 20), "启动守护后未出现报警横幅")
+        XCTAssertTrue(app.staticTexts["警告"].exists, "报警卡片未显示警告 chip")
+        XCTAssertTrue(app.staticTexts["温湿度超限报警"].exists, "报警卡片未显示当前报警文案")
+        shot("P5_home_bound_alarm")
+        attachHierarchy(app, "hierarchy_home_bound_alarm")
+        attachSummary(["chip_alarm=警告", "alarm_text=温湿度超限报警", "banner=停止报警"])
+        stopAlarm.tap()
+        if app.buttons["停止"].exists { app.buttons["停止"].tap() }
+
+        // Card tap -> detail.
+        app.staticTexts["床头"].tap()
+        XCTAssertTrue(app.navigationBars["床头"].waitForExistence(timeout: 10), "卡片未进入设备详情")
+        XCTAssertTrue(app.staticTexts["最新读数"].exists, "详情缺少最新读数")
+        XCTAssertTrue(app.staticTexts["上报规则"].exists, "详情缺少上报规则")
+        XCTAssertTrue(app.staticTexts["温湿度变化图"].exists, "详情缺少温湿度变化图")
+        XCTAssertTrue(app.staticTexts["报警记录"].exists, "详情缺少报警记录")
+        XCTAssertFalse(app.staticTexts["· 高温"].exists, "19.6℃ 不应显示高温强调")
+        shot("P6_device_detail")
+        attachHierarchy(app, "hierarchy_device_detail")
+        let detailLabels = app.staticTexts.allElementsBoundByIndex.map { $0.label }
+        attachSummary([
+            "detail_title=床头",
+            "detail_reading=\(detailLabels.filter { $0.contains("19.6") || $0.contains("35.7") || $0.contains("36") }.prefix(4).joined(separator: " | "))",
+            "detail_alarm_rows=\(detailLabels.filter { $0.contains("超限报警") || $0.contains("最近 24 小时无报警") }.prefix(4).joined(separator: " | "))",
+        ])
+        backNavigation(app, title: "床头")
+    }
+
     /// Gate = guard running AND registerphone non-empty. A stopped guard must not upload,
     /// even when a due pending row and a phone are present (seed mode `stopped`).
     func testUploadGateClosedWhenGuardStopped() throws {
