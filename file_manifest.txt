@@ -3349,13 +3349,17 @@ evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug.log | active | 原�
 evidence/ios_scaffold_recheck_20261202/xcodebuild_app_debug_clean.log | active | 清空 DerivedData 后同一构建命令的完整日志：98 次 SwiftCompile、0 error、BUILD SUCCEEDED（排除缓存掩盖修复）
 evidence/ios_scaffold_recheck_20261202/xcodebuild_list.log | active | Mac `xcodebuild -list` 原始输出：Targets AiShouHu、Schemes AiShouHu/AiShouHuCore、SPM 实际解析版本（CocoaMQTT 2.4.2/Starscream 4.0.8/MqttCocoaAsyncSocket 1.0.8）
 evidence/ios_scaffold_recheck_20261202/xcresult_attachments_export.log | active | 从 xcresult 导出 UI 用例截图的原始输出与附件清单
+evidence/ios_ui_parity_20261207/add_isolation_test.py | active | 可复现脚本：在测试工程副本追加 F-UI-01 隔离用例
 evidence/ios_ui_parity_20261207/collect_screenshots.py | active | 可复现脚本：从 xcresult 导出真机/模拟器截图
 evidence/ios_ui_parity_20261207/device_uitest.log | active | 真机 iPhone 13 UI 导航/空态用例日志（TEST SUCCEEDED）
+evidence/ios_ui_parity_20261207/device_uitest_isolation.log | active | 真机 iPhone 13 F-UI-01 同行按钮隔离用例日志（TEST SUCCEEDED）
 evidence/ios_ui_parity_20261207/evidence_test.yaml | active | TestEvidence 索引：指向 UI 对等验证说明
+evidence/ios_ui_parity_20261207/patch_docs_fui01.py | active | 可复现脚本：更新 README/实现说明/证据的 F-UI-01 修复记录
 evidence/ios_ui_parity_20261207/patch_docs_ui.py | active | 可复现脚本：README/实现说明的 UI 对等章节
 evidence/ios_ui_parity_20261207/patch_home_detail.py | active | 可复现脚本：首页详情入口、sparkline、相对时间、移除旧详情占位
 evidence/ios_ui_parity_20261207/patch_hydration.py | active | 可复现脚本：最新读数恢复与详情默认范围（第一段）
 evidence/ios_ui_parity_20261207/patch_hydration2.py | active | 可复现脚本：最新读数恢复与详情默认范围（补充）
+evidence/ios_ui_parity_20261207/patch_manifest_fui01.py | active | 可复现脚本：file_manifest 增加 F-UI-01 修复文件与用途
 evidence/ios_ui_parity_20261207/patch_manifest_ui.py | active | 可复现脚本：file_manifest 增加 UI 对等文件与用途更新
 evidence/ios_ui_parity_20261207/patch_note_logs.py | active | 可复现脚本：更新验证说明中的浅色/深色日志引用
 evidence/ios_ui_parity_20261207/patch_pbxproj_ui.py | active | 可复现脚本：pbxproj 注册账户/扫码/详情/图表源文件
@@ -3381,10 +3385,11 @@ evidence/ios_ui_parity_20261207/screenshots/simulator_dark/U7_gateway_settings.p
 evidence/ios_ui_parity_20261207/screenshots/simulator_dark/manifest.json | active | 模拟器深色外观 XCUITest 截图附件清单（U1–U7）
 evidence/ios_ui_parity_20261207/set_sim_appearance.py | active | 可复现脚本：切换模拟器浅色/深色外观
 evidence/ios_ui_parity_20261207/simulator_uitest_dark.log | active | 模拟器深色外观 UI 导航/空态用例日志（TEST SUCCEEDED）
+evidence/ios_ui_parity_20261207/simulator_uitest_isolation.log | active | 模拟器 F-UI-01 同行按钮隔离用例日志（TEST SUCCEEDED）
 evidence/ios_ui_parity_20261207/simulator_uitest_light.log | active | 模拟器浅色外观 UI 导航/空态用例日志（TEST SUCCEEDED）
 evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests.xcodeproj/project.pbxproj | active | UI 对等测试工程文件（只读副本）
 evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests.xcodeproj/xcshareddata/xcschemes/TesterUITests.xcscheme | active | UI 对等测试 scheme
-evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests/TesterShellUITests.swift | active | UI 对等导航/空态 XCUITest（U1–U7 截图）
+evidence/ios_ui_parity_20261207/uitest_harness_ui/TesterUITests/TesterShellUITests.swift | active | 测试工程副本：测试者 UI 套件 + F-UI-01 同行按钮隔离用例
 evidence/ios_ui_parity_20261207/uitest_harness_ui/run_ble_uitests.sh | active | 只读测试者工程副本的运行脚本
 evidence/ios_ui_parity_20261207/verification_note.md | active | UI 对等实现证据：范围、测试/构建、模拟器/真机 UI、NOT EXECUTED、已知差异
 evidence/ios_ui_verify_20261210/evidence_test.yaml | active | 由 software_tester 新增或修改的项目相关文件
@@ -4336,9 +4341,9 @@ ios/AiShouHu/Features/Home/HomeView.swift | active | 首页：守护/链路/卡�
 ios/AiShouHu/Features/Home/SparklineView.swift | active | 卡片温度 sparkline：最近 30 点真实 SQLite 数据，无坐标/网格
 ios/AiShouHu/Features/Legal/LegalDocumentView.swift | active | 随包隐私政策/服务条款 HTML 渲染（WKWebView，仅读随包目录）
 ios/AiShouHu/Features/Profile/AccountView.swift | active | 账户页：登录/注册互斥、验证码倒计时、密码校验、退出/注销/忘记密码/联系
-ios/AiShouHu/Features/Profile/CodeScannerView.swift | active | AVFoundation 扫码页：二维码/条码，相机权限拒绝可见降级
+ios/AiShouHu/Features/Profile/CodeScannerView.swift | active | AVFoundation 扫码页：二维码/条码，相机权限拒绝可见降级，导航栏可关闭
 ios/AiShouHu/Features/Profile/GatewaySettingsView.swift | active | 网关与上传设置：12 位网关编码保存/清除、外设标识、有界扫描/候选/链路诊断、MQTT 状态（CONNACK/失败阶段）、上传待发/阻塞/重试/门控；键盘随标题点击收起（iOS 14 兼容）
-ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的：登录状态、12 位网关编码保存/扫码/未登录提示、传感器注册/扫码/≤9、报告与网关入口
+ios/AiShouHu/Features/Profile/ProfileView.swift | active | 我的：登录状态、12 位网关编码保存/扫码/未登录提示、传感器注册/扫码/≤9、报告与网关入口；保存/扫码/注册按钮点击区域隔离
 ios/AiShouHu/Features/Profile/ReportView.swift | active | 报告页：真实昨日统计生成/缓存/生成时间/空态/重新生成与禁用
 ios/AiShouHu/Features/Profile/SensorListView.swift | active | 传感器列表：name→id 排序、计数、单项/多选批量删除、参数清理、空态
 ios/AiShouHu/Features/Settings/SettingsView.swift | active | 设定：全局/每设备参数编辑、默认按钮、0..100 两位小数校验、保存提示（与 Android 对等）

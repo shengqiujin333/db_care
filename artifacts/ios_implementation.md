@@ -626,3 +626,13 @@ actual/expected、0xA1 写入、180 s 与立即触发的真机观察、后台/�
   `evidence/ios_ui_parity_20261207/screenshots/`。
 - **NOT EXECUTED**：真机有数据态/图表/报警列表、真机设定输入保存、真实账户/验证码、真机扫码、真机深色/多尺寸、
   真实昨日报告数据；无受控输入/账号/实物条件，未用占位数据替代。`IOS-MQTT-01`/`IOS-UPL-01` 仍为 APPROVED_DEFERRED。
+
+## 32. 独立复验 F-UI-01 修复（2026-12-12）
+
+- **缺陷**：`ProfileView` 同一 Form 行的「保存/扫码」「注册/扫码」共享行级点击，一次点击同时触发保存/校验与扫码，
+  全屏相机页遮挡用户提示。
+- **修复**：相关按钮改用 `BorderlessButtonStyle()` 隔离点击区域；`GatewaySettingsView` 扫描/停止同样处理；
+  扫码页增加「关闭」入口。
+- **验证**：新增 `testUIParityProfileRowButtonsIsolated`，真机 iPhone 13 与模拟器均 `TEST SUCCEEDED`；
+  Mac `swift test` 234/0、Debug/clean build 成功。截图/日志见 `evidence/ios_ui_parity_20261207/`。
+- **未执行**：真实 MQTT/上传（APPROVED_DEFERRED）、真实账号/验证码等，仍按原证据标注。

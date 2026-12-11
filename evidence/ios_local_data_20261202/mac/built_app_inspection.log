@@ -1,5 +1,5 @@
 $ APP='/tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app'; test -d "$APP" && echo 'product present'; plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|UIDeviceFamily' ; echo '--- codesign ---'; codesign -dv "$APP" 2>&1 | head -5; echo '--- new code symbols ---'; for BIN in "$APP/AiShouHu" "$APP/AiShouHu.debug.dylib"; do   [ -f "$BIN" ] || continue; echo "binary: $BIN";   echo -n 'LocalDataStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c LocalDataStore;   echo -n 'BleGatewayClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c BleGatewayClient;   echo -n 'GatewayCoordinator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayCoordinator;   echo -n 'GatewayReadEvaluator symbols: '; nm -a "$BIN" 2>/dev/null | grep -c GatewayReadEvaluator;   echo -n 'AES128ECB symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AES128ECB;   echo -n 'FFE0 literal: '; strings -a "$BIN" | grep -ci '0000FFE0';   echo -n 'FFE2 literal: '; strings -a "$BIN" | grep -ci '0000FFE2';   echo -n 'MqttCloudClient symbols: '; nm -a "$BIN" 2>/dev/null | grep -c MqttCloudClient;   echo -n 'UploadService symbols: '; nm -a "$BIN" 2>/dev/null | grep -c UploadService;   echo -n 'ReadingPipeline symbols: '; nm -a "$BIN" 2>/dev/null | grep -c ReadingPipeline;   echo -n 'server host literal: '; strings -a "$BIN" | grep -c '8.140.23.253';   echo -n 'SQLiteStore symbols: '; nm -a "$BIN" 2>/dev/null | grep -c SQLiteStore;   echo -n 'DeviceBook symbols: '; nm -a "$BIN" 2>/dev/null | grep -c DeviceBook;   echo -n 'macid_name_map literal: '; strings -a "$BIN" | grep -c '^macid_name_map$';   echo -n 'db file literal: '; strings -a "$BIN" | grep -c '^bwtemperature_database1.sqlite$';   echo -n 'AlarmController symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AlarmController;   echo -n 'AlarmSilenceController symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AlarmSilenceController;   echo -n 'AlarmEpisodeTracker symbols: '; nm -a "$BIN" 2>/dev/null | grep -c AlarmEpisodeTracker;   echo -n 'WindowTapSilencer symbols: '; nm -a "$BIN" 2>/dev/null | grep -c WindowTapSilencer;   echo '--- bundled alarm sound ---'; ls -l "$APP/alarm.wav" 2>&1 | head -2;   echo -n 'alarm.wav bytes: '; wc -c < "$APP/alarm.wav" 2>/dev/null;   echo '--- bundled CA ---'; ls -l "$APP/jd-ca.crt" 2>&1 | head -2;   echo -n 'ca bytes: '; wc -c < "$APP/jd-ca.crt" 2>/dev/null; done
-exit=0 elapsed=15.1s
+exit=0 elapsed=18.5s
 --- stdout ---
 product present
   "CFBundleIdentifier" => "com.jinyuni.aishouhu"
@@ -31,10 +31,10 @@ AlarmSilenceController symbols: 0
 AlarmEpisodeTracker symbols: 0
 WindowTapSilencer symbols: 0
 --- bundled alarm sound ---
--rw-r--r--  1 mac  wheel  44144 Dec 10 23:06 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/alarm.wav
+-rw-r--r--  1 mac  wheel  44144 Dec 12 00:57 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/alarm.wav
 alarm.wav bytes:    44144
 --- bundled CA ---
--rw-r--r--  1 mac  wheel  1512 Dec 10 23:06 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/jd-ca.crt
+-rw-r--r--  1 mac  wheel  1512 Dec 12 00:57 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/jd-ca.crt
 ca bytes:     1512
 binary: /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/AiShouHu.debug.dylib
 LocalDataStore symbols: 326
@@ -57,8 +57,8 @@ AlarmSilenceController symbols: 132
 AlarmEpisodeTracker symbols: 300
 WindowTapSilencer symbols: 97
 --- bundled alarm sound ---
--rw-r--r--  1 mac  wheel  44144 Dec 10 23:06 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/alarm.wav
+-rw-r--r--  1 mac  wheel  44144 Dec 12 00:57 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/alarm.wav
 alarm.wav bytes:    44144
 --- bundled CA ---
--rw-r--r--  1 mac  wheel  1512 Dec 10 23:06 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/jd-ca.crt
+-rw-r--r--  1 mac  wheel  1512 Dec 12 00:57 /tmp/aishouhu_localdata_dd/Build/Products/Debug-iphoneos/AiShouHu.app/jd-ca.crt
 ca bytes:     1512

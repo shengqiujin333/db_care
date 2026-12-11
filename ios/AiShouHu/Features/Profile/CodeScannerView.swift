@@ -26,9 +26,6 @@ struct CodeScannerView: View {
                         UIApplication.shared.open(url, options: [:], completionHandler: nil)
                     }
                     .foregroundColor(BrandPalette.primary)
-                    Button("关闭") {
-                        presentationMode.wrappedValue.dismiss()
-                    }
                 }
                 .padding(BrandMetrics.spacingLG)
             } else {
@@ -60,6 +57,13 @@ struct CodeScannerView: View {
             }
         }
         .navigationBarTitle("扫描", displayMode: .inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("关闭") {
+                    presentationMode.wrappedValue.dismiss()
+                }
+            }
+        }
     }
 }
 

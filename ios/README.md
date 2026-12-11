@@ -263,7 +263,8 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 | 结构检查 | 86 个 Swift 文件，0 失败 |
 | 模拟器 UI（浅色/深色） | 导航/空态用例 `TEST SUCCEEDED` |
 | 真机 iPhone 13 UI | 导航/空态用例 `TEST SUCCEEDED`（截图见证据目录） |
-| 有数据态/表单提交/真实账户/扫码/真机深色 | **NOT EXECUTED**（无网关数据/测试账号/实物条件） |
+| 有数据态/真实账户/扫码/真机深色 | **NOT EXECUTED**（无网关数据/测试账号/实物条件） |
+| F-UI-01 同行按钮串扰 | 已修复（BorderlessButtonStyle + 扫码页关闭）；真机/模拟器隔离用例通过 |
 
 证据：`evidence/ios_ui_parity_20261207/verification_note.md`、`screenshots/`。
 

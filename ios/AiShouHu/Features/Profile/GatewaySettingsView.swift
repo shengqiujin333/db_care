@@ -80,11 +80,13 @@ struct GatewaySettingsView: View {
                     Button(gateway.scan.isScanning ? "重新扫描" : "开始扫描") {
                         gateway.startScan(expandSearch: expandSearch)
                     }
+                    .buttonStyle(BorderlessButtonStyle())
                     Spacer()
                     if gateway.scan.isScanning {
                         Button("停止") {
                             gateway.stopScan()
                         }
+                        .buttonStyle(BorderlessButtonStyle())
                         .foregroundColor(BrandPalette.error)
                     }
                 }

@@ -50,7 +50,9 @@ struct ProfileView: View {
                     .disableAutocorrection(true)
                 HStack {
                     Button("保存") { saveGatewayCode() }
+                        .buttonStyle(BorderlessButtonStyle())
                     Button("扫码") { showGatewayScanner = true }
+                        .buttonStyle(BorderlessButtonStyle())
                     Spacer()
                     if !gatewayCode.isEmpty {
                         Text(gatewayCode)
@@ -101,7 +103,9 @@ struct ProfileView: View {
                     .disableAutocorrection(true)
                 HStack {
                     Button("注册") { registerSensor() }
+                        .buttonStyle(BorderlessButtonStyle())
                     Button("扫码") { showSensorScanner = true }
+                        .buttonStyle(BorderlessButtonStyle())
                 }
                 if let message = sensorMessage {
                     Text(message)
