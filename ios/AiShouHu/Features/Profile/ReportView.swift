@@ -12,6 +12,7 @@ struct ReportView: View {
     @State private var cachedTime = ""
 
     private func loadCache() {
+        appState.report.refreshCache()
         cachedText = appState.preferences.string(forKey: ReportRules.cachedTextKey) ?? ""
         cachedTime = appState.preferences.string(forKey: ReportRules.cachedTimeKey) ?? ""
     }
@@ -72,16 +73,14 @@ struct ReportView: View {
         guard !generating else { return }
         generating = true
         message = nil
-        DispatchQueue.main.async {
-            let text = appState.localData.generateAndCacheDailyReport()
+        appState.report.generateNow { text in
             generating = false
             if let text = text {
                 cachedText = text
                 cachedTime = appState.preferences.string(forKey: ReportRules.cachedTimeKey) ?? ""
             } else {
-                message = appState.localData.devices.isEmpty
-                    ? "暂无设备数据。"
-                    : "报告生成失败，请稍后重试"
+                message = appState.report.lastMessage
+                    ?? (appState.localData.devices.isEmpty ? "暂无设备数据。" : "报告生成失败，请稍后重试")
             }
         }
     }

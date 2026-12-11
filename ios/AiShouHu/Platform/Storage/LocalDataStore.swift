@@ -174,17 +174,10 @@ final class LocalDataStore: ObservableObject {
     @discardableResult
     func generateAndCacheDailyReport(now: Date = Date()) -> String? {
         guard let database = database, !devices.isEmpty else { return nil }
-        let calendar = Calendar.current
-        let yesterdayStart = calendar.startOfDay(for: now.addingTimeInterval(-24 * 60 * 60))
-        guard let yesterdayEnd = calendar.date(byAdding: .day, value: 1, to: yesterdayStart) else {
-            return nil
-        }
-        let from = Int64(yesterdayStart.timeIntervalSince1970)
-        let to = Int64(yesterdayEnd.timeIntervalSince1970)
-        let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        let dateText = dateFormatter.string(from: yesterdayStart)
+        let window = ReportScheduleRules.yesterdayWindow(now: now, calendar: Calendar.current)
+        let from = window.startUnixSeconds
+        let to = window.endUnixSeconds
+        let dateText = window.dateText
 
         let inputs = devices.map { device -> ReportDeviceInput in
             let stats = database.dailyStats(deviceId: device.sensorId, dayStart: from, dayEnd: to)

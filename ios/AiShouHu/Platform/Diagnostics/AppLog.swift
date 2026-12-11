@@ -16,4 +16,5 @@ enum AppLog {
     static let mqtt = Logger(subsystem: subsystem, category: "mqtt")
     static let upload = Logger(subsystem: subsystem, category: "upload")
     static let alarm = Logger(subsystem: subsystem, category: "alarm")
+    static let report = Logger(subsystem: subsystem, category: "report")
 }

@@ -38,6 +38,8 @@
 		AB00000000000000000010A5 /* CodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000010A4 /* CodeScannerView.swift */; };
 		AB00000000000000000010A7 /* DeviceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000010A6 /* DeviceDetailView.swift */; };
 		AB00000000000000000010A9 /* SparklineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000010A8 /* SparklineView.swift */; };
+		AB00000000000000000010B1 /* ReportCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000010B0 /* ReportCoordinator.swift */; };
+		AB00000000000000000010B3 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000010B2 /* AppDelegate.swift */; };
 		AB0000000000000000001028 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001011 /* Assets.xcassets */; };
 		AB0000000000000000001029 /* privacy_policy.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001012 /* privacy_policy.html */; };
 		AB000000000000000000102A /* terms_of_service.html in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000001013 /* terms_of_service.html */; };
@@ -76,6 +78,8 @@
 		AB00000000000000000010A4 /* CodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeScannerView.swift; sourceTree = "<group>"; };
 		AB00000000000000000010A6 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
 		AB00000000000000000010A8 /* SparklineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparklineView.swift; sourceTree = "<group>"; };
+		AB00000000000000000010B0 /* ReportCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportCoordinator.swift; sourceTree = "<group>"; };
+		AB00000000000000000010B2 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AB000000000000000000108D /* alarm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = alarm.wav; sourceTree = "<group>"; };
 		AB0000000000000000001011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AB0000000000000000001012 /* privacy_policy.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = privacy_policy.html; sourceTree = "<group>"; };
@@ -213,6 +217,7 @@
 				AB0000000000000000001046 /* Permissions */,
 				AB0000000000000000001047 /* Preferences */,
 				AB000000000000000000108A /* Platform/Reading */,
+				AB00000000000000000010B4 /* Platform/Report */,
 				AB0000000000000000001062 /* Platform/Storage */,
 			);
 			path = Platform;
@@ -222,6 +227,7 @@
 			isa = PBXGroup;
 			children = (
 				AB000000000000000000100D /* BackgroundTaskIdentifiers.swift */,
+				AB00000000000000000010B2 /* AppDelegate.swift */,
 			);
 			path = Background;
 			sourceTree = "<group>";
@@ -291,6 +297,14 @@
 				AB00000000000000000010A0 /* AccountService.swift */,
 			);
 			path = Cloud;
+			sourceTree = "<group>";
+		};
+		AB00000000000000000010B4 /* Platform/Report */ = {
+			isa = PBXGroup;
+			children = (
+				AB00000000000000000010B0 /* ReportCoordinator.swift */,
+			);
+			path = Report;
 			sourceTree = "<group>";
 		};
 		AB000000000000000000108A /* Platform/Reading */ = {
@@ -457,6 +471,8 @@
 				AB00000000000000000010A5 /* CodeScannerView.swift in Sources */,
 				AB00000000000000000010A7 /* DeviceDetailView.swift in Sources */,
 				AB00000000000000000010A9 /* SparklineView.swift in Sources */,
+				AB00000000000000000010B1 /* ReportCoordinator.swift in Sources */,
+				AB00000000000000000010B3 /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

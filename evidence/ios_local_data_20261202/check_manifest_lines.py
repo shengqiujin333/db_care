@@ -26,7 +26,7 @@ def main(root: pathlib.Path) -> int:
             continue
         path = parts[0].strip()
         status = parts[1].strip()
-        if status not in {"active", "coarse", "history"}:
+        if status not in {"active", "coarse", "history", "deleted", "renamed"}:
             bad.append((index, "status=" + status))
         if path and not (root / path).exists():
             missing.append((index, path))

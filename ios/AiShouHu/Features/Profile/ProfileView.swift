@@ -118,8 +118,11 @@ struct ProfileView: View {
             }
 
             Section(header: Text("报告")) {
-                NavigationLink(destination: ReportView()) {
-                    Text("查看今日报告")
+                Button("查看今日报告") {
+                    // 手动入口：先生成/刷新报告，再打开报告页。
+                    appState.report.generateNow { _ in
+                        appState.reportOpenRequested = true
+                    }
                 }
             }
 
@@ -147,6 +150,18 @@ struct ProfileView: View {
         }
         .listStyle(InsetGroupedListStyle())
         .navigationBarTitle("我的", displayMode: .inline)
+        .background(
+            NavigationLink(
+                destination: ReportView(),
+                isActive: Binding(
+                    get: { appState.reportOpenRequested },
+                    set: { value in appState.reportOpenRequested = value }
+                )
+            ) {
+                EmptyView()
+            }
+            .hidden()
+        )
         .onAppear {
             gatewayInput = gatewayCode
         }

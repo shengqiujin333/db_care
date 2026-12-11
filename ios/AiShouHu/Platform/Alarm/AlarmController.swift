@@ -274,6 +274,10 @@ final class AlarmController: NSObject, ObservableObject, UNUserNotificationCente
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        if ReportCoordinator.shared.handleNotificationResponse(response) {
+            completionHandler()
+            return
+        }
         silence(.notificationAction)
         onNotificationOpened?()
         completionHandler()

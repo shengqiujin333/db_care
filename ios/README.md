@@ -268,6 +268,19 @@ DEVELOPMENT_TEAM=<TEAM_ID> INSTALL_DEVICE_UDID=<UDID> bash scripts/ios/build_ins
 
 证据：`evidence/ios_ui_parity_20261207/verification_note.md`、`screenshots/`。
 
+### 7.6 早起报告与后台任务增量（`report-background/v1`，2026-12-13）
+
+| 项目 | 结果 |
+| --- | --- |
+| Core `swift test` | **241 / 0**（新增 ReportWindow 7 项） |
+| Debug 构建 / `clean build` | `** BUILD SUCCEEDED **` |
+| 模拟器/真机手动报告生成 | `TEST SUCCEEDED` |
+| BGTask 真机实际触发/自动通知 | **NOT EXECUTED**（系统调度窗口未到；未伪造触发） |
+| 通知拒绝自动生成/锁屏矩阵 | **NOT EXECUTED** |
+| `IOS-MQTT-01` / `IOS-UPL-01` | **NOT EXECUTED (APPROVED_DEFERRED)** |
+
+证据：`evidence/ios_report_background_20261213/verification_note.md`。
+
 ## 9. 敏感信息约束
 
 AES 密钥、MQTT 口令与 CA 证书按 Android 现有值在实现源码中保留（本增量尚未写入这些值），

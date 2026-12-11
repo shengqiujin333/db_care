@@ -16,10 +16,13 @@ final class AppState: ObservableObject {
     @Published private(set) var permissions = PermissionSnapshot()
     /// 当前页签（0=首页/卡片墙，1=设定，2=我的）；通知点击时切回首页。
     @Published var selectedTab: Int = 0
+    /// 报告通知点击后请求打开报告页（ProfileView 监听）。
+    @Published var reportOpenRequested = false
 
     let preferences: PreferencesStore
     let localData: LocalDataStore
     let alarms: AlarmController
+    let report: ReportCoordinator
     let readings: ReadingPipeline
     let upload: UploadService
     let gateway: GatewayCoordinator
@@ -32,6 +35,9 @@ final class AppState: ObservableObject {
         self.preferences = preferences
         let localData = LocalDataStore(keyValue: preferences.keyValueStore)
         self.localData = localData
+        let report = ReportCoordinator.shared
+        self.report = report
+        report.configure(localData: localData, preferences: preferences)
 
         let upload = UploadService(
             keyValue: preferences.keyValueStore,
@@ -150,6 +156,9 @@ final class AppState: ObservableObject {
         alarms.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        report.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
 
         // 守护状态变化（手动启停、到期、非法结束时间）：同步 MQTT 守护动作、上传门控与静音。
         localData.onGuardStateChanged = { [weak self] running in
@@ -163,6 +172,10 @@ final class AppState: ObservableObject {
         // 通知点击路由必须在全部存储属性初始化后接线（避免 init 未完成捕获 self）。
         alarms.onNotificationOpened = { [weak self] in
             self?.selectedTab = 0
+        }
+        report.onOpenReport = { [weak self] in
+            self?.selectedTab = 2
+            self?.reportOpenRequested = true
         }
     }
 
@@ -200,12 +213,14 @@ final class AppState: ObservableObject {
         refreshMqtt()
         upload.refresh()
         upload.trigger()
+        report.onForeground()
     }
 
-    /// 进入后台：停 BLE 定时器与 MQTT（不承诺后台固定节拍）。
+    /// 进入后台：停 BLE 定时器与 MQTT（不承诺后台固定节拍），并排定报告后台任务。
     func deactivateCloudServices() {
         gateway.deactivate()
         mqtt.deactivate()
+        report.onBackground()
     }
 
     /// 网关平台编码变化（用户保存/清除）后重配 MQTT，并让 BLE 重新判断 1010 分支。

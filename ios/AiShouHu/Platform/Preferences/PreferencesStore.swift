@@ -41,6 +41,8 @@ enum PreferencesKeys {
     static let reportTime = ParameterDefaults.reportTimeKey
     static let lastReportText = ReportRules.cachedTextKey
     static let lastReportTime = ReportRules.cachedTimeKey
+    /// 内部同日去重键（不改变 Android 的 last_report_text/time 语义）。
+    static let lastReportGeneratedDay = "last_report_generated_day"
     static let uploadBlockedReason = "upload_blocked_reason"
     static let uploadBlockedAt = "upload_blocked_at"
     static let uploadLastStatus = "upload_last_status"
